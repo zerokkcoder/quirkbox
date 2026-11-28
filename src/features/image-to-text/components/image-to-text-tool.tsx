@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { CameraIcon, ClipboardIcon, DownloadIcon, ImageIcon, Trash2Icon } from "lucide-react";
+import { ShareToXButton } from "@/components/shared/share-to-x-button";
 import { Button } from "@/components/ui/button";
+import { siteConfig, type Locale } from "@/config/site";
+import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -15,7 +18,15 @@ import { downloadText, validateImage } from "@/features/image-to-text/lib/valida
 type Labels = Messages["imageToText"];
 type Status = "idle" | "recognizing" | "done" | "error";
 
-export function ImageToTextTool({ labels }: { labels: Labels }) {
+export function ImageToTextTool({
+  locale,
+  labels,
+  shareLabels,
+}: {
+  locale: Locale;
+  labels: Labels;
+  shareLabels: Messages["share"];
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [progress, setProgress] = useState(0);
   const [text, setText] = useState("");
@@ -24,6 +35,7 @@ export function ImageToTextTool({ labels }: { labels: Labels }) {
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [dragging, setDragging] = useState(false);
+  const shareUrl = `${siteConfig.url}${localizePath(locale, "/tools/image-to-text")}`;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -311,6 +323,16 @@ export function ImageToTextTool({ labels }: { labels: Labels }) {
             <Trash2Icon data-icon="inline-start" />
             {labels.clear}
           </Button>
+          <div className="ml-auto">
+            <ShareToXButton
+              labels={shareLabels}
+              tool="image-to-text"
+              title={labels.title}
+              description={labels.intro}
+              url={shareUrl}
+              size="sm"
+            />
+          </div>
         </div>
         <p aria-live="polite" data-testid="itt-feedback" className="text-xs text-muted-foreground">
           {feedback}

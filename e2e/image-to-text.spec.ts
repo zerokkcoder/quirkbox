@@ -31,6 +31,7 @@ test("exposes localized what/how copy and the local-only promise", async ({ page
   await expect(page.getByRole("heading", { level: 2, name: "How to use" })).toBeVisible();
   await expect(page.getByTestId("itt-dropzone")).toBeVisible();
   await expect(page.getByTestId("itt-privacy")).toContainText("stays on this device");
+  await expect(page.getByRole("button", { name: "Share to X" })).toBeVisible();
 
   const description = await page.locator('meta[name="description"]').getAttribute("content");
   expect(description?.length ?? 0).toBeGreaterThan(70);

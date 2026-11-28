@@ -127,4 +127,7 @@ test("every tool page exposes the share entry", async ({ page }) => {
 
   await page.goto("/tools/travel-footprint");
   await expect(page.getByRole("button", { name: "Share to X" })).toBeVisible();
+
+  await page.goto("/tools/image-to-text");
+  await expect(page.getByRole("button", { name: "Share to X" })).toBeVisible();
 });

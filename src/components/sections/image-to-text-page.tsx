@@ -26,7 +26,11 @@ export function ImageToTextPage({ locale, messages }: { locale: Locale; messages
           howToLabel={messages.tools.howToTitle}
           supportLabels={messages.support}
         />
-        <ImageToTextTool labels={messages.imageToText} />
+        <ImageToTextTool
+          locale={locale}
+          labels={messages.imageToText}
+          shareLabels={messages.share}
+        />
       </div>
     </SiteShell>
   );
