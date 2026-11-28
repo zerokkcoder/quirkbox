@@ -1205,7 +1205,7 @@
     "cameraAction": "拍照",
     "formats": "PNG、JPG 或 WebP · 最大 10 MB",
     "languages": "英文 · 簡體中文 · 繁體中文",
-    "firstLoad": "首次辨識會從本站載入約 35 MB 的 OCR 資源，之後會快取供下次使用。",
+    "firstLoad": "首次辨識會從本站載入約 31 MB 的 OCR 資源，之後會快取供下次使用。",
     "privacyNote": "圖片只留在這台裝置。不上傳、不登錄、不保存。",
     "progress": "辨識中…",
     "progressLoading": "正在載入本機 OCR 引擎…",
@@ -1224,6 +1224,6 @@
     "clear": "全部清空",
     "characters": "字元",
     "howItWorksTitle": "運作方式",
-    "howItWorksBody": "Tesseract.js 以 WebAssembly 在本機 worker 中執行。引擎、語言模型與 worker 檔案都由本站提供，不依賴第三方 CDN，也不會上傳圖片。圖片只存在記憶體中，清空後即釋放。"
+    "howItWorksBody": "PaddleOCR 的 LSTM 模型在本機 WebAssembly 中執行。截圖會先切分為文字行，再由模型辨識並以 CTC 解碼。模型、字典與執行環境都由本站提供，不依賴第三方 CDN，也不會上傳圖片。圖片只存在記憶體中，清空後即釋放。"
   }
 }

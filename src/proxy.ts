@@ -12,6 +12,7 @@ const publicRoots = new Set([
   "robots.txt",
   "sitemap.xml",
   "tesseract",
+  "ocr",
   "tools",
   "_next",
 ]);

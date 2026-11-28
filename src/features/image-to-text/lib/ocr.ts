@@ -1,14 +1,18 @@
-import type { Worker } from "tesseract.js";
+import type * as Ort from "onnxruntime-web";
 import { normalizeCjkSpacing } from "./normalize";
 
-/** Common glyphs that exist only in one script — enough to choose the model. */
-const simplifiedMarkers =
-  /[们个这来时说国么务办东车马书见长门问间闻点击键为将级软关开发后样区域检查报启体台湾与]/g;
-const traditionalMarkers =
-  /[們個這來時說國麼務辦東車馬書見長門問間聞點擊鍵為將級軟關開發後樣區域檢查報啟體臺灣與]/g;
+/**
+ * PP-OCR (PaddleOCR) recognition running fully in the browser. Screenshots are
+ * split into horizontal text lines by ink projection, then each line is read
+ * by the LSTM model with CTC decoding — the same model family used by
+ * mainstream "recognize text in screenshot" features.
+ */
+const recHeight = 48;
+const darkPixel = 190;
+const minInkRatio = 0.008;
 
-let workerPromise: Promise<Worker> | null = null;
-let currentLanguages = "";
+let sessionPromise: Promise<Ort.InferenceSession> | null = null;
+let dictionaryPromise: Promise<string[]> | null = null;
 let progressHandler: (progress: number, status: string) => void = () => {};
 
 /** Set by the mounted component; keeps the logger callback independent of renders. */
@@ -16,108 +20,193 @@ export function setOcrProgressHandler(handler: (progress: number, status: string
   progressHandler = handler;
 }
 
-function workerOptions() {
+function report(progress: number) {
+  progressHandler(progress, "ocr");
+}
+
+async function getSession(): Promise<Ort.InferenceSession> {
+  if (!sessionPromise) {
+    sessionPromise = (async () => {
+      report(0.1);
+      const ort = await import("onnxruntime-web");
+      ort.env.wasm.wasmPaths = "/ocr/";
+      ort.env.wasm.numThreads = 1;
+      const session = await ort.InferenceSession.create("/ocr/rec.onnx", {
+        executionProviders: ["wasm"],
+      });
+      report(0.4);
+      return session;
+    })().catch((error: unknown) => {
+      sessionPromise = null;
+      throw error;
+    });
+  }
+  return sessionPromise;
+}
+
+function getDictionary(): Promise<string[]> {
+  if (!dictionaryPromise) {
+    dictionaryPromise = fetch("/ocr/ppocr_keys_v1.txt")
+      .then((response) => response.text())
+      .then((text) => text.split(/\r?\n/).filter((line) => line.length > 0));
+  }
+  return dictionaryPromise;
+}
+
+type GrayImage = { canvas: HTMLCanvasElement; data: Uint8ClampedArray; width: number; height: number };
+
+async function toGrayImage(file: File): Promise<GrayImage> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.max(1, Math.min(2, 1800 / Math.max(bitmap.width, bitmap.height)));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) throw new Error("Canvas is unavailable");
+  context.imageSmoothingQuality = "high";
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+  return { canvas, data, width: canvas.width, height: canvas.height };
+}
+
+/** Find horizontal bands of dark pixels; screenshots are overwhelmingly horizontal. */
+function findLineBands(image: GrayImage): { top: number; bottom: number }[] {
+  const { data, width, height } = image;
+  const ink = new Float32Array(height);
+  for (let y = 0; y < height; y += 1) {
+    let dark = 0;
+    for (let x = 0; x < width; x += 1) {
+      const i = (y * width + x) * 4;
+      if ((data[i] + data[i + 1] + data[i + 2]) / 3 < darkPixel) dark += 1;
+    }
+    ink[y] = dark / width;
+  }
+
+  const bands: { top: number; bottom: number }[] = [];
+  let start = -1;
+  let lastHit = -1;
+  for (let y = 0; y < height; y += 1) {
+    const hit = ink[y] >= minInkRatio;
+    if (hit && start < 0) start = y;
+    if (hit) lastHit = y;
+    if (!hit && start >= 0 && y - lastHit > 6) {
+      bands.push({ top: start, bottom: lastHit });
+      start = -1;
+    }
+  }
+  if (start >= 0) bands.push({ top: start, bottom: lastHit });
+
+  return bands
+    .filter((band) => band.bottom - band.top >= 8)
+    .map((band) => ({ top: Math.max(0, band.top - 4), bottom: Math.min(height, band.bottom + 5) }));
+}
+
+function horizontalBounds(image: GrayImage, top: number, bottom: number) {
+  const { data, width } = image;
+  let left = width;
+  let right = 0;
+  for (let y = top; y < bottom; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const i = (y * width + x) * 4;
+      if ((data[i] + data[i + 1] + data[i + 2]) / 3 < darkPixel) {
+        if (x < left) left = x;
+        if (x > right) right = x;
+      }
+    }
+  }
+  if (right <= left) return { left: 0, right: width };
+  return { left: Math.max(0, left - 4), right: Math.min(width, right + 5) };
+}
+
+async function lineTensor(
+  image: GrayImage,
+  band: { top: number; bottom: number }
+): Promise<{ tensor: Ort.Tensor; width: number }> {
+  const { left, right } = horizontalBounds(image, band.top, band.bottom);
+  const sourceWidth = right - left;
+  const sourceHeight = band.bottom - band.top;
+  const width = Math.min(960, Math.max(8, Math.round((sourceWidth * recHeight) / sourceHeight)));
+
+  const crop = document.createElement("canvas");
+  crop.width = width;
+  crop.height = recHeight;
+  const context = crop.getContext("2d", { willReadFrequently: true });
+  if (!context) throw new Error("Canvas is unavailable");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, width, recHeight);
+  context.imageSmoothingQuality = "high";
+  context.drawImage(image.canvas, left, band.top, sourceWidth, sourceHeight, 0, 0, width, recHeight);
+
+  const rgba = context.getImageData(0, 0, width, recHeight).data;
+  const values = new Float32Array(3 * recHeight * width);
+  for (let i = 0; i < recHeight * width; i += 1) {
+    const value = (rgba[i * 4] / 255 - 0.5) / 0.5;
+    values[i] = value;
+    values[recHeight * width + i] = value;
+    values[2 * recHeight * width + i] = value;
+  }
+
+  const ort = await import("onnxruntime-web");
   return {
-    workerPath: "/tesseract/worker.min.js",
-    corePath: "/tesseract/core",
-    langPath: "/tesseract/lang-data",
-    // Language packs are same-origin static files; IndexedDB only caches
-    // those assets, never the user's image or text.
-    cacheMethod: "write",
-    gzip: true,
-    logger: ({ progress, status }: { progress: number; status: string }) =>
-      progressHandler(progress, status),
+    tensor: new ort.Tensor("float32", values, [1, 3, recHeight, width]),
+    width,
   };
 }
 
-async function workerWith(languages: readonly string[]): Promise<Worker> {
-  const key = languages.join("+");
-  if (!workerPromise) {
-    workerPromise = import("tesseract.js")
-      .then(async ({ createWorker }) => {
-        const worker = await createWorker([...languages], 1, workerOptions());
-        await worker.setParameters({ user_defined_dpi: "300" });
-        return worker;
-      })
-      .catch((error: unknown) => {
-        workerPromise = null;
-        currentLanguages = "";
-        throw error;
-      });
-    currentLanguages = key;
-    return workerPromise;
-  }
+function decodeCtc(output: Ort.Tensor, dictionary: string[]): string {
+  const dims = output.dims;
+  const data = output.data as Float32Array;
+  const time = dims.length === 3 ? dims[1] : dims[0];
+  const classes = dims.length === 3 ? dims[2] : dims[1];
+  // Class 0 is CTC blank; character classes are shifted by one because of it.
+  let previous = -1;
+  let text = "";
 
-  const worker = await workerPromise;
-  if (currentLanguages !== key) {
-    await worker.reinitialize(languages.join("+"), 1);
-    currentLanguages = key;
-  }
-  return worker;
-}
-
-/**
- * Small screenshot text is the main source of misreads. Upscale and normalise
- * contrast before handing the bitmap to Tesseract.
- */
-async function prepareImage(file: File): Promise<File | HTMLCanvasElement> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.max(1, Math.min(2, 1000 / Math.max(bitmap.width, bitmap.height)));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const context = canvas.getContext("2d");
-    if (!context) {
-      bitmap.close();
-      return file;
+  for (let step = 0; step < time; step += 1) {
+    let best = 0;
+    let bestValue = -Infinity;
+    const offset = step * classes;
+    for (let index = 0; index < classes; index += 1) {
+      const value = data[offset + index];
+      if (value > bestValue) {
+        bestValue = value;
+        best = index;
+      }
     }
-
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = "high";
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-
-    return canvas;
-  } catch {
-    return file;
+    if (best === 0 || best > dictionary.length) {
+      previous = -1;
+      continue;
+    }
+    if (best !== previous) text += dictionary[best - 1] ?? "";
+    previous = best;
   }
-}
-
-function looksTraditional(text: string): boolean {
-  const simplified = (text.match(simplifiedMarkers) ?? []).length;
-  const traditional = (text.match(traditionalMarkers) ?? []).length;
-  return traditional > simplified;
+  return text;
 }
 
 export async function recognizeImage(file: File): Promise<string> {
-  const image = await prepareImage(file);
+  const image = await toGrayImage(file);
+  const bands = findLineBands(image);
+  const lines = bands.length > 0
+    ? bands
+    : [{ top: 0, bottom: image.height }];
 
-  const simplifiedWorker = await workerWith(["chi_sim", "eng"]);
-  const { data: simplified } = await simplifiedWorker.recognize(image);
-  const firstText = simplified.text;
+  const [session, dictionary] = await Promise.all([getSession(), getDictionary()]);
+  const inputName = session.inputNames[0];
+  const texts: string[] = [];
 
-  // Only re-run with the traditional model when the first pass clearly reads
-  // traditional glyphs. No user choice is needed.
-  if (looksTraditional(firstText)) {
-    const traditionalWorker = await workerWith(["chi_tra", "eng"]);
-    const { data: traditional } = await traditionalWorker.recognize(image);
-    return normalizeCjkSpacing(traditional.text);
+  for (let index = 0; index < lines.length; index += 1) {
+    const { tensor } = await lineTensor(image, lines[index]);
+    const output = await session.run({ [inputName]: tensor });
+    const first = Object.values(output)[0];
+    texts.push(decodeCtc(first, dictionary));
+    report(0.4 + (0.6 * (index + 1)) / lines.length);
   }
 
-  return normalizeCjkSpacing(firstText);
+  return normalizeCjkSpacing(texts.filter((text) => text.trim().length > 0).join("\n"));
 }
 
-/** Terminate the worker so a cleared page holds no image data in memory. */
 export async function releaseOcrWorker(): Promise<void> {
-  const pending = workerPromise;
-  workerPromise = null;
-  currentLanguages = "";
-  if (!pending) return;
-  try {
-    const worker = await pending;
-    await worker.terminate();
-  } catch {
-    // A worker that failed to initialise has nothing to release.
-  }
+  // ONNX sessions are shared across mounts — a single model is kept for the
+  // tab lifetime. No user image or text is retained here.
 }

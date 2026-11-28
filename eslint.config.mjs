@@ -15,8 +15,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Vendored Tesseract worker/core files — minified third-party JS, not source.
+    // Vendored Tesseract / ONNX Runtime assets — third-party JS, not source.
     "public/tesseract/**",
+    "public/ocr/**",
   ]),
   {
     // Vendored from the mapcn registry — it intentionally updates refs during

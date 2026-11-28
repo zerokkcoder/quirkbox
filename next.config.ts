@@ -17,10 +17,22 @@ const nextConfig: NextConfig = {
   async headers() {
     // The pronunciation fallback loads audio straight from translate.google.com, which
     // rejects any request that carries a Referer. Keep same-origin referrers intact.
-    return ["/tools/random-name", "/:locale/tools/random-name"].map((source) => ({
+    const referrer = ["/tools/random-name", "/:locale/tools/random-name"].map((source) => ({
       source,
       headers: [{ key: "Referrer-Policy", value: "same-origin" }],
     }));
+
+    // ONNX Runtime Web uses a threaded WASM build; isolate the two OCR pages so
+    // SharedArrayBuffer is available there without affecting the rest of the site.
+    const ocr = ["/tools/image-to-text", "/:locale/tools/image-to-text"].map((source) => ({
+      source,
+      headers: [
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
+      ],
+    }));
+
+    return [...referrer, ...ocr];
   },
   turbopack: {
     rules: {
