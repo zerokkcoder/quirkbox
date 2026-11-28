@@ -9,7 +9,9 @@ import { normalizeCjkSpacing } from "./normalize";
  */
 const recHeight = 48;
 const darkPixel = 190;
-const minInkRatio = 0.008;
+const minInkRatio = 0.003;
+const smoothRadius = 2;
+const mergeGap = 12;
 
 let sessionPromise: Promise<Ort.InferenceSession> | null = null;
 let dictionaryPromise: Promise<string[]> | null = null;
@@ -57,7 +59,7 @@ type GrayImage = { canvas: HTMLCanvasElement; data: Uint8ClampedArray; width: nu
 
 async function toGrayImage(file: File): Promise<GrayImage> {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.max(1, Math.min(2, 1800 / Math.max(bitmap.width, bitmap.height)));
+  const scale = Math.max(1, Math.min(3, 2400 / Math.max(bitmap.width, bitmap.height)));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -83,14 +85,28 @@ function findLineBands(image: GrayImage): { top: number; bottom: number }[] {
     ink[y] = dark / width;
   }
 
+  // Smooth away rows with naturally little ink (e.g. a line containing "一").
+  const smooth = new Float32Array(height);
+  for (let y = 0; y < height; y += 1) {
+    let total = 0;
+    let count = 0;
+    for (let offset = -smoothRadius; offset <= smoothRadius; offset += 1) {
+      const row = y + offset;
+      if (row < 0 || row >= height) continue;
+      total += ink[row];
+      count += 1;
+    }
+    smooth[y] = total / count;
+  }
+
   const bands: { top: number; bottom: number }[] = [];
   let start = -1;
   let lastHit = -1;
   for (let y = 0; y < height; y += 1) {
-    const hit = ink[y] >= minInkRatio;
-    if (hit && start < 0) start = y;
-    if (hit) lastHit = y;
-    if (!hit && start >= 0 && y - lastHit > 6) {
+    if (smooth[y] >= minInkRatio) {
+      if (start < 0) start = y;
+      lastHit = y;
+    } else if (start >= 0 && y - lastHit > mergeGap) {
       bands.push({ top: start, bottom: lastHit });
       start = -1;
     }
@@ -99,7 +115,7 @@ function findLineBands(image: GrayImage): { top: number; bottom: number }[] {
 
   return bands
     .filter((band) => band.bottom - band.top >= 8)
-    .map((band) => ({ top: Math.max(0, band.top - 4), bottom: Math.min(height, band.bottom + 5) }));
+    .map((band) => ({ top: Math.max(0, band.top - 9), bottom: Math.min(height, band.bottom + 10) }));
 }
 
 function horizontalBounds(image: GrayImage, top: number, bottom: number) {
@@ -116,7 +132,7 @@ function horizontalBounds(image: GrayImage, top: number, bottom: number) {
     }
   }
   if (right <= left) return { left: 0, right: width };
-  return { left: Math.max(0, left - 4), right: Math.min(width, right + 5) };
+  return { left: Math.max(0, left - 12), right: Math.min(width, right + 13) };
 }
 
 async function lineTensor(
@@ -141,7 +157,8 @@ async function lineTensor(
   const rgba = context.getImageData(0, 0, width, recHeight).data;
   const values = new Float32Array(3 * recHeight * width);
   for (let i = 0; i < recHeight * width; i += 1) {
-    const value = (rgba[i * 4] / 255 - 0.5) / 0.5;
+    const gray = (rgba[i * 4] + rgba[i * 4 + 1] + rgba[i * 4 + 2]) / 3;
+    const value = gray < darkPixel ? -1 : 1;
     values[i] = value;
     values[recHeight * width + i] = value;
     values[2 * recHeight * width + i] = value;

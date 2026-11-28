@@ -1205,7 +1205,7 @@
     "cameraAction": "Take photo",
     "formats": "PNG, JPG or WebP · up to 10 MB",
     "languages": "English · 简体中文 · 繁體中文",
-    "firstLoad": "First run loads about 31 MB of local OCR assets; they are cached for next time.",
+    "firstLoad": "First run loads about 37 MB of local OCR assets; they are cached for next time.",
     "privacyNote": "Your image stays on this device. No upload, no account, no storage.",
     "progress": "Recognizing…",
     "progressLoading": "Loading local OCR engine…",

@@ -55,7 +55,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
-    "paddle-ocr-onnx-models": "^0.2.0",
+    "pdfmarkdown-ppocrv5-models": "^1.0.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.0"

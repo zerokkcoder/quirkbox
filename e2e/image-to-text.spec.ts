@@ -103,6 +103,20 @@ test("keeps the correct glyph variant for simplified Chinese", async ({ page }) 
   expect(recognized).not.toContain("什麼");
 });
 
+test("reads visually similar Chinese characters correctly", async ({ page }) => {
+  await page.goto(path);
+  await page.getByTestId("itt-file").setInputFiles({
+    name: "similar.png",
+    mimeType: "image/png",
+    buffer: await renderedImage(page, "分析一替系统日志"),
+  });
+
+  await expect(page.getByTestId("itt-text")).not.toHaveValue("", { timeout: 150_000 });
+  const recognized = await page.getByTestId("itt-text").inputValue();
+  expect(recognized).toContain("替");
+  expect(recognized).not.toContain("背");
+});
+
 test("recognizes Chinese text using only same-origin assets", async ({ page }) => {
   // The support CTA makes one deferred, non-OCR country lookup; keep the
   // assertion focused on recognition traffic.
