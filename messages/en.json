@@ -1205,7 +1205,7 @@
     "cameraAction": "Take photo",
     "formats": "PNG, JPG or WebP · up to 10 MB",
     "languages": "English · 简体中文 · 繁體中文",
-    "firstLoad": "First run loads about 17 MB of OCR assets from this site; they are cached for next time.",
+    "firstLoad": "First run loads about 35 MB of OCR assets from this site; they are cached for next time.",
     "privacyNote": "Your image stays on this device. No upload, no account, no storage.",
     "progress": "Recognizing…",
     "progressLoading": "Loading local OCR engine…",
@@ -1224,13 +1224,6 @@
     "clear": "Clear all",
     "characters": "characters",
     "howItWorksTitle": "How it works",
-    "howItWorksBody": "Tesseract.js runs as WebAssembly in a local worker. Its worker, language models and engine files are served from this site — no third-party CDN, no image upload. The image lives in memory only and is released when you clear the page.",
-    "languageLabel": "Recognition language",
-    "languageHint": "Auto usually gets it right; switch only if the glyph variant is wrong.",
-    "languageOptions": {
-      "auto": "Auto",
-      "simplified": "简体",
-      "traditional": "繁體"
-    }
+    "howItWorksBody": "Tesseract.js runs as WebAssembly in a local worker. Its worker, language models and engine files are served from this site — no third-party CDN, no image upload. The image lives in memory only and is released when you clear the page."
   }
 }

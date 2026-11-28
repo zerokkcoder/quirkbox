@@ -3,14 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { CameraIcon, ClipboardIcon, DownloadIcon, ImageIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Messages } from "@/lib/i18n";
 import { trackEvent } from "@/lib/analytics";
 import {
   recognizeImage,
   releaseOcrWorker,
   setOcrProgressHandler,
-  type OcrLanguage,
 } from "@/features/image-to-text/lib/ocr";
 import { downloadText, validateImage } from "@/features/image-to-text/lib/validate";
 
@@ -26,7 +24,6 @@ export function ImageToTextTool({ labels }: { labels: Labels }) {
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [dragging, setDragging] = useState(false);
-  const [language, setLanguage] = useState<OcrLanguage>("auto");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -57,7 +54,7 @@ export function ImageToTextTool({ labels }: { labels: Labels }) {
       setStatus("recognizing");
 
       try {
-        const recognized = await recognizeImage(file, language);
+        const recognized = await recognizeImage(file);
         if (!mountedRef.current) return;
         setText(recognized.trim());
         setStatus("done");
@@ -68,7 +65,7 @@ export function ImageToTextTool({ labels }: { labels: Labels }) {
         setStatus("error");
       }
     },
-    [labels, language]
+    [labels]
   );
 
   useEffect(() => {
@@ -225,31 +222,6 @@ export function ImageToTextTool({ labels }: { labels: Labels }) {
         </div>
 
         <p className="text-xs leading-5 text-muted-foreground">{labels.firstLoad}</p>
-
-        <div className="flex flex-col gap-2 rounded-xl border border-border/70 bg-card/40 p-3">
-          <p className="text-xs font-medium text-muted-foreground">{labels.languageLabel}</p>
-          <ToggleGroup
-            variant="outline"
-            size="sm"
-            className="w-full"
-            value={[language]}
-            onValueChange={(values) => {
-              const next = values[0];
-              if (next) setLanguage(next as OcrLanguage);
-            }}
-          >
-            {(["auto", "simplified", "traditional"] as const).map((option) => (
-              <ToggleGroupItem
-                key={option}
-                value={option}
-                data-testid={`itt-lang-${option}`}
-              >
-                {labels.languageOptions[option]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          <p className="text-[11px] leading-4 text-muted-foreground">{labels.languageHint}</p>
-        </div>
 
         <p data-testid="itt-privacy" className="text-xs leading-5 text-muted-foreground">
           {labels.privacyNote}

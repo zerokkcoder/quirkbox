@@ -90,8 +90,6 @@ test("recognizes an English screenshot, then edits, copies, downloads and clears
 
 test("keeps the correct glyph variant for simplified Chinese", async ({ page }) => {
   await page.goto(path);
-  await page.getByTestId("itt-lang-simplified").click();
-  await expect(page.getByTestId("itt-lang-simplified")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("itt-file").setInputFiles({
     name: "simplified.png",
     mimeType: "image/png",

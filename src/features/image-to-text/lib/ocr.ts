@@ -1,8 +1,6 @@
 import type { Worker } from "tesseract.js";
 import { normalizeCjkSpacing } from "./normalize";
 
-export type OcrLanguage = "auto" | "simplified" | "traditional";
-
 /** Common glyphs that exist only in one script — enough to choose the model. */
 const simplifiedMarkers =
   /[们个这来时说国么务办东车马书见长门问间闻点击键为将级软关开发后样区域检查报启体台湾与]/g;
@@ -92,19 +90,16 @@ function looksTraditional(text: string): boolean {
   return traditional > simplified;
 }
 
-export async function recognizeImage(
-  file: File,
-  language: OcrLanguage = "auto"
-): Promise<string> {
+export async function recognizeImage(file: File): Promise<string> {
   const image = await prepareImage(file);
 
   const simplifiedWorker = await workerWith(["chi_sim", "eng"]);
   const { data: simplified } = await simplifiedWorker.recognize(image);
   const firstText = simplified.text;
 
-  if (language === "simplified") return normalizeCjkSpacing(firstText);
-
-  if (language === "traditional" || looksTraditional(firstText)) {
+  // Only re-run with the traditional model when the first pass clearly reads
+  // traditional glyphs. No user choice is needed.
+  if (looksTraditional(firstText)) {
     const traditionalWorker = await workerWith(["chi_tra", "eng"]);
     const { data: traditional } = await traditionalWorker.recognize(image);
     return normalizeCjkSpacing(traditional.text);
