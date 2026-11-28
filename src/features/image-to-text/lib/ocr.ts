@@ -1,4 +1,5 @@
 import type { Worker } from "tesseract.js";
+import { normalizeCjkSpacing } from "./normalize";
 
 /** All three languages are loaded once so screenshots can be recognised without setup. */
 export const ocrLanguages = ["eng", "chi_sim", "chi_tra"];
@@ -38,7 +39,7 @@ function getWorker(): Promise<Worker> {
 export async function recognizeImage(file: File): Promise<string> {
   const worker = await getWorker();
   const { data } = await worker.recognize(file);
-  return data.text;
+  return normalizeCjkSpacing(data.text);
 }
 
 /** Terminate the worker so a cleared page holds no image data in memory. */

@@ -66,13 +66,14 @@ describe("generatePassword", () => {
 
 describe("generatePassphrase", () => {
   it("returns the requested number of words", () => {
-    const phrase = generatePassphrase(state({ mode: "passphrase", wordCount: 6 }));
-    expect(phrase.split("-")).toHaveLength(6);
+    // Space separator: some EFF words themselves contain a hyphen.
+    const phrase = generatePassphrase(state({ mode: "passphrase", wordCount: 6, separator: "space" }));
+    expect(phrase.split(" ")).toHaveLength(6);
   });
 
   it("uses only words from the EFF list", () => {
-    const phrase = generatePassphrase(state({ mode: "passphrase", wordCount: 6 }));
-    for (const word of phrase.split("-")) {
+    const phrase = generatePassphrase(state({ mode: "passphrase", wordCount: 6, separator: "space" }));
+    for (const word of phrase.split(" ")) {
       expect(WORDLIST).toContain(word);
     }
   });
@@ -107,13 +108,14 @@ describe("generatePassphrase", () => {
     const phrase = generatePassphrase(
       state({ mode: "passphrase", wordCount: 4, separator: "custom", customSeparator: "" })
     );
-    expect(phrase.split("-")).toHaveLength(4);
+    expect(phrase).toContain("-");
   });
 });
 
 describe("generateSecret", () => {
   it("dispatches on the mode", () => {
-    expect(generateSecret(state({ mode: "passphrase", wordCount: 4 })).split("-")).toHaveLength(4);
+    const phrase = generateSecret(state({ mode: "passphrase", wordCount: 4, separator: "space" }));
+    expect(phrase.split(" ")).toHaveLength(4);
     expect(generateSecret(state({ mode: "password", length: 12 }))).toHaveLength(12);
   });
 });

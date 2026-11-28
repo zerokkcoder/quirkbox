@@ -109,6 +109,8 @@ test("recognizes Chinese text using only same-origin assets", async ({ page }) =
   });
 
   await expect(page.getByTestId("itt-text")).not.toHaveValue("", { timeout: 150_000 });
+  const recognized = await page.getByTestId("itt-text").inputValue();
+  expect(recognized).not.toMatch(/[\u3400-\u9fff][ \t\u3000]+[\u3400-\u9fff]/);
   expect(external).toEqual([]);
 
   await page.goto("/zh-Hant/tools/image-to-text");
