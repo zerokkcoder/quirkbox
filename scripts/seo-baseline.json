@@ -223,6 +223,20 @@
       "AI 投資報酬率計算器"
     ]
   },
+  "https://starrudder.cc/tools/image-to-text": {
+    "title": "Image to Text — Free Local Screenshot OCR | StarRudder",
+    "description": "Turn screenshots and photos into editable text with local OCR. English, Simplified and Traditional Chinese, no uploads and no signup.",
+    "h1": [
+      "Image to Text"
+    ]
+  },
+  "https://starrudder.cc/zh-Hant/tools/image-to-text": {
+    "title": "圖片轉文字 — 本機截圖 OCR 辨識 | StarRudder",
+    "description": "在瀏覽器裡把截圖與照片轉成可編輯文字，支援英文、簡中與繁中。圖片不上傳、不需註冊，完全本機辨識。",
+    "h1": [
+      "圖片轉文字"
+    ]
+  },
   "https://starrudder.cc/about": {
     "title": "About StarRudder",
     "description": "StarRudder makes free tools that run in your browser. No account, no uploads, no stored data — just open a tool and use it.",

@@ -161,7 +161,17 @@ export function ToolsPage({
         },
       ],
     },
-    { id: "office", icon: <BriefcaseBusinessIcon />, tools: [] },
+    {
+      id: "office",
+      icon: <BriefcaseBusinessIcon />,
+      tools: [
+        {
+          title: messages.tools.imageToText.title,
+          href: "/tools/image-to-text",
+          icon: <BriefcaseBusinessIcon />,
+        },
+      ],
+    },
     { id: "hr", icon: <PenLineIcon />, tools: [] },
     { id: "healthcare", icon: <HeartPulseIcon />, tools: [] },
   ];

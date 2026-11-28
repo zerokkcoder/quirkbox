@@ -21,6 +21,7 @@ import {
   PlusIcon,
   QrCodeIcon,
   SmileIcon,
+  ScanTextIcon,
   WalletIcon,
   ZapIcon,
 } from "lucide-react";
@@ -171,6 +172,12 @@ export function HomePage({ locale, messages }: { locale: Locale; messages: Messa
       icon: <WalletIcon />,
       title: messages.tools.aiRoiCalculator.title,
       description: labels.tools.aiRoiCalculator,
+    },
+    {
+      href: "/tools/image-to-text",
+      icon: <ScanTextIcon />,
+      title: messages.tools.imageToText.title,
+      description: labels.tools.imageToText,
     },
   ];
   const focusTiles = [

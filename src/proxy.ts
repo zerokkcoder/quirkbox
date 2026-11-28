@@ -11,6 +11,7 @@ const publicRoots = new Set([
   "opengraph-image",
   "robots.txt",
   "sitemap.xml",
+  "tesseract",
   "tools",
   "_next",
 ]);
@@ -37,6 +38,7 @@ const toolSlugs = new Set([
   "unix-timestamp-converter",
   "token-cost-calculator",
   "ai-roi-calculator",
+  "image-to-text",
 ]);
 
 type NotFoundCopy = {

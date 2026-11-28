@@ -34,7 +34,7 @@
     "secondaryCta": "關於星舵工坊",
     "preview": {
       "label": "在這裡可以做的事",
-      "footnote": "14 個工具 · 2 種語言 · 0 次上傳",
+      "footnote": "15 個工具 · 2 種語言 · 0 次上傳",
       "focus": [
         {
           "title": "設計",
@@ -79,7 +79,8 @@
       "passwordGenerator": "在本機產生高強度密碼或好記口令，一鍵複製結果。",
       "unixTimestampConverter": "把 Unix 時間戳讀成 UTC 或本地日期，秒到奈秒都支援，完全在瀏覽器完成。",
       "tokenCostCalculator": "並排比較各大模型價格，一次勾選多個模型、自訂匯率，找出最便宜的選擇。",
-      "aiRoiCalculator": "在瀏覽器裡估算 AI 回本期、ROI 與損益平衡點。"
+      "aiRoiCalculator": "在瀏覽器裡估算 AI 回本期、ROI 與損益平衡點。",
+      "imageToText": "用本機 OCR 把截圖轉成可編輯文字。"
     },
     "features": {
       "eyebrow": "為什麼是星舵工坊",
@@ -221,6 +222,9 @@
     },
     "aiRoiCalculator": {
       "title": "AI 投資報酬率計算器"
+    },
+    "imageToText": {
+      "title": "圖片轉文字"
     }
   },
   "paletteStudio": {
@@ -1181,5 +1185,45 @@
     "howItWorksBody": "節省時數 × 每小時成本 × 採用率 × 價值實現比例，再加上可歸因營收與避免的重做。效益由 25% 爬坡至 100%，再依年折現率折現；回本期是累計淨額轉正的月份。",
     "privacyNote": "所有計算都在本機完成，輸入與結果都不會上傳。",
     "privacyHashNote": "分享連結只把假設寫在網址查詢參數中。"
+  },
+  "imageToText": {
+    "title": "圖片轉文字",
+    "seoTitle": "圖片轉文字 — 本機截圖 OCR 辨識",
+    "description": "在瀏覽器裡把截圖與照片轉成可編輯文字，支援英文、簡中與繁中。圖片不上傳、不需註冊，完全本機辨識。",
+    "intro": "拖入截圖即可得到可編輯文字，辨識全程在你的瀏覽器完成。",
+    "howTo": "拖入 PNG、JPG 或 WebP（最大 10 MB），系統會自動以英文、簡體中文與繁體中文辨識。完成後可直接修改、複製或下載文字檔。",
+    "keywords": [
+      "圖片轉文字",
+      "截圖辨識文字",
+      "image to text",
+      "screenshot ocr",
+      "本機 OCR"
+    ],
+    "dropTitle": "把圖片拖到這裡",
+    "dropHint": "或選擇檔案——放開就開始辨識",
+    "chooseAction": "選擇圖片",
+    "cameraAction": "拍照",
+    "formats": "PNG、JPG 或 WebP · 最大 10 MB",
+    "languages": "英文 · 簡體中文 · 繁體中文",
+    "firstLoad": "首次辨識會從本站載入約 17 MB 的 OCR 資源，之後會快取供下次使用。",
+    "privacyNote": "圖片只留在這台裝置。不上傳、不登錄、不保存。",
+    "progress": "辨識中…",
+    "progressLoading": "正在載入本機 OCR 引擎…",
+    "errors": {
+      "tooLarge": "這張圖片超過 10 MB，請換一張小一點的。",
+      "unsupported": "請選擇 PNG、JPG 或 WebP 圖片。",
+      "empty": "這個檔案是空的，請另選一張圖片。",
+      "failed": "辨識失敗，請換一張圖片再試。"
+    },
+    "resultTitle": "辨識文字",
+    "resultHint": "可以直接編輯——文字不會離開這個分頁。",
+    "copy": "複製文字",
+    "copied": "已複製",
+    "copyFailed": "複製失敗",
+    "download": "下載 .txt",
+    "clear": "全部清空",
+    "characters": "字元",
+    "howItWorksTitle": "運作方式",
+    "howItWorksBody": "Tesseract.js 以 WebAssembly 在本機 worker 中執行。引擎、語言模型與 worker 檔案都由本站提供，不依賴第三方 CDN，也不會上傳圖片。圖片只存在記憶體中，清空後即釋放。"
   }
 }

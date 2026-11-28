@@ -22,6 +22,7 @@ The launch version includes:
 - `Unix Timestamp Converter`: read epoch seconds, milliseconds, microseconds or nanoseconds as UTC and any IANA time zone — BigInt precision, no uploads.
 - `LLM Price Compare`: compare per-million-token prices across 20 AI models side by side, with a custom USD/CNY rate and lowest-price highlight — no uploads.
 - `AI ROI Calculator`: estimate payback, ROI, NPV and break-even from industry defaults with finance-ready year-by-year cash flows — assumptions stay in a shareable URL, nothing uploaded.
+- `Image to Text`: local OCR for screenshots (English, Simplified and Traditional Chinese) with drag-and-drop, editable results and txt export — images never leave the device.
 - `English + Traditional Chinese`: English is the default route; Traditional Chinese lives under `/zh-Hant`.
 
 ## Scripts

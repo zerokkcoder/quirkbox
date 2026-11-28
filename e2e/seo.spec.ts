@@ -28,7 +28,7 @@ test("unknown locale-prefixed routes return a real Traditional-Chinese-only 404"
 });
 
 test("tool pages expose what/how copy and a keyword-rich meta description", async ({ page }) => {
-  // Fourteen pages on a cold dev server exceed the 30s default; the dev server
+  // Fifteen pages on a cold dev server exceed the 30s default; the dev server
   // compiles each tool route on first navigation.
   test.setTimeout(120_000);
   const cases = [
@@ -46,6 +46,7 @@ test("tool pages expose what/how copy and a keyword-rich meta description", asyn
     { path: "/tools/password-generator", title: "Password Generator", hint: "Pick a scenario preset" },
     { path: "/tools/unix-timestamp-converter", title: "Unix Timestamp Converter", hint: "Paste a Unix timestamp" },
     { path: "/tools/ai-roi-calculator", title: "AI ROI Calculator", hint: "Pick a starting point" },
+    { path: "/tools/image-to-text", title: "Image to Text", hint: "Drop an image here" },
   ];
 
   for (const item of cases) {

@@ -34,7 +34,7 @@
     "secondaryCta": "About StarRudder",
     "preview": {
       "label": "What you can do here",
-      "footnote": "14 tools · 2 languages · 0 uploads",
+      "footnote": "15 tools · 2 languages · 0 uploads",
       "focus": [
         {
           "title": "Design",
@@ -79,7 +79,8 @@
       "passwordGenerator": "Generate strong passwords or memorable passphrases locally — copy a result in one click.",
       "unixTimestampConverter": "Read Unix timestamps as UTC or local dates — seconds to nanoseconds, entirely in your browser.",
       "tokenCostCalculator": "Compare AI model prices side by side — pick several models, set your own FX rate, and spot the cheapest.",
-      "aiRoiCalculator": "Estimate AI payback, ROI and break-even in your browser."
+      "aiRoiCalculator": "Estimate AI payback, ROI and break-even in your browser.",
+      "imageToText": "Turn screenshots into editable text with local OCR."
     },
     "features": {
       "eyebrow": "Why StarRudder",
@@ -221,6 +222,9 @@
     },
     "aiRoiCalculator": {
       "title": "AI ROI Calculator"
+    },
+    "imageToText": {
+      "title": "Image to Text"
     }
   },
   "paletteStudio": {
@@ -1181,5 +1185,45 @@
     "howItWorksBody": "Saved hours × loaded hourly cost × adoption × value captured, plus attributed revenue and avoided rework. Benefits ramp from 25% to 100% and are discounted at your annual rate. Payback is the month cumulative net turns positive.",
     "privacyNote": "Everything is computed locally. No inputs or results are uploaded.",
     "privacyHashNote": "A share link encodes only your assumptions in the URL."
+  },
+  "imageToText": {
+    "title": "Image to Text",
+    "seoTitle": "Image to Text — Free Local Screenshot OCR",
+    "description": "Turn screenshots and photos into editable text with local OCR. English, Simplified and Traditional Chinese, no uploads and no signup.",
+    "intro": "Drop a screenshot and get editable text. Recognition runs entirely in your browser.",
+    "howTo": "Drop a PNG, JPG or WebP (up to 10 MB). Recognition starts automatically in English, Simplified and Traditional Chinese. Edit the result, then copy or download it.",
+    "keywords": [
+      "image to text",
+      "screenshot ocr",
+      "图片转文字",
+      "截图识别文字",
+      "local OCR"
+    ],
+    "dropTitle": "Drop an image here",
+    "dropHint": "or choose a file — recognition starts right away",
+    "chooseAction": "Choose image",
+    "cameraAction": "Take photo",
+    "formats": "PNG, JPG or WebP · up to 10 MB",
+    "languages": "English · 简体中文 · 繁體中文",
+    "firstLoad": "First run loads about 17 MB of OCR assets from this site; they are cached for next time.",
+    "privacyNote": "Your image stays on this device. No upload, no account, no storage.",
+    "progress": "Recognizing…",
+    "progressLoading": "Loading local OCR engine…",
+    "errors": {
+      "tooLarge": "That image is over 10 MB. Please use a smaller one.",
+      "unsupported": "Please choose a PNG, JPG or WebP image.",
+      "empty": "That file is empty. Please choose another image.",
+      "failed": "Recognition failed. Please try another image."
+    },
+    "resultTitle": "Recognized text",
+    "resultHint": "Edit freely — the text never leaves this tab.",
+    "copy": "Copy text",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy",
+    "download": "Download .txt",
+    "clear": "Clear all",
+    "characters": "characters",
+    "howItWorksTitle": "How it works",
+    "howItWorksBody": "Tesseract.js runs as WebAssembly in a local worker. Its worker, language models and engine files are served from this site — no third-party CDN, no image upload. The image lives in memory only and is released when you clear the page."
   }
 }
