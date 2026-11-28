@@ -88,6 +88,23 @@ test("recognizes an English screenshot, then edits, copies, downloads and clears
   await expect(page.getByTestId("itt-preview")).toHaveCount(0);
 });
 
+test("keeps the correct glyph variant for simplified Chinese", async ({ page }) => {
+  await page.goto(path);
+  await page.getByTestId("itt-lang-simplified").click();
+  await expect(page.getByTestId("itt-lang-simplified")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("itt-file").setInputFiles({
+    name: "simplified.png",
+    mimeType: "image/png",
+    buffer: await renderedImage(page, "这是什么？"),
+  });
+
+  await expect(page.getByTestId("itt-text")).not.toHaveValue("", { timeout: 150_000 });
+  const recognized = await page.getByTestId("itt-text").inputValue();
+  expect(recognized).toContain("什么");
+  expect(recognized).not.toContain("什麽");
+  expect(recognized).not.toContain("什麼");
+});
+
 test("recognizes Chinese text using only same-origin assets", async ({ page }) => {
   // The support CTA makes one deferred, non-OCR country lookup; keep the
   // assertion focused on recognition traffic.

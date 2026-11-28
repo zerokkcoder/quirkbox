@@ -1224,6 +1224,13 @@
     "clear": "全部清空",
     "characters": "字元",
     "howItWorksTitle": "運作方式",
-    "howItWorksBody": "Tesseract.js 以 WebAssembly 在本機 worker 中執行。引擎、語言模型與 worker 檔案都由本站提供，不依賴第三方 CDN，也不會上傳圖片。圖片只存在記憶體中，清空後即釋放。"
+    "howItWorksBody": "Tesseract.js 以 WebAssembly 在本機 worker 中執行。引擎、語言模型與 worker 檔案都由本站提供，不依賴第三方 CDN，也不會上傳圖片。圖片只存在記憶體中，清空後即釋放。",
+    "languageLabel": "辨識語言",
+    "languageHint": "自動會從圖片判斷；若字形不對再切換。",
+    "languageOptions": {
+      "auto": "自動",
+      "simplified": "简体",
+      "traditional": "繁體"
+    }
   }
 }

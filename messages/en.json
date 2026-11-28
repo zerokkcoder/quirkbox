@@ -1224,6 +1224,13 @@
     "clear": "Clear all",
     "characters": "characters",
     "howItWorksTitle": "How it works",
-    "howItWorksBody": "Tesseract.js runs as WebAssembly in a local worker. Its worker, language models and engine files are served from this site — no third-party CDN, no image upload. The image lives in memory only and is released when you clear the page."
+    "howItWorksBody": "Tesseract.js runs as WebAssembly in a local worker. Its worker, language models and engine files are served from this site — no third-party CDN, no image upload. The image lives in memory only and is released when you clear the page.",
+    "languageLabel": "Recognition language",
+    "languageHint": "Auto usually gets it right; switch only if the glyph variant is wrong.",
+    "languageOptions": {
+      "auto": "Auto",
+      "simplified": "简体",
+      "traditional": "繁體"
+    }
   }
 }

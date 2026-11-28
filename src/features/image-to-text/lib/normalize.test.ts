@@ -7,8 +7,9 @@ describe("normalizeCjkSpacing", () => {
     expect(normalizeCjkSpacing("你好  世界")).toBe("你好世界");
   });
 
-  it("also removes gaps around full-width punctuation", () => {
+  it("also removes gaps around full-width and curly punctuation", () => {
     expect(normalizeCjkSpacing("你 好 ， 世 界 ！")).toBe("你好，世界！");
+    expect(normalizeCjkSpacing("“ 测 试 ” 文 字")).toBe("“测试”文字");
   });
 
   it("keeps Latin word spacing and CJK/Latin boundaries", () => {
