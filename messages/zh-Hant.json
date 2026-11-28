@@ -34,7 +34,7 @@
     "secondaryCta": "關於星舵工坊",
     "preview": {
       "label": "在這裡可以做的事",
-      "footnote": "13 個工具 · 2 種語言 · 0 次上傳",
+      "footnote": "14 個工具 · 2 種語言 · 0 次上傳",
       "focus": [
         {
           "title": "設計",
@@ -78,7 +78,8 @@
       "jsonToolkit": "格式化、驗證並把 JSON 轉成 CSV/TSV，完全在瀏覽器完成。",
       "passwordGenerator": "在本機產生高強度密碼或好記口令，一鍵複製結果。",
       "unixTimestampConverter": "把 Unix 時間戳讀成 UTC 或本地日期，秒到奈秒都支援，完全在瀏覽器完成。",
-      "tokenCostCalculator": "並排比較各大模型價格，一次勾選多個模型、自訂匯率，找出最便宜的選擇。"
+      "tokenCostCalculator": "並排比較各大模型價格，一次勾選多個模型、自訂匯率，找出最便宜的選擇。",
+      "aiRoiCalculator": "在瀏覽器裡估算 AI 回本期、ROI 與損益平衡點。"
     },
     "features": {
       "eyebrow": "為什麼是星舵工坊",
@@ -217,6 +218,9 @@
     },
     "tokenCostCalculator": {
       "title": "Token 成本計算器"
+    },
+    "aiRoiCalculator": {
+      "title": "AI 投資報酬率計算器"
     }
   },
   "paletteStudio": {
@@ -1062,5 +1066,120 @@
     "howItWorksTitle": "運作方式",
     "howItWorksBody": "各模型公布的每百萬 token 輸入與輸出價格，來自每日更新一次的公開檔案。人民幣價格按你設定的匯率換算，再以固定的 3:1 輸入輸出比得出可排名的單一數字。類目佣金與合約議價一律不計入。",
     "privacyNote": "什麼都不會上傳。網站只會請求本站的公開費率檔，你選的模型與匯率只留在這個分頁。"
+  },
+  "aiRoiCalculator": {
+    "title": "AI 投資報酬率計算器",
+    "seoTitle": "AI 投資報酬率計算器 — 回本、NPV 與損益平衡",
+    "description": "在瀏覽器裡估算 AI 回本期、ROI、NPV 與損益平衡點。從產業預設值出發，只調整關鍵假設，資料不上傳。",
+    "intro": "把 AI 想法變成可供財務審視的試算：一次投入、每月收益、爬坡期與折現都算進去。",
+    "howTo": "先選一個起始情境，調整三個標示的關鍵輸入，再看回本期與 NPV。需要向財務解釋時，再展開「微調假設」。",
+    "keywords": [
+      "AI 投資報酬率計算器",
+      "AI ROI 計算器",
+      "AI 成本節省計算器",
+      "AI 回本週期",
+      "ai roi calculator"
+    ],
+    "guide": {
+      "step1": "1 · 成本",
+      "step2": "2 · 收益",
+      "step3": "3 · 假設",
+      "hint": "先選一個情境——通常只要改標示的輸入即可。",
+      "custom": "自訂"
+    },
+    "presets": {
+      "solo": "個人",
+      "team": "團隊",
+      "enterprise": "企業"
+    },
+    "sections": {
+      "cost": "投入成本",
+      "benefit": "預期收益",
+      "timing": "時間與折現"
+    },
+    "fields": {
+      "users": "使用 AI 的人數",
+      "usersHint": "實際會採用此流程的成員人數。",
+      "hourlyRate": "平均每小時成本",
+      "hourlyRateHint": "約等於月薪 ÷ 160 小時。",
+      "hoursSavedPerWeek": "每人每週節省的時數",
+      "hoursSavedPerWeekHint": "特定工作流程節省 20–50% 是常見區間。",
+      "valueCapture": "價值實現比例",
+      "valueCaptureHint": "節省時間中真正轉為產能或避免支出的比例。",
+      "adoption": "採用率",
+      "adoptionHint": "實際使用此流程的成員比例。",
+      "implementationCost": "一次性導入成本",
+      "implementationCostHint": "顧問、開發、整合與教育訓練。",
+      "monthlyPlatformCost": "每月 AI 訂閱費",
+      "monthlyPlatformCostHint": "平台、API 與帳號，每月金額。",
+      "monthlyMaintenanceCost": "每月維護成本",
+      "monthlyMaintenanceCostHint": "監控、優化與支援。",
+      "monthlyRevenueGain": "每月營收增量",
+      "monthlyRevenueGainHint": "只計入能歸因於此變更的營收。",
+      "monthlyErrorSavings": "每月避免的錯誤與浪費",
+      "monthlyErrorSavingsHint": "避免的重做、失誤與重複工。",
+      "rampUpMonths": "爬坡期（月）",
+      "rampUpMonthsHint": "效益從 25% 線性增加到 100%。",
+      "horizonYears": "評估年期",
+      "horizonYearsHint": "財務試算通常以三年為區間。",
+      "discountRate": "年折現率",
+      "discountRateHint": "未指定時常用 10%。",
+      "annualRevenue": "公司年營收（選填）",
+      "annualRevenueHint": "僅用於計算投入占營收比例。"
+    },
+    "results": {
+      "title": "你的試算",
+      "npv": "淨現值",
+      "npvHint": "評估期內折現後的淨效益。",
+      "roi": "期間 ROI",
+      "roiHint": "（效益 − 成本）÷ 成本。",
+      "payback": "回本週期",
+      "paybackHint": "累計現金轉正所需的月份。",
+      "never": "此期間內無法回本",
+      "months": "個月",
+      "netBenefit": "淨效益",
+      "totalCosts": "總成本",
+      "totalBenefits": "總效益",
+      "breakevenHours": "損益平衡工時／人／週",
+      "breakevenHoursHint": "其他條件不變時，讓 NPV = 0 所需的每週節省時數。",
+      "investmentShare": "投入／營收",
+      "steadyNet": "穩定後每月淨額",
+      "breakdown": "價值從哪裡來",
+      "labor": "人力產能",
+      "revenue": "營收增量",
+      "errorReduction": "避免的錯誤與浪費",
+      "yearByYear": "逐年試算",
+      "year": "年",
+      "benefits": "效益",
+      "costs": "成本",
+      "net": "淨額",
+      "cumulative": "累計",
+      "assumptions": "採用的假設",
+      "note": "僅為估算——數字來自你的輸入與公開基準，並非報價。"
+    },
+    "actions": {
+      "reset": "還原為情境預設",
+      "fineTune": "微調假設",
+      "hideFineTune": "收起進階",
+      "copySummary": "複製報告",
+      "copied": "報告已複製",
+      "copyFailed": "複製失敗"
+    },
+    "copy": {
+      "title": "AI 投資試算報告",
+      "horizon": "評估期間",
+      "years": "年",
+      "people": "人",
+      "savedHours": "每人每週節省時數",
+      "adoption": "採用率",
+      "npv": "淨現值",
+      "roi": "ROI",
+      "payback": "回本週期",
+      "disclaimer": "僅為估算；資料未離開瀏覽器。"
+    },
+    "howItWorksTitle": "數字怎麼算",
+    "howItWorksBody": "節省時數 × 每小時成本 × 採用率 × 價值實現比例，再加上可歸因營收與避免的重做。效益由 25% 爬坡至 100%，再依年折現率折現；回本期是累計淨額轉正的月份。",
+    "privacyNote": "所有計算都在本機完成，輸入與結果都不會上傳。",
+    "privacyHashNote": "分享連結只把假設寫在網址查詢參數中。"
   }
 }

@@ -21,6 +21,7 @@ The launch version includes:
 - `Password Generator`: generate strong passwords or memorable passphrases with the Web Crypto API — results live in the tab only, never in the URL.
 - `Unix Timestamp Converter`: read epoch seconds, milliseconds, microseconds or nanoseconds as UTC and any IANA time zone — BigInt precision, no uploads.
 - `LLM Price Compare`: compare per-million-token prices across 20 AI models side by side, with a custom USD/CNY rate and lowest-price highlight — no uploads.
+- `AI ROI Calculator`: estimate payback, ROI, NPV and break-even from industry defaults with finance-ready year-by-year cash flows — assumptions stay in a shareable URL, nothing uploaded.
 - `English + Traditional Chinese`: English is the default route; Traditional Chinese lives under `/zh-Hant`.
 
 ## Scripts

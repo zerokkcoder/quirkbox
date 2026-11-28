@@ -21,6 +21,7 @@ import {
   PlusIcon,
   QrCodeIcon,
   SmileIcon,
+  WalletIcon,
   ZapIcon,
 } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand-mark";
@@ -164,6 +165,12 @@ export function HomePage({ locale, messages }: { locale: Locale; messages: Messa
       icon: <CoinsIcon />,
       title: messages.tools.tokenCostCalculator.title,
       description: labels.tools.tokenCostCalculator,
+    },
+    {
+      href: "/tools/ai-roi-calculator",
+      icon: <WalletIcon />,
+      title: messages.tools.aiRoiCalculator.title,
+      description: labels.tools.aiRoiCalculator,
     },
   ];
   const focusTiles = [

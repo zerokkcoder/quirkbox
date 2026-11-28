@@ -34,7 +34,7 @@
     "secondaryCta": "About StarRudder",
     "preview": {
       "label": "What you can do here",
-      "footnote": "13 tools · 2 languages · 0 uploads",
+      "footnote": "14 tools · 2 languages · 0 uploads",
       "focus": [
         {
           "title": "Design",
@@ -78,7 +78,8 @@
       "jsonToolkit": "Format, validate and convert JSON to CSV or TSV — entirely in your browser.",
       "passwordGenerator": "Generate strong passwords or memorable passphrases locally — copy a result in one click.",
       "unixTimestampConverter": "Read Unix timestamps as UTC or local dates — seconds to nanoseconds, entirely in your browser.",
-      "tokenCostCalculator": "Compare AI model prices side by side — pick several models, set your own FX rate, and spot the cheapest."
+      "tokenCostCalculator": "Compare AI model prices side by side — pick several models, set your own FX rate, and spot the cheapest.",
+      "aiRoiCalculator": "Estimate AI payback, ROI and break-even in your browser."
     },
     "features": {
       "eyebrow": "Why StarRudder",
@@ -217,6 +218,9 @@
     },
     "tokenCostCalculator": {
       "title": "Token Cost Calculator"
+    },
+    "aiRoiCalculator": {
+      "title": "AI ROI Calculator"
     }
   },
   "paletteStudio": {
@@ -1062,5 +1066,120 @@
     "howItWorksTitle": "How it works",
     "howItWorksBody": "Every model's published input and output price per million tokens is loaded from a public file that refreshes once a day. CNY prices are converted at your rate, then a fixed 3:1 input/output blend gives one number you can rank. Category commissions and negotiated rates are never included.",
     "privacyNote": "Nothing is uploaded. Only the public price file is requested from this site — your model selection and rate stay in this tab."
+  },
+  "aiRoiCalculator": {
+    "title": "AI ROI Calculator",
+    "seoTitle": "AI ROI Calculator — Payback, NPV & Break-even",
+    "description": "Estimate AI payback, ROI, NPV and break-even in your browser. Start from industry defaults and adjust only what matters — no uploads.",
+    "intro": "Turn an AI idea into a finance-ready case: costs, benefits, ramp-up and discount included.",
+    "howTo": "Pick a starting point, adjust the three highlighted inputs, then read payback and NPV. Open 'Fine-tune assumptions' only when you need to defend a number.",
+    "keywords": [
+      "ai roi calculator",
+      "ai cost savings calculator",
+      "AI payback period calculator",
+      "AI NPV calculator",
+      "AI 投资回报计算器"
+    ],
+    "guide": {
+      "step1": "1 · Cost",
+      "step2": "2 · Benefit",
+      "step3": "3 · Assumptions",
+      "hint": "Start with a preset — only the highlighted inputs usually need a change.",
+      "custom": "Custom"
+    },
+    "presets": {
+      "solo": "Solo",
+      "team": "Team",
+      "enterprise": "Enterprise"
+    },
+    "sections": {
+      "cost": "Investment",
+      "benefit": "Benefit",
+      "timing": "Timing & discount"
+    },
+    "fields": {
+      "users": "People using AI",
+      "usersHint": "Named users who will actually adopt the workflow.",
+      "hourlyRate": "Fully loaded hourly cost",
+      "hourlyRateHint": "Roughly monthly salary ÷ 160 hours.",
+      "hoursSavedPerWeek": "Hours saved per person / week",
+      "hoursSavedPerWeekHint": "20–50% of a workweek is typical on targeted tasks.",
+      "valueCapture": "Value captured",
+      "valueCaptureHint": "Share of saved time that becomes real capacity or avoided cost.",
+      "adoption": "Adoption rate",
+      "adoptionHint": "Share of the team that actually uses the workflow.",
+      "implementationCost": "One-time implementation",
+      "implementationCostHint": "Consulting, build, integration and training.",
+      "monthlyPlatformCost": "Monthly AI subscription",
+      "monthlyPlatformCostHint": "Platform, API and seats, per month.",
+      "monthlyMaintenanceCost": "Monthly support",
+      "monthlyMaintenanceCostHint": "Monitoring, optimisation and help desk.",
+      "monthlyRevenueGain": "Monthly revenue uplift",
+      "monthlyRevenueGainHint": "Only count revenue you can attribute to the change.",
+      "monthlyErrorSavings": "Monthly error / waste avoided",
+      "monthlyErrorSavingsHint": "Rework, mistakes and duplicated effort avoided.",
+      "rampUpMonths": "Ramp-up (months)",
+      "rampUpMonthsHint": "Benefits start at 25% and reach 100% at the end.",
+      "horizonYears": "Evaluation horizon (years)",
+      "horizonYearsHint": "Three years is the common finance window.",
+      "discountRate": "Annual discount rate",
+      "discountRateHint": "10% is a common default when unspecified.",
+      "annualRevenue": "Annual company revenue (optional)",
+      "annualRevenueHint": "Used only for investment as a share of revenue."
+    },
+    "results": {
+      "title": "Your case",
+      "npv": "Net present value",
+      "npvHint": "Discounted net benefit over the horizon.",
+      "roi": "ROI over horizon",
+      "roiHint": "(Benefits − costs) ÷ costs.",
+      "payback": "Payback",
+      "paybackHint": "Months until cumulative cash flow turns positive.",
+      "never": "No payback in this window",
+      "months": "months",
+      "netBenefit": "Net benefit",
+      "totalCosts": "Total costs",
+      "totalBenefits": "Total benefits",
+      "breakevenHours": "Break-even hours / person / week",
+      "breakevenHoursHint": "Saved hours needed for NPV = 0, holding other inputs fixed.",
+      "investmentShare": "Investment / revenue",
+      "steadyNet": "Steady-state net / month",
+      "breakdown": "Where the value comes from",
+      "labor": "Labour capacity",
+      "revenue": "Revenue uplift",
+      "errorReduction": "Errors & waste avoided",
+      "yearByYear": "Year by year",
+      "year": "Year",
+      "benefits": "Benefits",
+      "costs": "Costs",
+      "net": "Net",
+      "cumulative": "Cumulative",
+      "assumptions": "Assumptions used",
+      "note": "Estimate only — figures come from your inputs and published benchmarks, not a quote."
+    },
+    "actions": {
+      "reset": "Reset to preset",
+      "fineTune": "Fine-tune assumptions",
+      "hideFineTune": "Hide advanced",
+      "copySummary": "Copy report",
+      "copied": "Report copied",
+      "copyFailed": "Couldn't copy"
+    },
+    "copy": {
+      "title": "AI investment case",
+      "horizon": "Horizon",
+      "years": "years",
+      "people": "people",
+      "savedHours": "hours saved / person / week",
+      "adoption": "adoption",
+      "npv": "NPV",
+      "roi": "ROI",
+      "payback": "Payback",
+      "disclaimer": "Estimate only; no data left the browser."
+    },
+    "howItWorksTitle": "How the numbers work",
+    "howItWorksBody": "Saved hours × loaded hourly cost × adoption × value captured, plus attributed revenue and avoided rework. Benefits ramp from 25% to 100% and are discounted at your annual rate. Payback is the month cumulative net turns positive.",
+    "privacyNote": "Everything is computed locally. No inputs or results are uploaded.",
+    "privacyHashNote": "A share link encodes only your assumptions in the URL."
   }
 }

@@ -150,7 +150,17 @@ export function ToolsPage({
     },
     { id: "ecommerce", icon: <ShoppingBagIcon />, tools: [] },
     { id: "education", icon: <GraduationCapIcon />, tools: [] },
-    { id: "finance", icon: <WalletIcon />, tools: [] },
+    {
+      id: "finance",
+      icon: <WalletIcon />,
+      tools: [
+        {
+          title: messages.tools.aiRoiCalculator.title,
+          href: "/tools/ai-roi-calculator",
+          icon: <WalletIcon />,
+        },
+      ],
+    },
     { id: "office", icon: <BriefcaseBusinessIcon />, tools: [] },
     { id: "hr", icon: <PenLineIcon />, tools: [] },
     { id: "healthcare", icon: <HeartPulseIcon />, tools: [] },

@@ -36,6 +36,7 @@ const toolSlugs = new Set([
   "password-generator",
   "unix-timestamp-converter",
   "token-cost-calculator",
+  "ai-roi-calculator",
 ]);
 
 type NotFoundCopy = {

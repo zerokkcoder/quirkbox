@@ -209,6 +209,20 @@
       "模型價格比較器"
     ]
   },
+  "https://starrudder.cc/tools/ai-roi-calculator": {
+    "title": "AI ROI Calculator — Payback, NPV & Break-even | StarRudder",
+    "description": "Estimate AI payback, ROI, NPV and break-even in your browser. Start from industry defaults and adjust only what matters — no uploads.",
+    "h1": [
+      "AI ROI Calculator"
+    ]
+  },
+  "https://starrudder.cc/zh-Hant/tools/ai-roi-calculator": {
+    "title": "AI 投資報酬率計算器 — 回本、NPV 與損益平衡 | StarRudder",
+    "description": "在瀏覽器裡估算 AI 回本期、ROI、NPV 與損益平衡點。從產業預設值出發，只調整關鍵假設，資料不上傳。",
+    "h1": [
+      "AI 投資報酬率計算器"
+    ]
+  },
   "https://starrudder.cc/about": {
     "title": "About StarRudder",
     "description": "StarRudder makes free tools that run in your browser. No account, no uploads, no stored data — just open a tool and use it.",
