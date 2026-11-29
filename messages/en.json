@@ -225,6 +225,10 @@
     },
     "imageToText": {
       "title": "Image to Text"
+    },
+    "upscaler": {
+      "title": "Image Upscaler",
+      "description": "Enlarge photos to 4K, 8K or 16K on your own device — no upload, no watermark."
     }
   },
   "paletteStudio": {
@@ -1225,5 +1229,62 @@
     "characters": "characters",
     "howItWorksTitle": "How it works",
     "howItWorksBody": "A PaddleOCR LSTM model runs in local WebAssembly. Screenshots are split into text lines, read by the model and decoded with CTC. Models, dictionary and runtime all come from this site — no third-party CDN and no image upload. The image lives in memory only and is released when you clear the page."
+  },
+  "upscaler": {
+    "title": "Image Upscaler",
+    "seoTitle": "Image Upscaler — Enlarge Photos to 4K, 8K & 16K",
+    "description": "Enlarge photos to 4K, 8K or 16K in your browser. Fast mode uses no model; high-quality mode rebuilds detail locally. No upload, no signup.",
+    "intro": "Pick a photo, choose 4K, 8K or 16K, and let your own device do the work. The file is read here and stays here.",
+    "howTo": "Drop an image, choose an output size, then press Enlarge. Fast mode finishes in seconds; switch on high-quality mode to rebuild detail with a local model.",
+    "keywords": [
+      "image upscaler",
+      "upscale image to 4k",
+      "upscale image to 8k",
+      "increase image resolution",
+      "batch image upscaler"
+    ],
+    "dropTitle": "Drop images here",
+    "browse": "Choose image",
+    "pasteHint": "or paste with Ctrl + V",
+    "targetTitle": "Output size",
+    "target4k": "4K",
+    "target8k": "8K",
+    "tuneTitle": "Fine tuning",
+    "denoise": "Noise reduction",
+    "sharpen": "Sharpening",
+    "formatTitle": "Format",
+    "quality": "Quality",
+    "outputSize": "Output",
+    "estimate": "About {seconds}s",
+    "memoryHint": "Peak memory {mb}",
+    "start": "Enlarge",
+    "processing": "Enlarging",
+    "loadingModel": "Loading model",
+    "modelHint": "The model downloads once and stays cached in this browser.",
+    "compare": "Drag to compare",
+    "resultTitle": "Result",
+    "download": "Download",
+    "privacyNote": "Your photos are decoded, enlarged and encoded inside this tab. The only network request is the model file itself.",
+    "disclaimer": "4K and 8K are output sizes, not recovered detail. The model rebuilds texture from what it can see, so results look best at normal viewing distance — keep the original for archival or evidence.",
+    "limitsNote": "Desktop browsers can reach 8K. Phones and tablets stop at 4K. The largest single jump is eight times the original.",
+    "errorGpu": "This browser cannot use the GPU right now. Enlarging will run on the CPU and take much longer.",
+    "errorMemory": "This image is too large for the available memory. Try a smaller output size.",
+    "errorSize": "That would be more than eight times the original. Pick a smaller output size.",
+    "errorGeneric": "Something went wrong while enlarging. The original is untouched.",
+    "feedback": "Tell us what looks off",
+    "target16k": "16K",
+    "fast": "Fast",
+    "fastHint": "Browser resampling — no model download, seconds even at 16K.",
+    "highQuality": "Detail rebuilding",
+    "highQualityOn": "High quality",
+    "highQualityHint": "Runs a compact local model (2.4 MB). Detail rebuilding is on by default with sensible noise and sharpening settings.",
+    "mobileNote": "Phones and tablets are limited to 4K.",
+    "toolDescription": "Enlarge photos to 4K, 8K or 16K on your own device — no upload, no watermark.",
+    "advancedTitle": "Fine tuning",
+    "modelTitle": "Model",
+    "modelStandard": "Standard · 2.4 MB",
+    "modelStandardHint": "Fast detail rebuilding. Recommended for 4K and 8K.",
+    "modelUltra": "Maximum detail · 34 MB",
+    "modelUltraHint": "The full model is about 13× slower and downloads 34 MB on first use. Needs WebGPU."
   }
 }

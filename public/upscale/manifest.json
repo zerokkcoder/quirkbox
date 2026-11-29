@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "importedAt": "2026-11-29",
+  "note": "Prebuilt float16 ONNX assets. No build-time model generation code is kept in this repository.",
+  "runtime": "onnxruntime-web 1.22.0",
+  "opset": 17,
+  "io": {
+    "input": "float32 NCHW, dynamic batch/height/width",
+    "output": "float32 NCHW, 4x input"
+  },
+  "models": {
+    "standard": {
+      "file": "realesr-general-x4v3-fp16.onnx",
+      "bytes": 2447376,
+      "sha256": "0d77a1f8bd28af13dfbf30fe890765dee86a9b0821136f9b9ef250bb8421cdfc",
+      "source": "realesr-general-x4v3.pth (v0.2.5.0), SRVGGNetCompact 32 conv",
+      "license": "BSD-3-Clause",
+      "role": "Default high-quality model; also the WebGPU fallback",
+      "fp16VsFp32PsnrDb": 68.79
+    },
+    "ultra": {
+      "file": "realesrgan-x4plus-fp16.onnx",
+      "bytes": 33736745,
+      "sha256": "cbc227491caffab649d99d0c6804fc4890af3f222f01e7a0f995ac0a4d3804db",
+      "source": "RealESRGAN_x4plus.pth (v0.1.0), 23 RRDB blocks",
+      "license": "BSD-3-Clause",
+      "role": "Optional maximum-detail model, WebGPU only, ~13x slower",
+      "fp16VsFp32PsnrDb": 80.99
+    }
+  },
+  "verification": {
+    "onnxChecker": "passed for both",
+    "ortWebWasmSession": "both models load and run; batch=4 verified at 1x3x64x64 -> 4x3x256x256",
+    "resizeScalesConstant": true,
+    "ops": ["Conv", "LeakyRelu", "PRelu", "Concat", "Add", "Mul", "Cast", "Resize", "DepthToSpace", "Constant"]
+  }
+}

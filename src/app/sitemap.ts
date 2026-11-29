@@ -4,7 +4,7 @@ import { localizePath } from "@/i18n/navigation";
 
 // A fresh Date() on every request makes lastmod change on every crawl and
 // Google ends up ignoring it. Bump this constant when published content changes.
-const lastModified = new Date("2026-11-28T18:30:00.000Z");
+const lastModified = new Date("2026-11-29T14:00:00.000Z");
 
 const routes = [
   "/",
@@ -15,6 +15,7 @@ const routes = [
   "/tools/travel-footprint",
   "/tools/color-palette-generator",
   "/tools/image-converter",
+  "/tools/image-upscaler",
   "/tools/qr-code-generator",
   "/tools/gradient-wallpaper-generator",
   "/tools/ascii-art-generator",

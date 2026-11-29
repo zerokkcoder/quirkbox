@@ -111,6 +111,20 @@
       "圖片格式轉換器"
     ]
   },
+  "https://starrudder.cc/tools/image-upscaler": {
+    "title": "Image Upscaler — Enlarge Photos to 4K, 8K & 16K | StarRudder",
+    "description": "Enlarge photos to 4K, 8K or 16K in your browser. Fast mode uses no model; high-quality mode rebuilds detail locally. No upload, no signup.",
+    "h1": [
+      "Image Upscaler"
+    ]
+  },
+  "https://starrudder.cc/zh-Hant/tools/image-upscaler": {
+    "title": "圖片放大工具 — 4K/8K/16K 解析度提升 | StarRudder",
+    "description": "在瀏覽器中把圖片放大到 4K、8K 或 16K。快速模式不需模型，高品質模式在本機重建細節。不上傳、不註冊。",
+    "h1": [
+      "圖片放大工具"
+    ]
+  },
   "https://starrudder.cc/tools/qr-code-generator": {
     "title": "QR Code Generator — Free, Private, No Watermark | StarRudder",
     "description": "Create scannable QR codes in your browser. Customize colors, dot styles and a center logo, then export PNG or SVG. Nothing uploaded, no watermark.",

@@ -13,6 +13,7 @@ const publicRoots = new Set([
   "sitemap.xml",
   "tesseract",
   "ocr",
+  "upscale",
   "tools",
   "_next",
 ]);
@@ -40,6 +41,7 @@ const toolSlugs = new Set([
   "token-cost-calculator",
   "ai-roi-calculator",
   "image-to-text",
+  "image-upscaler",
 ]);
 
 type NotFoundCopy = {

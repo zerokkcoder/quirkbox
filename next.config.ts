@@ -22,9 +22,13 @@ const nextConfig: NextConfig = {
       headers: [{ key: "Referrer-Policy", value: "same-origin" }],
     }));
 
-    // ONNX Runtime Web uses a threaded WASM build; isolate the two OCR pages so
-    // SharedArrayBuffer is available there without affecting the rest of the site.
-    const ocr = ["/tools/image-to-text", "/:locale/tools/image-to-text"].map((source) => ({
+    // OCR uses a threaded WASM build and needs SharedArrayBuffer. The upscaler
+    // runs a single-threaded session, so it deliberately stays non-isolated —
+    // COEP would block the bundled worker chunk.
+    const inference = [
+      "/tools/image-to-text",
+      "/:locale/tools/image-to-text",
+    ].map((source) => ({
       source,
       headers: [
         { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
@@ -32,7 +36,7 @@ const nextConfig: NextConfig = {
       ],
     }));
 
-    return [...referrer, ...ocr];
+    return [...referrer, ...inference];
   },
   turbopack: {
     rules: {

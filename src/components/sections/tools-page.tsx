@@ -8,6 +8,7 @@ import {
   CoinsIcon,
   Code2Icon,
   DicesIcon,
+  ExpandIcon,
   GraduationCapIcon,
   Grid2x2Icon,
   HeartPulseIcon,
@@ -70,6 +71,11 @@ export function ToolsPage({
           title: messages.tools.imageStudio.title,
           href: "/tools/image-converter",
           icon: <ImageIcon />,
+        },
+        {
+          title: messages.tools.upscaler.title,
+          href: "/tools/image-upscaler",
+          icon: <ExpandIcon />,
         },
         {
           title: messages.tools.gradientWallpaper.title,

@@ -225,6 +225,10 @@
     },
     "imageToText": {
       "title": "圖片轉文字"
+    },
+    "upscaler": {
+      "title": "圖片放大工具",
+      "description": "用自己的裝置把照片放大到 4K、8K 或 16K，不上傳、不加浮水印。"
     }
   },
   "paletteStudio": {
@@ -1225,5 +1229,62 @@
     "characters": "字元",
     "howItWorksTitle": "運作方式",
     "howItWorksBody": "PaddleOCR 的 LSTM 模型在本機 WebAssembly 中執行。截圖會先切分為文字行，再由模型辨識並以 CTC 解碼。模型、字典與執行環境都由本站提供，不依賴第三方 CDN，也不會上傳圖片。圖片只存在記憶體中，清空後即釋放。"
+  },
+  "upscaler": {
+    "title": "圖片放大工具",
+    "seoTitle": "圖片放大工具 — 4K/8K/16K 解析度提升",
+    "description": "在瀏覽器中把圖片放大到 4K、8K 或 16K。快速模式不需模型，高品質模式在本機重建細節。不上傳、不註冊。",
+    "intro": "選一張圖，指定 4K、8K 或 16K，讓你的裝置自己完成。檔案在這裡讀取，也在這裡結束。",
+    "howTo": "拖入圖片、選擇輸出尺寸，再按開始放大。快速模式幾秒完成；開啟高品質模式則由本機模型重建細節。",
+    "keywords": [
+      "圖片放大",
+      "圖片放大到 4k",
+      "圖片放大到 8k",
+      "提升圖片解析度",
+      "批次圖片放大"
+    ],
+    "dropTitle": "把圖片拖進來",
+    "browse": "選擇圖片",
+    "pasteHint": "或按 Ctrl + V 貼上",
+    "targetTitle": "輸出尺寸",
+    "target4k": "4K",
+    "target8k": "8K",
+    "tuneTitle": "細節微調",
+    "denoise": "降噪",
+    "sharpen": "銳化",
+    "formatTitle": "格式",
+    "quality": "品質",
+    "outputSize": "輸出",
+    "estimate": "約 {seconds} 秒",
+    "memoryHint": "尖峰記憶體 {mb}",
+    "start": "開始放大",
+    "processing": "放大中",
+    "loadingModel": "正在載入模型",
+    "modelHint": "模型只下載一次，之後會快取在這個瀏覽器。",
+    "compare": "拖曳比較",
+    "resultTitle": "結果",
+    "download": "下載",
+    "privacyNote": "照片的解碼、放大與編碼都在這個分頁內完成，唯一的網路請求是模型檔案本身。",
+    "disclaimer": "4K 與 8K 指的是輸出尺寸，不是找回原始細節。模型會依現有線索重建紋理，適合正常觀看距離；若需存檔或作為證據，請保留原圖。",
+    "limitsNote": "桌面瀏覽器可到 8K，手機與平板最高 4K。單次最大放大倍率為原始尺寸的八倍。",
+    "errorGpu": "這個瀏覽器目前無法使用 GPU，放大會改由處理器執行，速度會慢很多。",
+    "errorMemory": "這張圖超出可用記憶體，請改用較小的輸出尺寸。",
+    "errorSize": "這會超過原始尺寸的八倍，請選小一點的輸出。",
+    "errorGeneric": "放大過程出錯，原始檔案沒有被更動。",
+    "feedback": "回報看起來不對的地方",
+    "target16k": "16K",
+    "fast": "快速",
+    "fastHint": "使用瀏覽器縮放，不需下載模型，16K 也只要幾秒。",
+    "highQuality": "細節重建",
+    "highQualityOn": "高品質",
+    "highQualityHint": "使用輕量本機模型（2.4 MB），預設就會重建細節，降噪與銳化都有合適預設值。",
+    "mobileNote": "手機與平板最高只能選 4K。",
+    "toolDescription": "用自己的裝置把照片放大到 4K、8K 或 16K，不上傳、不加浮水印。",
+    "advancedTitle": "細節微調",
+    "modelTitle": "模型",
+    "modelStandard": "標準 · 2.4 MB",
+    "modelStandardHint": "快速重建細節，4K 與 8K 建議使用。",
+    "modelUltra": "極致細節 · 34 MB",
+    "modelUltraHint": "完整模型約慢 13 倍，首次需下載 34 MB，且需要 WebGPU。"
   }
 }
