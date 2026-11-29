@@ -59,7 +59,7 @@ type GrayImage = { canvas: HTMLCanvasElement; data: Uint8ClampedArray; width: nu
 
 async function toGrayImage(file: File): Promise<GrayImage> {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.max(1, Math.min(3, 2400 / Math.max(bitmap.width, bitmap.height)));
+  const scale = Math.max(1, Math.min(4, 3600 / Math.max(bitmap.width, bitmap.height)));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -135,40 +135,36 @@ function horizontalBounds(image: GrayImage, top: number, bottom: number) {
   return { left: Math.max(0, left - 12), right: Math.min(width, right + 13) };
 }
 
-async function lineTensor(
-  image: GrayImage,
-  band: { top: number; bottom: number }
-): Promise<{ tensor: Ort.Tensor; width: number }> {
-  const { left, right } = horizontalBounds(image, band.top, band.bottom);
+type Crop = { left: number; right: number; top: number; bottom: number };
+
+async function cropTensor(image: GrayImage, crop: Crop): Promise<Ort.Tensor> {
+  const { left, right, top, bottom } = crop;
   const sourceWidth = right - left;
-  const sourceHeight = band.bottom - band.top;
+  const sourceHeight = bottom - top;
   const width = Math.min(960, Math.max(8, Math.round((sourceWidth * recHeight) / sourceHeight)));
 
-  const crop = document.createElement("canvas");
-  crop.width = width;
-  crop.height = recHeight;
-  const context = crop.getContext("2d", { willReadFrequently: true });
+  const cropCanvas = document.createElement("canvas");
+  cropCanvas.width = width;
+  cropCanvas.height = recHeight;
+  const context = cropCanvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("Canvas is unavailable");
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, width, recHeight);
   context.imageSmoothingQuality = "high";
-  context.drawImage(image.canvas, left, band.top, sourceWidth, sourceHeight, 0, 0, width, recHeight);
+  context.drawImage(image.canvas, left, top, sourceWidth, sourceHeight, 0, 0, width, recHeight);
 
   const rgba = context.getImageData(0, 0, width, recHeight).data;
   const values = new Float32Array(3 * recHeight * width);
   for (let i = 0; i < recHeight * width; i += 1) {
     const gray = (rgba[i * 4] + rgba[i * 4 + 1] + rgba[i * 4 + 2]) / 3;
-    const value = gray < darkPixel ? -1 : 1;
+    const value = (gray / 255 - 0.5) / 0.5;
     values[i] = value;
     values[recHeight * width + i] = value;
     values[2 * recHeight * width + i] = value;
   }
 
   const ort = await import("onnxruntime-web");
-  return {
-    tensor: new ort.Tensor("float32", values, [1, 3, recHeight, width]),
-    width,
-  };
+  return new ort.Tensor("float32", values, [1, 3, recHeight, width]);
 }
 
 function decodeCtc(output: Ort.Tensor, dictionary: string[]): string {
@@ -201,6 +197,68 @@ function decodeCtc(output: Ort.Tensor, dictionary: string[]): string {
   return text;
 }
 
+/** Split a long line at blank columns so each crop keeps a readable aspect ratio. */
+function splitCrops(image: GrayImage, band: { top: number; bottom: number }): Crop[] {
+  const bounds = horizontalBounds(image, band.top, band.bottom);
+  const height = band.bottom - band.top;
+  const width = bounds.right - bounds.left;
+  const maxWidth = Math.max(100, height * 12);
+  if (width <= maxWidth) return [{ ...bounds, ...band }];
+
+  const ink = new Uint8Array(image.width);
+  for (let y = band.top; y < band.bottom; y += 1) {
+    for (let x = bounds.left; x < bounds.right; x += 1) {
+      const i = (y * image.width + x) * 4;
+      if ((image.data[i] + image.data[i + 1] + image.data[i + 2]) / 3 < darkPixel) {
+        ink[x] = 1;
+      }
+    }
+  }
+
+  const gaps: { start: number; end: number }[] = [];
+  let runStart = -1;
+  for (let x = bounds.left; x <= bounds.right; x += 1) {
+    const blank = x === bounds.right || ink[x] === 0;
+    if (blank && runStart < 0) runStart = x;
+    if (!blank && runStart >= 0) {
+      if (x - runStart >= 4) gaps.push({ start: runStart, end: x });
+      runStart = -1;
+    }
+  }
+
+  const crops: Crop[] = [];
+  let start = bounds.left;
+  let target = bounds.left + maxWidth;
+  while (target < bounds.right - 40) {
+    let best = -1;
+    let bestDistance = Infinity;
+    for (const gap of gaps) {
+      const middle = (gap.start + gap.end) / 2;
+      if (middle <= start + 40 || middle >= bounds.right - 40) continue;
+      const distance = Math.abs(middle - target);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = middle;
+      }
+    }
+    if (best < 0) best = target;
+    crops.push({ left: start, right: best, ...band });
+    start = best;
+    target += maxWidth;
+  }
+  crops.push({ left: start, right: bounds.right, ...band });
+  return crops;
+}
+
+const wordChar = /[A-Za-z0-9]/;
+
+function joinCrops(left: string, right: string): string {
+  if (!left || !right) return left || right;
+  return wordChar.test(left.slice(-1)) && wordChar.test(right.slice(0, 1))
+    ? `${left} ${right}`
+    : left + right;
+}
+
 export async function recognizeImage(file: File): Promise<string> {
   const image = await toGrayImage(file);
   const bands = findLineBands(image);
@@ -210,17 +268,22 @@ export async function recognizeImage(file: File): Promise<string> {
 
   const [session, dictionary] = await Promise.all([getSession(), getDictionary()]);
   const inputName = session.inputNames[0];
-  const texts: string[] = [];
+  const outputLines: string[] = [];
+  const total = lines.length;
 
-  for (let index = 0; index < lines.length; index += 1) {
-    const { tensor } = await lineTensor(image, lines[index]);
-    const output = await session.run({ [inputName]: tensor });
-    const first = Object.values(output)[0];
-    texts.push(decodeCtc(first, dictionary));
-    report(0.4 + (0.6 * (index + 1)) / lines.length);
+  for (let index = 0; index < total; index += 1) {
+    const crops = splitCrops(image, lines[index]);
+    let line = "";
+    for (const crop of crops) {
+      const tensor = await cropTensor(image, crop);
+      const output = await session.run({ [inputName]: tensor });
+      line = joinCrops(line, decodeCtc(Object.values(output)[0], dictionary));
+    }
+    if (line.trim().length > 0) outputLines.push(line);
+    report(0.4 + (0.6 * (index + 1)) / total);
   }
 
-  return normalizeCjkSpacing(texts.filter((text) => text.trim().length > 0).join("\n"));
+  return normalizeCjkSpacing(outputLines.join("\n"));
 }
 
 export async function releaseOcrWorker(): Promise<void> {

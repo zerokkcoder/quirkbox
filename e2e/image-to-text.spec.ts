@@ -89,6 +89,35 @@ test("recognizes an English screenshot, then edits, copies, downloads and clears
   await expect(page.getByTestId("itt-preview")).toHaveCount(0);
 });
 
+test("reads small English screenshots without squashing long lines", async ({ page }) => {
+  await page.goto(path);
+  const sentence =
+    "StarRudder is a collection of free tools that run entirely in your browser, built with Next.js 16, TypeScript, Tailwind CSS v4, and shadcn/ui.";
+  const dataUrl = await page.evaluate((value: string) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 60;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("canvas unavailable");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "#222222";
+    context.font = "11px sans-serif";
+    context.fillText(value, 10, 36);
+    return canvas.toDataURL("image/png");
+  }, sentence);
+
+  await page.getByTestId("itt-file").setInputFiles({
+    name: "small-english.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(dataUrl.split(",")[1] ?? "", "base64"),
+  });
+
+  const result = page.getByTestId("itt-text");
+  await expect(result).toContainText("StarRudder is a collection of free tools", { timeout: 150_000 });
+  await expect(result).toContainText("Tailwind CSS v4");
+});
+
 test("keeps the correct glyph variant for simplified Chinese", async ({ page }) => {
   await page.goto(path);
   await page.getByTestId("itt-file").setInputFiles({
