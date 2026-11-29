@@ -20,8 +20,12 @@ import { mergeRates, validateRates } from "./update-rates-lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dataFile = resolve(here, "../public/data/rates.json");
+const fxDataFile = resolve(here, "../public/data/fx-rates.json");
 const modelsUrl = "https://models.dev/api.json";
 const fxUrl = "https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY";
+// One Frankfurter call returns every symbol; the landed-cost tool needs CNY
+// per unit of each shopping currency, derived via USD cross rates.
+const multiFxUrl = "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,JPY,KRW,HKD,CNY";
 const dryRun = process.argv.includes("--dry-run");
 
 async function getJson(url) {
@@ -53,10 +57,39 @@ async function fetchModels() {
   }
 }
 
+/** CNY per 1 unit of each currency, computed from USD-based ECB rates. */
+async function fetchShoppingFx() {
+  try {
+    const payload = await getJson(multiFxUrl);
+    const r = payload?.rates;
+    if (!r || typeof r.CNY !== "number" || r.CNY <= 0) throw new Error("missing CNY rate");
+    const round = (n) => Number(n.toPrecision(6));
+    return {
+      updatedAt: typeof payload.date === "string" ? payload.date : "",
+      rates: {
+        CNY: 1,
+        USD: round(r.CNY),
+        EUR: round(r.CNY / r.EUR),
+        GBP: round(r.CNY / r.GBP),
+        JPY: round(r.CNY / r.JPY),
+        KRW: round(r.CNY / r.KRW),
+        HKD: round(r.CNY / r.HKD),
+      },
+    };
+  } catch (error) {
+    console.warn(`  ! shopping FX fetch failed: ${error.message}`);
+    return null;
+  }
+}
+
 async function main() {
   const current = JSON.parse(await readFile(dataFile, "utf8"));
   console.log("Fetching upstream rates…");
-  const [upstream, fx] = await Promise.all([fetchModels(), fetchFx()]);
+  const [upstream, fx, shoppingFx] = await Promise.all([
+    fetchModels(),
+    fetchFx(),
+    fetchShoppingFx(),
+  ]);
 
   const now = new Date();
   const merged = mergeRates({ current, upstream, fx, now });
@@ -79,12 +112,31 @@ async function main() {
       ` | USD→CNY: ${current.meta.exchangeRate} → ${merged.data.meta.exchangeRate}`
   );
 
+  if (shoppingFx) {
+    console.log(`Shopping FX (${shoppingFx.updatedAt}): ${JSON.stringify(shoppingFx.rates)}`);
+  }
+
   if (dryRun) {
-    console.log("\nDry run — file not written.");
+    console.log("\nDry run — files not written.");
     return;
   }
   await writeFile(dataFile, `${JSON.stringify(merged.data, null, 2)}\n`, "utf8");
   console.log(`\nWrote ${dataFile}`);
+
+  if (shoppingFx) {
+    const currentFx = JSON.parse(await readFile(fxDataFile, "utf8"));
+    const nextFx = {
+      ...currentFx,
+      meta: {
+        ...currentFx.meta,
+        updatedAt: shoppingFx.updatedAt || currentFx.meta.updatedAt,
+        source: "Frankfurter / ECB reference rates (run npm run rates:update to refresh)",
+      },
+      rates: shoppingFx.rates,
+    };
+    await writeFile(fxDataFile, `${JSON.stringify(nextFx, null, 2)}\n`, "utf8");
+    console.log(`Wrote ${fxDataFile}`);
+  }
 }
 
 main().catch((error) => {

@@ -264,5 +264,61 @@
     "h1": [
       "關於星舵工坊"
     ]
+  },
+  "https://starrudder.cc/tools/unit-converter": {
+    "title": "Unit Converter — 8 Categories, Free & Private | StarRudder",
+    "description": "Convert length, weight, temperature, area, volume, pressure and data units in your browser. Type an expression like 2*3 and see every unit at once — nothing uploaded.",
+    "h1": [
+      "Unit Converter"
+    ]
+  },
+  "https://starrudder.cc/zh-Hant/tools/unit-converter": {
+    "title": "單位換算器 — 八大類，免費又私密 | StarRudder",
+    "description": "在瀏覽器中換算長度、重量、溫度、面積、體積、壓力與資料單位。輸入 2*3 這類算式一次看全部單位——不上傳任何資料。",
+    "h1": [
+      "單位換算器"
+    ]
+  },
+  "https://starrudder.cc/tools/percentage-calculator": {
+    "title": "Percentage Calculator — Percent, Change, Discount & Tip | StarRudder",
+    "description": "Five percentage calculators in one: what percent, percent change, reverse percentage, stacked discounts and tips. Instant results, all in your browser.",
+    "h1": [
+      "Percentage Calculator"
+    ]
+  },
+  "https://starrudder.cc/zh-Hant/tools/percentage-calculator": {
+    "title": "百分比計算器 — 占比、增減、折扣與小費 | StarRudder",
+    "description": "五種百分比計算一次滿足：占比、增減百分比、反推原值、折扣疊加與小費分攤。即時結果，全部在瀏覽器完成。",
+    "h1": [
+      "百分比計算器"
+    ]
+  },
+  "https://starrudder.cc/tools/landed-cost-calculator": {
+    "title": "Landed Cost Calculator — CNY Price After Shipping & Tax | StarRudder",
+    "description": "See what overseas shopping really costs in CNY: item price, discount, international shipping, tax and live exchange rates combined. Runs in your browser with no uploads.",
+    "h1": [
+      "Landed Cost Calculator"
+    ]
+  },
+  "https://starrudder.cc/zh-Hant/tools/landed-cost-calculator": {
+    "title": "海淘到手價計算器 — 含運費關稅的真實人民幣價格 | StarRudder",
+    "description": "算出海外購物的真實到手價：商品價格、折扣、國際運費、關稅與即時匯率一次合計。在瀏覽器運行，不上傳任何資料。",
+    "h1": [
+      "海淘到手價計算器"
+    ]
+  },
+  "https://starrudder.cc/tools/resume-ats-checker": {
+    "title": "Resume ATS Checker — Local Keyword Match, No Upload | StarRudder",
+    "description": "Paste your resume and a job description to see which keywords are missing and what overlaps. Purely local keyword analysis — your resume is never uploaded or stored.",
+    "h1": [
+      "Resume ATS Checker"
+    ]
+  },
+  "https://starrudder.cc/zh-Hant/tools/resume-ats-checker": {
+    "title": "履歷 ATS 關鍵字檢測 — 本機比對，不上傳 | StarRudder",
+    "description": "貼上履歷與職缺描述，查看哪些關鍵字缺失、哪些重複。純本機關鍵字分析——履歷永不上傳或儲存。",
+    "h1": [
+      "履歷 ATS 關鍵字檢測"
+    ]
   }
 }

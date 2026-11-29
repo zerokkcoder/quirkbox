@@ -42,6 +42,10 @@ const toolSlugs = new Set([
   "ai-roi-calculator",
   "image-to-text",
   "image-upscaler",
+  "unit-converter",
+  "percentage-calculator",
+  "landed-cost-calculator",
+  "resume-ats-checker",
 ]);
 
 type NotFoundCopy = {

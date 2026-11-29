@@ -152,9 +152,29 @@ export function ToolsPage({
           href: "/tools/token-cost-calculator",
           icon: <CoinsIcon />,
         },
+        {
+          title: messages.tools.unitConverter.title,
+          href: "/tools/unit-converter",
+          icon: <BlendIcon />,
+        },
+        {
+          title: messages.tools.percentageCalculator.title,
+          href: "/tools/percentage-calculator",
+          icon: <BarChart3Icon />,
+        },
       ],
     },
-    { id: "ecommerce", icon: <ShoppingBagIcon />, tools: [] },
+    {
+      id: "ecommerce",
+      icon: <ShoppingBagIcon />,
+      tools: [
+        {
+          title: messages.tools.landedCostCalculator.title,
+          href: "/tools/landed-cost-calculator",
+          icon: <ShoppingBagIcon />,
+        },
+      ],
+    },
     { id: "education", icon: <GraduationCapIcon />, tools: [] },
     {
       id: "finance",
@@ -178,7 +198,17 @@ export function ToolsPage({
         },
       ],
     },
-    { id: "hr", icon: <PenLineIcon />, tools: [] },
+    {
+      id: "hr",
+      icon: <PenLineIcon />,
+      tools: [
+        {
+          title: messages.tools.resumeAtsChecker.title,
+          href: "/tools/resume-ats-checker",
+          icon: <PenLineIcon />,
+        },
+      ],
+    },
     { id: "healthcare", icon: <HeartPulseIcon />, tools: [] },
   ];
 

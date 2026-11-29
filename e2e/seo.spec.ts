@@ -47,6 +47,10 @@ test("tool pages expose what/how copy and a keyword-rich meta description", asyn
     { path: "/tools/unix-timestamp-converter", title: "Unix Timestamp Converter", hint: "Paste a Unix timestamp" },
     { path: "/tools/ai-roi-calculator", title: "AI ROI Calculator", hint: "Pick a starting point" },
     { path: "/tools/image-to-text", title: "Image to Text", hint: "Drop an image here" },
+    { path: "/tools/unit-converter", title: "Unit Converter", hint: "Category" },
+    { path: "/tools/percentage-calculator", title: "Percentage Calculator", hint: "X is % of Y" },
+    { path: "/tools/landed-cost-calculator", title: "Landed Cost Calculator", hint: "Item currency" },
+    { path: "/tools/resume-ats-checker", title: "Resume ATS Checker", hint: "Your resume" },
   ];
 
   for (const item of cases) {

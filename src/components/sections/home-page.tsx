@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  ArrowLeftRightIcon,
   ArrowRightIcon,
   ArrowUpRightIcon,
   BlendIcon,
@@ -9,6 +10,7 @@ import {
   CoinsIcon,
   Code2Icon,
   DicesIcon,
+  FileTextIcon,
   Grid2x2Icon,
   HeartIcon,
   ImageIcon,
@@ -22,6 +24,7 @@ import {
   QrCodeIcon,
   SmileIcon,
   ScanTextIcon,
+  ShoppingBagIcon,
   WalletIcon,
   ZapIcon,
 } from "lucide-react";
@@ -178,6 +181,30 @@ export function HomePage({ locale, messages }: { locale: Locale; messages: Messa
       icon: <ScanTextIcon />,
       title: messages.tools.imageToText.title,
       description: labels.tools.imageToText,
+    },
+    {
+      href: "/tools/unit-converter",
+      icon: <ArrowLeftRightIcon />,
+      title: messages.tools.unitConverter.title,
+      description: labels.tools.unitConverter,
+    },
+    {
+      href: "/tools/percentage-calculator",
+      icon: <ZapIcon />,
+      title: messages.tools.percentageCalculator.title,
+      description: labels.tools.percentageCalculator,
+    },
+    {
+      href: "/tools/landed-cost-calculator",
+      icon: <ShoppingBagIcon />,
+      title: messages.tools.landedCostCalculator.title,
+      description: labels.tools.landedCostCalculator,
+    },
+    {
+      href: "/tools/resume-ats-checker",
+      icon: <FileTextIcon />,
+      title: messages.tools.resumeAtsChecker.title,
+      description: labels.tools.resumeAtsChecker,
     },
   ];
   const focusTiles = [
