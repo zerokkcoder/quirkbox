@@ -11,7 +11,8 @@
     "theme": "Theme",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeSystem": "Follow system"
+    "themeSystem": "Follow system",
+    "sitemap": "Sitemap"
   },
   "support": {
     "action": "Buy me a coffee",

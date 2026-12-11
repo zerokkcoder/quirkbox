@@ -11,7 +11,8 @@
     "theme": "主题",
     "themeLight": "浅色",
     "themeDark": "深色",
-    "themeSystem": "跟随系统"
+    "themeSystem": "跟随系统",
+    "sitemap": "站点地图"
   },
   "support": {
     "action": "请我喝杯咖啡",

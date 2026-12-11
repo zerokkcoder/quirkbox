@@ -37,6 +37,12 @@ export function SiteFooter({
             >
               {messages.nav.about}
             </Link>
+            <a
+              href="/sitemap.xml"
+              className="text-muted-foreground hover:text-foreground active:scale-[0.97]"
+            >
+              {messages.nav.sitemap}
+            </a>
             <SupportCreator locale={locale} labels={messages.support} />
           </nav>
         </div>

@@ -1,11 +1,8 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
-import { getNavTree } from "@/lib/nav/db";
-
-// A fresh Date() on every request makes lastmod change on every crawl and
-// Google ends up ignoring it. Bump this constant when published content changes.
-const lastModified = new Date("2026-11-29T11:30:00.000Z");
+import { getNavLastModified, getNavTree } from "@/lib/nav/db";
+import { absoluteUrl } from "@/lib/seo";
 
 const routes = [
   "/",
@@ -34,15 +31,37 @@ const routes = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const tree = await getNavTree();
+  // Stable between admin edits; updated_at columns change on insert/update.
+  const [tree, lastModified] = await Promise.all([getNavTree(), getNavLastModified()]);
   const linkRoutes = tree.flatMap((domain) =>
     domain.categories.flatMap((category) => category.links.map((link) => `/go/${link.id}`))
   );
 
-  return [...routes, ...linkRoutes].flatMap((route) =>
-    siteConfig.locales.map((locale) => ({
-      url: new URL(localizePath(locale, route), siteConfig.url).toString(),
+  return [...routes, ...linkRoutes].flatMap((route) => {
+    const changeFrequency = route === "/" || route === "/tools" ? ("weekly" as const) : ("monthly" as const);
+    const priority =
+      route === "/"
+        ? 1
+        : route === "/tools"
+          ? 0.9
+          : route.startsWith("/tools/")
+            ? 0.7
+            : route.startsWith("/go/")
+              ? 0.6
+              : 0.4;
+    const alternates = {
+      languages: {
+        en: absoluteUrl(route),
+        "zh-Hant": absoluteUrl(localizePath("zh-Hant", route)),
+      },
+    };
+
+    return siteConfig.locales.map((locale) => ({
+      url: absoluteUrl(localizePath(locale, route)),
       lastModified,
-    }))
-  );
+      changeFrequency,
+      priority,
+      alternates,
+    }));
+  });
 }

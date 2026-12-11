@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import { siteKeywords } from "@/lib/seo";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -19,6 +20,8 @@ export const metadata: Metadata = {
   title: siteConfig.title,
   description: siteConfig.description,
   applicationName: siteConfig.name,
+  keywords: siteKeywords("en"),
+  robots: { index: true, follow: true },
   alternates: {
     canonical: "/",
     languages: {
@@ -47,7 +50,9 @@ const structuredData = {
   name: siteConfig.name,
   alternateName: siteConfig.nameZh,
   url: siteConfig.url,
+  description: siteConfig.description,
   inLanguage: [...siteConfig.locales],
+  publisher: { "@type": "Organization", name: siteConfig.name },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

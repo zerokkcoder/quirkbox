@@ -10,6 +10,7 @@ import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
 import { getNavLinkById } from "@/lib/nav/db";
 import { localizeLinkDetail } from "@/lib/nav/translate";
+import { absoluteUrl } from "@/lib/seo";
 
 export async function LinkDetail({
   id,
@@ -25,9 +26,29 @@ export async function LinkDetail({
   if (!link) notFound();
 
   const pathname = localizePath(locale, `/go/${id}`);
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: messages.directory.title,
+        item: absoluteUrl(localizePath(locale, "/")),
+      },
+      { "@type": "ListItem", position: 2, name: `${link.domain} / ${link.category}` },
+      { "@type": "ListItem", position: 3, name: link.name, item: absoluteUrl(pathname) },
+    ],
+  };
 
   return (
     <SiteShell locale={locale} messages={messages} pathname={pathname}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c"),
+        }}
+      />
       <article className="mx-auto flex max-w-4xl flex-col gap-6">
         <Link
           href={localizePath(locale, "/")}

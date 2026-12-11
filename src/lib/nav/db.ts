@@ -125,6 +125,18 @@ export async function getNavLinkById(id: number): Promise<NavLinkDetail | null> 
   return ((rows as NavLinkDetail[])[0] ?? null);
 }
 
+export async function getNavLastModified(): Promise<Date> {
+  const [rows] = await pool.query(
+    `SELECT MAX(updated_at) AS last_modified FROM (
+       SELECT MAX(updated_at) AS updated_at FROM nav_domains
+       UNION ALL SELECT MAX(updated_at) FROM nav_categories
+       UNION ALL SELECT MAX(updated_at) FROM nav_links
+     ) AS t`
+  );
+  const value = (rows as { last_modified: Date | null }[])[0]?.last_modified;
+  return value ?? new Date(0);
+}
+
 export async function clearNavCache() {
   await readyRedis().then(async () => {
     try {

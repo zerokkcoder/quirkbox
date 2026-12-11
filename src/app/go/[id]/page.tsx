@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LinkDetail } from "@/components/nav/link-detail";
-import { siteConfig } from "@/config/site";
 import { getMessages } from "@/lib/i18n";
 import { getNavLinkById } from "@/lib/nav/db";
 import { localizeLinkDetail } from "@/lib/nav/translate";
+import { buildMetadata } from "@/lib/seo";
 
 export const instant = false;
 
@@ -19,9 +19,13 @@ export async function generateMetadata({
   if (!link) return {};
 
   return {
-    title: `${link.name} | ${siteConfig.name}`,
-    description: link.description || `${link.domain} · ${link.category}`,
-    alternates: { canonical: `/go/${id}` },
+    ...buildMetadata({
+      locale: "en",
+      title: link.name,
+      description: link.description || `${link.domain} · ${link.category}`,
+      pathname: `/go/${id}`,
+      keywords: [link.name, link.domain, link.category],
+    }),
     robots: { index: true, follow: false },
   };
 }
