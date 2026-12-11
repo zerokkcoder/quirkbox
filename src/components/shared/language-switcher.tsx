@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const options = [
   { locale: "en", label: "EN" },
-  { locale: "zh-Hant", label: "繁中" },
+  { locale: "zh-Hant", label: "简中" },
 ] as const;
 
 export function LanguageSwitcher({

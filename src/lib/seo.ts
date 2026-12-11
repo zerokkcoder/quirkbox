@@ -53,7 +53,7 @@ export function buildMetadata({
       description,
       url: absoluteUrl(canonical),
       siteName: siteConfig.name,
-      locale: locale === "zh-Hant" ? "zh_TW" : "en_US",
+      locale: locale === "zh-Hant" ? "zh_CN" : "en_US",
       type: "website",
       ...(images ? { images } : {}),
     },

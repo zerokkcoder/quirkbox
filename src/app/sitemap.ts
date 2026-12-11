@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
+import { getNavTree } from "@/lib/nav/db";
 
 // A fresh Date() on every request makes lastmod change on every crawl and
 // Google ends up ignoring it. Bump this constant when published content changes.
@@ -32,8 +33,13 @@ const routes = [
   "/about",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return routes.flatMap((route) =>
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const tree = await getNavTree();
+  const linkRoutes = tree.flatMap((domain) =>
+    domain.categories.flatMap((category) => category.links.map((link) => `/go/${link.id}`))
+  );
+
+  return [...routes, ...linkRoutes].flatMap((route) =>
     siteConfig.locales.map((locale) => ({
       url: new URL(localizePath(locale, route), siteConfig.url).toString(),
       lastModified,

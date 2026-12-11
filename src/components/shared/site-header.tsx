@@ -19,7 +19,7 @@ export function SiteHeader({
 }) {
   return (
     <header className="header-scroll sticky top-0 z-20 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="page-shell">
+      <div className="px-4 sm:px-6">
         <div className="flex min-h-16 items-center justify-between gap-4">
           <Link
             href={localizePath(locale, "/")}

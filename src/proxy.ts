@@ -4,10 +4,12 @@ import { siteConfig, type Locale } from "@/config/site";
 // These are real first-level routes that must never be treated as a bad locale.
 const publicRoots = new Set([
   "about",
+  "admin",
   "api",
   "data",
   "emoji-data",
   "favicon.ico",
+  "go",
   "opengraph-image",
   "robots.txt",
   "sitemap.xml",
@@ -64,9 +66,9 @@ const notFoundCopy: Record<Locale, NotFoundCopy> = {
   },
   "zh-Hant": {
     eyebrow: `404 · ${siteConfig.nameZh}`,
-    title: "找不到頁面",
-    body: "這個網址不存在。回到首頁，繼續使用瀏覽器工具。",
-    cta: "返回首頁",
+    title: "找不到页面",
+    body: "这个网址不存在。回到首页，继续使用浏览器工具。",
+    cta: "返回首页",
   },
 };
 
@@ -120,6 +122,7 @@ function isKnownPrefixedPath(segments: string[]) {
 
   const [, second, third] = segments;
   if (second === "about") return segments.length === 2;
+  if (second === "go") return segments.length === 3 && /^\d+$/.test(third ?? "");
   if (second === "tools") {
     if (segments.length === 2) return true;
     return segments.length === 3 && toolSlugs.has(third);

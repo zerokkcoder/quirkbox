@@ -1,5 +1,7 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  CompassIcon,
   BarChart3Icon,
   BlendIcon,
   BracesIcon,
@@ -26,6 +28,7 @@ import {
 import { SiteShell } from "@/components/shared/site-shell";
 import { ToolCard } from "@/components/shared/tool-card";
 import { PageHeader } from "@/components/shared/page-header";
+import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
@@ -221,6 +224,13 @@ export function ToolsPage({
           description={messages.tools.description}
         />
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{messages.tools.note}</p>
+        <Link
+          href={localizePath(locale, "/")}
+          className={buttonVariants({ variant: "outline", className: "h-9 w-fit gap-2 px-4" })}
+        >
+          <CompassIcon />
+          {locale === "zh-Hant" ? "浏览网址导航" : "Browse website directory"}
+        </Link>
         <nav aria-label={messages.tools.categoriesLabel} className="flex flex-wrap gap-2">
           {categories.map((category) => (
             <a

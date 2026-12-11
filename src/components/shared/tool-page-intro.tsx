@@ -30,7 +30,7 @@ export function ToolPageIntro({
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any (browser)",
     url: absoluteUrl(localizePath(locale, pathname)),
-    inLanguage: locale === "zh-Hant" ? "zh-Hant" : "en",
+    inLanguage: locale === "zh-Hant" ? "zh-CN" : "en",
     offers: {
       "@type": "Offer",
       price: "0",
