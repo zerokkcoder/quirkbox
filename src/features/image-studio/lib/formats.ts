@@ -1,9 +1,4 @@
-import {
-  formatIds,
-  type FormatId,
-  type SourceFormatId,
-  sourceFormatIds,
-} from "./types";
+import { formatIds, type FormatId, type SourceFormatId } from "./types";
 
 type FormatMeta = {
   mime: string;
@@ -50,10 +45,6 @@ const extensionToFormat = new Map<string, SourceFormatId>([
 
 export function normalizeFormat(input: string | undefined | null): FormatId | null {
   return formatIds.find((id) => id === input) ?? null;
-}
-
-export function normalizeSourceFormat(input: string | undefined | null): SourceFormatId | null {
-  return sourceFormatIds.find((id) => id === input) ?? null;
 }
 
 /** MIME takes priority; the extension is a fallback for oddly-typed files. */

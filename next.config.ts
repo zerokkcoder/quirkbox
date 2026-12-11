@@ -1,19 +1,12 @@
-import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   // Keep the pre-commit SEO build out of `.next`, which `next dev` fills with a
   // large dev cache. Sharing the directory forces every commit to delete that
   // cache before rebuilding.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
-  pageExtensions: ["ts", "tsx", "md", "mdx"],
-  // The dev server blocks its dev-only resources (HMR, hydration payload) for any origin it
-  // does not recognise. Playwright drives the app from 127.0.0.1, which would otherwise arrive
-  // as a cross-origin request and leave every page un-hydrated.
-  allowedDevOrigins: ["127.0.0.1"],
   async headers() {
     // The pronunciation fallback loads audio straight from translate.google.com, which
     // rejects any request that carries a Referer. Keep same-origin referrers intact.
@@ -44,14 +37,8 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
-      "*.mdx": {
-        loaders: ["@mdx-js/loader"],
-        as: "*.js",
-      },
     },
   },
 };
 
-const withMDX = createMDX();
-
-export default withMDX(nextConfig);
+export default nextConfig;

@@ -4,7 +4,6 @@ import {
   maxPasses,
   presetEdges,
   scalePerPass,
-  type Preset,
   type UpscalePlan,
   type UpscalerState,
   type PlanError,
@@ -114,8 +113,4 @@ export function estimateSeconds(
 export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(bytes >= 100 * 1024 * 1024 ? 0 : 1)} MB`;
-}
-
-export function isPreset(value: string | undefined): value is Preset {
-  return value === "4k" || value === "8k" || value === "16k";
 }

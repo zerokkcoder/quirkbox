@@ -51,7 +51,3 @@ export function enabledPools(input: CharsetInput): string[] {
 export function buildCharset(input: CharsetInput): string {
   return enabledPools(input).join("");
 }
-
-export function charsetSize(input: CharsetInput): number {
-  return buildCharset(input).length;
-}

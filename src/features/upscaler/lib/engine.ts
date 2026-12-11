@@ -70,28 +70,6 @@ export function clearSessions(): void {
   sessions.clear();
 }
 
-export function makeTensor(
-  rgba: Uint8ClampedArray,
-  sourceWidth: number,
-  x: number,
-  y: number,
-  width: number,
-  height: number
-): ort.Tensor {
-  const plane = width * height;
-  const data = new Float32Array(plane * 3);
-  for (let row = 0; row < height; row += 1) {
-    for (let column = 0; column < width; column += 1) {
-      const source = ((y + row) * sourceWidth + x + column) * 4;
-      const index = row * width + column;
-      data[index] = rgba[source] / 255;
-      data[plane + index] = rgba[source + 1] / 255;
-      data[plane * 2 + index] = rgba[source + 2] / 255;
-    }
-  }
-  return new ort.Tensor("float32", data, [1, 3, height, width]);
-}
-
 export type TileRegion = {
   x: number;
   y: number;

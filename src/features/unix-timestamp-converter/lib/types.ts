@@ -9,13 +9,6 @@ export const unitChoiceIds = [
 export type UnitChoice = (typeof unitChoiceIds)[number];
 export type UnitId = Exclude<UnitChoice, "auto">;
 
-export const unitIds: readonly UnitId[] = [
-  "seconds",
-  "milliseconds",
-  "microseconds",
-  "nanoseconds",
-];
-
 export const localZoneId = "local";
 export const utcZoneId = "UTC";
 

@@ -32,9 +32,7 @@ The dev and production servers listen on port **4000** (`http://localhost:4000`)
 ```bash
 npm run dev
 npm run lint
-npm test
 npm run build
-npm run test:e2e
 npm run seo:audit
 npm run seo:audit:baseline
 npm run rates:update            # refresh model prices + USD→CNY rate into public/data/rates.json
@@ -77,8 +75,6 @@ output stays stable across crawls — bump that constant when content changes.
 - TypeScript
 - Tailwind CSS v4
 - shadcn/ui (base-nova)
-- MDX for landing content snippets
-- Vitest + Playwright
 
 ## Deployment
 
@@ -92,4 +88,4 @@ npm run build
 # restart the process manager that runs `npm run start`
 ```
 
-`next start` reads the build once at boot. Uploading new source or replacing `.next` while the old process is still running keeps serving the previous build, so always rebuild **and** restart. `deploy/nginx.conf` proxies `127.0.0.1:4000`; `.github/workflows/ci.yml` runs lint, unit tests, build and the SEO audit.
+`next start` reads the build once at boot. Uploading new source or replacing `.next` while the old process is still running keeps serving the previous build, so always rebuild **and** restart. `deploy/nginx.conf` proxies `127.0.0.1:4000`; `.github/workflows/ci.yml` runs lint, build and the SEO audit.
