@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRightIcon, BanIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 
 export function LinkRedirect({
+  id,
   url,
   name,
   labels,
 }: {
+  id: number;
   url: string;
   name: string;
   labels: {
@@ -20,6 +22,18 @@ export function LinkRedirect({
 }) {
   const [seconds, setSeconds] = useState(5);
   const [auto, setAuto] = useState(true);
+  const recorded = useRef(false);
+
+  const recordClick = useCallback(() => {
+    if (recorded.current) return;
+    recorded.current = true;
+    void fetch("/api/nav/click", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+      keepalive: true,
+    });
+  }, [id]);
 
   useEffect(() => {
     if (!auto || seconds <= 0) return;
@@ -28,8 +42,11 @@ export function LinkRedirect({
   }, [auto, seconds]);
 
   useEffect(() => {
-    if (auto && seconds === 0) window.location.href = url;
-  }, [auto, seconds, url]);
+    if (auto && seconds === 0) {
+      recordClick();
+      window.location.href = url;
+    }
+  }, [auto, seconds, url, recordClick]);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border/70 bg-card p-5 shadow-sm">
@@ -60,7 +77,11 @@ export function LinkRedirect({
               {labels.cancel}
             </button>
           ) : null}
-          <a href={url} className={buttonVariants({ size: "sm", className: "gap-1.5" })}>
+          <a
+            href={url}
+            onClick={recordClick}
+            className={buttonVariants({ size: "sm", className: "gap-1.5" })}
+          >
             {labels.visit}
             <ArrowRightIcon />
           </a>

@@ -2,6 +2,8 @@ import "server-only";
 
 import mysql from "mysql2/promise";
 import Redis from "ioredis";
+import { siteConfig } from "@/config/site";
+import type { Locale } from "@/config/site";
 
 const pool = mysql.createPool({
   host: process.env.MYSQL_HOST ?? "127.0.0.1",
@@ -22,8 +24,12 @@ const redis = new Redis({
   lazyConnect: true,
 });
 
-const CACHE_KEY = "nav:tree:v1";
+const CACHE_PREFIX = "nav:tree:v2:";
 let redisReady: Promise<void> | null = null;
+
+function pickText(alias: string, column: string, suffix: string) {
+  return `COALESCE(NULLIF(${alias}.${column}${suffix}, ''), ${alias}.${column})`;
+}
 
 function readyRedis() {
   if (!redisReady) {
@@ -59,10 +65,11 @@ export type NavDomain = {
   categories: NavCategory[];
 };
 
-export async function getNavTree(): Promise<NavDomain[]> {
+export async function getNavTree(locale: Locale): Promise<NavDomain[]> {
+  const cacheKey = `${CACHE_PREFIX}${locale}`;
   const cache = await readyRedis().then(async () => {
     try {
-      return await redis.get(CACHE_KEY);
+      return await redis.get(cacheKey);
     } catch {
       return null;
     }
@@ -76,14 +83,20 @@ export async function getNavTree(): Promise<NavDomain[]> {
     }
   }
 
+  const suffix = locale === "en" ? "_en" : "";
   const [domains] = await pool.query(
-    "SELECT id, name, slug, icon FROM nav_domains ORDER BY sort_order, id"
+    `SELECT d.id, ${pickText("d", "name", suffix)} AS name, d.slug, d.icon
+     FROM nav_domains d ORDER BY d.sort_order, d.id`
   );
   const [categories] = await pool.query(
-    "SELECT id, domain_id, name FROM nav_categories ORDER BY sort_order, id"
+    `SELECT c.id, c.domain_id, ${pickText("c", "name", suffix)} AS name
+     FROM nav_categories c ORDER BY c.sort_order, c.id`
   );
   const [links] = await pool.query(
-    "SELECT id, category_id, name, url, description FROM nav_links ORDER BY sort_order, id"
+    `SELECT l.id, l.category_id, l.name, l.url,
+       ${pickText("l", "description", suffix)} AS description
+     FROM nav_links l
+     ORDER BY l.pinned DESC, l.click_count DESC, l.sort_order, l.id`
   );
 
   type CategoryRow = { id: number; domain_id: number; name: string };
@@ -104,7 +117,7 @@ export async function getNavTree(): Promise<NavDomain[]> {
 
   await readyRedis().then(async () => {
     try {
-      await redis.set(CACHE_KEY, JSON.stringify(tree), "EX", 300);
+      await redis.set(cacheKey, JSON.stringify(tree), "EX", 300);
     } catch {
       // cache is best-effort; the database remains the source of truth
     }
@@ -113,9 +126,14 @@ export async function getNavTree(): Promise<NavDomain[]> {
   return tree;
 }
 
-export async function getNavLinkById(id: number): Promise<NavLinkDetail | null> {
+export async function getNavLinkById(id: number, locale: Locale): Promise<NavLinkDetail | null> {
+  const suffix = locale === "en" ? "_en" : "";
   const [rows] = await pool.query(
-    `SELECT l.id, l.name, l.url, l.description, l.details, c.name AS category, d.name AS domain
+    `SELECT l.id, l.name, l.url,
+       ${pickText("l", "description", suffix)} AS description,
+       ${pickText("l", "details", suffix)} AS details,
+       ${pickText("c", "name", suffix)} AS category,
+       ${pickText("d", "name", suffix)} AS domain
      FROM nav_links l
      JOIN nav_categories c ON c.id = l.category_id
      JOIN nav_domains d ON d.id = c.domain_id
@@ -140,7 +158,7 @@ export async function getNavLastModified(): Promise<Date> {
 export async function clearNavCache() {
   await readyRedis().then(async () => {
     try {
-      await redis.del(CACHE_KEY);
+      await redis.del("nav:tree:v1", ...siteConfig.locales.map((locale) => `${CACHE_PREFIX}${locale}`));
     } catch {
       // nothing to invalidate when Redis is down
     }

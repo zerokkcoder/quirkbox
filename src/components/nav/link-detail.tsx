@@ -9,7 +9,6 @@ import type { Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
 import { getNavLinkById } from "@/lib/nav/db";
-import { localizeLinkDetail } from "@/lib/nav/translate";
 import { absoluteUrl } from "@/lib/seo";
 
 export async function LinkDetail({
@@ -21,8 +20,7 @@ export async function LinkDetail({
   locale: Locale;
   messages: Messages;
 }) {
-  const stored = await getNavLinkById(id);
-  const link = stored ? await localizeLinkDetail(stored, locale) : null;
+  const link = await getNavLinkById(id, locale);
   if (!link) notFound();
 
   const pathname = localizePath(locale, `/go/${id}`);
@@ -84,7 +82,7 @@ export async function LinkDetail({
           </div>
         </header>
 
-        <LinkRedirect url={link.url} name={link.name} labels={messages.detail} />
+        <LinkRedirect id={link.id} url={link.url} name={link.name} labels={messages.detail} />
 
         <section className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
           <h2 className="font-heading text-lg font-semibold tracking-tight">{messages.detail.intro}</h2>

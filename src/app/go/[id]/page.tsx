@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { LinkDetail } from "@/components/nav/link-detail";
 import { getMessages } from "@/lib/i18n";
 import { getNavLinkById } from "@/lib/nav/db";
-import { localizeLinkDetail } from "@/lib/nav/translate";
 import { buildMetadata } from "@/lib/seo";
 
 export const instant = false;
@@ -14,8 +13,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const stored = await getNavLinkById(Number(id));
-  const link = stored ? await localizeLinkDetail(stored, "en") : null;
+  const link = await getNavLinkById(Number(id), "en");
   if (!link) return {};
 
   return {

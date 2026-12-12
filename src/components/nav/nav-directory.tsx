@@ -11,10 +11,12 @@ import { cn } from "@/lib/utils";
 export function NavDirectory({
   domains,
   label,
+  emptyLabel,
   goPrefix,
 }: {
   domains: NavDomain[];
   label: string;
+  emptyLabel: string;
   goPrefix: string;
 }) {
   const [active, setActive] = useState(0);
@@ -140,7 +142,7 @@ export function NavDirectory({
               </div>
             </section>
           ) : (
-            <p className="text-sm text-muted-foreground">暂无网址</p>
+            <p className="text-sm text-muted-foreground">{emptyLabel}</p>
           )}
         </div>
       </div>

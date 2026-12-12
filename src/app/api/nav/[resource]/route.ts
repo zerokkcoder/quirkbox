@@ -9,13 +9,42 @@ const tables: Record<Resource, string> = {
   links: "nav_links",
 };
 const columns: Record<Resource, string[]> = {
-  domains: ["name", "slug", "icon", "sort_order"],
-  categories: ["domain_id", "name", "sort_order"],
-  links: ["category_id", "name", "url", "description", "details", "sort_order"],
+  domains: ["name", "name_en", "slug", "icon", "sort_order"],
+  categories: ["domain_id", "name", "name_en", "sort_order"],
+  links: [
+    "category_id",
+    "name",
+    "url",
+    "description",
+    "description_en",
+    "details",
+    "details_en",
+    "sort_order",
+    "pinned",
+  ],
+};
+const parentColumns: Partial<Record<Resource, string>> = {
+  categories: "domain_id",
+  links: "category_id",
 };
 
 function parseResource(value: string): Resource | null {
   return value in tables ? (value as Resource) : null;
+}
+
+function asFlag(value: unknown) {
+  return value === true || value === 1 || value === "1" ? 1 : 0;
+}
+
+async function nextSortOrder(resource: Resource, body: Record<string, unknown>) {
+  const parent = parentColumns[resource];
+  const [rows] = parent
+    ? await pool.query(
+        `SELECT COALESCE(MAX(sort_order), 0) + 1 AS next FROM ${tables[resource]} WHERE ${parent} = ?`,
+        [body[parent] ?? ""]
+      )
+    : await pool.query(`SELECT COALESCE(MAX(sort_order), 0) + 1 AS next FROM ${tables[resource]}`);
+  return (rows as { next: number }[])[0]?.next ?? 1;
 }
 
 async function authorized() {
@@ -50,7 +79,15 @@ export async function POST(
 
   const body = (await request.json()) as Record<string, unknown>;
   const fields = columns[resource];
-  const values = fields.map((field) => body[field] ?? (field === "sort_order" ? 0 : ""));
+  const sortOrder =
+    body.sort_order === undefined || body.sort_order === null || body.sort_order === ""
+      ? await nextSortOrder(resource, body)
+      : body.sort_order;
+  const values = fields.map((field) => {
+    if (field === "sort_order") return sortOrder;
+    if (field === "pinned") return asFlag(body[field]);
+    return body[field] ?? "";
+  });
   const placeholders = fields.map(() => "?").join(", ");
   const [result] = await pool.query(
     `INSERT INTO ${tables[resource]} (${fields.join(", ")}) VALUES (${placeholders})`,
@@ -79,7 +116,7 @@ export async function PUT(
 
   const sets = fields.map((field) => `${field} = ?`).join(", ");
   await pool.query(`UPDATE ${tables[resource]} SET ${sets} WHERE id = ?`, [
-    ...fields.map((field) => body[field]),
+    ...fields.map((field) => (field === "pinned" ? asFlag(body[field]) : body[field])),
     id,
   ]);
   await clearNavCache();

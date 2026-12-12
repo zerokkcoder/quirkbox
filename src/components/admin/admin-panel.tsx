@@ -16,6 +16,21 @@ type Resource = "domains" | "categories" | "links";
 
 const PAGE_SIZE = 20;
 
+function formatTime(value: unknown) {
+  if (value === null || value === undefined || value === "") return "";
+  const date = value instanceof Date ? value : new Date(String(value));
+  if (Number.isNaN(date.getTime())) return String(value);
+  return new Intl.DateTimeFormat("sv-SE", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(date);
+}
+
 const resourceIcons: Record<Resource, typeof LayoutGridIcon> = {
   domains: LayoutGridIcon,
   categories: ListTreeIcon,
@@ -23,9 +38,24 @@ const resourceIcons: Record<Resource, typeof LayoutGridIcon> = {
 };
 
 const columns: Record<Resource, string[]> = {
-  domains: ["name", "slug", "icon", "sort_order"],
-  categories: ["domain_id", "name", "sort_order"],
-  links: ["category_id", "name", "url", "description", "details", "sort_order"],
+  domains: ["name", "name_en", "slug", "icon", "sort_order"],
+  categories: ["domain_id", "name", "name_en", "sort_order"],
+  links: [
+    "category_id",
+    "name",
+    "url",
+    "description",
+    "description_en",
+    "details",
+    "details_en",
+    "sort_order",
+    "pinned",
+  ],
+};
+const mergedPairs: Record<Resource, Record<string, string>> = {
+  domains: { name: "name_en" },
+  categories: { name: "name_en" },
+  links: { description: "description_en" },
 };
 
 export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
@@ -39,17 +69,21 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
     domains: {
       id: labels.id,
       name: labels.name,
+      name_en: labels.nameEn,
       slug: labels.slug,
       icon: labels.icon,
       sort_order: labels.sort,
       created_at: labels.createdAt,
+      updated_at: labels.updatedAt,
     },
     categories: {
       id: labels.id,
       domain_id: labels.domain,
       name: labels.name,
+      name_en: labels.nameEn,
       sort_order: labels.sort,
       created_at: labels.createdAt,
+      updated_at: labels.updatedAt,
     },
     links: {
       id: labels.id,
@@ -57,9 +91,14 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
       name: labels.name,
       url: labels.url,
       description: labels.description,
+      description_en: labels.descriptionEn,
       details: labels.details,
+      details_en: labels.detailsEn,
       sort_order: labels.sort,
+      pinned: labels.pinned,
+      click_count: labels.clickCount,
       created_at: labels.createdAt,
+      updated_at: labels.updatedAt,
     },
   };
 
@@ -251,8 +290,13 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
     await load();
   }
 
+  const mergedEnglish = new Set(Object.values(mergedPairs[resource]));
   const tableKeys = Object.keys(rows[0] ?? {}).filter(
-    (key) => key !== "id" && !(resource === "links" && key === "details")
+    (key) =>
+      key !== "id" &&
+      key !== "created_at" &&
+      !mergedEnglish.has(key) &&
+      !(resource === "links" && (key === "name_en" || key === "details" || key === "details_en"))
   );
 
   if (authed === null) {
@@ -371,7 +415,11 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                       <th key={key} className="px-4 py-3 font-medium whitespace-nowrap">
                         {resource === "links" && key === "category_id"
                           ? `${labels.domain} / ${labels.category}`
-                          : (columnLabels[resource][key] ?? key)}
+                          : `${columnLabels[resource][key] ?? key}${
+                              mergedPairs[resource][key]
+                                ? ` / ${columnLabels[resource][mergedPairs[resource][key]]}`
+                                : ""
+                            }`}
                       </th>
                     ))}
                     <th className="px-4 py-3 text-right font-medium whitespace-nowrap">{labels.actions}</th>
@@ -416,23 +464,47 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                             const categoryLabel = category
                               ? `${domainNameOf(category.domain_id)} / ${category.name}`
                               : undefined;
+                            const text =
+                              key === "created_at" || key === "updated_at"
+                                ? formatTime(value)
+                                : String(value);
+                            const englishKey = mergedPairs[resource][key];
+                            const englishValue = englishKey ? row[englishKey] : undefined;
+                            const secondary =
+                              englishValue === undefined || englishValue === null || englishValue === ""
+                                ? ""
+                                : String(englishValue);
+                            const content = Icon ? (
+                              <span className="flex items-center gap-2">
+                                <Icon className="size-4 shrink-0 text-primary" />
+                                {text}
+                              </span>
+                            ) : domainLabel ? (
+                              domainLabel
+                            ) : categoryLabel ? (
+                              categoryLabel
+                            ) : (
+                              text
+                            );
                             return (
                               <td
                                 key={key}
-                                title={categoryLabel ?? domainLabel ?? String(value)}
-                                className="max-w-64 truncate px-4 py-3 whitespace-nowrap text-muted-foreground"
+                                title={
+                                  categoryLabel ??
+                                  domainLabel ??
+                                  (secondary ? `${text} / ${secondary}` : text)
+                                }
+                                className="max-w-64 px-4 py-3 whitespace-nowrap text-muted-foreground"
                               >
-                                {Icon ? (
-                                  <span className="flex items-center gap-2">
-                                    <Icon className="size-4 shrink-0 text-primary" />
-                                    {String(value)}
+                                {secondary ? (
+                                  <span className="flex flex-col gap-0.5">
+                                    <span className="truncate">{content}</span>
+                                    <span className="truncate text-xs text-muted-foreground/70">
+                                      {secondary}
+                                    </span>
                                   </span>
-                                ) : domainLabel ? (
-                                  domainLabel
-                                ) : categoryLabel ? (
-                                  categoryLabel
                                 ) : (
-                                  String(value)
+                                  <span className="block truncate">{content}</span>
                                 )}
                               </td>
                             );
@@ -539,6 +611,22 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                     </div>
                   ) : null}
                   {columns[resource].map((column) => {
+                    if (column === "pinned") {
+                      return (
+                        <div key={column} className="flex flex-col gap-1.5">
+                          <Label htmlFor={column}>{columnLabels[resource][column]}</Label>
+                          <input
+                            id={column}
+                            type="checkbox"
+                            checked={draft[column] === "1" || draft[column] === "true"}
+                            onChange={(event) =>
+                              setDraft({ ...draft, [column]: event.target.checked ? "1" : "0" })
+                            }
+                            className="size-4 accent-primary"
+                          />
+                        </div>
+                      );
+                    }
                     if (column === "icon") {
                       const SelectedIcon = navIcons[draft.icon ?? ""];
                       const options = Object.entries(navIcons).filter(([name]) =>
@@ -608,7 +696,7 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                         </div>
                       );
                     }
-                    if (column === "details") {
+                    if (column === "details" || column === "details_en") {
                       return (
                         <div key={column} className="flex flex-col gap-1.5 sm:col-span-2">
                           <Label htmlFor={column}>{columnLabels[resource][column]}</Label>

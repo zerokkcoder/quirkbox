@@ -32,7 +32,7 @@ const routes = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Stable between admin edits; updated_at columns change on insert/update.
-  const [tree, lastModified] = await Promise.all([getNavTree(), getNavLastModified()]);
+  const [tree, lastModified] = await Promise.all([getNavTree("en"), getNavLastModified()]);
   const linkRoutes = tree.flatMap((domain) =>
     domain.categories.flatMap((category) => category.links.map((link) => `/go/${link.id}`))
   );
