@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { LinkDetail } from "@/components/nav/link-detail";
 import { assertPrefixedLocale, getMessages } from "@/lib/i18n";
 import { getNavLinkById } from "@/lib/nav/db";
@@ -12,6 +13,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; id: string }>;
 }): Promise<Metadata> {
+  await connection();
   const { locale: rawLocale, id } = await params;
   const locale = assertPrefixedLocale(rawLocale);
   if (!locale) return {};
@@ -35,6 +37,7 @@ export default async function Page({
 }: {
   params: Promise<{ locale: string; id: string }>;
 }) {
+  await connection();
   const { locale: rawLocale, id } = await params;
   const locale = assertPrefixedLocale(rawLocale);
   const linkId = Number(id);

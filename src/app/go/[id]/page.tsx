@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { LinkDetail } from "@/components/nav/link-detail";
 import { getMessages } from "@/lib/i18n";
 import { getNavLinkById } from "@/lib/nav/db";
@@ -12,6 +13,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
+  await connection();
   const { id } = await params;
   const link = await getNavLinkById(Number(id), "en");
   if (!link) return {};
@@ -29,6 +31,7 @@ export async function generateMetadata({
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   const linkId = Number(id);
   if (!Number.isInteger(linkId) || linkId <= 0) notFound();

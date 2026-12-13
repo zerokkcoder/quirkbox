@@ -29,7 +29,23 @@ const nextConfig: NextConfig = {
       ],
     }));
 
-    return [...referrer, ...inference];
+    // Prerendered pages default to `s-maxage=31536000`, so a shared cache such
+    // as nginx keeps last deploy's HTML for a year. Keep hashed assets and
+    // public files cacheable, but keep every page out of shared caches.
+    const noStoreHtml = [
+      {
+        source:
+          "/:path((?!_next/|api/|(?:data|emoji-data|ocr|upscale)/|.*opengraph-image$|.*\\.(?:ico|png|jpe?g|webp|svg|json|txt|xml|onnx|wasm|mjs)$).*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-cache, no-store, max-age=0, must-revalidate",
+          },
+        ],
+      },
+    ];
+
+    return [...referrer, ...inference, ...noStoreHtml];
   },
   turbopack: {
     rules: {
