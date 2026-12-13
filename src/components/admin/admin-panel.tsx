@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeftIcon, ChevronRightIcon, LayoutGridIcon, Link2Icon, ListTreeIcon, PlusIcon, XIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, GlobeIcon, LayoutGridIcon, Link2Icon, ListTreeIcon, PlusIcon, XIcon } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { SiteFavicon } from "@/components/shared/site-favicon";
 import { Button } from "@/components/ui/button";
@@ -107,6 +107,8 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [resource, setResource] = useState<Resource>("domains");
+  const [navOpen, setNavOpen] = useState(true);
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [rows, setRows] = useState<Row[]>([]);
   const [domains, setDomains] = useState<Row[]>([]);
@@ -127,9 +129,16 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
     String(domains.find((item) => String(item.id) === String(id))?.name ?? id);
   const categoryById = (id: string | number) =>
     categories.find((item) => String(item.id) === String(id));
+  const query = search.trim().toLowerCase();
+  const filteredRows =
+    resource === "links" && query
+      ? rows.filter((row) =>
+          Object.values(row).some((value) => String(value ?? "").toLowerCase().includes(query))
+        )
+      : rows;
   const orderedRows =
     resource === "categories"
-      ? [...rows].sort((a, b) => {
+      ? [...filteredRows].sort((a, b) => {
           const domainOrderA = Number(
             domains.find((item) => String(item.id) === String(a.domain_id))?.sort_order ?? 0
           );
@@ -138,10 +147,13 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
           );
           return domainOrderA - domainOrderB || Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0);
         })
-      : rows;
-  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageRows = orderedRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+      : filteredRows;
+  const paginated = resource !== "categories";
+  const totalPages = paginated ? Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE)) : 1;
+  const currentPage = paginated ? Math.min(page, totalPages) : 1;
+  const pageRows = paginated
+    ? orderedRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+    : orderedRows;
 
   const load = useCallback(async () => {
     const response = await fetch(`/api/nav/${resource}`);
@@ -341,8 +353,8 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
 
   return (
     <>
-      <div className="mesh-surface flex min-h-screen flex-col">
-        <header className="sticky top-0 z-20 border-b border-border/60 bg-background/85 backdrop-blur-md">
+      <div className="mesh-surface flex h-dvh flex-col overflow-hidden">
+        <header className="z-20 shrink-0 border-b border-border/60 bg-background/85 backdrop-blur-md">
           <div className="px-4 sm:px-6">
             <div className="flex min-h-16 items-center justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -373,40 +385,68 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
           </div>
         </header>
 
-        <div className="grid flex-1 lg:grid-cols-[16rem_1fr]">
-          <aside className="flex flex-col gap-1 border-b border-border/60 bg-muted/30 px-4 py-4 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:border-r lg:border-b-0 lg:py-6">
-            {(Object.keys(resourceLabels) as Resource[]).map((item) => {
-              const Icon = resourceIcons[item];
-              return (
-                <Button
-                  key={item}
-                  variant={item === resource ? "secondary" : "ghost"}
-                  onClick={() => {
-                    setResource(item);
-                    setPage(1);
-                    closeDialog();
-                  }}
-                  className="justify-start gap-2"
-                >
-                  <Icon className="size-4" />
-                  {resourceLabels[item]}
-                </Button>
-              );
-            })}
+        <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[16rem_1fr] lg:grid-rows-1">
+          <aside className="scrollbar-slim flex min-h-0 flex-col gap-1 overflow-y-auto border-b border-border/60 bg-muted/30 px-4 py-4 lg:border-r lg:border-b-0 lg:py-6">
+            <Button
+              variant="ghost"
+              aria-expanded={navOpen}
+              onClick={() => setNavOpen((open) => !open)}
+              className="justify-start gap-2"
+            >
+              <GlobeIcon className="size-4" />
+              {labels.siteNav}
+              <ChevronRightIcon className={`ml-auto size-4 transition-transform${navOpen ? " rotate-90" : ""}`} />
+            </Button>
+            {navOpen ? (
+              <div className="flex flex-col gap-1 pl-4">
+                {(Object.keys(resourceLabels) as Resource[]).map((item) => {
+                  const Icon = resourceIcons[item];
+                  return (
+                    <Button
+                      key={item}
+                      variant={item === resource ? "secondary" : "ghost"}
+                      onClick={() => {
+                        setResource(item);
+                        setPage(1);
+                        setSearch("");
+                        closeDialog();
+                      }}
+                      className="justify-start gap-2"
+                    >
+                      <Icon className="size-4" />
+                      {resourceLabels[item]}
+                    </Button>
+                  );
+                })}
+              </div>
+            ) : null}
           </aside>
 
-          <main className="flex min-w-0 flex-col gap-6 p-4 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          <main className="flex min-h-0 min-w-0 flex-col gap-4 overflow-hidden p-4 sm:p-6">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-4">
               <h1 className="font-heading text-2xl font-semibold tracking-tight">{resourceLabels[resource]}{labels.manage}</h1>
-              <Button onClick={openCreate}>
-                <PlusIcon />
-                {labels.add}{resourceLabels[resource]}
-              </Button>
+              <div className="flex items-center gap-2">
+                {resource === "links" ? (
+                  <Input
+                    value={search}
+                    onChange={(event) => {
+                      setSearch(event.target.value);
+                      setPage(1);
+                    }}
+                    placeholder={labels.searchLinks}
+                    className="w-48 sm:w-64"
+                  />
+                ) : null}
+                <Button onClick={openCreate}>
+                  <PlusIcon />
+                  {labels.add}{resourceLabels[resource]}
+                </Button>
+              </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-border/70 bg-card">
+            <div className="scrollbar-slim min-h-0 flex-1 overflow-auto rounded-xl border border-border/70 bg-card">
               <table className="w-full min-w-[48rem] text-left text-sm">
-                <thead className="border-b border-border/70 bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
+                <thead className="sticky top-0 z-10 border-b border-border/70 bg-muted text-xs tracking-wide text-muted-foreground uppercase">
                   <tr>
                     {resource === "links" ? (
                       <th className="px-4 py-3 font-medium whitespace-nowrap">{labels.siteIcon}</th>
@@ -519,7 +559,7 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                       </Fragment>
                     );
                   })}
-                  {rows.length === 0 ? (
+                  {pageRows.length === 0 ? (
                     <tr>
                       <td
                         colSpan={tableKeys.length + (resource === "links" ? 2 : 1)}
@@ -532,7 +572,8 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                 </tbody>
               </table>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            {paginated ? (
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-muted-foreground">
                   {labels.pageInfo
                     .replace("{current}", String(currentPage))
@@ -559,6 +600,7 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                   </Button>
                 </div>
               </div>
+            ) : null}
           </main>
         </div>
       </div>

@@ -1534,6 +1534,7 @@
   "admin": {
     "title": "StarRudder Admin",
     "subtitle": "Website directory management",
+    "siteNav": "Website navigation",
     "loginTitle": "StarRudder Admin",
     "loginHint": "Sign in to manage domains, categories and links",
     "username": "Username",
@@ -1576,6 +1577,7 @@
     "siteIcon": "Site icon",
     "chooseIcon": "Choose icon",
     "searchIcon": "Search icons",
+    "searchLinks": "Search links",
     "selectDomain": "Select domain",
     "selectCategory": "Select category",
     "detailsHint": "Markdown supported: # heading, - list, **bold**, `code`, [text](url).",

@@ -1534,6 +1534,7 @@
   "admin": {
     "title": "星舵工坊后台管理",
     "subtitle": "网址导航管理",
+    "siteNav": "网站导航",
     "loginTitle": "星舵工坊后台管理",
     "loginHint": "登录后管理领域、分类与网址",
     "username": "用户名",
@@ -1576,6 +1577,7 @@
     "siteIcon": "站点图标",
     "chooseIcon": "选择图标",
     "searchIcon": "搜索图标",
+    "searchLinks": "搜索网址",
     "selectDomain": "选择领域",
     "selectCategory": "选择分类",
     "detailsHint": "支持 Markdown：# 标题、- 列表、**加粗**、`代码`、[文字](链接)。",
