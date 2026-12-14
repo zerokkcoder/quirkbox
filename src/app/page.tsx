@@ -10,8 +10,6 @@ export const metadata = {
     description: siteConfig.description,
     pathname: "/",
   }),
-  // Homepage is being rebuilt; keep it out of the index until real content lands.
-  robots: { index: false },
 };
 
 export default function Page() {

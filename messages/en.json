@@ -1,7 +1,7 @@
 {
   "site": {
-    "title": "StarRudder — Free Browser Tools, No Signup",
-    "description": "Free browser tools: generate names, avatars, palettes, wallpapers and travel maps, or convert images — nothing uploaded, nothing stored."
+    "title": "StarRudder — Deep Tech Articles & Free Browser Tools",
+    "description": "Deep dives on open source, AI applications, engineering and indie making, plus free browser tools that run locally. No signup, no uploads."
   },
   "nav": {
     "main": "Main navigation",
@@ -15,7 +15,8 @@
     "sitemap": "Sitemap",
     "menu": "Menu",
     "skipToContent": "Skip to content",
-    "directory": "Directory"
+    "directory": "Directory",
+    "articles": "Articles"
   },
   "support": {
     "action": "Buy me a coffee",
@@ -31,12 +32,19 @@
     "failed": "Couldn't open X. Please try again."
   },
   "home": {
-    "badge": "Free browser tools · No sign-up",
-    "title": "Tools that stay in your browser.",
+    "badge": "Deep tech reads · Free browser tools",
+    "title": "Understand what's next, then build it here.",
     "rebuilding": "Homepage under construction",
-    "description": "StarRudder builds small, fast tools that run on your device. Everything happens in the browser — no account, no uploads, no data saved.",
-    "primaryCta": "Explore the tools",
-    "secondaryCta": "About StarRudder",
+    "description": "StarRudder publishes deep dives on open source, AI, engineering and indie making — alongside free browser tools that keep your work on your device. No account, no uploads.",
+    "primaryCta": "Read the journal",
+    "secondaryCta": "Explore the tools",
+    "articles": {
+      "eyebrow": "From the journal",
+      "title": "Ideas worth a deeper read",
+      "description": "We follow the headlines so you can go beyond them: sourced, technical and practical articles for builders.",
+      "viewAll": "Browse all articles",
+      "empty": "The first deep dive is on its way."
+    },
     "preview": {
       "label": "What you can do here",
       "footnote": "15 tools · 2 languages · 0 uploads",
@@ -132,6 +140,22 @@
       "description": "Choose a tool above and start in your browser — no account needed.",
       "button": "Browse the tools"
     }
+  },
+  "articles": {
+    "title": "The journal",
+    "description": "Deep dives on programming, open source, AI applications, indie hacking and tech commentary — written for people who build.",
+    "allCategories": "All topics",
+    "empty": "No articles in this topic yet.",
+    "readArticle": "Read article",
+    "minRead": "{count} min read",
+    "published": "Published {date}",
+    "relatedTitle": "Keep reading",
+    "backToList": "All articles",
+    "byCategory": "Filed under {category}",
+    "prev": "Previous",
+    "next": "Next",
+    "pageInfo": "Page {current} of {total}",
+    "source": "Original story"
   },
   "tools": {
     "title": "The tools",
@@ -1539,7 +1563,7 @@
   },
   "admin": {
     "title": "StarRudder Admin",
-    "subtitle": "Website directory and articles",
+    "subtitle": "Unfinished? Keep going",
     "siteNav": "Website navigation",
     "loginTitle": "StarRudder Admin",
     "loginHint": "Sign in to manage domains, links and articles",

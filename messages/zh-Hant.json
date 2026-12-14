@@ -1,7 +1,7 @@
 {
   "site": {
-    "title": "星舵工坊 — 免注册的浏览器工具",
-    "description": "所有工具都在浏览器中执行：生成名字、头像、配色、Emoji 壁纸、旅行足迹地图，以及转换图片格式。不上传、不保存任何资料。"
+    "title": "StarRudder — 前沿科技文章与免费浏览器工具",
+    "description": "深入拆解开源项目、AI 应用、工程实践与独立开发，并提供完全在本地运行的免费浏览器工具。免注册、不上传。"
   },
   "nav": {
     "main": "主导航",
@@ -15,7 +15,8 @@
     "sitemap": "站点地图",
     "menu": "菜单",
     "skipToContent": "跳至主要内容",
-    "directory": "导航"
+    "directory": "导航",
+    "articles": "文章"
   },
   "support": {
     "action": "请我喝杯咖啡",
@@ -31,12 +32,19 @@
     "failed": "无法开启 X，请再试一次。"
   },
   "home": {
-    "badge": "免费浏览器工具 · 免注册",
-    "title": "工具，只留在你的浏览器。",
+    "badge": "深度科技文章 · 免费浏览器工具",
+    "title": "看懂前沿，再动手实现。",
     "rebuilding": "首页重构中",
-    "description": "星舵工坊的工具全部在你的设备上执行，无需账号、无需上传，也不会保存任何资料。",
-    "primaryCta": "探索所有工具",
-    "secondaryCta": "关于星舵工坊",
+    "description": "StarRudder持续拆解开源项目、AI 应用、工程实践与独立开发，并提供完全在本地运行的免费浏览器工具。免注册、不上传。",
+    "primaryCta": "阅读文章",
+    "secondaryCta": "探索工具",
+    "articles": {
+      "eyebrow": "最新文章",
+      "title": "值得深读的选题",
+      "description": "我们替你追踪热点，再用有出处、有技术细节、有判断的长文把来龙去脉讲清楚。",
+      "viewAll": "浏览全部文章",
+      "empty": "第一篇深度文章正在路上。"
+    },
     "preview": {
       "label": "在这里可以做的事",
       "footnote": "15 个工具 · 2 种语言 · 0 次上传",
@@ -92,7 +100,7 @@
       "resumeAtsChecker": "查看简历缺少哪些职位关键词——本地处理，永不上传。"
     },
     "features": {
-      "eyebrow": "为什么是星舵工坊",
+      "eyebrow": "为什么是StarRudder",
       "title": "隐私是预设值",
       "items": [
         {
@@ -132,6 +140,22 @@
       "description": "从上方挑一个工具，直接在浏览器开始，不必注册。",
       "button": "浏览所有工具"
     }
+  },
+  "articles": {
+    "title": "文章",
+    "description": "编程开发、开源评测、AI 应用、副业探究与舆论随笔——写给真正动手的人的深度长文。",
+    "allCategories": "全部分类",
+    "empty": "这个分类下还没有文章。",
+    "readArticle": "阅读全文",
+    "minRead": "约 {count} 分钟",
+    "published": "发布于 {date}",
+    "relatedTitle": "继续阅读",
+    "backToList": "返回文章列表",
+    "byCategory": "分类：{category}",
+    "prev": "上一页",
+    "next": "下一页",
+    "pageInfo": "第 {current} / {total} 页",
+    "source": "原文链接"
   },
   "tools": {
     "title": "工具清单",
@@ -328,8 +352,8 @@
     }
   },
   "about": {
-    "title": "关于星舵工坊",
-    "description": "星舵工坊制作在浏览器执行的免费工具。免账号、不上传、不保存资料，打开就能用。",
+    "title": "关于StarRudder",
+    "description": "StarRudder制作在浏览器执行的免费工具。免账号、不上传、不保存资料，打开就能用。",
     "body": "所有工具都在你的设备上执行：名字、像素头像、Emoji 壁纸与旅行足迹都在浏览器中生成。我们不保存你的输入或成果，也不要求账号。"
   },
   "randomName": {
@@ -723,7 +747,7 @@
     "cssCopied": "已复制 CSS 到剪贴簿。",
     "copyFailed": "无法存取剪贴簿，请手动选取并复制 CSS。",
     "cssLabel": "CSS background-image",
-    "sampleText": "星舵工坊",
+    "sampleText": "StarRudder",
     "conicUnsupported": "此浏览器不支持锥形渐变，请改用较新的浏览器。",
     "type": "渐变类型",
     "types": {
@@ -1538,10 +1562,10 @@
     "visit": "立即前往"
   },
   "admin": {
-    "title": "星舵工坊后台管理",
-    "subtitle": "网址导航与文章管理",
+    "title": "StarRudder Admin",
+    "subtitle": "未竟之事，继续前行",
     "siteNav": "网站导航",
-    "loginTitle": "星舵工坊后台管理",
+    "loginTitle": "StarRudder后台",
     "loginHint": "登录后管理领域、分类、网址与文章",
     "username": "用户名",
     "password": "密码",

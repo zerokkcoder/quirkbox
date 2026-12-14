@@ -26,6 +26,12 @@ export function SiteFooter({
           </div>
           <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:gap-6">
             <Link
+              href={localizePath(locale, "/articles")}
+              className="text-muted-foreground hover:text-foreground active:scale-[0.97]"
+            >
+              {messages.nav.articles}
+            </Link>
+            <Link
               href={localizePath(locale, "/nav")}
               className="text-muted-foreground hover:text-foreground active:scale-[0.97]"
             >
