@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { pool } from "@/lib/nav/db";
+import { prisma } from "@/lib/nav/db";
 
 type Icon = { body: ArrayBuffer; contentType: string };
 
@@ -17,9 +17,9 @@ let allowed: { at: number; origins: Set<string> } | null = null;
 async function allowedOrigins() {
   if (allowed && Date.now() - allowed.at < 60_000) return allowed.origins;
   try {
-    const [rows] = await pool.query("SELECT url FROM nav_links");
+    const rows = await prisma.navLink.findMany({ select: { url: true } });
     const origins = new Set(
-      (rows as { url: string }[]).flatMap((row) => {
+      rows.flatMap((row) => {
         try {
           return [new URL(row.url).origin];
         } catch {

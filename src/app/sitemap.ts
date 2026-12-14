@@ -5,7 +5,8 @@ import { getNavLastModified, getNavTree } from "@/lib/nav/db";
 import { absoluteUrl } from "@/lib/seo";
 
 const routes = [
-  "/",
+  // The homepage is noindex while it is rebuilt, so keep it out of the sitemap too.
+  "/nav",
   "/tools",
   "/tools/random-name",
   "/tools/pixel-avatar",
@@ -33,35 +34,37 @@ const routes = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Stable between admin edits; updated_at columns change on insert/update.
   const [tree, lastModified] = await Promise.all([getNavTree("en"), getNavLastModified()]);
-  const linkRoutes = tree.flatMap((domain) =>
-    domain.categories.flatMap((category) => category.links.map((link) => `/go/${link.id}`))
-  );
+  const linkRoutes = tree
+    .flatMap((domain) =>
+      domain.categories.flatMap((category) => category.links.map((link) => `/go/${link.id}`))
+    )
+    // Sorted by id so pinned/click ordering never reshuffles the sitemap.
+    .sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)));
 
-  return [...routes, ...linkRoutes].flatMap((route) => {
-    const changeFrequency = route === "/" || route === "/tools" ? ("weekly" as const) : ("monthly" as const);
-    const priority =
-      route === "/"
-        ? 1
-        : route === "/tools"
+  return [...routes, ...linkRoutes]
+    .flatMap((route) => {
+      const changeFrequency =
+        route === "/nav" || route === "/tools" ? ("weekly" as const) : ("monthly" as const);
+      const priority =
+        route === "/nav" || route === "/tools"
           ? 0.9
           : route.startsWith("/tools/")
             ? 0.7
             : route.startsWith("/go/")
               ? 0.6
               : 0.4;
-    const alternates = {
-      languages: {
-        en: absoluteUrl(route),
-        "zh-Hant": absoluteUrl(localizePath("zh-Hant", route)),
-      },
-    };
+      // Only nav-backed pages have a trustworthy modification time; tool pages
+      // change with the build, so they omit lastmod instead of inheriting this one.
+      const navBacked = route === "/nav" || route.startsWith("/go/");
 
-    return siteConfig.locales.map((locale) => ({
-      url: absoluteUrl(localizePath(locale, route)),
-      lastModified,
-      changeFrequency,
-      priority,
-      alternates,
-    }));
-  });
+      // Page metadata already carries hreflang alternates. Sitemap alternates are
+      // omitted because Chromium's XML viewer drops tags for xhtml:link documents.
+      return siteConfig.locales.map((locale) => ({
+        url: absoluteUrl(localizePath(locale, route)),
+        ...(navBacked ? { lastModified } : {}),
+        changeFrequency,
+        priority,
+      }));
+    })
+    .sort((a, b) => a.url.localeCompare(b.url));
 }

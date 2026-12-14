@@ -12,7 +12,10 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "Follow system",
-    "sitemap": "Sitemap"
+    "sitemap": "Sitemap",
+    "menu": "Menu",
+    "skipToContent": "Skip to content",
+    "directory": "Directory"
   },
   "support": {
     "action": "Buy me a coffee",
@@ -30,6 +33,7 @@
   "home": {
     "badge": "Free browser tools · No sign-up",
     "title": "Tools that stay in your browser.",
+    "rebuilding": "Homepage under construction",
     "description": "StarRudder builds small, fast tools that run on your device. Everything happens in the browser — no account, no uploads, no data saved.",
     "primaryCta": "Explore the tools",
     "secondaryCta": "About StarRudder",
@@ -157,6 +161,8 @@
     },
     "categoriesLabel": "Browse by category",
     "comingSoon": "Coming soon",
+    "toolCountOne": "{count} tool",
+    "toolCountMany": "{count} tools",
     "categories": {
       "design": {
         "title": "Design",

@@ -1,19 +1,13 @@
 import "server-only";
 
-import mysql from "mysql2/promise";
+import { PrismaClient } from "@prisma/client";
 import Redis from "ioredis";
 import { siteConfig } from "@/config/site";
 import type { Locale } from "@/config/site";
 
-const pool = mysql.createPool({
-  host: process.env.MYSQL_HOST ?? "127.0.0.1",
-  port: Number(process.env.MYSQL_PORT ?? 3306),
-  user: process.env.MYSQL_USER ?? "star_rudder",
-  password: process.env.MYSQL_PASSWORD ?? "star_rudder",
-  database: process.env.MYSQL_DATABASE ?? "star_rudder",
-  waitForConnections: true,
-  connectionLimit: 10,
-});
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+const prisma = globalForPrisma.prisma ?? new PrismaClient();
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 const redis = new Redis({
   host: process.env.REDIS_HOST ?? "127.0.0.1",
@@ -24,12 +18,11 @@ const redis = new Redis({
   lazyConnect: true,
 });
 
+// Redis is a best-effort cache; a reset or outage must not surface as an unhandled error.
+redis.on("error", () => {});
+
 const CACHE_PREFIX = "nav:tree:v2:";
 let redisReady: Promise<void> | null = null;
-
-function pickText(alias: string, column: string, suffix: string) {
-  return `COALESCE(NULLIF(${alias}.${column}${suffix}, ''), ${alias}.${column})`;
-}
 
 function readyRedis() {
   if (!redisReady) {
@@ -83,35 +76,40 @@ export async function getNavTree(locale: Locale): Promise<NavDomain[]> {
     }
   }
 
-  const suffix = locale === "en" ? "_en" : "";
-  const [domains] = await pool.query(
-    `SELECT d.id, ${pickText("d", "name", suffix)} AS name, d.slug, d.icon
-     FROM nav_domains d ORDER BY d.sort_order, d.id`
-  );
-  const [categories] = await pool.query(
-    `SELECT c.id, c.domain_id, ${pickText("c", "name", suffix)} AS name
-     FROM nav_categories c ORDER BY c.sort_order, c.id`
-  );
-  const [links] = await pool.query(
-    `SELECT l.id, l.category_id, l.name, l.url,
-       ${pickText("l", "description", suffix)} AS description
-     FROM nav_links l
-     ORDER BY l.pinned DESC, l.click_count DESC, l.sort_order, l.id`
-  );
+  const [domains, categories, links] = await Promise.all([
+    prisma.navDomain.findMany({
+      orderBy: [{ sort_order: "asc" }, { id: "asc" }],
+      select: { id: true, name: true, name_en: true, slug: true, icon: true },
+    }),
+    prisma.navCategory.findMany({
+      orderBy: [{ sort_order: "asc" }, { id: "asc" }],
+      select: { id: true, domain_id: true, name: true, name_en: true },
+    }),
+    prisma.navLink.findMany({
+      orderBy: [{ pinned: "desc" }, { click_count: "desc" }, { sort_order: "asc" }, { id: "asc" }],
+      select: { id: true, category_id: true, name: true, url: true, description: true, description_en: true },
+    }),
+  ]);
 
-  type CategoryRow = { id: number; domain_id: number; name: string };
-  type LinkRow = { id: number; category_id: number; name: string; url: string; description: string };
-
-  const tree = (domains as Pick<NavDomain, "id" | "name" | "slug" | "icon">[]).map((d) => ({
-    ...d,
-    categories: (categories as CategoryRow[])
+  const en = locale === "en";
+  const tree = domains.map((d) => ({
+    id: d.id,
+    name: en ? d.name_en || d.name : d.name,
+    slug: d.slug,
+    icon: d.icon,
+    categories: categories
       .filter((c) => c.domain_id === d.id)
       .map((c) => ({
         id: c.id,
-        name: c.name,
-        links: (links as LinkRow[])
+        name: en ? c.name_en || c.name : c.name,
+        links: links
           .filter((l) => l.category_id === c.id)
-          .map((l) => ({ id: l.id, name: l.name, url: l.url, description: l.description })),
+          .map((l) => ({
+            id: l.id,
+            name: l.name,
+            url: l.url,
+            description: en ? l.description_en || l.description : l.description,
+          })),
       })),
   }));
 
@@ -127,32 +125,51 @@ export async function getNavTree(locale: Locale): Promise<NavDomain[]> {
 }
 
 export async function getNavLinkById(id: number, locale: Locale): Promise<NavLinkDetail | null> {
-  const suffix = locale === "en" ? "_en" : "";
-  const [rows] = await pool.query(
-    `SELECT l.id, l.name, l.url,
-       ${pickText("l", "description", suffix)} AS description,
-       ${pickText("l", "details", suffix)} AS details,
-       ${pickText("c", "name", suffix)} AS category,
-       ${pickText("d", "name", suffix)} AS domain
-     FROM nav_links l
-     JOIN nav_categories c ON c.id = l.category_id
-     JOIN nav_domains d ON d.id = c.domain_id
-     WHERE l.id = ?`,
-    [id]
-  );
-  return ((rows as NavLinkDetail[])[0] ?? null);
+  const link = await prisma.navLink.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      url: true,
+      description: true,
+      description_en: true,
+      details: true,
+      details_en: true,
+      nav_category: {
+        select: {
+          name: true,
+          name_en: true,
+          nav_domain: { select: { name: true, name_en: true } },
+        },
+      },
+    },
+  });
+  if (!link) return null;
+
+  const en = locale === "en";
+  const category = link.nav_category;
+  const domain = category.nav_domain;
+  return {
+    id: link.id,
+    name: link.name,
+    url: link.url,
+    description: en ? link.description_en || link.description : link.description,
+    details: (en ? link.details_en || link.details : link.details) ?? null,
+    category: en ? category.name_en || category.name : category.name,
+    domain: en ? domain.name_en || domain.name : domain.name,
+  };
 }
 
 export async function getNavLastModified(): Promise<Date> {
-  const [rows] = await pool.query(
-    `SELECT MAX(updated_at) AS last_modified FROM (
-       SELECT MAX(updated_at) AS updated_at FROM nav_domains
-       UNION ALL SELECT MAX(updated_at) FROM nav_categories
-       UNION ALL SELECT MAX(updated_at) FROM nav_links
-     ) AS t`
-  );
-  const value = (rows as { last_modified: Date | null }[])[0]?.last_modified;
-  return value ?? new Date(0);
+  const [domains, categories, links] = await Promise.all([
+    prisma.navDomain.aggregate({ _max: { updated_at: true } }),
+    prisma.navCategory.aggregate({ _max: { updated_at: true } }),
+    prisma.navLink.aggregate({ _max: { updated_at: true } }),
+  ]);
+  const values = [domains, categories, links]
+    .map((result) => result._max.updated_at)
+    .filter((value): value is Date => value !== null);
+  return values.length > 0 ? new Date(Math.max(...values.map((value) => value.getTime()))) : new Date(0);
 }
 
 export async function clearNavCache() {
@@ -165,4 +182,4 @@ export async function clearNavCache() {
   });
 }
 
-export { pool };
+export { prisma };

@@ -2,13 +2,18 @@ import "server-only";
 
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { pool } from "@/lib/nav/db";
+import { prisma } from "@/lib/nav/db";
 
 const COOKIE_NAME = "nav_admin_session";
 const SESSION_MAX_AGE = 60 * 60 * 8;
 
 function secret() {
-  return process.env.ADMIN_SESSION_SECRET ?? "star_rudder";
+  const value = process.env.ADMIN_SESSION_SECRET;
+  if (value) return value;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("ADMIN_SESSION_SECRET is required in production");
+  }
+  return "star_rudder";
 }
 
 function sign(payload: string) {
@@ -24,21 +29,25 @@ export function verifyPassword(password: string, stored: string) {
 }
 
 export async function authenticate(username: string, password: string) {
-  const [rows] = await pool.query("SELECT username, password_hash FROM admin_users WHERE username = ?", [username]);
-  const user = (rows as { username: string; password_hash: string }[])[0];
+  const user = await prisma.adminUser.findUnique({
+    where: { username },
+    select: { password_hash: true },
+  });
   return Boolean(user && verifyPassword(password, user.password_hash));
 }
 
 export async function changePassword(currentPassword: string, newPassword: string) {
-  const [rows] = await pool.query("SELECT password_hash FROM admin_users WHERE username = ?", ["admin"]);
-  const stored = (rows as { password_hash: string }[])[0]?.password_hash;
-  if (!stored || !verifyPassword(currentPassword, stored)) return false;
+  const user = await prisma.adminUser.findUnique({
+    where: { username: "admin" },
+    select: { password_hash: true },
+  });
+  if (!user || !verifyPassword(currentPassword, user.password_hash)) return false;
   const salt = randomBytes(16).toString("hex");
   const hash = scryptSync(newPassword, salt, 64).toString("hex");
-  await pool.query("UPDATE admin_users SET password_hash = ? WHERE username = ?", [
-    `scrypt$${salt}$${hash}`,
-    "admin",
-  ]);
+  await prisma.adminUser.update({
+    where: { username: "admin" },
+    data: { password_hash: `scrypt$${salt}$${hash}` },
+  });
   return true;
 }
 

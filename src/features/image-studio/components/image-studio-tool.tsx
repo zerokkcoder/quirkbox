@@ -441,6 +441,7 @@ export function ImageStudioTool({
         accept="image/*,.svg"
         multiple
         data-testid="image-file-input"
+        aria-label={labels.browse}
         className="sr-only"
         onChange={handleInputChange}
       />

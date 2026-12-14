@@ -11,7 +11,7 @@ export function SiteFavicon({ url, className = "size-4" }: { url: string; classN
   useEffect(() => {
     let objectUrl: string | null = null;
     let cancelled = false;
-    fetch(`/api/nav/favicon?url=${encodeURIComponent(url)}`, { cache: "no-store" })
+    fetch(`/api/nav/favicon?url=${encodeURIComponent(url)}`)
       .then(async (response) => {
         if (!response.ok || response.status === 204) return;
         const blob = await response.blob();

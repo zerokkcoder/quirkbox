@@ -49,6 +49,7 @@ export function NavDirectory({
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col">
+      <h1 className="sr-only">{label}</h1>
       <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-6">
         <div role="group" aria-label={label}>
           <div

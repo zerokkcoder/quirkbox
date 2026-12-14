@@ -12,7 +12,10 @@
     "themeLight": "浅色",
     "themeDark": "深色",
     "themeSystem": "跟随系统",
-    "sitemap": "站点地图"
+    "sitemap": "站点地图",
+    "menu": "菜单",
+    "skipToContent": "跳至主要内容",
+    "directory": "导航"
   },
   "support": {
     "action": "请我喝杯咖啡",
@@ -30,6 +33,7 @@
   "home": {
     "badge": "免费浏览器工具 · 免注册",
     "title": "工具，只留在你的浏览器。",
+    "rebuilding": "首页重构中",
     "description": "星舵工坊的工具全部在你的设备上执行，无需账号、无需上传，也不会保存任何资料。",
     "primaryCta": "探索所有工具",
     "secondaryCta": "关于星舵工坊",
@@ -157,6 +161,8 @@
     },
     "categoriesLabel": "依分类浏览",
     "comingSoon": "待开发",
+    "toolCountOne": "{count} 个工具",
+    "toolCountMany": "{count} 个工具",
     "categories": {
       "design": {
         "title": "设计",

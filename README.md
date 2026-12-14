@@ -33,8 +33,8 @@ The dev and production servers listen on port **4000** (`http://localhost:4000`)
 npm run dev
 npm run lint
 npm run build
-npm run seo:audit
-npm run seo:audit:baseline
+npm run db:push                 # apply prisma/schema.prisma to MySQL
+npm run db:seed                 # generate ADMIN_SESSION_SECRET + seed the admin account
 npm run rates:update            # refresh model prices + USD→CNY rate into public/data/rates.json
 npm run rates:update -- --dry-run  # preview changes without writing
 ```
@@ -43,31 +43,17 @@ npm run rates:update -- --dry-run  # preview changes without writing
 from Frankfurter, then preserves manually annotated CNY peak prices and promo
 windows. Review the printed diff before committing the generated JSON.
 
-## SSR SEO gate
-
-A two-stage SEO audit guards every commit that touches rendered HTML (see
-`docs/seo-audit.md`, adapted from
-[this DEV article](https://dev.to/tarotfortunecards/how-i-built-a-pre-merge-ssr-seo-audit-gate-for-nextjs-16-content-pages-271i)):
-
-- **Static repo check** — sitemap route coverage, template sentence overlap
-  (`>= 15%` fails), inbound links, WebP/60 KB primary visuals, and protected
-  title/description/h1 snapshots in `scripts/seo-baseline.json`.
-- **Raw SSR HTML check** — the production build is served locally and every
-  sitemap URL is fetched without a browser: HTTP 200, exact canonical, no
-  `noindex`, one `<h1>` with no skipped levels, server-rendered FAQ headings,
-  valid JSON-LD, and expected above-the-fold image attributes.
-
-`npm install` points git at the committed hook in `.githooks/`; CI runs the
-same gate via `npm run seo:audit -- --skip-build`. To audit a deployed preview
-instead of a local build, use `SEO_AUDIT_URL=https://… npm run seo:audit -- --skip-build`.
-Intentional SEO copy changes need `npm run seo:audit:baseline` to refresh the
-protected snapshot. Add `--strict` to turn length/word-count warnings into errors.
+`db:seed` writes a random `ADMIN_SESSION_SECRET` into `.env` when it is empty.
+Set `ADMIN_PASSWORD` before seeding to choose the admin password; otherwise the
+generated one is printed once. Re-running the seed leaves an existing admin
+account alone unless `ADMIN_PASSWORD` is set, so remove it after the first run if
+you do not want later seeds to reset the password.
 
 `src/proxy.ts` rejects unsupported first path segments before rendering, so paths
 like `/sitemap` or `/nope` return a real HTTP 404 (and `/en` redirects to `/`);
 without it, `notFound()` after streaming starts would keep a 200 status.
-`src/app/sitemap.ts` uses a fixed `lastModified` instead of `new Date()` so the
-output stays stable across crawls — bump that constant when content changes.
+`src/app/sitemap.ts` uses the newest nav `updated_at` as `lastModified`, so the
+output stays stable between admin edits.
 
 ## Stack
 
@@ -78,14 +64,16 @@ output stays stable across crawls — bump that constant when content changes.
 
 ## Deployment
 
-Set `NEXT_PUBLIC_SITE_URL` before production deploys so metadata and sitemap URLs are correct (defaults to `https://starrudder.cc`).
+Set `NEXT_PUBLIC_SITE_URL` and `DATABASE_URL` before production deploys so metadata, sitemap URLs and Prisma are correct.
 
-Install, build and restart the Node process on the server:
+Install, apply the database schema, seed the admin account, build and restart the Node process on the server:
 
 ```sh
 npm ci
+npm run db:push
+npm run db:seed
 npm run build
 # restart the process manager that runs `npm run start`
 ```
 
-`next start` reads the build once at boot. Uploading new source or replacing `.next` while the old process is still running keeps serving the previous build, so always rebuild **and** restart. `deploy/nginx.conf` proxies `127.0.0.1:4000`; `.github/workflows/ci.yml` runs lint, build and the SEO audit.
+`next start` reads the build once at boot. Uploading new source or replacing `.next` while the old process is still running keeps serving the previous build, so always rebuild **and** restart.

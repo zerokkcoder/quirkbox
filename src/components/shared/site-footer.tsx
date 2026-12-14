@@ -24,7 +24,13 @@ export function SiteFooter({
               {siteConfig.name}
             </span>
           </div>
-          <nav className="flex items-center gap-6 text-sm">
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:gap-6">
+            <Link
+              href={localizePath(locale, "/nav")}
+              className="text-muted-foreground hover:text-foreground active:scale-[0.97]"
+            >
+              {messages.nav.directory}
+            </Link>
             <Link
               href={localizePath(locale, "/tools")}
               className="text-muted-foreground hover:text-foreground active:scale-[0.97]"

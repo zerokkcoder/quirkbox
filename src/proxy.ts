@@ -10,6 +10,7 @@ const publicRoots = new Set([
   "emoji-data",
   "favicon.ico",
   "go",
+  "nav",
   "opengraph-image",
   "robots.txt",
   "sitemap.xml",
@@ -122,6 +123,7 @@ function isKnownPrefixedPath(segments: string[]) {
 
   const [, second, third] = segments;
   if (second === "about") return segments.length === 2;
+  if (second === "nav") return segments.length === 2;
   if (second === "go") return segments.length === 3 && /^\d+$/.test(third ?? "");
   if (second === "tools") {
     if (segments.length === 2) return true;

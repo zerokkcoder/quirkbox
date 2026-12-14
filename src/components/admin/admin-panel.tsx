@@ -313,15 +313,15 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
 
   if (authed === null) {
     return (
-      <div className="admin-login-stage">
+      <main className="admin-login-stage">
         <p className="relative z-1 text-sm text-muted-foreground">{labels.loading}</p>
-      </div>
+      </main>
     );
   }
 
   if (!authed) {
     return (
-      <div className="admin-login-stage">
+      <main className="admin-login-stage">
         <form
           onSubmit={login}
           className="admin-login-card flex flex-col gap-5 rounded-2xl border border-border/70 bg-card/90 p-7 backdrop-blur-md"
@@ -332,22 +332,29 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="username">{labels.username}</Label>
-            <Input id="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+            <Input
+              id="username"
+              autoComplete="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="password">{labels.password}</Label>
             <Input
               id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
-          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
           <Button type="submit" className="w-full">{labels.login}</Button>
         </form>
-      </div>
+      </main>
     );
   }
 
@@ -367,9 +374,13 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                {passwordNotice ? (
-                  <span className="hidden text-xs text-primary sm:inline">{passwordNotice}</span>
-                ) : null}
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="sr-only text-xs text-primary sm:not-sr-only"
+                >
+                  {passwordNotice}
+                </span>
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -434,6 +445,7 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                       setPage(1);
                     }}
                     placeholder={labels.searchLinks}
+                    aria-label={labels.searchLinks}
                     className="w-48 sm:w-64"
                   />
                 ) : null}
@@ -782,7 +794,7 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                       </div>
                     );
                   })}
-                  {error ? <p className="text-sm text-destructive sm:col-span-2">{error}</p> : null}
+                  {error ? <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p> : null}
                   <div className="flex justify-end gap-2 sm:col-span-2">
                     <Button type="button" variant="ghost" onClick={closeDialog}>{labels.cancel}</Button>
                     <Button type="submit">{draft.id ? labels.update : labels.add}</Button>
@@ -853,7 +865,7 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                       required
                     />
                   </div>
-                  {passwordError ? <p className="text-sm text-destructive">{passwordError}</p> : null}
+                  {passwordError ? <p role="alert" className="text-sm text-destructive">{passwordError}</p> : null}
                   <div className="flex justify-end gap-2">
                     <Button type="button" variant="ghost" onClick={closePasswordDialog}>{labels.cancel}</Button>
                     <Button type="submit">{labels.update}</Button>

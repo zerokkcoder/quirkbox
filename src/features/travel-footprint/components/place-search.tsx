@@ -206,6 +206,7 @@ export function PlaceSearch({
         aria-controls={showListbox ? listboxId : undefined}
         aria-autocomplete="list"
         aria-activedescendant={activeDescendant}
+        aria-label={labels.searchPlaceholder}
         placeholder={labels.searchPlaceholder}
         autoComplete="off"
         spellCheck={false}

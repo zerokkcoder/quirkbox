@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { MenuIcon, XIcon } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
@@ -17,28 +21,48 @@ export function SiteHeader({
   messages: Messages;
   pathname: string;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const links = [
+    { href: "/nav", label: messages.nav.directory },
+    { href: "/tools", label: messages.nav.tools },
+    { href: "/about", label: messages.nav.about },
+  ];
+
+  const isActive = (href: string) =>
+    pathname === href ||
+    pathname.startsWith(`${href}/`) ||
+    (href === localizePath(locale, "/nav") && pathname.startsWith(`${localizePath(locale, "/go")}/`));
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
   return (
     <header className="header-scroll sticky top-0 z-20 border-b border-border/60 bg-background/80 backdrop-blur-md">
       <div className="px-4 sm:px-6">
-        <div className="flex min-h-16 items-center justify-between gap-4">
+        <div className="flex min-h-16 items-center justify-between gap-2 sm:gap-4">
           <Link
             href={localizePath(locale, "/")}
+            onClick={() => setMenuOpen(false)}
+            aria-label={siteConfig.name}
             className="flex items-center gap-3 text-foreground hover:text-primary active:scale-[0.98]"
           >
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <BrandMark size={22} />
             </span>
-            <span className="font-heading text-lg font-semibold tracking-tight">
+            <span className="hidden font-heading text-lg font-semibold tracking-tight sm:inline">
               {siteConfig.name}
             </span>
           </Link>
-          <nav aria-label={messages.nav.main} className="ms-auto flex items-center gap-1 text-sm">
-            {[
-              { href: "/tools", label: messages.nav.tools },
-              { href: "/about", label: messages.nav.about },
-            ].map((item) => {
+          <nav aria-label={messages.nav.main} className="ms-auto hidden items-center gap-1 text-sm sm:flex">
+            {links.map((item) => {
               const href = localizePath(locale, item.href);
-              const active = pathname === href;
+              const active = isActive(href);
 
               return (
                 <Link
@@ -57,7 +81,7 @@ export function SiteHeader({
               );
             })}
           </nav>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <SupportCreator locale={locale} labels={messages.support} variant="header" />
             <ThemeToggle
               labels={{
@@ -68,8 +92,47 @@ export function SiteHeader({
               }}
             />
             <LanguageSwitcher locale={locale} pathname={pathname} label={messages.nav.language} />
+            <button
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              aria-label={messages.nav.menu}
+              onClick={() => setMenuOpen((open) => !open)}
+              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/70 bg-background/70 text-muted-foreground transition-colors duration-150 ease-[var(--ease-out)] hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 sm:hidden"
+            >
+              {menuOpen ? <XIcon aria-hidden className="size-4" /> : <MenuIcon aria-hidden className="size-4" />}
+            </button>
           </div>
         </div>
+        {menuOpen ? (
+          <nav
+            id="mobile-nav"
+            aria-label={messages.nav.main}
+            className="flex flex-col gap-1 border-t border-border/60 py-3 sm:hidden"
+          >
+            {links.map((item) => {
+              const href = localizePath(locale, item.href);
+              const active = isActive(href);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    "rounded-lg px-3 py-2 font-medium transition-colors duration-150 ease-[var(--ease-out)]",
+                    active
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:bg-hover hover:text-foreground"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
       </div>
     </header>
   );

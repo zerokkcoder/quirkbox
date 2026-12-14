@@ -74,6 +74,7 @@ export function SupportCreator({
         <button
           type="button"
           data-testid="support-button"
+          aria-label={labels.action}
           onClick={() => setOpen(true)}
           className={triggerClass}
         >
@@ -85,6 +86,7 @@ export function SupportCreator({
           href={koFiUrl}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={labels.action}
           className={triggerClass}
         >
           {triggerLabel}

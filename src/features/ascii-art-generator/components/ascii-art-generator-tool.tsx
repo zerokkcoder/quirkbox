@@ -365,6 +365,7 @@ export function AsciiArtGeneratorTool({
                 </div>
                 <Input
                   data-testid="ascii-text"
+                  aria-label={labels.inputLabel}
                   value={state.text}
                   placeholder={labels.inputPlaceholder}
                   onChange={(event) => updateState({ text: event.target.value })}

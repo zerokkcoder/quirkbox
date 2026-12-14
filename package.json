@@ -10,17 +10,17 @@
     "build": "next build",
     "start": "next start -p 4000",
     "lint": "eslint .",
-    "seo:audit": "node scripts/seo-audit.mjs",
-    "seo:audit:baseline": "node scripts/seo-audit.mjs --update-baseline",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
     "rates:update": "node scripts/update-rates.mjs",
-    "ocr:assets": "node scripts/copy-ocr-assets.mjs",
-    "prepare": "git config core.hooksPath .githooks"
+    "ocr:assets": "node scripts/copy-ocr-assets.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@dicebear/core": "^10.7.0",
     "@dicebear/styles": "^10.6.0",
     "@faker-js/faker": "^10.6.0",
+    "@prisma/client": "^6.19.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "emojibase-data": "^18.0.0",
@@ -29,7 +29,6 @@
     "ioredis": "^6.1.1",
     "lucide-react": "^1.71.0",
     "maplibre-gl": "^6.17.0",
-    "mysql2": "^3.26.6",
     "next": "16.4.6",
     "onnxruntime-web": "^1.22.0",
     "qrcode-generator": "^2.0.4",
@@ -47,6 +46,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "pdfmarkdown-ppocrv5-models": "^1.0.0",
+    "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

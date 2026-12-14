@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { pool } from "@/lib/nav/db";
+import { prisma } from "@/lib/nav/db";
 
 export async function POST(request: NextRequest) {
   let body: { id?: unknown };
@@ -14,6 +14,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
   }
 
-  await pool.query("UPDATE nav_links SET click_count = click_count + 1 WHERE id = ?", [id]);
+  await prisma.navLink.updateMany({ where: { id }, data: { click_count: { increment: 1 } } });
   return NextResponse.json({ ok: true });
 }

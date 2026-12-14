@@ -32,7 +32,7 @@ export async function LinkDetail({
         "@type": "ListItem",
         position: 1,
         name: messages.directory.title,
-        item: absoluteUrl(localizePath(locale, "/")),
+        item: absoluteUrl(localizePath(locale, "/nav")),
       },
       { "@type": "ListItem", position: 2, name: `${link.domain} / ${link.category}` },
       { "@type": "ListItem", position: 3, name: link.name, item: absoluteUrl(pathname) },
@@ -49,7 +49,7 @@ export async function LinkDetail({
       />
       <article className="mx-auto flex max-w-4xl flex-col gap-6">
         <Link
-          href={localizePath(locale, "/")}
+          href={localizePath(locale, "/nav")}
           className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
         >
           <ArrowLeftIcon className="size-3.5" />
