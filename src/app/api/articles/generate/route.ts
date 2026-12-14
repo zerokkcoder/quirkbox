@@ -62,19 +62,19 @@ export async function POST(request: NextRequest) {
       AI_JSON_RULES,
       "",
       "请一次性完成：中文标题、中文摘要、完整中文 Markdown 正文，以及对应的英文标题、英文摘要、英文 Markdown 正文和英文 slug。",
-      "正文使用 ## 二级标题、列表、引用块、代码块和表格，不要编造数据，引用时保留来源链接。",
+      "正文用 ## 二级标题切分。列表、引用、代码块、表格只在确实有助于表达时使用，不要为了凑格式硬塞。不要编造数据，引用时保留来源链接。",
     ].join("\n");
   } else if (action === "outline") {
     instruction = [
       AI_JSON_RULES,
       "",
-      "请只输出文章大纲：title 为优化后的中文标题，summary 为 120 字中文导读，content 为 Markdown 格式大纲（4-5 个 ## 章节标题及每章关键论点）。其余字段留空字符串。",
+      "请只输出文章大纲：title 为优化后的中文标题，summary 为 120 字中文导读，content 为 Markdown 格式大纲（3-5 个 ## 章节标题及每章关键论点，顺序按论证需要定，不必凑满）。其余字段留空字符串。",
     ].join("\n");
   } else if (action === "article") {
     instruction = [
       AI_JSON_RULES,
       "",
-      "请输出完整的中文深度文章：title 为优化后的中文标题，summary 为 120 字中文导读，content 为完整 Markdown 正文（## 二级标题、列表、引用块、代码块、表格）。其余字段留空字符串。",
+      "请输出完整的中文深度文章：title 为优化后的中文标题，summary 为 120 字中文导读，content 为完整 Markdown 正文（用 ## 二级标题切分；其他格式按需使用）。其余字段留空字符串。",
       content ? `当前编辑器已有大纲或笔记，请在此基础上扩写完善：\n${content}` : "",
     ]
       .filter(Boolean)
