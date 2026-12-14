@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -15,6 +16,7 @@ import {
   WandSparklesIcon,
 } from "lucide-react";
 import { MarkdownContent } from "@/components/shared/markdown-content";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -63,6 +65,7 @@ type ArticleRow = {
   updated_at: string;
   published_at: string | null;
   category: { id: number; name: string; name_en: string } | null;
+  publishPlatforms?: { platform: string; status: string }[];
 };
 
 type ArticleDetail = ArticleRow & { content: string; content_en: string };
@@ -965,6 +968,19 @@ function ArticleListView({
                       {row.title_en}
                     </p>
                   ) : null}
+                  {(row.publishPlatforms ?? []).some((item) => item.status === "success") ? (
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {(row.publishPlatforms ?? [])
+                        .filter((item) => item.status === "success")
+                        .map((item) => (
+                          <Badge key={item.platform} variant="secondary">
+                            {item.platform === "wechat"
+                              ? labels.platformPublishedWechat
+                              : labels.platformPublishedX}
+                          </Badge>
+                        ))}
+                    </div>
+                  ) : null}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                   {row.category?.name ?? labels.noCategory}
@@ -1053,6 +1069,7 @@ function ArticleEditor({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     let active = true;
@@ -1098,7 +1115,7 @@ function ArticleEditor({
 
   const selectedCategory = categories.find((item) => String(item.id) === form?.category_id);
 
-  async function persist(target: ArticleForm, nextStatus?: "draft" | "published") {
+  async function persist(target: ArticleForm) {
     if (!target.title.trim()) {
       setError(labels.titleRequired);
       return false;
@@ -1119,7 +1136,6 @@ function ArticleEditor({
         content: target.content,
         content_en: target.content_en,
         category_id: target.category_id || null,
-        ...(nextStatus ? { status: nextStatus } : {}),
       }),
     });
     if (!response.ok) {
@@ -1129,7 +1145,7 @@ function ArticleEditor({
       return false;
     }
 
-    const saved = nextStatus ? { ...target, status: nextStatus } : target;
+    const saved = target;
     setForm(saved);
     setOriginal(ArticleFormKey(saved));
     setDetail((current) =>
@@ -1142,9 +1158,15 @@ function ArticleEditor({
     return true;
   }
 
-  async function save(nextStatus?: "draft" | "published") {
+  async function save() {
     if (!form) return;
-    await persist(form, nextStatus);
+    await persist(form);
+  }
+
+  async function publishToPlatforms() {
+    if (!form) return;
+    if (dirty && !(await persist(form))) return;
+    router.push(`/admin/articles/${id}/publish`);
   }
 
   async function runAi(action: "all" | "outline" | "article" | "translate_en") {
@@ -1313,15 +1335,9 @@ function ArticleEditor({
           <Button variant="outline" onClick={() => save()} disabled={saving}>
             {labels.saveDraft}
           </Button>
-          {form.status === "published" ? (
-            <Button variant="secondary" onClick={() => save("draft")} disabled={saving}>
-              {labels.unpublish}
-            </Button>
-          ) : (
-            <Button onClick={() => save("published")} disabled={saving}>
-              {labels.publish}
-            </Button>
-          )}
+          <Button onClick={publishToPlatforms} disabled={saving}>
+            {labels.publishToPlatforms}
+          </Button>
         </div>
       </div>
 

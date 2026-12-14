@@ -70,7 +70,7 @@ export function SettingsManager({ labels }: { labels: Labels }) {
       setError(labels.saveFailed);
       return;
     }
-    const data = (await response.json()) as { llm_api_key_masked: string };
+    const data = (await response.json()) as SettingsPayload;
     setMaskedKey(data.llm_api_key_masked);
     setApiKey("");
     setNotice(labels.articleSaved);

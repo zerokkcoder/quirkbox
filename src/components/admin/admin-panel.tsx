@@ -15,10 +15,12 @@ import {
   ListTreeIcon,
   PenLineIcon,
   PlusIcon,
+  SendIcon,
   SettingsIcon,
   XIcon,
 } from "lucide-react";
 import { ArticleManager, type ArticleView } from "@/components/admin/article-manager";
+import { PublishSettingsManager } from "@/components/admin/publish-settings-manager";
 import { SettingsManager } from "@/components/admin/settings-manager";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { SiteFavicon } from "@/components/shared/site-favicon";
@@ -132,6 +134,7 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
   const [error, setError] = useState("");
   const [resource, setResource] = useState<Resource>("domains");
   const [section, setSection] = useState<"nav" | "articles" | "settings">("nav");
+  const [settingsView, setSettingsView] = useState<"ai" | "publish">("ai");
   const [articleView, setArticleView] = useState<ArticleView>("hot");
   const [articleNonce, setArticleNonce] = useState(0);
   const [navOpen, setNavOpen] = useState(true);
@@ -507,9 +510,10 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
             {settingsOpen ? (
               <div className="flex flex-col gap-1 pl-4">
                 <Button
-                  variant={section === "settings" ? "secondary" : "ghost"}
+                  variant={section === "settings" && settingsView === "ai" ? "secondary" : "ghost"}
                   onClick={() => {
                     setSection("settings");
+                    setSettingsView("ai");
                     closeDialog();
                   }}
                   className="justify-start gap-2"
@@ -517,12 +521,30 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                   <BotIcon className="size-4" />
                   {labels.aiSettings}
                 </Button>
+                <Button
+                  variant={
+                    section === "settings" && settingsView === "publish" ? "secondary" : "ghost"
+                  }
+                  onClick={() => {
+                    setSection("settings");
+                    setSettingsView("publish");
+                    closeDialog();
+                  }}
+                  className="justify-start gap-2"
+                >
+                  <SendIcon className="size-4" />
+                  {labels.publishSettings}
+                </Button>
               </div>
             ) : null}
           </aside>
 
           {section === "settings" ? (
-            <SettingsManager labels={labels} />
+            settingsView === "publish" ? (
+              <PublishSettingsManager labels={labels} />
+            ) : (
+              <SettingsManager labels={labels} />
+            )
           ) : section === "articles" ? (
             <ArticleManager
               key={`${articleView}-${articleNonce}`}

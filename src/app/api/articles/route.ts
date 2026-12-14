@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
+import { listLatestPublishRecords } from "@/features/publishing/lib/records";
 import { isAuthenticated } from "@/lib/nav/auth";
 import { prisma } from "@/lib/nav/db";
 
@@ -111,7 +112,16 @@ export async function GET(request: NextRequest) {
     prisma.article.count({ where }),
   ]);
 
-  return NextResponse.json({ items, total, page, pageSize: PAGE_SIZE });
+  const latestPublishes = await listLatestPublishRecords(items.map((item) => item.id));
+  return NextResponse.json({
+    items: items.map((item) => ({
+      ...item,
+      publishPlatforms: latestPublishes.get(item.id) ?? [],
+    })),
+    total,
+    page,
+    pageSize: PAGE_SIZE,
+  });
 }
 
 export async function POST(request: NextRequest) {

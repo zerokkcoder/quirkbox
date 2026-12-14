@@ -5,6 +5,11 @@ import {
   maskApiKey,
   saveLlmSettings,
 } from "@/features/articles/lib/llm";
+import {
+  getPublishSettings,
+  maskPublishSecret,
+  savePublishSettings,
+} from "@/features/publishing/lib/settings";
 import { isAuthenticated } from "@/lib/nav/auth";
 
 async function authorized() {
@@ -28,12 +33,20 @@ export async function GET() {
   if (denied) return denied;
 
   const settings = await getLlmSettings();
+  const publishing = await getPublishSettings();
   return NextResponse.json({
     llm_base_url: settings.baseUrl,
     llm_model: settings.model,
     llm_temperature: settings.temperature,
     llm_api_key_masked: maskApiKey(settings.apiKey),
     has_api_key: Boolean(settings.apiKey),
+    wechat_app_id: publishing.wechat_app_id,
+    wechat_app_secret_masked: maskPublishSecret(publishing.wechat_app_secret),
+    x_client_id: publishing.x_client_id,
+    x_client_secret_masked: maskPublishSecret(publishing.x_client_secret),
+    x_access_token_masked: maskPublishSecret(publishing.x_access_token),
+    x_refresh_token_masked: maskPublishSecret(publishing.x_refresh_token),
+    x_user_id: publishing.x_user_id,
   });
 }
 
@@ -52,12 +65,43 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "Invalid base URL" }, { status: 400 });
   }
 
-  await saveLlmSettings({ baseUrl, apiKey, model, temperature });
+  if (
+    "llm_base_url" in body ||
+    "llm_model" in body ||
+    "llm_temperature" in body ||
+    "llm_api_key" in body
+  ) {
+    await saveLlmSettings({ baseUrl, apiKey, model, temperature });
+  }
+
+  const secretFields = [
+    "wechat_app_secret",
+    "x_client_secret",
+    "x_access_token",
+    "x_refresh_token",
+  ] as const;
+  const plainFields = ["wechat_app_id", "x_client_id"] as const;
+  const publishInput: Record<string, string> = {};
+  for (const key of [...plainFields, ...secretFields]) {
+    if (typeof body[key] !== "string") continue;
+    const value = (body[key] as string).trim();
+    if (value) publishInput[key] = value;
+  }
+  await savePublishSettings(publishInput);
+
   const updated = await getLlmSettings();
+  const publishing = await getPublishSettings();
   return NextResponse.json({
     ok: true,
     llm_api_key_masked: maskApiKey(updated.apiKey),
     has_api_key: Boolean(updated.apiKey),
+    wechat_app_id: publishing.wechat_app_id,
+    wechat_app_secret_masked: maskPublishSecret(publishing.wechat_app_secret),
+    x_client_id: publishing.x_client_id,
+    x_client_secret_masked: maskPublishSecret(publishing.x_client_secret),
+    x_access_token_masked: maskPublishSecret(publishing.x_access_token),
+    x_refresh_token_masked: maskPublishSecret(publishing.x_refresh_token),
+    x_user_id: publishing.x_user_id,
   });
 }
 
