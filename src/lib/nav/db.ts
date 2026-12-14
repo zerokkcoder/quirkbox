@@ -1,37 +1,15 @@
 import "server-only";
 
 import { PrismaClient } from "@prisma/client";
-import Redis from "ioredis";
 import { siteConfig } from "@/config/site";
 import type { Locale } from "@/config/site";
+import { deleteKeys, getJson, setJson } from "@/lib/redis";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 const prisma = globalForPrisma.prisma ?? new PrismaClient();
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
-const redis = new Redis({
-  host: process.env.REDIS_HOST ?? "127.0.0.1",
-  port: Number(process.env.REDIS_PORT ?? 6379),
-  password: process.env.REDIS_PASSWORD || undefined,
-  maxRetriesPerRequest: 1,
-  enableOfflineQueue: false,
-  lazyConnect: true,
-});
-
-// Redis is a best-effort cache; a reset or outage must not surface as an unhandled error.
-redis.on("error", () => {});
-
 const CACHE_PREFIX = "nav:tree:v2:";
-let redisReady: Promise<void> | null = null;
-
-function readyRedis() {
-  if (!redisReady) {
-    redisReady = redis.connect().catch(() => {
-      redis.disconnect();
-    });
-  }
-  return redisReady;
-}
 
 export type NavLink = {
   id: number;
@@ -60,20 +38,10 @@ export type NavDomain = {
 
 export async function getNavTree(locale: Locale): Promise<NavDomain[]> {
   const cacheKey = `${CACHE_PREFIX}${locale}`;
-  const cache = await readyRedis().then(async () => {
-    try {
-      return await redis.get(cacheKey);
-    } catch {
-      return null;
-    }
-  });
+  const cache = await getJson<NavDomain[]>(cacheKey);
 
   if (cache) {
-    try {
-      return JSON.parse(cache) as NavDomain[];
-    } catch {
-      // fall through to the database
-    }
+    return cache;
   }
 
   const [domains, categories, links] = await Promise.all([
@@ -113,13 +81,7 @@ export async function getNavTree(locale: Locale): Promise<NavDomain[]> {
       })),
   }));
 
-  await readyRedis().then(async () => {
-    try {
-      await redis.set(cacheKey, JSON.stringify(tree), "EX", 300);
-    } catch {
-      // cache is best-effort; the database remains the source of truth
-    }
-  });
+  await setJson(cacheKey, tree, 300);
 
   return tree;
 }
@@ -173,13 +135,7 @@ export async function getNavLastModified(): Promise<Date> {
 }
 
 export async function clearNavCache() {
-  await readyRedis().then(async () => {
-    try {
-      await redis.del("nav:tree:v1", ...siteConfig.locales.map((locale) => `${CACHE_PREFIX}${locale}`));
-    } catch {
-      // nothing to invalidate when Redis is down
-    }
-  });
+  await deleteKeys("nav:tree:v1", ...siteConfig.locales.map((locale) => `${CACHE_PREFIX}${locale}`));
 }
 
 export { prisma };

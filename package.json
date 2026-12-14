@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start -p 4000",
     "lint": "eslint .",
+    "test": "node --test src/features/articles/lib/hot-topics.test.ts src/features/articles/lib/ai-json.test.ts src/lib/markdown-table.test.ts",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "rates:update": "node scripts/update-rates.mjs",

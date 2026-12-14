@@ -2,7 +2,24 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeftIcon, ChevronRightIcon, GlobeIcon, LayoutGridIcon, Link2Icon, ListTreeIcon, PlusIcon, XIcon } from "lucide-react";
+import {
+  BotIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FileTextIcon,
+  FlameIcon,
+  FolderIcon,
+  GlobeIcon,
+  LayoutGridIcon,
+  Link2Icon,
+  ListTreeIcon,
+  PenLineIcon,
+  PlusIcon,
+  SettingsIcon,
+  XIcon,
+} from "lucide-react";
+import { ArticleManager, type ArticleView } from "@/components/admin/article-manager";
+import { SettingsManager } from "@/components/admin/settings-manager";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { SiteFavicon } from "@/components/shared/site-favicon";
 import { Button } from "@/components/ui/button";
@@ -65,6 +82,13 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
     links: labels.links,
   };
 
+  const articleItems: { value: ArticleView; icon: typeof FlameIcon; label: string }[] = [
+    { value: "hot", icon: FlameIcon, label: labels.hotTopics },
+    { value: "categories", icon: FolderIcon, label: labels.articleCategories },
+    { value: "drafts", icon: FileTextIcon, label: labels.drafts },
+    { value: "articles", icon: PenLineIcon, label: labels.articleList },
+  ];
+
   const columnLabels: Record<Resource, Record<string, string>> = {
     domains: {
       id: labels.id,
@@ -107,7 +131,12 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [resource, setResource] = useState<Resource>("domains");
+  const [section, setSection] = useState<"nav" | "articles" | "settings">("nav");
+  const [articleView, setArticleView] = useState<ArticleView>("hot");
+  const [articleNonce, setArticleNonce] = useState(0);
   const [navOpen, setNavOpen] = useState(true);
+  const [articlesOpen, setArticlesOpen] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(true);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [rows, setRows] = useState<Row[]>([]);
@@ -415,8 +444,9 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                   return (
                     <Button
                       key={item}
-                      variant={item === resource ? "secondary" : "ghost"}
+                      variant={section === "nav" && item === resource ? "secondary" : "ghost"}
                       onClick={() => {
+                        setSection("nav");
                         setResource(item);
                         setPage(1);
                         setSearch("");
@@ -431,8 +461,75 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
                 })}
               </div>
             ) : null}
+            <Button
+              variant="ghost"
+              aria-expanded={articlesOpen}
+              onClick={() => setArticlesOpen((open) => !open)}
+              className="mt-2 justify-start gap-2"
+            >
+              <FileTextIcon className="size-4" />
+              {labels.articleSection}
+              <ChevronRightIcon className={`ml-auto size-4 transition-transform${articlesOpen ? " rotate-90" : ""}`} />
+            </Button>
+            {articlesOpen ? (
+              <div className="flex flex-col gap-1 pl-4">
+                {articleItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Button
+                      key={item.value}
+                      variant={section === "articles" && articleView === item.value ? "secondary" : "ghost"}
+                      onClick={() => {
+                        setSection("articles");
+                        setArticleView(item.value);
+                        setArticleNonce((nonce) => nonce + 1);
+                        closeDialog();
+                      }}
+                      className="justify-start gap-2"
+                    >
+                      <Icon className="size-4" />
+                      {item.label}
+                    </Button>
+                  );
+                })}
+              </div>
+            ) : null}
+            <Button
+              variant="ghost"
+              aria-expanded={settingsOpen}
+              onClick={() => setSettingsOpen((open) => !open)}
+              className="mt-2 justify-start gap-2"
+            >
+              <SettingsIcon className="size-4" />
+              {labels.systemSettings}
+              <ChevronRightIcon className={`ml-auto size-4 transition-transform${settingsOpen ? " rotate-90" : ""}`} />
+            </Button>
+            {settingsOpen ? (
+              <div className="flex flex-col gap-1 pl-4">
+                <Button
+                  variant={section === "settings" ? "secondary" : "ghost"}
+                  onClick={() => {
+                    setSection("settings");
+                    closeDialog();
+                  }}
+                  className="justify-start gap-2"
+                >
+                  <BotIcon className="size-4" />
+                  {labels.aiSettings}
+                </Button>
+              </div>
+            ) : null}
           </aside>
 
+          {section === "settings" ? (
+            <SettingsManager labels={labels} />
+          ) : section === "articles" ? (
+            <ArticleManager
+              key={`${articleView}-${articleNonce}`}
+              labels={labels}
+              view={articleView}
+            />
+          ) : (
           <main className="flex min-h-0 min-w-0 flex-col gap-4 overflow-hidden p-4 sm:p-6">
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-4">
               <h1 className="font-heading text-2xl font-semibold tracking-tight">{resourceLabels[resource]}{labels.manage}</h1>
@@ -614,6 +711,7 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
               </div>
             ) : null}
           </main>
+          )}
         </div>
       </div>
 
