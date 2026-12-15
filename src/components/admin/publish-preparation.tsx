@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowLeftIcon,
   CircleCheckIcon,
   CircleAlertIcon,
+  CopyIcon,
   SendIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -62,10 +63,12 @@ export function PublishPreparation({
 }: Props) {
   const [selected, setSelected] = useState<Platform[]>(["wechat", "x"]);
   const [previewPlatform, setPreviewPlatform] = useState<Platform>("wechat");
+  const [copied, setCopied] = useState(false);
   const [records, setRecords] = useState<PublishRecordView[]>(initialRecords);
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const previewRef = useRef<HTMLDivElement>(null);
 
   const issues = checkArticle(article, {
     platforms: selected,
@@ -104,6 +107,30 @@ export function PublishPreparation({
         ? current.filter((item) => item !== platform)
         : [...current, platform]
     );
+  }
+
+  async function copyPreview() {
+    const text = previewRef.current?.innerText ?? "";
+    if (!text) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand("copy");
+        textarea.remove();
+        if (!ok) throw new Error("copy failed");
+      }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setError(labels.copyFailed);
+    }
   }
 
   async function publish(targets: Platform[], recordId?: number) {
@@ -325,14 +352,28 @@ export function PublishPreparation({
         <div className="flex flex-col gap-4">
           <section className="grid gap-3 rounded-xl border border-border/70 bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-heading text-lg font-semibold">{labels.publishPreview}</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-heading text-lg font-semibold">{labels.publishPreview}</h2>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={copyPreview}
+                  disabled={previewTabs.length === 0}
+                >
+                  <CopyIcon />
+                  {copied ? labels.copied : labels.copyPreview}
+                </Button>
+              </div>
               {previewTabs.length > 1 ? (
                 <div className="flex gap-1 rounded-lg bg-muted p-1">
                   {previewTabs.map((platform) => (
                     <button
                       key={platform}
                       type="button"
-                      onClick={() => setPreviewPlatform(platform)}
+                      onClick={() => {
+                        setPreviewPlatform(platform);
+                        setCopied(false);
+                      }}
                       className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                         activePreview === platform
                           ? "bg-card text-foreground shadow-sm"
@@ -349,6 +390,7 @@ export function PublishPreparation({
               <p className="text-sm text-muted-foreground">{labels.publishNoPlatform}</p>
             ) : activePreview === "wechat" ? (
               <div
+                ref={previewRef}
                 className="wechat-preview max-h-[620px] overflow-y-auto rounded-lg border border-[#d7e8dc] bg-[#fffdf8] p-5"
                 dangerouslySetInnerHTML={{ __html: wechatHtml }}
               />
@@ -360,7 +402,9 @@ export function PublishPreparation({
                     .replace("{count}", String(countChars(xText)))
                     .replace("{limit}", X_TEXT_LIMIT.toLocaleString("en-US"))}
                 </p>
-                <p className="whitespace-pre-wrap text-sm">{xText}</p>
+                <div ref={previewRef} className="whitespace-pre-wrap text-sm">
+                  {xText}
+                </div>
               </div>
             )}
           </section>
