@@ -57,17 +57,6 @@ export async function saveLlmSettings(input: {
   );
 }
 
-export function renderPromptTemplate(
-  template: string,
-  vars: { title: string; source_title: string; source_url: string; summary: string }
-) {
-  return template
-    .replace(/\{\{\s*title\s*\}\}/g, vars.title || "未命名选题")
-    .replace(/\{\{\s*source_title\s*\}\}/g, vars.source_title || vars.title || "手动选题")
-    .replace(/\{\{\s*source_url\s*\}\}/g, vars.source_url || "无外部链接")
-    .replace(/\{\{\s*summary\s*\}\}/g, vars.summary || "无补充摘要");
-}
-
 export async function callOpenAiCompatible(
   settings: LlmSettings,
   messages: { role: "system" | "user"; content: string }[],

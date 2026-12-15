@@ -14,7 +14,7 @@ function today() {
 }
 
 function cacheKey(date: string) {
-  return `hot:topics:v3:${date}`;
+  return `hot:topics:v4:${date}`;
 }
 
 async function markUsed(entry: HotCacheEntry, date: string, refreshed: boolean, stale = false) {

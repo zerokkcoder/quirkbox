@@ -12,17 +12,6 @@ const PAYLOAD_KEYS = ["title", "title_en", "summary", "summary_en", "content", "
 
 export const AI_SUMMARY_LIMIT = 100;
 
-/** Shared response contract for every AI action, so the editor can fill the whole form at once. */
-export const AI_JSON_RULES = [
-  "只输出一个合法的 JSON 对象，不要输出 Markdown 代码块标记、解释文字或多余前后缀。",
-  'JSON 必须包含这些键：{"title":"","title_en":"","summary":"","summary_en":"","content":"","content_en":"","slug":""}',
-  "不需要的字段留空字符串。Markdown 正文里的换行必须写成 \\n。",
-  "title 必须重新拟定，不照抄选题标题；具体、吸睛但不标题党，避免“深度分析/研究报告”这类空话。",
-  `summary 不超过 ${AI_SUMMARY_LIMIT} 字，直接给结论，不写“本文将介绍”。`,
-  "正文只输出文章本身，不要出现“标题/来源/选题来源/原始标题/来源链接/参考链接/事实核查清单”等元信息，也不要单独罗列来源。",
-  "正文要根据素材自主改写和原创创作，不要复述原文，也不要套用固定章节模板；结构、节奏和表达方式随内容变化。",
-].join("\n");
-
 const AI_META_LINE =
   /^(标题|来源|选题|选题来源|原始标题|来源链接|核心摘要|事实核查清单|依据清单|探究对象|评测对象|事实底稿来源)\s*[:：]/;
 

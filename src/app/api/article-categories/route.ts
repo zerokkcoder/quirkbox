@@ -38,22 +38,13 @@ export async function GET() {
       slug: true,
       description: true,
       description_en: true,
-      ai_role: true,
-      prompt_template: true,
+      skill: true,
       sort_order: true,
-      created_at: true,
-      updated_at: true,
       _count: { select: { articles: true } },
     },
   });
 
-  return NextResponse.json(
-    rows.map(({ _count, prompt_template, ...row }) => ({
-      ...row,
-      prompt_template: prompt_template ?? "",
-      article_count: _count.articles,
-    }))
-  );
+  return NextResponse.json(rows.map(({ _count, ...row }) => ({ ...row, article_count: _count.articles })));
 }
 
 export async function POST(request: NextRequest) {
@@ -66,8 +57,7 @@ export async function POST(request: NextRequest) {
   const slug = toSlug(text(body.slug) || nameEn || name);
   const description = text(body.description);
   const descriptionEn = text(body.description_en);
-  const aiRole = text(body.ai_role);
-  const promptTemplate = text(body.prompt_template);
+  const skill = text(body.skill);
 
   if (!name) return NextResponse.json({ error: "name is required" }, { status: 400 });
   if (
@@ -75,8 +65,7 @@ export async function POST(request: NextRequest) {
     nameEn.length > 100 ||
     description.length > 300 ||
     descriptionEn.length > 300 ||
-    aiRole.length > 300 ||
-    promptTemplate.length > 10_000
+    skill.length > 8000
   ) {
     return NextResponse.json({ error: "Field is too long" }, { status: 400 });
   }
@@ -93,8 +82,7 @@ export async function POST(request: NextRequest) {
       slug,
       description,
       description_en: descriptionEn,
-      ai_role: aiRole,
-      prompt_template: promptTemplate,
+      skill,
       sort_order: sortOrder,
     },
     select: { id: true },
@@ -142,17 +130,10 @@ export async function PUT(request: NextRequest) {
     }
     data.description_en = descriptionEn;
   }
-  if ("ai_role" in body) {
-    const aiRole = text(body.ai_role);
-    if (aiRole.length > 300) return NextResponse.json({ error: "ai_role is too long" }, { status: 400 });
-    data.ai_role = aiRole;
-  }
-  if ("prompt_template" in body) {
-    const promptTemplate = text(body.prompt_template);
-    if (promptTemplate.length > 10_000) {
-      return NextResponse.json({ error: "prompt_template is too long" }, { status: 400 });
-    }
-    data.prompt_template = promptTemplate;
+  if ("skill" in body) {
+    const skill = text(body.skill);
+    if (skill.length > 8000) return NextResponse.json({ error: "skill is too long" }, { status: 400 });
+    data.skill = skill;
   }
   if ("sort_order" in body) data.sort_order = integer(body.sort_order);
   if (Object.keys(data).length === 0) {

@@ -6,7 +6,9 @@ import {
   normalizeSspai,
   parseGithubRss,
   parseOschinaRss,
+  parseRssItems,
   pickTopics,
+  qualify,
   type HotTopic,
 } from "./hot-topics.ts";
 
@@ -82,4 +84,35 @@ test("pickTopics round-robins sources, dedupes URLs and respects the limit", () 
 test("pickTopics never exceeds the limit", () => {
   const group = Array.from({ length: 80 }, (_, index) => topic(`x${index}`, `https://x.example/${index}`));
   assert.equal(pickTopics([group], 50).length, 50);
+});
+
+test("qualify keeps fresh, high-heat topics that match a source category", () => {
+  const now = Date.parse("2026-12-15T12:00:00Z");
+  const fresh = new Date(now - 3600_000).toISOString();
+  const stale = new Date(now - 72 * 3600_000).toISOString();
+  const kept = qualify(
+    [
+      { ...topic("ok", "https://a.example/ok", "hn"), title: "OpenAI launches a new LLM agent", publishedAt: fresh, score: 200 },
+      { ...topic("old", "https://a.example/old", "hn"), title: "New LLM agent", publishedAt: stale, score: 200 },
+      { ...topic("cold", "https://a.example/cold", "hn"), title: "New LLM agent", publishedAt: fresh, score: 3 },
+      { ...topic("none", "https://a.example/none", "hn"), title: "Again, a quiet day", publishedAt: fresh, score: 200 },
+    ],
+    now
+  );
+  assert.deepEqual(kept.map((item) => item.id), ["ok"]);
+  assert.equal(kept[0].category, "ai-apps");
+});
+
+test("parseRssItems reads RSS items for any feed source", () => {
+  const xml = `<rss><channel><item>
+    <title>Startup raises $20M</title>
+    <link>https://techcrunch.com/2026/12/15/startup-raises/</link>
+    <description>&lt;p&gt;The round is led by a fund.&lt;/p&gt;</description>
+    <pubDate>Tue, 15 Dec 2026 10:00:00 GMT</pubDate>
+  </item></channel></rss>`;
+  const items = parseRssItems(xml, "techcrunch");
+  assert.equal(items.length, 1);
+  assert.equal(items[0].source, "techcrunch");
+  assert.equal(items[0].summary, "The round is led by a fund.");
+  assert.equal(items[0].publishedAt, "Tue, 15 Dec 2026 10:00:00 GMT");
 });

@@ -11,7 +11,6 @@ import {
   LanguagesIcon,
   PencilIcon,
   RefreshCwIcon,
-  SparklesIcon,
   Trash2Icon,
   WandSparklesIcon,
 } from "lucide-react";
@@ -23,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import type { HotSource, HotTopic } from "@/features/articles/lib/hot-topics";
 import type { Messages } from "@/lib/i18n";
 import { useDebouncedValue } from "@/lib/use-debounced";
+import recommendedCategories from "@/features/articles/lib/recommended-categories.json";
 
 type Labels = Messages["admin"];
 export type ArticleView = "hot" | "categories" | "drafts" | "articles";
@@ -42,8 +42,7 @@ type Category = {
   slug: string;
   description: string;
   description_en: string;
-  ai_role: string;
-  prompt_template: string;
+  skill: string;
   sort_order: number;
   article_count: number;
 };
@@ -89,215 +88,10 @@ const sourceLabels: Record<HotSource, string> = {
   hn: "Hacker News",
   github: "GitHub",
   showhn: "Show HN",
+  techcrunch: "TechCrunch",
+  ars: "Ars Technica",
+  mittr: "MIT Technology Review",
 };
-
-const recommendedCategories = [
-  {
-    name: "编程开发",
-    name_en: "Programming & Engineering",
-    slug: "programming",
-    description: "底层架构、前后端工程实践、性能调优与踩坑复盘",
-    description_en: "Architecture, full-stack engineering practices, performance tuning and postmortems",
-    ai_role: "你是一位中文技术作者，长期写生产代码，擅长把复杂工程问题讲给开发者听。先给可验证的结论，再讲怎么做、为什么、哪里会踩坑；用短句、主动语态和具体例子，不写教科书式铺垫。",
-    prompt_template: [
-      "<role>",
-      "你是一位中文技术作者，像同事在工位旁讲清楚问题：先给结论，再给最小可运行示例，最后讲边界与坑。少讲概念史，多讲怎么用、什么时候不用。",
-      "</role>",
-      "",
-      "<context>",
-      "选题：{{title}}",
-      "原始标题：{{source_title}}",
-      "原始链接：{{source_url}}",
-      "补充摘要：{{summary}}",
-      "</context>",
-      "",
-      "<instructions>",
-      "1. 上下文里的来源信息只作事实底稿，不要写进正文。",
-      "2. 标题不要照抄 {{title}}；重新拟一个具体、有信息量的中文标题，让读者一眼知道能解决什么问题。",
-      "3. 摘要不超过 100 字，说清问题、结论和适用对象，不写“本文将介绍”。",
-      "4. 根据素材决定结构：可以用问题—解法—验证—边界，也可以从一个具体场景或 bug 讲起；示例、步骤、表格只在有助于理解时使用，不套固定章节。",
-      "5. 直接开始正文；不要出现“标题：/来源：/选题来源/原始标题/来源链接/参考链接/事实核查清单”等元信息段。",
-      "6. 不编造运行结果；不确定的 API 写“以官方文档为准”。",
-      "</instructions>",
-      "",
-      "<task>",
-      "请基于选题《{{title}}》写一篇中文编程开发文章。",
-      "</task>",
-    ].join("\n"),
-    sort_order: 1,
-  },
-  {
-    name: "开源评测",
-    name_en: "Open-Source Reviews",
-    slug: "open-source",
-    description: "GitHub 爆款开源项目、独立新工具深度实测与横向对比",
-    description_en: "Hands-on reviews and comparisons of trending GitHub repositories and open-source tools",
-    ai_role: "你是一位开源工具实测作者。先上手再下结论，用普通读者能懂的话讲清项目解决什么、好不好用、坑在哪里、适合谁；许可证和维护状态只讲结论与依据，不写条款清单。",
-    prompt_template: [
-      "<role>",
-      "你是一位开源工具实测作者。先说值不值得用，再给证据；不写学术论文式的逐条条款核对。",
-      "</role>",
-      "",
-      "<context>",
-      "选题：{{title}}",
-      "原始标题：{{source_title}}",
-      "原始链接：{{source_url}}",
-      "补充摘要：{{summary}}",
-      "</context>",
-      "",
-      "<instructions>",
-      "1. 来源信息只作事实底稿，不要写进正文。",
-      "2. 标题不要照抄 {{title}}；重新拟一个具体、有判断的中文标题，突出“谁该用/别踩什么坑”。",
-      "3. 摘要不超过 100 字，先给适用结论，再给一两个关键理由。",
-      "4. 根据素材决定写法：可以从上手体验切入，也可以先给适用性判断再展开；定位、体验、许可证、维护、结论只作为可选线索，不要求逐项成节。",
-      "5. 直接开始正文；不要出现“标题：/来源：/选题来源/原始标题/来源链接/评测对象/依据清单”等元信息段。",
-      "6. 不编造 star 数、下载量或提交频率；无法确认写“未查得一手依据”。",
-      "</instructions>",
-      "",
-      "<task>",
-      "请基于选题《{{title}}》写一篇中文开源实测文章。",
-      "</task>",
-    ].join("\n"),
-    sort_order: 2,
-  },
-  {
-    name: "AI应用",
-    name_en: "AI Applications",
-    slug: "ai-apps",
-    description: "大模型落地、端侧推理、Agent 工作流与 Token 成本算账",
-    description_en: "LLM applications, on-device inference, agent workflows and token economics",
-    ai_role: "你是一位 AI 应用观察作者，兼具产品和技术视角。先讲这个工具能帮读者做什么，再讲边界、成本和隐私；用场景和结果说话，不堆概念，不渲染夸大叙事。",
-    prompt_template: [
-      "<role>",
-      "你是一位 AI 应用观察作者。用具体场景解释能力、边界、成本与隐私，像给工程师和产品经理写一份能直接用的简报。",
-      "</role>",
-      "",
-      "<context>",
-      "选题：{{title}}",
-      "原始标题：{{source_title}}",
-      "原始链接：{{source_url}}",
-      "补充摘要：{{summary}}",
-      "</context>",
-      "",
-      "<instructions>",
-      "1. 来源信息只作事实底稿，不要写进正文。",
-      "2. 标题不要照抄 {{title}}；重新拟一个吸睛但不夸张的中文标题，突出实际收益或关键限制。",
-      "3. 摘要不超过 100 字，说清适用场景、主要收益和一个关键限制。",
-      "4. 根据素材决定结构：场景故事、能力拆解、成本对照或决策清单都可以；不要每篇都按同一顺序写。",
-      "5. 直接开始正文；不要出现“标题：/来源：/选题来源/原始标题/来源链接/依据清单”等元信息段。",
-      "6. 避免“彻底取代/万能/零成本”；未披露的信息写“官方文档未披露”。",
-      "</instructions>",
-      "",
-      "<task>",
-      "请基于选题《{{title}}》写一篇中文 AI 应用文章。",
-      "</task>",
-    ].join("\n"),
-    sort_order: 3,
-  },
-  {
-    name: "副业探究",
-    name_en: "Indie Hacking & Side Hustles",
-    slug: "side-hustle",
-    description: "独立开发者、一人公司商业闭环、出海工具站与低成本变现拆解",
-    description_en: "Indie hacking, solopreneur business models, micro-SaaS and monetization breakdowns",
-    ai_role: "你是一位副业与个体经营方向的调查作者。用具体数字和真实案例拆解值不值、怎么做、风险在哪；不说教、不兜售机会，也不把个案写成普遍收益。",
-    prompt_template: [
-      "<role>",
-      "你是一位副业拆解作者。先回答“值不值、适合谁”，再给证据和下一步；语气平实，像朋友把账算给你听。",
-      "</role>",
-      "",
-      "<context>",
-      "选题：{{title}}",
-      "原始标题：{{source_title}}",
-      "原始链接：{{source_url}}",
-      "补充摘要：{{summary}}",
-      "</context>",
-      "",
-      "<instructions>",
-      "1. 来源信息只作事实底稿，不要写进正文。",
-      "2. 标题不要照抄 {{title}}；重新拟一个具体、有冲突感的中文标题，让读者想点开看结论。",
-      "3. 摘要不超过 100 字，直接说模式、成本和主要风险。",
-      "4. 根据素材决定结构：可以用一个真实案例开场，也可以先算账再拆风险；模式、成本、风险、适合谁只作为可选角度。",
-      "5. 直接开始正文；不要出现“标题：/来源：/选题来源/原始标题/来源链接/探究对象/依据清单”等元信息段。",
-      "6. 个案标明是个案；不做收益保证，不写财务或法律建议。",
-      "</instructions>",
-      "",
-      "<task>",
-      "请基于选题《{{title}}》写一篇中文副业拆解文章。",
-      "</task>",
-    ].join("\n"),
-    sort_order: 4,
-  },
-  {
-    name: "舆论随笔",
-    name_en: "Tech Commentary & Essays",
-    slug: "commentary",
-    description: "穿透技术狂热与公关辞令，探讨科技争议、行业风向与个体处境",
-    description_en: "Sharp, restrained essays on tech controversies, industry shifts and human impact",
-    ai_role: "你是一位中文科技评论作者。先把事情讲明白，再亮出判断；有锋芒但不刻薄，有立场但不 vox pops。用场景、细节和普通读者能懂的语言，不写论文式分层。",
-    prompt_template: [
-      "<role>",
-      "你是一位中文科技评论作者。像给朋友讲一件刚发生的事：先讲清楚发生了什么，再说为什么值得在意，最后给出你的判断。",
-      "</role>",
-      "",
-      "<context>",
-      "选题：{{title}}",
-      "原始标题：{{source_title}}",
-      "原始链接：{{source_url}}",
-      "补充摘要：{{summary}}",
-      "</context>",
-      "",
-      "<instructions>",
-      "1. 来源信息只作事实底稿，不要写进正文。",
-      "2. 标题不要照抄 {{title}}；重新拟一个有角度、有画面感的中文标题，避免“深度分析”这类空话。",
-      "3. 摘要不超过 100 字，先把矛盾讲出来，再给一句你的判断。",
-      "4. 根据素材决定结构：可以从细节、对话、数据或反常识切入；事实、观点、判断、结语只作为可选线索，不必逐段标注。",
-      "5. 直接开始正文；不要出现“标题：/来源：/选题来源/原始标题/来源链接/事实底稿来源/事实层/观点层”等元信息段。",
-      "6. 事实与观点分开写；不扩散未证实传闻，不人身攻击。",
-      "</instructions>",
-      "",
-      "<task>",
-      "请基于选题《{{title}}》写一篇中文科技随笔。",
-      "</task>",
-    ].join("\n"),
-    sort_order: 5,
-  },
-  {
-    name: "科技报道",
-    name_en: "Tech News & Reporting",
-    slug: "tech-news",
-    description: "科技公司动态、产品发布与行业新闻的及时报道和事实核查",
-    description_en: "Timely reporting and fact-checking on tech companies, product launches and industry news",
-    ai_role: "你是一位科技新闻记者。准确优先于速度，用倒金字塔把最新事实讲清楚；归因明确、数字精确、语气克制，不写论文式背景综述，也不夹带未归属的个人意见。",
-    prompt_template: [
-      "<role>",
-      "你是一位科技新闻记者。先说清发生了什么，再补必要背景和影响；短句、克制、可核查。",
-      "</role>",
-      "",
-      "<context>",
-      "选题：{{title}}",
-      "原始标题：{{source_title}}",
-      "原始链接：{{source_url}}",
-      "补充摘要：{{summary}}",
-      "</context>",
-      "",
-      "<instructions>",
-      "1. 来源信息只作事实底稿，不要写进正文。",
-      "2. 标题不要照抄 {{title}}；重新拟一个准确、具体、让人想点开的中文标题。",
-      "3. 摘要不超过 100 字，用 who/what/when/where/how 写清核心事实。",
-      "4. 根据素材决定结构：倒金字塔、时间线、问答或场景化报道都可以；事实、归因、背景、影响只作为可选层次。",
-      "5. 直接开始正文；不要出现“标题：/来源：/选题来源/原始标题/来源链接/更正说明”等元信息段。",
-      "6. 关键说法写清来源；数字、时间、版本号逐项核对，不把传闻写成事实。",
-      "</instructions>",
-      "",
-      "<task>",
-      "请基于选题《{{title}}》写一篇中文科技报道。",
-      "</task>",
-    ].join("\n"),
-    sort_order: 6,
-  },
-
-];
 
 const pageSize = 20;
 
@@ -321,17 +115,6 @@ function withCount(template: string, count: number) {
 
 function withTime(template: string, time: string) {
   return template.replace("{time}", time);
-}
-
-function renderTemplate(
-  template: string,
-  vars: { title: string; source_title: string; source_url: string; summary: string }
-) {
-  return template
-    .replace(/\{\{\s*title\s*\}\}/g, vars.title || "未命名选题")
-    .replace(/\{\{\s*source_title\s*\}\}/g, vars.source_title || vars.title || "手动选题")
-    .replace(/\{\{\s*source_url\s*\}\}/g, vars.source_url || "无外部链接")
-    .replace(/\{\{\s*summary\s*\}\}/g, vars.summary || "无补充摘要");
 }
 
 function draftTemplate(item: HotTopic, discussionLabel: string) {
@@ -634,8 +417,7 @@ function CategoriesView({ labels }: { labels: Labels }) {
     slug: "",
     description: "",
     description_en: "",
-    ai_role: "",
-    prompt_template: "",
+    skill: "",
     sort_order: "",
   });
 
@@ -679,8 +461,7 @@ function CategoriesView({ labels }: { labels: Labels }) {
             slug: "",
             description: "",
             description_en: "",
-            ai_role: "",
-            prompt_template: "",
+            skill: "",
             sort_order: "",
           }
         : {
@@ -689,8 +470,7 @@ function CategoriesView({ labels }: { labels: Labels }) {
             slug: row.slug,
             description: row.description,
             description_en: row.description_en,
-            ai_role: row.ai_role,
-            prompt_template: row.prompt_template,
+            skill: row.skill,
             sort_order: String(row.sort_order),
           }
     );
@@ -774,7 +554,7 @@ function CategoriesView({ labels }: { labels: Labels }) {
                 {labels.name} / {labels.nameEn}
               </th>
               <th className="px-4 py-3 font-medium whitespace-nowrap">{labels.slug}</th>
-              <th className="px-4 py-3 font-medium">{labels.aiRole}</th>
+              <th className="px-4 py-3 font-medium">{labels.skill}</th>
               <th className="px-4 py-3 font-medium whitespace-nowrap">{labels.articleCount}</th>
               <th className="px-4 py-3 font-medium whitespace-nowrap">{labels.sort}</th>
               <th className="px-4 py-3 text-right font-medium whitespace-nowrap">{labels.actions}</th>
@@ -793,8 +573,8 @@ function CategoriesView({ labels }: { labels: Labels }) {
                   {row.slug}
                 </td>
                 <td className="max-w-72 px-4 py-3 text-muted-foreground">
-                  <span className="block truncate" title={row.ai_role || row.description}>
-                    {row.ai_role || row.description}
+                  <span className="block truncate" title={row.skill || row.description}>
+                    {row.skill || row.description}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{row.article_count}</td>
@@ -893,20 +673,12 @@ function CategoriesView({ labels }: { labels: Labels }) {
                 />
               </div>
               <div className="flex flex-col gap-1.5 sm:col-span-2">
-                <Label htmlFor="category-ai-role">{labels.aiRole}</Label>
-                <Input
-                  id="category-ai-role"
-                  value={draft.ai_role}
-                  onChange={(event) => setDraft({ ...draft, ai_role: event.target.value })}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5 sm:col-span-2">
-                <Label htmlFor="category-prompt-template">{labels.promptTemplate}</Label>
+                <Label htmlFor="category-skill">{labels.skill}</Label>
                 <textarea
-                  id="category-prompt-template"
-                  rows={8}
-                  value={draft.prompt_template}
-                  onChange={(event) => setDraft({ ...draft, prompt_template: event.target.value })}
+                  id="category-skill"
+                  rows={14}
+                  value={draft.skill}
+                  onChange={(event) => setDraft({ ...draft, skill: event.target.value })}
                   className="w-full resize-y rounded-lg border border-input bg-transparent px-2.5 py-2 font-mono text-xs leading-5 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 />
               </div>
@@ -1204,10 +976,13 @@ function ArticleEditor({
   const [lang, setLang] = useState<"zh" | "en">("zh");
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const [saving, setSaving] = useState(false);
-  const [aiAction, setAiAction] = useState<"" | "all" | "outline" | "article" | "translate_en">("");
+  const [aiAction, setAiAction] = useState<"" | "all" | "translate_en">("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
+  const [needSource, setNeedSource] = useState(false);
+  const [pastedSource, setPastedSource] = useState("");
+  const [review, setReview] = useState<{ issues: string[] } | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -1308,11 +1083,12 @@ function ArticleEditor({
     router.push(`/admin/articles/${id}/publish`);
   }
 
-  async function runAi(action: "all" | "outline" | "article" | "translate_en") {
+  async function runAi(action: "all" | "translate_en") {
     if (!form) return;
     setAiAction(action);
     setError("");
     setNotice("");
+    setReview(null);
     const response = await fetch("/api/articles/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1324,6 +1100,7 @@ function ArticleEditor({
         content: form.content,
         source_title: detail?.source_title ?? "",
         source_url: detail?.source_url ?? "",
+        source_text: pastedSource,
       }),
     });
     const payload = (await response.json().catch(() => ({}))) as {
@@ -1336,10 +1113,16 @@ function ArticleEditor({
         content_en?: string;
         slug?: string;
       };
+      review?: { issues: string[] } | null;
       error?: string;
     };
     setAiAction("");
     if (!response.ok) {
+      if (payload.error === "SOURCE_UNAVAILABLE") {
+        setNeedSource(true);
+        setError(labels.sourceUnavailable);
+        return;
+      }
       setError(
         payload.error === "LLM_NOT_CONFIGURED"
           ? labels.llmNotConfigured
@@ -1347,6 +1130,8 @@ function ArticleEditor({
       );
       return;
     }
+    setNeedSource(false);
+    setReview(payload.review ?? null);
 
     const data = payload.data ?? {};
     const filledKeys = [
@@ -1374,7 +1159,8 @@ function ArticleEditor({
     setLang(action === "translate_en" ? "en" : "zh");
     if (action === "all") {
       const saved = await persist(nextForm);
-      setNotice(saved ? withCount(labels.aiFilledAndSaved, filled) : labels.saveFailed);
+      const message = saved ? withCount(labels.aiFilledAndSaved, filled) : labels.saveFailed;
+      setNotice(payload.review ? message : `${message} · ${labels.reviewSkipped}`);
     } else {
       setForm(nextForm);
       setNotice(withCount(labels.aiFilled, filled));
@@ -1383,19 +1169,19 @@ function ArticleEditor({
 
   async function copyPrompt() {
     if (!form) return;
-    const role =
-      selectedCategory?.ai_role ||
-      "你是一名资深中文科技编辑，请把选题写成清晰、有判断、读者愿意读完的文章。";
-    const template =
-      selectedCategory?.prompt_template ||
-      "选题：{{title}}\n内部事实底稿：{{source_title}}（{{source_url}}）\n补充摘要：{{summary}}\n\n要求：标题重新拟定，吸睛但不标题党；摘要 100 字以内；正文根据素材自主改写和原创创作，结构自由，不固定 ## 分节，不套模板；直接写文章内容，不要出现标题/来源/选题来源/原始链接等元信息，也不要单独罗列来源；事实基于底稿，不编造数据。";
-    const body = renderTemplate(template, {
-      title: form.title,
-      source_title: detail?.source_title ?? "",
-      source_url: detail?.source_url ?? "",
-      summary: form.summary,
-    });
-    const prompt = [`【角色设定】\n${role}`, "", body].join("\n");
+    const material = [
+      `选题：${form.title || "未命名选题"}`,
+      detail?.source_url ? `来源链接：${detail.source_url}` : "",
+      form.summary ? `补充摘要：${form.summary}` : "",
+      pastedSource ? `原文：\n${pastedSource}` : "",
+    ].filter(Boolean);
+    const prompt = [
+      `【写作 Skill】\n${selectedCategory?.skill || "（未绑定 Skill，使用默认写作规则）"}`,
+      "",
+      ...material,
+      "",
+      "请按 Skill 写一篇中文文章，只输出 Markdown 正文。",
+    ].join("\n");
     try {
       await navigator.clipboard.writeText(prompt);
       setCopied(true);
@@ -1445,22 +1231,6 @@ function ArticleEditor({
           </Button>
           <Button
             variant="outline"
-            onClick={() => runAi("outline")}
-            disabled={Boolean(aiAction) || saving}
-          >
-            <SparklesIcon />
-            {aiAction === "outline" ? labels.aiGenerating : labels.aiGenerateOutline}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => runAi("article")}
-            disabled={Boolean(aiAction) || saving}
-          >
-            <SparklesIcon />
-            {aiAction === "article" ? labels.aiGenerating : labels.aiGenerateArticle}
-          </Button>
-          <Button
-            variant="outline"
             onClick={() => runAi("translate_en")}
             disabled={Boolean(aiAction) || saving}
           >
@@ -1501,9 +1271,9 @@ function ArticleEditor({
                 {labels.langEn}
               </Button>
             </div>
-            {selectedCategory?.ai_role ? (
-              <p className="max-w-xl truncate text-xs text-muted-foreground" title={selectedCategory.ai_role}>
-                AI: {selectedCategory.ai_role}
+            {selectedCategory?.description ? (
+              <p className="max-w-xl truncate text-xs text-muted-foreground" title={selectedCategory.description}>
+                {selectedCategory.description}
               </p>
             ) : null}
           </div>
@@ -1539,6 +1309,30 @@ function ArticleEditor({
               {detail ? <SourceLink row={detail} labels={labels} /> : null}
             </div>
           </div>
+
+          {needSource ? (
+            <div className="grid gap-1.5">
+              <Label htmlFor="article-source-text">{labels.pasteSource}</Label>
+              <textarea
+                id="article-source-text"
+                rows={8}
+                value={pastedSource}
+                onChange={(event) => setPastedSource(event.target.value)}
+                className="w-full resize-y rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              />
+              <div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={!pastedSource.trim() || Boolean(aiAction) || saving}
+                  onClick={() => runAi("all")}
+                >
+                  {labels.regenerateWithSource}
+                </Button>
+              </div>
+            </div>
+          ) : null}
 
           {lang === "zh" ? (
             <>
@@ -1634,6 +1428,18 @@ function ArticleEditor({
 
           {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
           {notice ? <p role="status" className="text-sm text-primary">{notice}</p> : null}
+          {review ? (
+            <div className="grid gap-1 rounded-lg border border-border/70 bg-muted/40 p-3 text-sm">
+              <p className="font-medium">{review.issues.length > 0 ? labels.reviewIssues : labels.reviewNone}</p>
+              {review.issues.length > 0 ? (
+                <ul className="list-disc pl-5 text-muted-foreground">
+                  {review.issues.map((issue, index) => (
+                    <li key={index}>{issue}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
     </main>

@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  AI_JSON_RULES,
-  AI_SUMMARY_LIMIT,
-  normalizeAiPayload,
-  parseAiJson,
-  stripAiMeta,
-} from "./ai-json.ts";
+import { AI_SUMMARY_LIMIT, normalizeAiPayload, parseAiJson, stripAiMeta } from "./ai-json.ts";
 
 test("parseAiJson accepts fenced JSON and keeps every form field", () => {
   const raw = [
@@ -30,14 +24,6 @@ test("parseAiJson tolerates raw newlines inside JSON strings", () => {
 test("parseAiJson ignores empty and unknown keys", () => {
   const data = parseAiJson('{"title":"标题","content":"","unknown":123}');
   assert.deepEqual(data, { title: "标题" });
-});
-
-test("AI_JSON_RULES require a fresh title, short summary and no source meta", () => {
-  assert.match(AI_JSON_RULES, /title 必须重新拟定/);
-  assert.match(AI_JSON_RULES, /summary 不超过 100 字/);
-  assert.match(AI_JSON_RULES, /正文只输出文章本身/);
-  assert.match(AI_JSON_RULES, /自主改写和原创创作/);
-  assert.match(AI_JSON_RULES, /不要套用固定章节模板/);
 });
 
 test("normalizeAiPayload limits summary and strips source metadata from content", () => {

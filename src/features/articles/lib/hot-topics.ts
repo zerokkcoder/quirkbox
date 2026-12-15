@@ -1,4 +1,15 @@
-export type HotSource = "juejin" | "sspai" | "oschina" | "hn" | "github" | "showhn";
+import { fetchSourceText, MIN_SOURCE_CHARS } from "./source-text.ts";
+
+export type HotSource =
+  | "juejin"
+  | "sspai"
+  | "oschina"
+  | "hn"
+  | "github"
+  | "showhn"
+  | "techcrunch"
+  | "ars"
+  | "mittr";
 
 export type HotTopic = {
   id: string;
@@ -10,6 +21,7 @@ export type HotTopic = {
   score: number;
   comments: number;
   publishedAt: string;
+  category?: string;
 };
 
 export type HotCacheEntry = {
@@ -24,7 +36,42 @@ const OSCHINA_LIMIT = 10;
 const HN_LIMIT = 15;
 const GITHUB_LIMIT = 10;
 const SHOW_HN_LIMIT = 8;
+const FEED_LIMIT = 15;
 const TIMEOUT_MS = 8000;
+const BODY_CHECK_LIMIT = 40;
+const BODY_CHECK_BATCH = 6;
+const MAX_AGE_MS = 48 * 60 * 60 * 1000;
+
+const FEEDS = {
+  techcrunch: "https://techcrunch.com/feed/",
+  ars: "https://feeds.arstechnica.com/arstechnica/index",
+  mittr: "https://www.technologyreview.com/feed/",
+} as const;
+
+/** Minimum score per source; sources without a comparable score (RSS) rely on their own ranking. */
+const MIN_HEAT: Partial<Record<HotSource, number>> = { hn: 50, showhn: 45, juejin: 500, sspai: 20 };
+
+/** Categories each source may feed. A topic is kept only if one of them matches its keywords. */
+const SOURCE_CATEGORIES: Record<HotSource, string[]> = {
+  juejin: ["programming", "ai-apps"],
+  sspai: ["side-hustle", "commentary", "tech-news"],
+  oschina: ["open-source", "programming"],
+  hn: ["tech-news", "commentary", "ai-apps", "programming", "side-hustle"],
+  showhn: ["open-source", "ai-apps", "side-hustle"],
+  github: ["open-source", "ai-apps"],
+  techcrunch: ["tech-news", "commentary", "ai-apps", "side-hustle"],
+  ars: ["tech-news", "commentary", "programming", "ai-apps"],
+  mittr: ["ai-apps", "tech-news", "commentary"],
+};
+
+const CATEGORY_KEYWORDS: Record<string, string[]> = {
+  programming: ["编程", "开发", "架构", "性能", "框架", "数据库", "api", "rust", "python", "typescript", "golang", "kubernetes", "linux", "compiler", "database", "framework", "debug", "refactor"],
+  "open-source": ["开源", "open source", "github", "repo", "library", "工具", "tool", "license"],
+  "ai-apps": ["ai", "llm", "gpt", "claude", "gemini", "agent", "模型", "大模型", "推理", "token", "copilot", "chatbot"],
+  "side-hustle": ["副业", "独立开发", "indie", "solo", "saas", "revenue", "变现", "一人公司", "bootstrap", "出海", "subscription", "startup"],
+  commentary: ["争议", "监管", "裁员", "诉讼", "政策", "regulat", "lawsuit", "layoff", "ban", "backlash", "privacy", "隐私", "伦理", "ethic"],
+  "tech-news": ["发布", "上线", "推出", "收购", "融资", "launch", "release", "announce", "acquire", "funding", "raises", "unveil", "ipo"],
+};
 
 type HnHit = {
   objectID?: string;
@@ -201,7 +248,7 @@ export function parseGithubRss(xml: string, limit = GITHUB_LIMIT): HotTopic[] {
     .slice(0, limit);
 }
 
-export function parseOschinaRss(xml: string, limit = OSCHINA_LIMIT): HotTopic[] {
+export function parseRssItems(xml: string, source: HotSource, limit = FEED_LIMIT): HotTopic[] {
   const blocks = xml.match(/<item>[\s\S]*?<\/item>/gi) ?? [];
   return blocks
     .flatMap((block, index) => {
@@ -211,8 +258,8 @@ export function parseOschinaRss(xml: string, limit = OSCHINA_LIMIT): HotTopic[] 
       const summary = cleanText(stripHtml(tagOf(block, "description")), 300);
       return [
         {
-          id: `oschina-${index}-${url}`,
-          source: "oschina" as const,
+          id: `${source}-${index}-${url}`,
+          source,
           title,
           url,
           summary,
@@ -223,6 +270,10 @@ export function parseOschinaRss(xml: string, limit = OSCHINA_LIMIT): HotTopic[] 
       ];
     })
     .slice(0, limit);
+}
+
+export function parseOschinaRss(xml: string, limit = OSCHINA_LIMIT): HotTopic[] {
+  return parseRssItems(xml, "oschina", limit);
 }
 
 /** Drops tracking params and trailing slashes so the same story is not listed twice. */
@@ -334,6 +385,16 @@ async function fetchGithubTrending() {
   return parseGithubRss(await response.text());
 }
 
+async function fetchFeed(source: keyof typeof FEEDS) {
+  const response = await fetch(FEEDS[source], {
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    headers: { "user-agent": "Mozilla/5.0 (compatible; StarRudder/1.0)" },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`GET ${source} -> ${response.status}`);
+  return parseRssItems(await response.text(), source);
+}
+
 async function safe(source: () => Promise<HotTopic[]>) {
   try {
     return await source();
@@ -342,15 +403,50 @@ async function safe(source: () => Promise<HotTopic[]>) {
   }
 }
 
+function hasKeyword(text: string, keyword: string) {
+  if (!/^[a-z0-9 ]+$/.test(keyword)) return text.includes(keyword);
+  return new RegExp(`(^|[^a-z0-9])${keyword}([^a-z0-9]|$)`).test(text);
+}
+
+/** Keeps fresh, high-heat topics whose title or summary matches a category their source can feed. */
+export function qualify(items: HotTopic[], now = Date.now()): HotTopic[] {
+  return items.flatMap((item) => {
+    const time = Date.parse(item.publishedAt);
+    if (!Number.isFinite(time) || now - time > MAX_AGE_MS) return [];
+    if (item.score < (MIN_HEAT[item.source] ?? 0)) return [];
+    const text = `${item.title} ${item.summary}`.toLowerCase();
+    const category = SOURCE_CATEGORIES[item.source].find((slug) =>
+      CATEGORY_KEYWORDS[slug].some((keyword) => hasKeyword(text, keyword))
+    );
+    return category ? [{ ...item, category }] : [];
+  });
+}
+
+/** Only a topic whose article text can be read enters the list, so the editor always has material. */
+async function withSourceText(candidates: HotTopic[]) {
+  const picked: HotTopic[] = [];
+  for (let start = 0; start < candidates.length && picked.length < HOT_LIMIT; start += BODY_CHECK_BATCH) {
+    const batch = candidates.slice(start, start + BODY_CHECK_BATCH);
+    const texts = await Promise.all(batch.map((item) => fetchSourceText(item.url)));
+    batch.forEach((item, index) => {
+      if (texts[index].length >= MIN_SOURCE_CHARS && picked.length < HOT_LIMIT) picked.push(item);
+    });
+  }
+  return picked;
+}
+
 export async function fetchHotTopics(): Promise<HotTopic[]> {
-  const [juejin, hn, github, sspai, oschina, showHn] = await Promise.all([
+  const groups = await Promise.all([
     safe(fetchJuejin),
     safe(fetchHnDebated),
     safe(fetchGithubTrending),
     safe(fetchSspai),
     safe(fetchOschina),
     safe(fetchShowHn),
+    safe(() => fetchFeed("techcrunch")),
+    safe(() => fetchFeed("ars")),
+    safe(() => fetchFeed("mittr")),
   ]);
 
-  return pickTopics([juejin, hn, github, sspai, oschina, showHn], HOT_LIMIT);
+  return withSourceText(pickTopics(groups.map((group) => qualify(group)), BODY_CHECK_LIMIT));
 }
