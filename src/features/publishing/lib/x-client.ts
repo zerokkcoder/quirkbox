@@ -122,37 +122,35 @@ export async function refreshXToken(settings: PublishSettings) {
   return data.access_token;
 }
 
-async function postOne(text: string, token: string, replyTo?: string) {
+async function postOne(text: string, token: string) {
   const data = await requestJson<XTweetResponse>("https://api.x.com/2/tweets", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ text, ...(replyTo ? { reply: { in_reply_to_tweet_id: replyTo } } : {}) }),
+    body: JSON.stringify({ text }),
   });
   if (!data.data?.id) throw new PublishHttpError("X 返回空 tweet id", { code: "x_api_error" });
   return data.data.id;
 }
 
-export async function postToX(input: { texts: string[]; settings: PublishSettings }) {
+export async function postToX(input: { text: string; settings: PublishSettings }) {
   if (!input.settings.x_access_token) {
     throw new PublishHttpError("X 尚未连接，请先在设置中授权", { code: "x_not_connected" });
   }
   let token = input.settings.x_access_token;
-  let lastId = "";
-  for (let index = 0; index < input.texts.length; index += 1) {
-    try {
-      lastId = await postOne(input.texts[index], token, lastId || undefined);
-    } catch (error) {
-      const status = error instanceof PublishHttpError ? error.status : undefined;
-      if (status !== 401 || index > 0) throw error;
-      token = await refreshXToken(input.settings);
-      lastId = await postOne(input.texts[index], token);
-    }
+  let tweetId: string;
+  try {
+    tweetId = await postOne(input.text, token);
+  } catch (error) {
+    const status = error instanceof PublishHttpError ? error.status : undefined;
+    if (status !== 401) throw error;
+    token = await refreshXToken(input.settings);
+    tweetId = await postOne(input.text, token);
   }
   return {
-    externalId: lastId,
-    targetUrl: lastId ? `https://x.com/i/web/status/${lastId}` : "",
+    externalId: tweetId,
+    targetUrl: `https://x.com/i/web/status/${tweetId}`,
   };
 }

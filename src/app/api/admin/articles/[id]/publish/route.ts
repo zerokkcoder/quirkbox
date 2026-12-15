@@ -9,7 +9,7 @@ import {
   type PublishPlatform,
 } from "@/features/publishing/lib/records";
 import { getPublishSettings } from "@/features/publishing/lib/settings";
-import { buildXSingleText, buildXThread } from "@/features/publishing/lib/x-text";
+import { buildXSingleText } from "@/features/publishing/lib/x-text";
 import { createWechatDraft } from "@/features/publishing/lib/wechat-client";
 import { postToX } from "@/features/publishing/lib/x-client";
 import { siteConfig } from "@/config/site";
@@ -18,7 +18,6 @@ import { prisma } from "@/lib/nav/db";
 
 type Body = {
   platforms?: unknown;
-  thread?: unknown;
   recordId?: unknown;
 };
 
@@ -46,7 +45,6 @@ export async function POST(
 
   const body = (await request.json().catch(() => ({}))) as Body;
   const platforms = parsePlatforms(body.platforms);
-  const thread = body.thread === true;
   const recordId = Number(body.recordId) || undefined;
   if (platforms.length === 0) {
     return NextResponse.json({ error: "No platform selected" }, { status: 400 });
@@ -85,7 +83,6 @@ export async function POST(
       summary: article.summary,
       content: article.content,
       slug: article.slug,
-      thread,
     });
     const existing = await prisma.articlePublishRecord.findFirst({
       where: { article_id: articleId, platform, payload_hash: payloadHash, status: "success" },
@@ -120,22 +117,14 @@ export async function POST(
           targetUrl: result.targetUrl,
         });
       } else {
-        const texts = thread
-          ? buildXThread({
-              title: article.title,
-              content: article.content,
-              siteUrl,
-              slug: article.slug,
-            })
-          : [
-              buildXSingleText({
-                title: article.title,
-                summary: article.summary,
-                siteUrl,
-                slug: article.slug,
-              }),
-            ];
-        const result = await postToX({ texts, settings });
+        const text = buildXSingleText({
+          title: article.title,
+          summary: article.summary,
+          content: article.content,
+          siteUrl,
+          slug: article.slug,
+        });
+        const result = await postToX({ text, settings });
         await finishPublishRecord({
           recordId: record.id,
           status: "success",

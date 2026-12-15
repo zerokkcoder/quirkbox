@@ -13,7 +13,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { checkArticle } from "@/features/publishing/lib/checks";
 import type { PublishRecordView } from "@/features/publishing/lib/records";
 import { markdownToWeChatHtml } from "@/features/publishing/lib/wechat-html";
-import { buildXVariants, countChars } from "@/features/publishing/lib/x-text";
+import { buildXSingleText, countChars, X_TEXT_LIMIT } from "@/features/publishing/lib/x-text";
 import type { Messages } from "@/lib/i18n";
 
 type Labels = Messages["admin"];
@@ -61,7 +61,7 @@ export function PublishPreparation({
   xConnected,
 }: Props) {
   const [selected, setSelected] = useState<Platform[]>(["wechat", "x"]);
-  const [thread, setThread] = useState(false);
+  const [previewPlatform, setPreviewPlatform] = useState<Platform>("wechat");
   const [records, setRecords] = useState<PublishRecordView[]>(initialRecords);
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState("");
@@ -74,15 +74,20 @@ export function PublishPreparation({
     siteUrl,
   });
   const blocking = issues.filter((issue) => issue.level === "block");
-  const xVariants = buildXVariants({
+  const xText = buildXSingleText({
     title: article.title,
     summary: article.summary,
     content: article.content,
     siteUrl,
     slug: article.slug,
-    thread,
   });
   const wechatHtml = markdownToWeChatHtml(article.content);
+  const previewTabs = (["wechat", "x"] as Platform[]).filter((platform) =>
+    selected.includes(platform)
+  );
+  const activePreview = previewTabs.includes(previewPlatform)
+    ? previewPlatform
+    : previewTabs[0] ?? "wechat";
 
   const platformLabel = (platform: string) =>
     platform === "wechat" ? labels.wechatDraft : labels.xPost;
@@ -119,7 +124,6 @@ export function PublishPreparation({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           platforms: targets,
-          thread,
           ...(recordId ? { recordId } : {}),
         }),
       });
@@ -264,51 +268,7 @@ export function PublishPreparation({
               ) : null}
             </label>
 
-            {selected.includes("x") ? (
-              <div className="grid gap-2 border-t border-border/60 pt-3">
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={thread}
-                    onChange={(event) => setThread(event.target.checked)}
-                    className="size-4 accent-primary"
-                  />
-                  {labels.xThread}
-                </label>
-                <div className="rounded-lg border border-border/70 p-3">
-                  <p className="mb-1 text-xs text-muted-foreground">
-                    {labels.xPost} · {labels.publishCharCount.replace("{count}", String(countChars(xVariants.single)))}
-                  </p>
-                  <p className="whitespace-pre-wrap text-sm">{xVariants.single}</p>
-                </div>
-                {thread
-                  ? xVariants.thread.map((text, index) => (
-                      <div key={index} className="rounded-lg border border-border/70 p-3">
-                        <p className="mb-1 text-xs text-muted-foreground">
-                          {labels.xThread} {index + 1}/{xVariants.thread.length} ·{" "}
-                          {labels.publishCharCount.replace("{count}", String(countChars(text)))}
-                        </p>
-                        <p className="whitespace-pre-wrap text-sm">{text}</p>
-                      </div>
-                    ))
-                  : null}
-              </div>
-            ) : null}
           </section>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          {selected.includes("wechat") ? (
-            <section className="grid gap-3 rounded-xl border border-border/70 bg-card p-5">
-              <h2 className="font-heading text-lg font-semibold">
-                {labels.publishPreview} · {labels.wechatDraft}
-              </h2>
-              <div
-                className="max-h-96 overflow-y-auto rounded-lg border border-border/70 bg-white p-4"
-                dangerouslySetInnerHTML={{ __html: wechatHtml }}
-              />
-            </section>
-          ) : null}
 
           <section className="grid gap-3 rounded-xl border border-border/70 bg-card p-5">
             <h2 className="font-heading text-lg font-semibold">{labels.publishRecords}</h2>
@@ -358,6 +318,50 @@ export function PublishPreparation({
                   </li>
                 ))}
               </ul>
+            )}
+          </section>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <section className="grid gap-3 rounded-xl border border-border/70 bg-card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-heading text-lg font-semibold">{labels.publishPreview}</h2>
+              {previewTabs.length > 1 ? (
+                <div className="flex gap-1 rounded-lg bg-muted p-1">
+                  {previewTabs.map((platform) => (
+                    <button
+                      key={platform}
+                      type="button"
+                      onClick={() => setPreviewPlatform(platform)}
+                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                        activePreview === platform
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {platform === "wechat" ? labels.wechatDraft : labels.xPost}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            {previewTabs.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{labels.publishNoPlatform}</p>
+            ) : activePreview === "wechat" ? (
+              <div
+                className="wechat-preview max-h-[620px] overflow-y-auto rounded-lg border border-[#d7e8dc] bg-[#fffdf8] p-5"
+                dangerouslySetInnerHTML={{ __html: wechatHtml }}
+              />
+            ) : (
+              <div className="rounded-lg border border-border/70 p-3">
+                <p className="mb-1 text-xs text-muted-foreground">
+                  {labels.xPost} ·{" "}
+                  {labels.publishCharCount
+                    .replace("{count}", String(countChars(xText)))
+                    .replace("{limit}", X_TEXT_LIMIT.toLocaleString("en-US"))}
+                </p>
+                <p className="whitespace-pre-wrap text-sm">{xText}</p>
+              </div>
             )}
           </section>
         </div>

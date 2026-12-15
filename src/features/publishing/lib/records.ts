@@ -25,6 +25,7 @@ export function buildPayloadHash(input: {
   slug: string;
   thread?: boolean;
 }) {
+  // Kept in the hash so existing single-post dedupe keys stay valid after removing threads.
   const payload = JSON.stringify({
     articleId: input.articleId,
     platform: input.platform,
