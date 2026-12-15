@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   AI_JSON_RULES,
+  AI_SUMMARY_LIMIT,
+  normalizeAiPayload,
   parseAiJson,
   type AiArticlePayload,
 } from "@/features/articles/lib/ai-json";
@@ -48,11 +50,11 @@ export async function POST(request: NextRequest) {
 
   const systemRole =
     category?.ai_role?.trim() ||
-    "你是一名资深科技与开发专栏主编，擅长撰写结构清晰、有事实依据的深度技术文章。";
+    "你是一名资深中文科技编辑，擅长把选题写成清晰、有判断、读者愿意读完的文章。";
 
   const basePrompt = renderPromptTemplate(
     category?.prompt_template?.trim() ||
-      "选题：{{title}}\n来源：{{source_title}} ({{source_url}})\n摘要：{{summary}}\n请撰写一篇结构清晰的深度文章。",
+      "选题：{{title}}\n内部事实底稿：{{source_title}}（{{source_url}}）\n补充摘要：{{summary}}\n请写一篇中文文章，来源信息只作事实依据，不要写进正文。",
     { title, source_title: sourceTitle, source_url: sourceUrl, summary }
   );
 
@@ -61,20 +63,20 @@ export async function POST(request: NextRequest) {
     instruction = [
       AI_JSON_RULES,
       "",
-      "请一次性完成：中文标题、中文摘要、完整中文 Markdown 正文，以及对应的英文标题、英文摘要、英文 Markdown 正文和英文 slug。",
-      "正文用 ## 二级标题切分。列表、引用、代码块、表格只在确实有助于表达时使用，不要为了凑格式硬塞。不要编造数据，引用时保留来源链接。",
+      `请一次性完成：重新拟定的吸睛中文标题、${AI_SUMMARY_LIMIT} 字以内中文摘要、完整中文 Markdown 正文，以及对应的英文标题、英文摘要、英文 Markdown 正文和英文 slug。`,
+      "正文直接写文章内容，根据素材选择叙事、报道、评论、清单或混合写法；不要固定用 ## 分节，不要套模板。来源信息只作内部事实依据，不在正文罗列或保留来源链接。列表、引用、代码块、表格只在确实有助于表达时使用。",
     ].join("\n");
   } else if (action === "outline") {
     instruction = [
       AI_JSON_RULES,
       "",
-      "请只输出文章大纲：title 为优化后的中文标题，summary 为 120 字中文导读，content 为 Markdown 格式大纲（3-5 个 ## 章节标题及每章关键论点，顺序按论证需要定，不必凑满）。其余字段留空字符串。",
+      `请只输出文章大纲：title 为重新拟定、吸睛但不标题党的中文标题，summary 为 ${AI_SUMMARY_LIMIT} 字以内中文导读，content 为自由结构的大纲（短标题、要点、叙事线索或问题清单均可，不固定 ## 章节数）。正文不包含来源信息。其余字段留空字符串。`,
     ].join("\n");
   } else if (action === "article") {
     instruction = [
       AI_JSON_RULES,
       "",
-      "请输出完整的中文深度文章：title 为优化后的中文标题，summary 为 120 字中文导读，content 为完整 Markdown 正文（用 ## 二级标题切分；其他格式按需使用）。其余字段留空字符串。",
+      `请输出完整的中文文章：title 为重新拟定、吸睛但不标题党的中文标题，summary 为 ${AI_SUMMARY_LIMIT} 字以内中文导读，content 为完整 Markdown 正文（结构由素材决定，不固定 ## 分节）。正文不包含来源信息。其余字段留空字符串。`,
       content ? `当前编辑器已有大纲或笔记，请在此基础上扩写完善：\n${content}` : "",
     ]
       .filter(Boolean)
@@ -109,7 +111,7 @@ export async function POST(request: NextRequest) {
           ];
 
     const raw = await callOpenAiCompatible(settings, messages);
-    const data: AiArticlePayload = parseAiJson(raw);
+    const data: AiArticlePayload = normalizeAiPayload(parseAiJson(raw));
     if (Object.keys(data).length === 0) {
       throw new Error("AI returned an empty JSON payload");
     }

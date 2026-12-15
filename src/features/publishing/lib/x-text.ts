@@ -31,15 +31,11 @@ export function buildXSingleText(input: {
   title: string;
   summary: string;
   content: string;
-  siteUrl: string;
-  slug: string;
 }) {
-  const base = input.siteUrl.replace(/\/+$/, "");
-  const url = `${base}/articles/${input.slug}`;
   const title = input.title.trim();
   const rawBody = stripMarkdown(input.content) || input.summary.trim();
-  const overhead = countChars(title) + countChars(url) + 4;
+  const overhead = countChars(title) + 2;
   const body = truncate(rawBody, Math.max(0, X_TEXT_LIMIT - overhead));
-  const text = [title, body, url].filter(Boolean).join("\n\n");
+  const text = [title, body].filter(Boolean).join("\n\n");
   return countChars(text) <= X_TEXT_LIMIT ? text : truncate(text, X_TEXT_LIMIT);
 }

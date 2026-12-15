@@ -121,8 +121,6 @@ export async function POST(
           title: article.title,
           summary: article.summary,
           content: article.content,
-          siteUrl,
-          slug: article.slug,
         });
         const result = await postToX({ text, settings });
         await finishPublishRecord({

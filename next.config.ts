@@ -5,8 +5,6 @@ const nextConfig: NextConfig = {
   // large dev cache. Sharing the directory forces every commit to delete that
   // cache before rebuilding.
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  // cpolar tunnel host must be allowed for dev-only assets and the HMR socket.
-  allowedDevOrigins: ["34daa07.r65.cpolar.top"],
   cacheComponents: true,
   partialPrefetching: true,
   async headers() {

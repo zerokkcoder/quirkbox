@@ -35,6 +35,32 @@ type Resource = "domains" | "categories" | "links";
 
 const PAGE_SIZE = 20;
 
+const MENU_STATE_KEY = "admin-menu-state";
+
+type MenuState = {
+  section: "nav" | "articles" | "settings";
+  resource: Resource;
+  settingsView: "ai" | "publish";
+  articleView: ArticleView;
+};
+
+const defaultMenuState: MenuState = {
+  section: "nav",
+  resource: "domains",
+  settingsView: "ai",
+  articleView: "hot",
+};
+
+function loadMenuState(): MenuState {
+  if (typeof window === "undefined") return defaultMenuState;
+  try {
+    const raw = window.localStorage.getItem(MENU_STATE_KEY);
+    return raw ? { ...defaultMenuState, ...(JSON.parse(raw) as Partial<MenuState>) } : defaultMenuState;
+  } catch {
+    return defaultMenuState;
+  }
+}
+
 function formatTime(value: unknown) {
   if (value === null || value === undefined || value === "") return "";
   const date = value instanceof Date ? value : new Date(String(value));
@@ -132,10 +158,14 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [resource, setResource] = useState<Resource>("domains");
-  const [section, setSection] = useState<"nav" | "articles" | "settings">("nav");
-  const [settingsView, setSettingsView] = useState<"ai" | "publish">("ai");
-  const [articleView, setArticleView] = useState<ArticleView>("hot");
+  const [resource, setResource] = useState<Resource>(() => loadMenuState().resource);
+  const [section, setSection] = useState<"nav" | "articles" | "settings">(
+    () => loadMenuState().section
+  );
+  const [settingsView, setSettingsView] = useState<"ai" | "publish">(
+    () => loadMenuState().settingsView
+  );
+  const [articleView, setArticleView] = useState<ArticleView>(() => loadMenuState().articleView);
   const [articleNonce, setArticleNonce] = useState(0);
   const [navOpen, setNavOpen] = useState(true);
   const [articlesOpen, setArticlesOpen] = useState(true);
@@ -212,6 +242,17 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
       })
       .catch(() => setAuthed(false));
   }, [load, loadDomains]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        MENU_STATE_KEY,
+        JSON.stringify({ section, resource, settingsView, articleView } satisfies MenuState)
+      );
+    } catch {
+      // storage unavailable; the selection simply won't survive a refresh
+    }
+  }, [section, resource, settingsView, articleView]);
 
   useEffect(() => {
     if (!dialogOpen && !passwordDialogOpen) return;
@@ -428,7 +469,7 @@ export function AdminPanel({ labels }: { labels: Messages["admin"] }) {
           </div>
         </header>
 
-        <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[16rem_1fr] lg:grid-rows-1">
+        <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[14rem_1fr] lg:grid-rows-1">
           <aside className="scrollbar-slim flex min-h-0 flex-col gap-1 overflow-y-auto border-b border-border/60 bg-muted/30 px-4 py-4 lg:border-r lg:border-b-0 lg:py-6">
             <Button
               variant="ghost"

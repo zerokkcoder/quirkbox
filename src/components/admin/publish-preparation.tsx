@@ -81,8 +81,6 @@ export function PublishPreparation({
     title: article.title,
     summary: article.summary,
     content: article.content,
-    siteUrl,
-    slug: article.slug,
   });
   const wechatHtml = markdownToWeChatHtml(article.content);
   const previewTabs = (["wechat", "x"] as Platform[]).filter((platform) =>
@@ -261,7 +259,7 @@ export function PublishPreparation({
               </div>
               <div className="flex gap-2">
                 <dt className="shrink-0">{labels.sourceLink}</dt>
-                <dd>→ {labels.wechatDraft} / {labels.xPost}</dd>
+                <dd>→ {labels.wechatDraft}</dd>
               </div>
             </dl>
           </section>

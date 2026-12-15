@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { PublishPreparation } from "@/components/admin/publish-preparation";
 import { siteConfig } from "@/config/site";
@@ -15,16 +14,28 @@ export const metadata = {
 
 export const instant = false;
 
+function redirectPage(to: string) {
+  return (
+    <main className="flex min-h-dvh items-center justify-center p-6">
+      <meta httpEquiv="refresh" content={`0;url=${to}`} />
+      <a className="text-sm text-primary underline" href={to}>
+        正在跳转…
+      </a>
+    </main>
+  );
+}
+
 export default async function PublishPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   await connection();
-  if (!(await isAuthenticated())) redirect("/admin");
+  if (!(await isAuthenticated())) return redirectPage("/admin");
   const { id } = await params;
   const articleId = Number(id);
-  if (!Number.isInteger(articleId) || articleId <= 0) redirect("/admin?view=drafts");
+  if (!Number.isInteger(articleId) || articleId <= 0)
+    return redirectPage("/admin?view=drafts");
 
   const article = await prisma.article.findUnique({
     where: { id: articleId },
@@ -39,7 +50,7 @@ export default async function PublishPage({
       category: { select: { name: true } },
     },
   });
-  if (!article) redirect("/admin?view=drafts");
+  if (!article) return redirectPage("/admin?view=drafts");
 
   const settings = await getPublishSettings();
   const records = await listPublishRecords(articleId);
