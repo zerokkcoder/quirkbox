@@ -9,6 +9,6 @@ for (const file of [".env.local", ".env"]) {
 }
 
 export default defineConfig({
+  earlyAccess: true,
   schema: "prisma/schema.prisma",
-  migrations: { seed: "node prisma/seed.mjs" },
 });

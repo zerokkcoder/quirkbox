@@ -16,6 +16,9 @@
     "rates:update": "node scripts/update-rates.mjs",
     "ocr:assets": "node scripts/copy-ocr-assets.mjs"
   },
+  "prisma": {
+    "seed": "node prisma/seed.mjs"
+  },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@dicebear/core": "^10.7.0",
