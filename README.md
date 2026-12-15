@@ -33,8 +33,6 @@ The dev and production servers listen on port **4000** (`http://localhost:4000`)
 npm run dev
 npm run lint
 npm run build
-npm run db:push                 # apply prisma/schema.prisma to MySQL
-npm run db:seed                 # generate ADMIN_SESSION_SECRET + seed the admin account
 npm run rates:update            # refresh model prices + USD→CNY rate into public/data/rates.json
 npm run rates:update -- --dry-run  # preview changes without writing
 ```
@@ -43,17 +41,9 @@ npm run rates:update -- --dry-run  # preview changes without writing
 from Frankfurter, then preserves manually annotated CNY peak prices and promo
 windows. Review the printed diff before committing the generated JSON.
 
-`db:seed` writes a random `ADMIN_SESSION_SECRET` into `.env` when it is empty.
-Set `ADMIN_PASSWORD` before seeding to choose the admin password; otherwise the
-generated one is printed once. Re-running the seed leaves an existing admin
-account alone unless `ADMIN_PASSWORD` is set, so remove it after the first run if
-you do not want later seeds to reset the password.
-
 `src/proxy.ts` rejects unsupported first path segments before rendering, so paths
 like `/sitemap` or `/nope` return a real HTTP 404 (and `/en` redirects to `/`);
 without it, `notFound()` after streaming starts would keep a 200 status.
-`src/app/sitemap.ts` uses the newest nav `updated_at` as `lastModified`, so the
-output stays stable between admin edits.
 
 ## Stack
 
@@ -64,14 +54,12 @@ output stays stable between admin edits.
 
 ## Deployment
 
-Set `NEXT_PUBLIC_SITE_URL` and `DATABASE_URL` before production deploys so metadata, sitemap URLs and Prisma are correct.
+Set `NEXT_PUBLIC_SITE_URL` before production deploys so metadata and sitemap URLs are correct. The site has no database or cache service.
 
-Install, apply the database schema, seed the admin account, build and restart the Node process on the server:
+Install, build and restart the Node process on the server:
 
 ```sh
 npm ci
-npm run db:push
-npm run db:seed
 npm run build
 # restart the process manager that runs `npm run start`
 ```

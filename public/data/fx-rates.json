@@ -1,17 +1,17 @@
 {
   "meta": {
-    "updatedAt": "2026-11-29",
+    "updatedAt": "2026-12-14",
     "base": "CNY",
     "source": "Frankfurter / ECB reference rates (run npm run rates:update to refresh)",
     "note": "1 unit of currency = X CNY. Snapshot values; verify against your card issuer before paying."
   },
   "rates": {
     "CNY": 1,
-    "USD": 7.1,
-    "EUR": 7.75,
-    "GBP": 9.05,
-    "JPY": 0.047,
-    "KRW": 0.0052,
-    "HKD": 0.91
+    "USD": 6.692,
+    "EUR": 7.19655,
+    "GBP": 8.61472,
+    "JPY": 0.0413418,
+    "KRW": 0.00504912,
+    "HKD": 0.854334
   }
 }

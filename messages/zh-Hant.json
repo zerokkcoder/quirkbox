@@ -1,7 +1,7 @@
 {
   "site": {
-    "title": "StarRudder — 前沿科技文章与免费浏览器工具",
-    "description": "深入拆解开源项目、AI 应用、工程实践与独立开发，并提供完全在本地运行的免费浏览器工具。免注册、不上传。"
+    "title": "StarRudder — 免费浏览器工具箱",
+    "description": "把日常会用到的工具放在一处，全部在本地浏览器中运行。免注册、不上传、不保存。"
   },
   "nav": {
     "main": "主导航",
@@ -14,9 +14,7 @@
     "themeSystem": "跟随系统",
     "sitemap": "站点地图",
     "menu": "菜单",
-    "skipToContent": "跳至主要内容",
-    "directory": "导航",
-    "articles": "文章"
+    "skipToContent": "跳至主要内容"
   },
   "support": {
     "action": "请我喝杯咖啡",
@@ -32,130 +30,8 @@
     "failed": "无法开启 X，请再试一次。"
   },
   "home": {
-    "badge": "深度科技文章 · 免费浏览器工具",
-    "title": "看懂前沿，再动手实现。",
-    "rebuilding": "首页重构中",
-    "description": "StarRudder持续拆解开源项目、AI 应用、工程实践与独立开发，并提供完全在本地运行的免费浏览器工具。免注册、不上传。",
-    "primaryCta": "阅读文章",
-    "secondaryCta": "探索工具",
-    "articles": {
-      "eyebrow": "最新文章",
-      "title": "值得深读的选题",
-      "description": "我们替你追踪热点，再用有出处、有技术细节、有判断的长文把来龙去脉讲清楚。",
-      "viewAll": "浏览全部文章",
-      "empty": "第一篇深度文章正在路上。"
-    },
-    "preview": {
-      "label": "在这里可以做的事",
-      "footnote": "15 个工具 · 2 种语言 · 0 次上传",
-      "focus": [
-        {
-          "title": "设计",
-          "description": "配色、头像、渐变壁纸与图片格式，一次搞定。"
-        },
-        {
-          "title": "行销",
-          "description": "把任何链接变成可扫描的 QR 码。"
-        },
-        {
-          "title": "内容创作",
-          "description": "为角色、品牌与故事生成名字与 ASCII 字符画。"
-        },
-        {
-          "title": "文旅",
-          "description": "标注地点，画出走过的路线。"
-        },
-        {
-          "title": "开发",
-          "description": "格式化、验证与转换 JSON，全程在浏览器完成。"
-        },
-        {
-          "title": "资料分析",
-          "description": "并排比较各大模型的价格，完全在浏览器完成。"
-        }
-      ]
-    },
-    "tools": {
-      "eyebrow": "工具清单",
-      "title": "挑一个工具就开始",
-      "description": "每个工具都有独立网址，打开即在浏览器里执行，无需设置。",
-      "randomName": "生成 14 种语言的完整名字，保留当地文字并可朗读。",
-      "pixelAvatar": "用种子生成独一无二的像素头像，直接导出 PNG。",
-      "emojiWallpaper": "自选 emoji 与排列方式，拼出 4K 手机壁纸。",
-      "travelFootprint": "在地图上标注家与去过的地点，画出并导出路线。",
-      "paletteStudio": "用一个种子色生成和谐配色，并检查对比度。",
-      "imageStudio": "批次转换 PNG、JPG、WebP 等格式，内建常用预设且不上传。",
-      "qrCodeGenerator": "把链接或文字变成可扫描的 QR 码，自定义颜色与 Logo，再导出 PNG 或 SVG。",
-      "gradientWallpaper": "混合色标制作高清壁纸，并复制可用的 CSS。",
-      "asciiArt": "把文字或本地图片变成可复制的 ASCII 字符画，也能导出 PNG。",
-      "jsonToolkit": "格式化、验证并把 JSON 转成 CSV/TSV，完全在浏览器完成。",
-      "passwordGenerator": "在本地生成高强度密码或好记口令，一键复制结果。",
-      "unixTimestampConverter": "把 Unix 时间戳读成 UTC 或本地日期，秒到纳秒都支持，完全在浏览器完成。",
-      "tokenCostCalculator": "并排比较各大模型价格，一次勾选多个模型、自定义汇率，找出最便宜的选择。",
-      "aiRoiCalculator": "在浏览器里估算 AI 回本期、ROI 与损益平衡点。",
-      "imageToText": "用本地 OCR 把截图转成可编辑文字。",
-      "unitConverter": "换算长度、重量、温度、资料容量等——输入算式一次看全部单位。",
-      "percentageCalculator": "五种百分比计算：占比、增减、反推、折扣叠加与小费。",
-      "landedCostCalculator": "价格、折扣、运费、关税与即时汇率——算出真实人民币总额。",
-      "resumeAtsChecker": "查看简历缺少哪些职位关键词——本地处理，永不上传。"
-    },
-    "features": {
-      "eyebrow": "为什么是StarRudder",
-      "title": "隐私是预设值",
-      "items": [
-        {
-          "title": "完全在浏览器执行",
-          "description": "名字、头像、壁纸与地图都在你的设备上生成，输入的内容不会离开页面。"
-        },
-        {
-          "title": "不保存任何资料",
-          "description": "我们不保存你的输入或成果，也不要求账号。关闭页面后就不留痕迹。"
-        },
-        {
-          "title": "打开就能用",
-          "description": "每个工具都有独立网址，可书签收藏，一键分享成果。"
-        }
-      ]
-    },
-    "faq": {
-      "eyebrow": "常见问题",
-      "title": "关于隐私，直接说清楚",
-      "items": [
-        {
-          "question": "需要注册账号吗？",
-          "answer": "不需要。打开工具就能使用，不必注册，也不需要设置。"
-        },
-        {
-          "question": "我的资料会被上传或保存吗？",
-          "answer": "不会。所有步骤都在浏览器中完成，我们不会在服务器保存你的输入或成果。"
-        },
-        {
-          "question": "可以分享我做的成果吗？",
-          "answer": "可以。每个工具都有独立网址与分享按钮，资料只会前往你自己选择的地方。"
-        }
-      ]
-    },
-    "cta": {
-      "title": "打开一个工具",
-      "description": "从上方挑一个工具，直接在浏览器开始，不必注册。",
-      "button": "浏览所有工具"
-    }
-  },
-  "articles": {
-    "title": "文章",
-    "description": "编程开发、开源评测、AI 应用、副业探究与舆论随笔——写给真正动手的人的深度长文。",
-    "allCategories": "全部分类",
-    "empty": "这个分类下还没有文章。",
-    "readArticle": "阅读全文",
-    "minRead": "约 {count} 分钟",
-    "published": "发布于 {date}",
-    "relatedTitle": "继续阅读",
-    "backToList": "返回文章列表",
-    "byCategory": "分类：{category}",
-    "prev": "上一页",
-    "next": "下一页",
-    "pageInfo": "第 {current} / {total} 页",
-    "source": "原文链接"
+    "title": "免费的浏览器工具箱",
+    "description": "StarRudder 把常用工具按类别整理好，打开即用。输入与结果都留在你的设备上，不上传、不保存。"
   },
   "tools": {
     "title": "工具清单",
@@ -189,19 +65,19 @@
     "toolCountMany": "{count} 个工具",
     "categories": {
       "design": {
-        "title": "设计",
+        "title": "视觉设计",
         "description": "配色、头像、壁纸与图片格式，服务视觉工作。"
       },
       "development": {
-        "title": "开发",
+        "title": "编程开发",
         "description": "协助编码、测试与除错的小工具。"
       },
       "ecommerce": {
-        "title": "电商",
+        "title": "电子商务",
         "description": "商品照片、上架素材与商店视觉。"
       },
       "marketing": {
-        "title": "行销",
+        "title": "数字营销",
         "description": "可分享的 QR 码与活动素材。"
       },
       "content": {
@@ -209,15 +85,15 @@
         "description": "为故事、品牌与贴文生成名字与 ASCII 字符画。"
       },
       "travel": {
-        "title": "文旅",
+        "title": "文化旅游",
         "description": "旅程地图与路线视觉化。"
       },
       "education": {
-        "title": "教育",
+        "title": "教育培训",
         "description": "教学视觉与学习辅助工具。"
       },
       "finance": {
-        "title": "金融",
+        "title": "金融理财",
         "description": "报表视觉与文件小工具。"
       },
       "data": {
@@ -229,12 +105,64 @@
         "description": "文件、PDF 与日常文件处理。"
       },
       "hr": {
-        "title": "人资招聘",
+        "title": "人力资源",
         "description": "个人文件、识别证与入职素材。"
       },
       "healthcare": {
         "title": "医疗健康",
         "description": "病患沟通视觉与诊所素材。"
+      },
+      "image-tools": {
+        "title": "图像处理",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "color-tools": {
+        "title": "配色工具",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "char-art": {
+        "title": "字符艺术",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "web-security": {
+        "title": "网络安全",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "api-debug": {
+        "title": "接口调试",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "data-format": {
+        "title": "数据格式",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "market-research": {
+        "title": "市场调研",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "business-analysis": {
+        "title": "商业分析",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "doc-processing": {
+        "title": "文档处理",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "meeting-collab": {
+        "title": "会议协作",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "efficiency": {
+        "title": "效率工具",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "trip-planning": {
+        "title": "出行规划",
+        "description": "该分类下的工具正在开发中。"
+      },
+      "personal-finance": {
+        "title": "个人理财",
+        "description": "该分类下的工具正在开发中。"
       }
     },
     "gradientWallpaper": {
@@ -276,7 +204,25 @@
     },
     "resumeAtsChecker": {
       "title": "简历 ATS 关键词检测"
-    }
+    },
+    "groups": {
+      "creative": {
+        "title": "视觉创意"
+      },
+      "engineering": {
+        "title": "技术工程"
+      },
+      "business": {
+        "title": "商业经营"
+      },
+      "workplace": {
+        "title": "职场办公"
+      },
+      "life": {
+        "title": "生活服务"
+      }
+    },
+    "pending": "待开发"
   },
   "paletteStudio": {
     "title": "配色方案生成器",
@@ -1545,202 +1491,5 @@
     "howItWorksTitle": "运作原理",
     "howItWorksBody": "职位描述会被拆成有意义的词（英文单字与中文双字词），依出现频率排序后与简历词汇比对，并过滤常见停用词。这是关键词重叠提示，并非任何特定 ATS 的评分逻辑——请依实际职位调整用语。",
     "privacyNote": "全部在本页面完成。你的简历永不上传、不保存、不传送。"
-  },
-  "directory": {
-    "title": "网址导航",
-    "siteIcon": "网站图示",
-    "selectDomain": "选择领域",
-    "emptyLinks": "暂无网址",
-    "emptyDetails": "尚无详细介绍。"
-  },
-  "detail": {
-    "back": "返回网址导航",
-    "intro": "网站介绍",
-    "redirectIn": "{seconds} 秒后前往 {name}…",
-    "cancelled": "已取消自动跳转，请手动前往。",
-    "cancel": "取消自动跳转",
-    "visit": "立即前往"
-  },
-  "admin": {
-    "title": "StarRudder Admin",
-    "subtitle": "未竟之事，继续前行",
-    "siteNav": "网站导航",
-    "loginTitle": "StarRudder后台",
-    "loginHint": "登录后管理领域、分类、网址与文章",
-    "username": "用户名",
-    "password": "密码",
-    "login": "登录",
-    "logout": "退出登录",
-    "invalid": "用户名或密码错误",
-    "saveFailed": "保存失败，请检查填写内容",
-    "domains": "领域",
-    "categories": "分类",
-    "links": "网址",
-    "manage": "管理",
-    "actions": "操作",
-    "edit": "编辑",
-    "delete": "删除",
-    "add": "添加",
-    "update": "更新",
-    "cancel": "取消",
-    "close": "关闭",
-    "confirmDelete": "确定删除这条记录吗？",
-    "empty": "暂无数据",
-    "loading": "加载中…",
-    "id": "编号",
-    "name": "名称",
-    "nameEn": "英文名称",
-    "slug": "标识",
-    "icon": "图标",
-    "sort": "排序",
-    "pinned": "置顶",
-    "clickCount": "点击次数",
-    "createdAt": "创建时间",
-    "updatedAt": "更新时间",
-    "domain": "所属领域",
-    "category": "所属分类",
-    "url": "网址",
-    "description": "描述",
-    "descriptionEn": "英文描述",
-    "details": "详细介绍（Markdown）",
-    "detailsEn": "英文详细介绍（Markdown）",
-    "siteIcon": "站点图标",
-    "chooseIcon": "选择图标",
-    "searchIcon": "搜索图标",
-    "searchLinks": "搜索网址",
-    "selectDomain": "选择领域",
-    "selectCategory": "选择分类",
-    "detailsHint": "支持 Markdown：# 标题、- 列表、**加粗**、`代码`、[文字](链接)。",
-    "prev": "上一页",
-    "next": "下一页",
-    "pageInfo": "第 {current} / {total} 页",
-    "changePassword": "修改密码",
-    "currentPassword": "当前密码",
-    "newPassword": "新密码",
-    "confirmPassword": "确认新密码",
-    "passwordMismatch": "两次输入的新密码不一致",
-    "currentPasswordInvalid": "当前密码错误",
-    "passwordChanged": "密码已更新",
-    "articleSection": "文章管理",
-    "hotTopics": "热点资讯",
-    "articleCategories": "文章分类",
-    "drafts": "草稿箱",
-    "articleList": "文章列表",
-    "newDraft": "新建草稿",
-    "untitled": "未命名草稿",
-    "searchHot": "搜索热点",
-    "allSources": "全部来源",
-    "source": "来源",
-    "heat": "热度",
-    "comments": "评论",
-    "hotCount": "共 {count} 条",
-    "updatedAtTime": "更新于 {time}",
-    "publishedTime": "发布时间",
-    "refresh": "刷新",
-    "addToDraft": "加入草稿",
-    "addedToDraft": "已加入",
-    "openSource": "打开原文",
-    "hotEmpty": "今天还没有抓到热点，请稍后刷新",
-    "hotFailed": "热点加载失败",
-    "articleCount": "文章数",
-    "confirmDeleteCategory": "确定删除这个分类吗？",
-    "categoryHasArticles": "分类下还有文章，不能删除",
-    "noCategory": "未分类",
-    "allCategories": "全部分类",
-    "searchArticles": "搜索文章",
-    "articleTitle": "标题",
-    "articleSummary": "摘要",
-    "articleContent": "正文（Markdown）",
-    "articleCategory": "所属分类",
-    "preview": "预览",
-    "saveDraft": "保存草稿",
-    "publish": "发布",
-    "publishToPlatforms": "发布到平台",
-    "publishPreparation": "发布准备",
-    "publishCheck": "发布前检查",
-    "publishPreview": "发布预览",
-    "publishPlatforms": "发布平台",
-    "publishRecords": "发布记录",
-    "publishStart": "发布所选平台",
-    "publishSuccess": "已发布到 {platform}",
-    "publishFailed": "发布失败：{error}",
-    "retryPublish": "重试",
-    "publishAgain": "重新发布",
-    "publishBlocked": "请先修复阻止发布的问题",
-    "publishNoPlatform": "请至少选择一个平台",
-    "wechatDraft": "微信公众号草稿箱",
-    "xPost": "X",
-    "xConnect": "连接 X",
-    "xNotConnected": "尚未连接 X",
-    "xManualDraft": "X 文章草稿箱（手动粘贴）",
-    "xDraftHint": "复制全文后到 X 文章草稿箱粘贴保存，无需连接 X 或付费 API",
-    "openXDrafts": "打开 X 草稿箱",
-    "wechatConfig": "微信公众号配置",
-    "xConfig": "X 配置",
-    "wechatAppId": "App ID",
-    "wechatAppSecret": "App Secret",
-    "xClientId": "Client ID",
-    "xClientSecret": "Client Secret",
-    "xTokenStatus": "令牌状态",
-    "publishConfigHint": "留空保持原值。密钥只显示掩码。",
-    "platformPublishedWechat": "微信草稿",
-    "platformPublishedX": "X 已发布",
-    "publishStatusSuccess": "成功",
-    "publishStatusFailed": "失败",
-    "publishStatusPending": "进行中",
-    "publishAttempts": "尝试 {count} 次",
-    "publishNoRecords": "暂无发布记录",
-    "publishCharCount": "{count}/{limit}",
-    "unpublish": "转为草稿",
-    "backToList": "返回列表",
-    "copyPrompt": "复制写作提示词",
-    "copyPreview": "一键复制",
-    "copied": "已复制",
-    "copyFailed": "复制失败，请手动选择内容",
-    "sourceLink": "选题来源",
-    "manualSource": "手动创建",
-    "titleRequired": "请填写标题",
-    "articleSaved": "已保存",
-    "wordCount": "{count} 字",
-    "loadFailed": "加载失败",
-    "editArticle": "编辑文章",
-    "refreshCooldown": "刚刚已刷新，请稍后再试",
-    "discardChanges": "当前有未保存的修改，确定放弃并返回吗？",
-    "seedCategories": "初始化推荐分类",
-    "viewDiscussion": "看讨论",
-    "systemSettings": "系统设置",
-    "aiSettings": "AI 模型配置",
-    "publishSettings": "发布配置",
-    "llmBaseUrl": "接口地址（Base URL）",
-    "llmBaseUrlHint": "OpenAI 兼容地址，例如 https://api.openai.com/v1 或 https://api.deepseek.com/v1",
-    "llmApiKey": "API 密钥（API Key）",
-    "llmApiKeyHint": "已配置密钥：{masked}（留空则保持原密钥不变）",
-    "llmModel": "模型名称（Model）",
-    "llmModelHint": "例如 deepseek-chat、gpt-4o、claude-3-7-sonnet",
-    "llmTemperature": "温度（Temperature 0–2）",
-    "saveSettings": "保存配置",
-    "testConnection": "测试连通性",
-    "testingConnection": "测试中…",
-    "connectionOk": "连通成功（{ms} ms）：{reply}",
-    "connectionFailed": "连通失败：{error}",
-    "skill": "写作 Skill（作为系统提示词）",
-    "langZh": "中文原文",
-    "langEn": "English（英文预留）",
-    "articleSlug": "URL 标识（Slug）",
-    "articleTitleEn": "英文标题",
-    "articleSummaryEn": "英文摘要",
-    "articleContentEn": "英文正文（Markdown）",
-    "aiTranslateEn": "AI 译为英文",
-    "aiGenerating": "AI 生成中…",
-    "aiAutoFill": "AI 一键处理",
-    "aiFilled": "AI 已自动填充 {count} 个字段",
-    "aiFilledAndSaved": "AI 已自动填充 {count} 个字段并保存草稿",
-    "llmNotConfigured": "请先在「系统设置 → AI 模型配置」中填写接口地址、模型与 API 密钥",
-    "sourceUnavailable": "原文抓取失败或内容不足，请粘贴原文后重新生成",
-    "pasteSource": "粘贴原文（用于生成，不会保存）",
-    "regenerateWithSource": "用原文重新生成",
-    "reviewIssues": "审校问题（已修改，请复核）",
-    "reviewNone": "审校没有发现需要修改的问题",
-    "reviewSkipped": "审校未完成，已保留草稿"
   }
 }

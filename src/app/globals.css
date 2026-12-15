@@ -183,70 +183,6 @@
   }
 }
 
-/* Admin login: drifting starlight that fits the site's mist-white / navy theme. */
-@keyframes admin-drift-one {
-  0%,
-  100% {
-    transform: translate3d(-8%, -6%, 0) scale(1);
-    opacity: 0.7;
-  }
-  50% {
-    transform: translate3d(10%, 8%, 0) scale(1.15);
-    opacity: 1;
-  }
-}
-@keyframes admin-drift-two {
-  0%,
-  100% {
-    transform: translate3d(6%, 10%, 0) scale(1.1);
-    opacity: 0.5;
-  }
-  50% {
-    transform: translate3d(-10%, -8%, 0) scale(0.95);
-    opacity: 0.85;
-  }
-}
-
-.admin-login-stage {
-  position: relative;
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  overflow: hidden;
-  padding: 1.5rem;
-  background: var(--background);
-}
-.admin-login-stage::before,
-.admin-login-stage::after {
-  content: "";
-  position: absolute;
-  inset: -30%;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-.admin-login-stage::before {
-  background:
-    radial-gradient(38% 38% at 25% 30%, color-mix(in oklch, var(--color-primary) 26%, transparent), transparent 72%),
-    radial-gradient(32% 32% at 78% 68%, color-mix(in oklch, var(--color-accent) 22%, transparent), transparent 72%);
-  animation: admin-drift-one 16s ease-in-out infinite;
-}
-.admin-login-stage::after {
-  background:
-    radial-gradient(30% 30% at 70% 22%, color-mix(in oklch, var(--color-primary) 18%, transparent), transparent 70%),
-    radial-gradient(36% 36% at 18% 80%, color-mix(in oklch, var(--color-accent) 16%, transparent), transparent 70%),
-    radial-gradient(1.5px 1.5px at 20% 40%, color-mix(in oklch, var(--color-primary) 70%, transparent), transparent 100%),
-    radial-gradient(1.5px 1.5px at 62% 18%, color-mix(in oklch, var(--color-primary) 60%, transparent), transparent 100%),
-    radial-gradient(2px 2px at 84% 52%, color-mix(in oklch, var(--color-primary) 55%, transparent), transparent 100%),
-    radial-gradient(1.5px 1.5px at 36% 76%, color-mix(in oklch, var(--color-primary) 50%, transparent), transparent 100%);
-  animation: admin-drift-two 22s ease-in-out infinite;
-}
-.admin-login-card {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 24rem);
-  box-shadow: 0 30px 80px -50px color-mix(in oklch, var(--color-primary) 80%, transparent);
-}
-
 @layer utilities {
   .page-shell {
     @apply mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 sm:px-6 lg:px-8;
@@ -262,33 +198,40 @@
     );
   }
 
+  /* Hidden scrollbar: scrolling still works by wheel, keyboard and touch. */
+  .scrollbar-hidden {
+    scrollbar-width: none;
+  }
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Slim, low-contrast scrollbar for dense tool panels. Keeps native behaviour
      (wheel, keyboard, touch) and only changes the appearance.
      Chromium ignores ::-webkit-scrollbar as soon as `scrollbar-width` is set,
      so the standard properties are limited to engines without the pseudo. */
   .scrollbar-slim::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 6px;
+    height: 6px;
   }
   .scrollbar-slim::-webkit-scrollbar-track {
     background: transparent;
+    margin-block: 0.5rem;
   }
   .scrollbar-slim::-webkit-scrollbar-thumb {
-    border: 3px solid transparent;
     border-radius: 9999px;
-    background-clip: content-box;
-    background-color: color-mix(in oklch, var(--color-foreground) 24%, transparent);
+    background-color: color-mix(in oklch, var(--color-foreground) 18%, transparent);
   }
   .scrollbar-slim:hover::-webkit-scrollbar-thumb {
-    background-color: color-mix(in oklch, var(--color-foreground) 36%, transparent);
+    background-color: color-mix(in oklch, var(--color-foreground) 32%, transparent);
   }
   .scrollbar-slim::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in oklch, var(--color-primary) 72%, transparent);
+    background-color: color-mix(in oklch, var(--color-primary) 70%, transparent);
   }
   @supports not selector(::-webkit-scrollbar) {
     .scrollbar-slim {
       scrollbar-width: thin;
-      scrollbar-color: color-mix(in oklch, var(--color-foreground) 28%, transparent) transparent;
+      scrollbar-color: color-mix(in oklch, var(--color-foreground) 24%, transparent) transparent;
     }
   }
 
@@ -358,66 +301,10 @@
   }
 }
 
-/* Preview only: published WeChat HTML carries inline styles, so the phone view overrides them here. */
-.wechat-preview {
-  color: #2c4033;
-  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  letter-spacing: 0.01em;
-}
-.wechat-preview p,
-.wechat-preview li {
-  margin: 0 0 18px !important;
-  color: #2c4033 !important;
-  font-size: 16px !important;
-  line-height: 1.85 !important;
-}
-.wechat-preview h2,
-.wechat-preview h3,
-.wechat-preview h4 {
-  color: #1d5a37 !important;
-  border-left-color: #58a978 !important;
-  font-weight: 600 !important;
-}
-.wechat-preview h2 {
-  font-size: 21px !important;
-}
-.wechat-preview h3 {
-  font-size: 19px !important;
-}
-.wechat-preview h4 {
-  font-size: 17px !important;
-}
-.wechat-preview blockquote {
-  background: #edf7f0 !important;
-  border-left-color: #6fae83 !important;
-  color: #3b6649 !important;
-  font-size: 15px !important;
-  line-height: 1.8 !important;
-}
-.wechat-preview code {
-  background: #eaf4ed !important;
-  color: #245c3b !important;
-}
-.wechat-preview pre {
-  background: #163b27 !important;
-  color: #d9efe1 !important;
-}
-.wechat-preview table,
-.wechat-preview th,
-.wechat-preview td {
-  color: #2c4033 !important;
-  border-color: #d3e6d9 !important;
-}
-.wechat-preview img {
-  border-radius: 10px !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stagger > *,
   .reveal,
-  .header-scroll,
-  .admin-login-stage::before,
-  .admin-login-stage::after {
+  .header-scroll {
     animation: none !important;
   }
   .support-dialog-backdrop,

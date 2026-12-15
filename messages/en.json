@@ -1,7 +1,7 @@
 {
   "site": {
-    "title": "StarRudder — Deep Tech Articles & Free Browser Tools",
-    "description": "Deep dives on open source, AI applications, engineering and indie making, plus free browser tools that run locally. No signup, no uploads."
+    "title": "StarRudder — Free Browser Tools",
+    "description": "Everyday tools in one place, all running locally in your browser. No signup, no uploads, nothing stored."
   },
   "nav": {
     "main": "Main navigation",
@@ -14,9 +14,7 @@
     "themeSystem": "Follow system",
     "sitemap": "Sitemap",
     "menu": "Menu",
-    "skipToContent": "Skip to content",
-    "directory": "Directory",
-    "articles": "Articles"
+    "skipToContent": "Skip to content"
   },
   "support": {
     "action": "Buy me a coffee",
@@ -32,130 +30,8 @@
     "failed": "Couldn't open X. Please try again."
   },
   "home": {
-    "badge": "Deep tech reads · Free browser tools",
-    "title": "Understand what's next, then build it here.",
-    "rebuilding": "Homepage under construction",
-    "description": "StarRudder publishes deep dives on open source, AI, engineering and indie making — alongside free browser tools that keep your work on your device. No account, no uploads.",
-    "primaryCta": "Read the journal",
-    "secondaryCta": "Explore the tools",
-    "articles": {
-      "eyebrow": "From the journal",
-      "title": "Ideas worth a deeper read",
-      "description": "We follow the headlines so you can go beyond them: sourced, technical and practical articles for builders.",
-      "viewAll": "Browse all articles",
-      "empty": "The first deep dive is on its way."
-    },
-    "preview": {
-      "label": "What you can do here",
-      "footnote": "15 tools · 2 languages · 0 uploads",
-      "focus": [
-        {
-          "title": "Design",
-          "description": "Palettes, avatars, gradient wallpapers and image formats in one place."
-        },
-        {
-          "title": "Marketing",
-          "description": "Turn any link into a scannable QR code."
-        },
-        {
-          "title": "Content creation",
-          "description": "Generate names and ASCII art for characters, brands and stories."
-        },
-        {
-          "title": "Travel & tourism",
-          "description": "Plot places and draw the routes between them."
-        },
-        {
-          "title": "Development",
-          "description": "Format, validate and convert JSON without leaving the browser."
-        },
-        {
-          "title": "Data analysis",
-          "description": "Compare AI model prices side by side, entirely in the browser."
-        }
-      ]
-    },
-    "tools": {
-      "eyebrow": "The tools",
-      "title": "Pick a tool and start",
-      "description": "Each tool opens with a link and runs locally — no setup, no waiting.",
-      "randomName": "Generate full names in 14 languages, with native scripts and pronunciation.",
-      "pixelAvatar": "Turn a seed into a unique pixel avatar and download it as PNG.",
-      "emojiWallpaper": "Tile emoji into a 4K phone wallpaper in the pattern you choose.",
-      "travelFootprint": "Plot home and visited places on a map, then draw and export routes.",
-      "paletteStudio": "Turn one seed color into a harmonious palette with contrast checks.",
-      "imageStudio": "Convert PNG, JPG, WebP and more in batch — with presets and no uploads.",
-      "qrCodeGenerator": "Turn any link or text into a scannable QR code, with colors and a logo, then export PNG or SVG.",
-      "gradientWallpaper": "Blend color stops into a high-res wallpaper, with CSS you can copy.",
-      "asciiArt": "Turn text or a local image into copyable ASCII art and export a PNG.",
-      "jsonToolkit": "Format, validate and convert JSON to CSV or TSV — entirely in your browser.",
-      "passwordGenerator": "Generate strong passwords or memorable passphrases locally — copy a result in one click.",
-      "unixTimestampConverter": "Read Unix timestamps as UTC or local dates — seconds to nanoseconds, entirely in your browser.",
-      "tokenCostCalculator": "Compare AI model prices side by side — pick several models, set your own FX rate, and spot the cheapest.",
-      "aiRoiCalculator": "Estimate AI payback, ROI and break-even in your browser.",
-      "imageToText": "Turn screenshots into editable text with local OCR.",
-      "unitConverter": "Convert length, weight, temperature, data and more — type an expression and see every unit at once.",
-      "percentageCalculator": "Five percentage calculators: percent, change, reverse, stacked discounts and tips.",
-      "landedCostCalculator": "Price, discount, shipping, tax and live FX — see the real CNY total.",
-      "resumeAtsChecker": "See which job keywords your resume is missing — locally, never uploaded."
-    },
-    "features": {
-      "eyebrow": "Why StarRudder",
-      "title": "Private by design",
-      "items": [
-        {
-          "title": "Runs in your browser",
-          "description": "Names, avatars, wallpapers and maps are generated on your device. Your input never leaves the page."
-        },
-        {
-          "title": "Nothing saved",
-          "description": "We don't store your data, require an account, or track what you make. Close the tab and it's gone."
-        },
-        {
-          "title": "Open and free",
-          "description": "Every tool has a direct URL, so you can bookmark it or share the result in one click."
-        }
-      ]
-    },
-    "faq": {
-      "eyebrow": "Good to know",
-      "title": "Privacy, plainly",
-      "items": [
-        {
-          "question": "Do I need an account?",
-          "answer": "No. Open any tool and use it immediately — no signup and no setup."
-        },
-        {
-          "question": "Is my data uploaded or stored?",
-          "answer": "No. All work happens in your browser. We don't save your inputs or results on a server."
-        },
-        {
-          "question": "Can I share what I made?",
-          "answer": "Yes. Each tool has its own URL and a share button; your data goes only where you choose to send it."
-        }
-      ]
-    },
-    "cta": {
-      "title": "Open a tool",
-      "description": "Choose a tool above and start in your browser — no account needed.",
-      "button": "Browse the tools"
-    }
-  },
-  "articles": {
-    "title": "The journal",
-    "description": "Deep dives on programming, open source, AI applications, indie hacking and tech commentary — written for people who build.",
-    "allCategories": "All topics",
-    "empty": "No articles in this topic yet.",
-    "readArticle": "Read article",
-    "minRead": "{count} min read",
-    "published": "Published {date}",
-    "relatedTitle": "Keep reading",
-    "backToList": "All articles",
-    "byCategory": "Filed under {category}",
-    "prev": "Previous",
-    "next": "Next",
-    "pageInfo": "Page {current} of {total}",
-    "source": "Original story"
+    "title": "Free tools that run in your browser",
+    "description": "StarRudder gathers everyday tools by category. Open one and start. Inputs and results stay on your device — nothing is uploaded or saved."
   },
   "tools": {
     "title": "The tools",
@@ -189,11 +65,11 @@
     "toolCountMany": "{count} tools",
     "categories": {
       "design": {
-        "title": "Design",
+        "title": "Visual Design",
         "description": "Palettes, avatars, wallpapers and image formats for visual work."
       },
       "development": {
-        "title": "Development",
+        "title": "Programming",
         "description": "Helpers for building, encoding and debugging software."
       },
       "ecommerce": {
@@ -201,15 +77,15 @@
         "description": "Product photos, listing assets and store visuals."
       },
       "marketing": {
-        "title": "Marketing",
+        "title": "Digital Marketing",
         "description": "Shareable codes and campaign visuals."
       },
       "content": {
-        "title": "Content creation",
+        "title": "Content Creation",
         "description": "Names and ASCII character art for stories, brands and posts."
       },
       "travel": {
-        "title": "Travel & tourism",
+        "title": "Travel",
         "description": "Maps and route visuals for trips and hospitality."
       },
       "education": {
@@ -221,20 +97,72 @@
         "description": "Report visuals and document helpers."
       },
       "data": {
-        "title": "Data analysis",
+        "title": "Data Analysis",
         "description": "Charts and visual summaries for data."
       },
       "office": {
-        "title": "Office & admin",
+        "title": "Office Admin",
         "description": "Documents, PDFs and everyday file tasks."
       },
       "hr": {
-        "title": "HR & recruiting",
+        "title": "Human Resources",
         "description": "Profiles, badges and onboarding assets."
       },
       "healthcare": {
         "title": "Healthcare",
         "description": "Patient-facing visuals and clinic materials."
+      },
+      "image-tools": {
+        "title": "Image Tools",
+        "description": "Tools in this category are under development."
+      },
+      "color-tools": {
+        "title": "Color Tools",
+        "description": "Tools in this category are under development."
+      },
+      "char-art": {
+        "title": "Character Art",
+        "description": "Tools in this category are under development."
+      },
+      "web-security": {
+        "title": "Web Security",
+        "description": "Tools in this category are under development."
+      },
+      "api-debug": {
+        "title": "API Debug",
+        "description": "Tools in this category are under development."
+      },
+      "data-format": {
+        "title": "Data Format",
+        "description": "Tools in this category are under development."
+      },
+      "market-research": {
+        "title": "Market Research",
+        "description": "Tools in this category are under development."
+      },
+      "business-analysis": {
+        "title": "Business Analysis",
+        "description": "Tools in this category are under development."
+      },
+      "doc-processing": {
+        "title": "Document Tools",
+        "description": "Tools in this category are under development."
+      },
+      "meeting-collab": {
+        "title": "Collaboration",
+        "description": "Tools in this category are under development."
+      },
+      "efficiency": {
+        "title": "Efficiency Tools",
+        "description": "Tools in this category are under development."
+      },
+      "trip-planning": {
+        "title": "Trip Planning",
+        "description": "Tools in this category are under development."
+      },
+      "personal-finance": {
+        "title": "Personal Finance",
+        "description": "Tools in this category are under development."
       }
     },
     "gradientWallpaper": {
@@ -276,7 +204,25 @@
     },
     "resumeAtsChecker": {
       "title": "Resume ATS Checker"
-    }
+    },
+    "groups": {
+      "creative": {
+        "title": "Creative"
+      },
+      "engineering": {
+        "title": "Engineering"
+      },
+      "business": {
+        "title": "Business"
+      },
+      "workplace": {
+        "title": "Workplace"
+      },
+      "life": {
+        "title": "Life"
+      }
+    },
+    "pending": "Coming soon"
   },
   "paletteStudio": {
     "title": "Color Palette Generator",
@@ -1545,202 +1491,5 @@
     "howItWorksTitle": "How it works",
     "howItWorksBody": "The job description is tokenised into meaningful words (English terms and Chinese 2-grams), ranked by frequency, then compared against the resume's tokens. Common stop words are removed. This is a keyword-overlap hint, not the scoring logic of any specific ATS — tie your wording to the actual posting.",
     "privacyNote": "Everything runs in this tab. Your resume is never uploaded, saved, or sent anywhere."
-  },
-  "directory": {
-    "title": "Website directory",
-    "siteIcon": "Site icon",
-    "selectDomain": "Select domain",
-    "emptyLinks": "No links yet.",
-    "emptyDetails": "No detailed introduction yet."
-  },
-  "detail": {
-    "back": "Back to directory",
-    "intro": "About this site",
-    "redirectIn": "{seconds}s until you visit {name}…",
-    "cancelled": "Auto-redirect cancelled. Open the site manually.",
-    "cancel": "Cancel auto-redirect",
-    "visit": "Visit site now"
-  },
-  "admin": {
-    "title": "StarRudder Admin",
-    "subtitle": "Unfinished? Keep going",
-    "siteNav": "Website navigation",
-    "loginTitle": "StarRudder Admin",
-    "loginHint": "Sign in to manage domains, links and articles",
-    "username": "Username",
-    "password": "Password",
-    "login": "Sign in",
-    "logout": "Sign out",
-    "invalid": "Invalid username or password",
-    "saveFailed": "Save failed. Check your input.",
-    "domains": "Domains",
-    "categories": "Categories",
-    "links": "Links",
-    "manage": "Management",
-    "actions": "Actions",
-    "edit": "Edit",
-    "delete": "Delete",
-    "add": "Add",
-    "update": "Update",
-    "cancel": "Cancel",
-    "close": "Close",
-    "confirmDelete": "Delete this item?",
-    "empty": "No data yet",
-    "loading": "Loading…",
-    "id": "ID",
-    "name": "Name",
-    "nameEn": "English name",
-    "slug": "Slug",
-    "icon": "Icon",
-    "sort": "Order",
-    "pinned": "Pinned",
-    "clickCount": "Clicks",
-    "createdAt": "Created at",
-    "updatedAt": "Updated at",
-    "domain": "Domain",
-    "category": "Category",
-    "url": "URL",
-    "description": "Description",
-    "descriptionEn": "English description",
-    "details": "Details (Markdown)",
-    "detailsEn": "English details (Markdown)",
-    "siteIcon": "Site icon",
-    "chooseIcon": "Choose icon",
-    "searchIcon": "Search icons",
-    "searchLinks": "Search links",
-    "selectDomain": "Select domain",
-    "selectCategory": "Select category",
-    "detailsHint": "Markdown supported: # heading, - list, **bold**, `code`, [text](url).",
-    "prev": "Previous",
-    "next": "Next",
-    "pageInfo": "Page {current} / {total}",
-    "changePassword": "Change password",
-    "currentPassword": "Current password",
-    "newPassword": "New password",
-    "confirmPassword": "Confirm new password",
-    "passwordMismatch": "The two new passwords do not match",
-    "currentPasswordInvalid": "Current password is incorrect",
-    "passwordChanged": "Password updated",
-    "articleSection": "Articles",
-    "hotTopics": "Hot topics",
-    "articleCategories": "Article categories",
-    "drafts": "Drafts",
-    "articleList": "Article list",
-    "newDraft": "New draft",
-    "untitled": "Untitled draft",
-    "searchHot": "Search hot topics",
-    "allSources": "All sources",
-    "source": "Source",
-    "heat": "Heat",
-    "comments": "Comments",
-    "hotCount": "{count} items",
-    "updatedAtTime": "Updated {time}",
-    "publishedTime": "Published",
-    "refresh": "Refresh",
-    "addToDraft": "Add to drafts",
-    "addedToDraft": "Added",
-    "openSource": "Open original",
-    "hotEmpty": "No hot topics yet. Refresh in a moment.",
-    "hotFailed": "Failed to load hot topics",
-    "articleCount": "Articles",
-    "confirmDeleteCategory": "Delete this category?",
-    "categoryHasArticles": "This category still has articles and cannot be deleted",
-    "noCategory": "Uncategorized",
-    "allCategories": "All categories",
-    "searchArticles": "Search articles",
-    "articleTitle": "Title",
-    "articleSummary": "Summary",
-    "articleContent": "Content (Markdown)",
-    "articleCategory": "Category",
-    "preview": "Preview",
-    "saveDraft": "Save draft",
-    "publish": "Publish",
-    "publishToPlatforms": "Publish to platforms",
-    "publishPreparation": "Publish preparation",
-    "publishCheck": "Pre-publish checks",
-    "publishPreview": "Publish preview",
-    "publishPlatforms": "Platforms",
-    "publishRecords": "Publish history",
-    "publishStart": "Publish selected",
-    "publishSuccess": "Published to {platform}",
-    "publishFailed": "Publish failed: {error}",
-    "retryPublish": "Retry",
-    "publishAgain": "Publish again",
-    "publishBlocked": "Fix blocking issues before publishing",
-    "publishNoPlatform": "Select at least one platform",
-    "wechatDraft": "WeChat Official Account draft",
-    "xPost": "X",
-    "xConnect": "Connect X",
-    "xNotConnected": "X not connected",
-    "xManualDraft": "X Articles draft box (paste manually)",
-    "xDraftHint": "Copy the full text, then paste it in the X Articles draft box. No X connection or paid API needed.",
-    "openXDrafts": "Open X draft box",
-    "wechatConfig": "WeChat config",
-    "xConfig": "X config",
-    "wechatAppId": "App ID",
-    "wechatAppSecret": "App Secret",
-    "xClientId": "Client ID",
-    "xClientSecret": "Client Secret",
-    "xTokenStatus": "Token status",
-    "publishConfigHint": "Leave blank to keep the saved value. Secrets are shown masked only.",
-    "platformPublishedWechat": "WeChat draft",
-    "platformPublishedX": "Published on X",
-    "publishStatusSuccess": "Success",
-    "publishStatusFailed": "Failed",
-    "publishStatusPending": "Pending",
-    "publishAttempts": "Attempts: {count}",
-    "publishNoRecords": "No publish records yet",
-    "publishCharCount": "{count}/{limit}",
-    "unpublish": "Move to drafts",
-    "backToList": "Back to list",
-    "copyPrompt": "Copy writing prompt",
-    "copyPreview": "Copy preview",
-    "copied": "Copied",
-    "copyFailed": "Copy failed, please select the content manually",
-    "sourceLink": "Topic source",
-    "manualSource": "Created manually",
-    "titleRequired": "Title is required",
-    "articleSaved": "Saved",
-    "wordCount": "{count} characters",
-    "loadFailed": "Failed to load",
-    "editArticle": "Edit article",
-    "refreshCooldown": "Just refreshed, try again shortly",
-    "discardChanges": "You have unsaved changes. Discard and go back?",
-    "seedCategories": "Seed recommended categories",
-    "viewDiscussion": "Discussion",
-    "systemSettings": "System settings",
-    "aiSettings": "AI model config",
-    "publishSettings": "Publishing config",
-    "llmBaseUrl": "API Base URL",
-    "llmBaseUrlHint": "OpenAI-compatible endpoint, e.g. https://api.openai.com/v1 or https://api.deepseek.com/v1",
-    "llmApiKey": "API Key",
-    "llmApiKeyHint": "Saved key: {masked} (leave blank to keep existing key)",
-    "llmModel": "Model name",
-    "llmModelHint": "e.g. deepseek-chat, gpt-4o, claude-3-7-sonnet",
-    "llmTemperature": "Temperature (0–2)",
-    "saveSettings": "Save settings",
-    "testConnection": "Test connection",
-    "testingConnection": "Testing…",
-    "connectionOk": "Connected ({ms} ms): {reply}",
-    "connectionFailed": "Connection failed: {error}",
-    "skill": "Writing skill (used as the system prompt)",
-    "langZh": "Chinese",
-    "langEn": "English",
-    "articleSlug": "URL Slug",
-    "articleTitleEn": "English title",
-    "articleSummaryEn": "English summary",
-    "articleContentEn": "English content (Markdown)",
-    "aiTranslateEn": "AI Translate to EN",
-    "aiGenerating": "AI generating…",
-    "aiAutoFill": "AI one-click fill",
-    "aiFilled": "AI filled {count} fields",
-    "aiFilledAndSaved": "AI filled {count} fields and saved the draft",
-    "llmNotConfigured": "Configure Base URL, Model and API Key under System settings first",
-    "sourceUnavailable": "Could not fetch enough source text. Paste the original text and generate again.",
-    "pasteSource": "Paste source text (used for generation, not saved)",
-    "regenerateWithSource": "Generate with source text",
-    "reviewIssues": "Review notes (edited, please check)",
-    "reviewNone": "The review found nothing to change.",
-    "reviewSkipped": "Review did not finish; the draft was kept."
   }
 }

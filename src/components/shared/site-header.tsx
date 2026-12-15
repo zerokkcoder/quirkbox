@@ -22,17 +22,9 @@ export function SiteHeader({
   pathname: string;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const links = [
-    { href: "/articles", label: messages.nav.articles },
-    { href: "/nav", label: messages.nav.directory },
-    { href: "/tools", label: messages.nav.tools },
-    { href: "/about", label: messages.nav.about },
-  ];
+  const links = [{ href: "/about", label: messages.nav.about }];
 
-  const isActive = (href: string) =>
-    pathname === href ||
-    pathname.startsWith(`${href}/`) ||
-    (href === localizePath(locale, "/nav") && pathname.startsWith(`${localizePath(locale, "/go")}/`));
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
     if (!menuOpen) return;
