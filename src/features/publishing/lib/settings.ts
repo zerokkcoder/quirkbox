@@ -8,6 +8,7 @@ export const PUBLISH_SETTING_KEYS = [
   "wechat_access_token",
   "wechat_token_expires_at",
   "wechat_cover_media_id",
+  "wechat_publish_cover_media_id",
   "x_client_id",
   "x_client_secret",
   "x_access_token",

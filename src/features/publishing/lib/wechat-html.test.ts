@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { markdownToWeChatHtml, publicArticleUrl } from "./wechat-html.ts";
+import { markdownToWeChatHtml, publishCoverUrl, publicArticleUrl } from "./wechat-html.ts";
 
 test("markdownToWeChatHtml converts headings and paragraphs with inline styles", () => {
   const html = markdownToWeChatHtml("## 背景\n这是一段 **重点** 文本。");
@@ -22,6 +22,11 @@ test("markdownToWeChatHtml renders code, quote and list blocks", () => {
   assert.match(html, /<ul/);
   assert.match(html, /<pre/);
   assert.match(html, /const a = 1;/);
+});
+
+test("publishCoverUrl points to the shared cover file", () => {
+  assert.equal(publishCoverUrl("https://starrudder.cc/"), "https://starrudder.cc/publish-cover.png");
+  assert.equal(publishCoverUrl("http://localhost:4000"), "http://localhost:4000/publish-cover.png");
 });
 
 test("publicArticleUrl skips local hosts and keeps public urls", () => {

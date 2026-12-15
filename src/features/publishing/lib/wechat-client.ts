@@ -1,6 +1,6 @@
 import "server-only";
 
-import { markdownToWeChatHtml, publicArticleUrl } from "./wechat-html.ts";
+import { markdownToWeChatHtml, publishCoverUrl, publicArticleUrl } from "./wechat-html.ts";
 import { PublishHttpError, requestJson } from "./http.ts";
 import { savePublishSettings, type PublishSettings } from "./settings.ts";
 
@@ -48,10 +48,9 @@ export async function getWechatAccessToken(settings: PublishSettings) {
 }
 
 export async function ensureWechatCoverMediaId(settings: PublishSettings, siteUrl: string) {
-  if (settings.wechat_cover_media_id) return settings.wechat_cover_media_id;
-  const base = siteUrl.replace(/\/+$/, "");
-  if (!base) throw new PublishHttpError("SITE_URL 未配置", { code: "site_url_required" });
-  const imageResponse = await fetch(`${base}/opengraph-image`, {
+  if (settings.wechat_publish_cover_media_id) return settings.wechat_publish_cover_media_id;
+  const coverUrl = publishCoverUrl(siteUrl);
+  const imageResponse = await fetch(coverUrl, {
     signal: AbortSignal.timeout(15_000),
   });
   if (!imageResponse.ok) {
@@ -71,7 +70,7 @@ export async function ensureWechatCoverMediaId(settings: PublishSettings, siteUr
   const data = await requestJson<WeChatJson>(url.toString(), { method: "POST", body: form });
   ensureWechatOk(data, "上传微信封面失败");
   if (!data.media_id) throw new PublishHttpError("微信封面 media_id 为空", { code: "wechat_api_error" });
-  await savePublishSettings({ wechat_cover_media_id: data.media_id });
+  await savePublishSettings({ wechat_publish_cover_media_id: data.media_id });
   return data.media_id;
 }
 

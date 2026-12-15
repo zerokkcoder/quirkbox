@@ -54,6 +54,10 @@ function inline(text: string) {
   }).join("");
 }
 
+export function publishCoverUrl(siteUrl: string) {
+  return `${siteUrl.replace(/\/+$/, "")}/publish-cover.png`;
+}
+
 export function publicArticleUrl(siteUrl: string, slug: string) {
   try {
     const url = new URL(`/articles/${slug}`, siteUrl);
