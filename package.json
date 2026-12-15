@@ -47,7 +47,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "pdfmarkdown-ppocrv5-models": "^1.0.0",
-    "prisma": "^6.19.3",
+    "prisma": "^6.12.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
