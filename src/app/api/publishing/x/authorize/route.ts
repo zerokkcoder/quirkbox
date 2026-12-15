@@ -1,16 +1,15 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
-import { siteConfig } from "@/config/site";
 import { getPublishSettings } from "@/features/publishing/lib/settings";
-import { buildXAuthorizeUrl } from "@/features/publishing/lib/x-client";
+import { buildXAuthorizeUrl, requestOrigin } from "@/features/publishing/lib/x-client";
 import { isAuthenticated } from "@/lib/nav/auth";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   if (!(await isAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const siteUrl = siteConfig.url;
+  const siteUrl = requestOrigin(request);
   const settings = await getPublishSettings();
   if (!siteUrl || !settings.x_client_id || !settings.x_client_secret) {
     return NextResponse.json({ error: "X client ID, client secret and SITE_URL are required" }, { status: 400 });

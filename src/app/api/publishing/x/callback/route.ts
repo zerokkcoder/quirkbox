@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { siteConfig } from "@/config/site";
 import { getPublishSettings } from "@/features/publishing/lib/settings";
-import { exchangeXCode } from "@/features/publishing/lib/x-client";
+import { exchangeXCode, requestOrigin } from "@/features/publishing/lib/x-client";
 import { isAuthenticated } from "@/lib/nav/auth";
 
 export async function GET(request: NextRequest) {
@@ -13,22 +12,27 @@ export async function GET(request: NextRequest) {
   const state = request.nextUrl.searchParams.get("state") ?? "";
   const savedState = request.cookies.get("x_oauth_state")?.value ?? "";
   const verifier = request.cookies.get("x_oauth_verifier")?.value ?? "";
-  const response = NextResponse.redirect(new URL("/admin", request.url));
+  const origin = requestOrigin(request);
+  const response = NextResponse.redirect(new URL("/admin", origin));
   response.cookies.delete("x_oauth_state");
   response.cookies.delete("x_oauth_verifier");
 
   if (!code || !state || state !== savedState || !verifier) {
-    return NextResponse.redirect(new URL("/admin?x_auth_error=invalid_state", request.url));
+    return NextResponse.redirect(new URL("/admin?x_auth_error=invalid_state", origin));
   }
 
   try {
-    const siteUrl = siteConfig.url;
-    await exchangeXCode({ code, verifier, settings: await getPublishSettings(), siteUrl });
+    await exchangeXCode({
+      code,
+      verifier,
+      settings: await getPublishSettings(),
+      siteUrl: origin,
+    });
     return response;
   } catch (error) {
     const message = error instanceof Error ? error.message : "oauth_failed";
     return NextResponse.redirect(
-      new URL(`/admin?x_auth_error=${encodeURIComponent(message.slice(0, 120))}`, request.url)
+      new URL(`/admin?x_auth_error=${encodeURIComponent(message.slice(0, 120))}`, origin)
     );
   }
 }

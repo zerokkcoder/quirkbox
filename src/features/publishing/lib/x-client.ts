@@ -20,6 +20,16 @@ function redirectUri(siteUrl: string) {
   return `${siteUrl.replace(/\/+$/, "")}/api/publishing/x/callback`;
 }
 
+export function requestOrigin(request: { headers: Headers; nextUrl: URL }) {
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0].trim();
+  const host = forwardedHost || request.headers.get("host") || request.nextUrl.host;
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0].trim();
+  const proto =
+    forwardedProto ||
+    (/^(localhost|127\.|\[::1\])/.test(host) ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
 function basicAuth(settings: PublishSettings) {
   const value = Buffer.from(
     `${encodeURIComponent(settings.x_client_id)}:${encodeURIComponent(settings.x_client_secret)}`

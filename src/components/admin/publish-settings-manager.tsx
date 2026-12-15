@@ -144,13 +144,14 @@ export function PublishSettingsManager({ labels }: { labels: Labels }) {
             <p className="text-sm text-muted-foreground">
               {xTokenMasked ? `${xTokenMasked}${xUserId ? ` · ${xUserId}` : ""}` : labels.xNotConnected}
             </p>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- OAuth redirect needs a full browser navigation */}
             <a
-              href="/api/publishing/x/authorize"
-              className={buttonVariants({ variant: "outline", className: "w-fit" })}
-            >
-              {labels.xConnect}
-            </a>
+                href="/api/publishing/x/authorize"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "outline", className: "w-fit" })}
+              >
+                {labels.xConnect}
+              </a>
           </div>
 
           <p className="text-xs text-muted-foreground">{labels.publishConfigHint}</p>
