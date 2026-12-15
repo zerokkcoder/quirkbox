@@ -14,7 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { checkArticle } from "@/features/publishing/lib/checks";
 import type { PublishRecordView } from "@/features/publishing/lib/records";
 import { markdownToWeChatHtml } from "@/features/publishing/lib/wechat-html";
-import { buildXSingleText, countChars, X_TEXT_LIMIT } from "@/features/publishing/lib/x-text";
+import { buildXArticleText } from "@/features/publishing/lib/x-text";
 import type { Messages } from "@/lib/i18n";
 
 type Labels = Messages["admin"];
@@ -37,7 +37,6 @@ type Props = {
   records: PublishRecordView[];
   siteUrl: string;
   wechatConfigured: boolean;
-  xConnected: boolean;
 };
 
 function formatTime(value: string) {
@@ -59,7 +58,6 @@ export function PublishPreparation({
   records: initialRecords,
   siteUrl,
   wechatConfigured,
-  xConnected,
 }: Props) {
   const [selected, setSelected] = useState<Platform[]>(["wechat", "x"]);
   const [previewPlatform, setPreviewPlatform] = useState<Platform>("wechat");
@@ -73,13 +71,11 @@ export function PublishPreparation({
   const issues = checkArticle(article, {
     platforms: selected,
     wechatConfigured,
-    xConnected,
     siteUrl,
   });
   const blocking = issues.filter((issue) => issue.level === "block");
-  const xText = buildXSingleText({
+  const xText = buildXArticleText({
     title: article.title,
-    summary: article.summary,
     content: article.content,
   });
   const wechatHtml = markdownToWeChatHtml(article.content);
@@ -136,6 +132,9 @@ export function PublishPreparation({
       setError(labels.publishNoPlatform);
       return;
     }
+    // X drafts are prepared locally; only WeChat is sent to the publish API.
+    const apiTargets = targets.filter((platform) => platform === "wechat");
+    if (apiTargets.length === 0) return;
     if (recordId === undefined && blocking.length > 0) {
       setError(labels.publishBlocked);
       return;
@@ -148,7 +147,7 @@ export function PublishPreparation({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          platforms: targets,
+          platforms: apiTargets,
           ...(recordId ? { recordId } : {}),
         }),
       });
@@ -209,10 +208,10 @@ export function PublishPreparation({
         </div>
         <Button
           onClick={() => publish(selected)}
-          disabled={publishing || selected.length === 0 || blocking.length > 0}
+          disabled={publishing || !selected.includes("wechat") || blocking.length > 0}
         >
           <SendIcon />
-          {publishing ? labels.publishStatusPending : labels.publishStart}
+          {publishing ? labels.publishStatusPending : labels.wechatDraft}
         </Button>
       </div>
 
@@ -287,11 +286,9 @@ export function PublishPreparation({
                 onChange={() => togglePlatform("x")}
                 className="size-4 accent-primary"
               />
-              {labels.xPost}
-              {!xConnected ? (
-                <span className="text-xs text-destructive">{labels.xNotConnected}</span>
-              ) : null}
+              {labels.xManualDraft}
             </label>
+            <p className="text-xs text-muted-foreground">{labels.xDraftHint}</p>
 
           </section>
 
@@ -332,14 +329,16 @@ export function PublishPreparation({
                         </span>
                       ) : null}
                     </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={publishing}
-                      onClick={() => publish([record.platform as Platform], record.id)}
-                    >
-                      {record.status === "failed" ? labels.retryPublish : labels.publishAgain}
-                    </Button>
+                    {record.platform === "wechat" ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={publishing}
+                        onClick={() => publish([record.platform as Platform], record.id)}
+                      >
+                        {record.status === "failed" ? labels.retryPublish : labels.publishAgain}
+                      </Button>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -393,15 +392,20 @@ export function PublishPreparation({
                 dangerouslySetInnerHTML={{ __html: wechatHtml }}
               />
             ) : (
-              <div className="rounded-lg border border-border/70 p-3">
-                <p className="mb-1 text-xs text-muted-foreground">
-                  {labels.xPost} ·{" "}
-                  {labels.publishCharCount
-                    .replace("{count}", String(countChars(xText)))
-                    .replace("{limit}", X_TEXT_LIMIT.toLocaleString("en-US"))}
-                </p>
-                <div ref={previewRef} className="whitespace-pre-wrap text-sm">
-                  {xText}
+              <div className="flex flex-col gap-3">
+                <p className="text-xs text-muted-foreground">{labels.xDraftHint}</p>
+                <a
+                  href="https://x.com/compose/articles"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  {labels.openXDrafts}
+                </a>
+                <div className="rounded-lg border border-border/70 p-3">
+                  <div ref={previewRef} className="whitespace-pre-wrap text-sm">
+                    {xText}
+                  </div>
                 </div>
               </div>
             )}

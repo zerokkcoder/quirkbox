@@ -70,7 +70,6 @@ export default async function PublishPage({
       records={records}
       siteUrl={siteConfig.url}
       wechatConfigured={Boolean(settings.wechat_app_id && settings.wechat_app_secret)}
-      xConnected={Boolean(settings.x_access_token)}
     />
   );
 }

@@ -8,7 +8,6 @@ export type PublishArticleInput = {
 export type PublishCheckOptions = {
   platforms: ("wechat" | "x")[];
   wechatConfigured: boolean;
-  xConnected: boolean;
   siteUrl: string;
 };
 
@@ -41,9 +40,7 @@ export function checkArticle(
   if (options.platforms.includes("wechat") && !options.wechatConfigured) {
     add("block", "wechat_not_configured", "微信公众号 App ID 或 App Secret 未配置");
   }
-  if (options.platforms.includes("x") && !options.xConnected) {
-    add("block", "x_not_connected", "X 尚未连接，请先在设置中完成授权");
-  }
+  // X drafts are prepared locally and pasted manually; no OAuth connection is required.
 
   if (Array.from(article.title).length > 64) {
     add("warn", "title_truncated", "标题超过微信 64 字限制，发布时将截断");

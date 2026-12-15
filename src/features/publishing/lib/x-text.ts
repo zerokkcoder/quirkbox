@@ -39,3 +39,8 @@ export function buildXSingleText(input: {
   const text = [title, body].filter(Boolean).join("\n\n");
   return countChars(text) <= X_TEXT_LIMIT ? text : truncate(text, X_TEXT_LIMIT);
 }
+
+// X Articles is a long-form draft box with no per-post char cap, so keep the whole body.
+export function buildXArticleText(input: { title: string; content: string }) {
+  return [input.title.trim(), stripMarkdown(input.content)].filter(Boolean).join("\n\n");
+}

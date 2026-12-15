@@ -9,9 +9,7 @@ import {
   type PublishPlatform,
 } from "@/features/publishing/lib/records";
 import { getPublishSettings } from "@/features/publishing/lib/settings";
-import { buildXSingleText } from "@/features/publishing/lib/x-text";
 import { createWechatDraft } from "@/features/publishing/lib/wechat-client";
-import { postToX } from "@/features/publishing/lib/x-client";
 import { siteConfig } from "@/config/site";
 import { isAuthenticated } from "@/lib/nav/auth";
 import { prisma } from "@/lib/nav/db";
@@ -62,7 +60,6 @@ export async function POST(
     {
       platforms,
       wechatConfigured: Boolean(settings.wechat_app_id && settings.wechat_app_secret),
-      xConnected: Boolean(settings.x_access_token),
       siteUrl,
     }
   );
@@ -75,7 +72,9 @@ export async function POST(
   }
 
   const results: { platform: PublishPlatform; status: string; error?: string; recordId?: number }[] = [];
-  for (const platform of platforms) {
+  // X drafts are prepared locally and pasted into the X article draft box by hand;
+  // only WeChat goes through a paid/external API.
+  for (const platform of platforms.filter((item) => item === "wechat")) {
     const payloadHash = buildPayloadHash({
       articleId,
       platform,
@@ -101,35 +100,20 @@ export async function POST(
       recordId: recordId && platforms.length === 1 ? recordId : undefined,
     });
     try {
-      if (platform === "wechat") {
-        const result = await createWechatDraft({
-          title: article.title,
-          summary: article.summary,
-          content: article.content,
-          siteUrl,
-          slug: article.slug,
-          settings,
-        });
-        await finishPublishRecord({
-          recordId: record.id,
-          status: "success",
-          externalId: result.externalId,
-          targetUrl: result.targetUrl,
-        });
-      } else {
-        const text = buildXSingleText({
-          title: article.title,
-          summary: article.summary,
-          content: article.content,
-        });
-        const result = await postToX({ text, settings });
-        await finishPublishRecord({
-          recordId: record.id,
-          status: "success",
-          externalId: result.externalId,
-          targetUrl: result.targetUrl,
-        });
-      }
+      const result = await createWechatDraft({
+        title: article.title,
+        summary: article.summary,
+        content: article.content,
+        siteUrl,
+        slug: article.slug,
+        settings,
+      });
+      await finishPublishRecord({
+        recordId: record.id,
+        status: "success",
+        externalId: result.externalId,
+        targetUrl: result.targetUrl,
+      });
       results.push({ platform, status: "success", recordId: record.id });
     } catch (error) {
       const message = publishErrorMessage(error);

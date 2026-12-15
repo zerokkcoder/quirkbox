@@ -11,7 +11,6 @@ const validArticle = {
 const validOptions = {
   platforms: ["wechat", "x"] as ("wechat" | "x")[],
   wechatConfigured: true,
-  xConnected: true,
   siteUrl: "https://example.com",
 };
 
@@ -39,10 +38,9 @@ test("checkArticle blocks missing fields and invalid slug", () => {
 test("checkArticle blocks unconfigured platforms and warns on long fields", () => {
   const issues = checkArticle(
     { ...validArticle, title: "标".repeat(65), summary: "摘".repeat(121) },
-    { ...validOptions, wechatConfigured: false, xConnected: false }
+    { ...validOptions, wechatConfigured: false }
   );
   assert.ok(issues.some((issue) => issue.code === "wechat_not_configured" && issue.level === "block"));
-  assert.ok(issues.some((issue) => issue.code === "x_not_connected" && issue.level === "block"));
   assert.ok(issues.some((issue) => issue.code === "title_truncated" && issue.level === "warn"));
   assert.ok(issues.some((issue) => issue.code === "digest_truncated" && issue.level === "warn"));
 });
@@ -51,9 +49,7 @@ test("checkArticle only requires config for the selected platforms", () => {
   const issues = checkArticle(validArticle, {
     ...validOptions,
     platforms: ["wechat"],
-    xConnected: false,
   });
-  assert.ok(!issues.some((issue) => issue.code === "x_not_connected"));
   assert.deepEqual(issues, []);
 
   const xOnly = checkArticle(validArticle, {
