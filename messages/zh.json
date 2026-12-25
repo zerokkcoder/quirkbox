@@ -73,108 +73,6 @@
     "comingSoon": "待开发",
     "toolCountOne": "{count} 个工具",
     "toolCountMany": "{count} 个工具",
-    "categories": {
-      "design": {
-        "title": "视觉设计",
-        "description": "配色、头像、壁纸与图片格式，服务视觉工作。"
-      },
-      "development": {
-        "title": "编程开发",
-        "description": "协助编码、测试与除错的小工具。"
-      },
-      "ecommerce": {
-        "title": "电子商务",
-        "description": "商品照片、上架素材与商店视觉。"
-      },
-      "marketing": {
-        "title": "数字营销",
-        "description": "可分享的 QR 码与活动素材。"
-      },
-      "content": {
-        "title": "内容创作",
-        "description": "为故事、品牌与贴文生成名字与 ASCII 字符画。"
-      },
-      "travel": {
-        "title": "文化旅游",
-        "description": "旅程地图与路线视觉化。"
-      },
-      "education": {
-        "title": "教育培训",
-        "description": "教学视觉与学习辅助工具。"
-      },
-      "finance": {
-        "title": "金融理财",
-        "description": "报表视觉与文件小工具。"
-      },
-      "data": {
-        "title": "数据分析",
-        "description": "图表与数据视觉摘要。"
-      },
-      "office": {
-        "title": "行政办公",
-        "description": "文件、PDF 与日常文件处理。"
-      },
-      "hr": {
-        "title": "人力资源",
-        "description": "个人文件、识别证与入职素材。"
-      },
-      "healthcare": {
-        "title": "医疗健康",
-        "description": "病患沟通视觉与诊所素材。"
-      },
-      "image-tools": {
-        "title": "图像处理",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "color-tools": {
-        "title": "配色工具",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "char-art": {
-        "title": "字符艺术",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "web-security": {
-        "title": "网络安全",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "api-debug": {
-        "title": "接口调试",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "data-format": {
-        "title": "数据格式",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "market-research": {
-        "title": "市场调研",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "business-analysis": {
-        "title": "商业分析",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "doc-processing": {
-        "title": "文档处理",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "meeting-collab": {
-        "title": "会议协作",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "efficiency": {
-        "title": "效率工具",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "trip-planning": {
-        "title": "出行规划",
-        "description": "该分类下的工具正在开发中。"
-      },
-      "personal-finance": {
-        "title": "个人理财",
-        "description": "该分类下的工具正在开发中。"
-      }
-    },
     "gradientWallpaper": {
       "summary": "混合多种颜色，导出渐变壁纸或 CSS。",
       "title": "渐变壁纸生成器"
@@ -215,6 +113,10 @@
     "unitConverter": {
       "summary": "换算长度、重量、温度等常用单位。",
       "title": "单位换算器"
+    },
+    "pomodoroTimer": {
+      "title": "番茄钟计时器",
+      "summary": "安排专注与休息，记录今天的专注时间。"
     },
     "percentageCalculator": {
       "summary": "计算占比、折扣和增减幅度。",
@@ -1448,6 +1350,46 @@
     "howItWorksTitle": "运作原理",
     "howItWorksBody": "每个类别都通过单一基准单位与精确系数换算；温度使用摄氏仿射公式，确保 °C、°F、K 一致。资料单位将十进位 (1000) 与二进位 (1024) 系统分开。所有运算都在本页面完成。",
     "privacyNote": "不上传、不保存、不传送到服务器。"
+  },
+  "pomodoroTimer": {
+    "title": "番茄钟计时器",
+    "seoTitle": "在线番茄钟计时器 - 免费专注计时与休息提醒",
+    "description": "免费在线番茄钟，支持自定义专注时长、短休息、长休息和每日专注统计，无需注册。",
+    "intro": "专注 25 分钟，休息 5 分钟。每完成四次专注，给自己一次长休息。",
+    "howTo": "点击开始，专心做一件事。到时会切换阶段，准备好后再开始。可在设置中调整时长。跳过或重置不计入统计。",
+    "keywords": [
+      "在线番茄钟",
+      "番茄工作法",
+      "专注计时器",
+      "学习计时器",
+      "25分钟倒计时"
+    ],
+    "focus": "专注",
+    "short": "短休息",
+    "long": "长休息",
+    "start": "开始",
+    "pause": "暂停",
+    "resume": "继续",
+    "reset": "重置",
+    "skip": "跳过",
+    "paused": "已暂停",
+    "ready": "准备开始",
+    "done": "已完成",
+    "settings": "计时器设置",
+    "close": "关闭",
+    "minutes": "时长（分钟）",
+    "interval": "每几次专注后长休息",
+    "sound": "到时提示音",
+    "save": "保存设置",
+    "defaults": "恢复默认值",
+    "hint": "计时中的时长修改将在重置或下个阶段生效。",
+    "confirm": "切换阶段会丢弃当前进度，确定切换吗？",
+    "count": "今日完成（个）",
+    "total": "今日专注",
+    "round": "本轮已完成",
+    "min": "分钟",
+    "hour": "小时",
+    "offline": "无法使用本地存储，刷新后进度将丢失。"
   },
   "percentageCalculator": {
     "title": "百分比计算器",

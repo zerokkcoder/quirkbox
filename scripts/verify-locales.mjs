@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 
 const base = process.argv[2] ?? "http://127.0.0.1:4000";
 const slugs = readdirSync("src/app/tools", { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
+  .filter((entry) => entry.isDirectory() && existsSync(`src/app/tools/${entry.name}/page.tsx`))
   .map((entry) => entry.name);
 const routes = ["/", "/about", "/tools", ...slugs.map((slug) => "/tools/" + slug)];
 assert(slugs.length >= 20, "Expected at least the 20 published tools");
@@ -31,6 +31,12 @@ for (const locale of ["en", "zh"]) {
     const current = locale === "zh" ? zh : path;
     assert(urls.includes(origin + current), current);
     const html = await get(current);
+    if (path === "/" || path === "/tools") {
+      const cards = [...html.matchAll(/<a\b[^>]* id="tool-([^"]+)"/g)].map(match => match[1]);
+      assert.deepEqual(cards.sort(), [...slugs].sort(), current + " tool directory");
+      const groups = [...html.matchAll(/id="category-([^"]+)"/g)].map(match => match[1]);
+      assert.deepEqual(groups, ["creative", "engineering", "business", "workplace", "life"], current);
+    }
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
     assert(title?.trim() && !titles.has(title), current + " missing or duplicate title");
     titles.add(title);

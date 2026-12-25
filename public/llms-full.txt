@@ -254,6 +254,27 @@ FAQ:
 - Q: Does it work offline?
   A: Yes, once the page and its assets have loaded.
 
+## Pomodoro Timer
+
+URL: https://starrudder.cc/tools/pomodoro-timer
+
+Use a free online Pomodoro timer with adjustable focus sessions, short and long breaks, sound alerts and daily totals. No signup required.
+
+Who it is for: Students, writers and anyone working in focused blocks.
+
+Who it is not for: People who need an alarm after closing their browser.
+
+Example: Read one chapter for 25 minutes, stretch for 5 and start the next chapter.
+
+FAQ:
+
+- Q: What is the Pomodoro technique?
+  A: Alternate focused work with regular breaks. Start with 25 minutes or adjust the duration in settings.
+- Q: Can I switch tabs?
+  A: Yes. The timer uses the end time to catch up. Suspended tabs, sleep or mute settings may delay or silence alerts.
+- Q: Where is progress stored?
+  A: In this browser. Completed focus sessions count toward the local day they end. Clearing site data removes progress.
+
 ## LLM Price Compare
 
 URL: https://starrudder.cc/tools/token-cost-calculator

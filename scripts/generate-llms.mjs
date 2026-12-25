@@ -21,6 +21,7 @@ const tools = [
   ["unix-timestamp-converter", "unixTimestampConverter"],
   ["unit-converter", "unitConverter"],
   ["percentage-calculator", "percentageCalculator"],
+  ["pomodoro-timer", "pomodoroTimer"],
   ["token-cost-calculator", "tokenCostCalculator"],
   ["landed-cost-calculator", "landedCostCalculator"],
   ["qr-code-generator", "qrCodeGenerator"],

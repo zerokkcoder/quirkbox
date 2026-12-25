@@ -24,6 +24,7 @@ const routes = [
   "/tools/image-to-text",
   "/tools/unit-converter",
   "/tools/percentage-calculator",
+  "/tools/pomodoro-timer",
   "/tools/landed-cost-calculator",
   "/tools/resume-ats-checker",
   "/about",

@@ -49,6 +49,7 @@ const toolSlugs = new Set([
   "image-upscaler",
   "unit-converter",
   "percentage-calculator",
+  "pomodoro-timer",
   "landed-cost-calculator",
   "resume-ats-checker",
 ]);

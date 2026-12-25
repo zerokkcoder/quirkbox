@@ -28,11 +28,10 @@ export function ToolsDirectory({
   ];
   const results = groups
     .filter(({ id }) => selected === "all" || selected === id)
-    .flatMap(({ categories }) => categories)
     .flatMap(({ id, tools }) =>
       tools
         .filter(({ title, summary, href }) =>
-          [title, summary, href.slice(7).replaceAll("-", " "), labels.categories[id].title]
+          [title, summary, href.slice(7).replaceAll("-", " "), labels.groups[id].title]
             .some((value) => value.toLowerCase().includes(term))
         )
         .map((tool, index) => ({ tool, anchor: index === 0 ? `category-${id}` : undefined }))

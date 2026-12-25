@@ -24,6 +24,7 @@ The launch version includes:
 - `Image Upscaler`: enlarge one image at a time with browser resizing or local AI.
 - `Unit Converter`: convert common units of measurement.
 - `Percentage Calculator`: calculate ratios, percentage change and discounts.
+- `Pomodoro Timer`: time focus sessions and breaks, with daily totals stored locally.
 - `Landed Cost Calculator`: estimate purchase costs including tax and shipping.
 - `Resume ATS Checker`: check keyword coverage against a job description.
 - **English and Simplified Chinese** use `/` and `/zh` respectively. Run `npm run llms:update` after editing tool descriptions.

@@ -73,108 +73,6 @@
     "comingSoon": "Coming soon",
     "toolCountOne": "{count} tool",
     "toolCountMany": "{count} tools",
-    "categories": {
-      "design": {
-        "title": "Visual Design",
-        "description": "Palettes, avatars, wallpapers and image formats for visual work."
-      },
-      "development": {
-        "title": "Programming",
-        "description": "Helpers for building, encoding and debugging software."
-      },
-      "ecommerce": {
-        "title": "E-commerce",
-        "description": "Product photos, listing assets and store visuals."
-      },
-      "marketing": {
-        "title": "Digital Marketing",
-        "description": "Shareable codes and campaign visuals."
-      },
-      "content": {
-        "title": "Content Creation",
-        "description": "Names and ASCII character art for stories, brands and posts."
-      },
-      "travel": {
-        "title": "Travel",
-        "description": "Maps and route visuals for trips and hospitality."
-      },
-      "education": {
-        "title": "Education",
-        "description": "Classroom visuals and learning aids."
-      },
-      "finance": {
-        "title": "Finance",
-        "description": "Report visuals and document helpers."
-      },
-      "data": {
-        "title": "Data Analysis",
-        "description": "Charts and visual summaries for data."
-      },
-      "office": {
-        "title": "Office Admin",
-        "description": "Documents, PDFs and everyday file tasks."
-      },
-      "hr": {
-        "title": "Human Resources",
-        "description": "Profiles, badges and onboarding assets."
-      },
-      "healthcare": {
-        "title": "Healthcare",
-        "description": "Patient-facing visuals and clinic materials."
-      },
-      "image-tools": {
-        "title": "Image Tools",
-        "description": "Tools in this category are under development."
-      },
-      "color-tools": {
-        "title": "Color Tools",
-        "description": "Tools in this category are under development."
-      },
-      "char-art": {
-        "title": "Character Art",
-        "description": "Tools in this category are under development."
-      },
-      "web-security": {
-        "title": "Web Security",
-        "description": "Tools in this category are under development."
-      },
-      "api-debug": {
-        "title": "API Debug",
-        "description": "Tools in this category are under development."
-      },
-      "data-format": {
-        "title": "Data Format",
-        "description": "Tools in this category are under development."
-      },
-      "market-research": {
-        "title": "Market Research",
-        "description": "Tools in this category are under development."
-      },
-      "business-analysis": {
-        "title": "Business Analysis",
-        "description": "Tools in this category are under development."
-      },
-      "doc-processing": {
-        "title": "Document Tools",
-        "description": "Tools in this category are under development."
-      },
-      "meeting-collab": {
-        "title": "Collaboration",
-        "description": "Tools in this category are under development."
-      },
-      "efficiency": {
-        "title": "Efficiency Tools",
-        "description": "Tools in this category are under development."
-      },
-      "trip-planning": {
-        "title": "Trip Planning",
-        "description": "Tools in this category are under development."
-      },
-      "personal-finance": {
-        "title": "Personal Finance",
-        "description": "Tools in this category are under development."
-      }
-    },
     "gradientWallpaper": {
       "summary": "Blend colors into wallpapers or CSS gradients.",
       "title": "Gradient Wallpaper Generator"
@@ -215,6 +113,10 @@
     "unitConverter": {
       "summary": "Convert length, weight, temperature and more.",
       "title": "Unit Converter"
+    },
+    "pomodoroTimer": {
+      "title": "Pomodoro Timer",
+      "summary": "Time focus sessions and breaks and track today’s progress."
     },
     "percentageCalculator": {
       "summary": "Calculate ratios, discounts and percent change.",
@@ -1448,6 +1350,46 @@
     "howItWorksTitle": "How it works",
     "howItWorksBody": "Every category converts through one base unit with exact factors; temperature uses the affine Celsius formula so °C, °F and K stay consistent. Data units keep the decimal (1000) and binary (1024) systems separate. All arithmetic runs in this tab.",
     "privacyNote": "Nothing is uploaded, saved, or sent to a server."
+  },
+  "pomodoroTimer": {
+    "title": "Pomodoro Timer",
+    "seoTitle": "Free Online Pomodoro Timer – Focus & Break Timer",
+    "description": "Use a free online Pomodoro timer with adjustable focus sessions, short and long breaks, sound alerts and daily totals. No signup required.",
+    "intro": "Focus for 25 minutes, rest for 5. Take a longer break after four focus sessions.",
+    "howTo": "Press Start and focus on one task. When the timer ends, start the next phase when ready. Adjust durations in settings. Skipped and reset sessions do not count.",
+    "keywords": [
+      "pomodoro timer",
+      "online pomodoro",
+      "focus timer",
+      "study timer",
+      "25 minute timer"
+    ],
+    "focus": "Focus",
+    "short": "Short break",
+    "long": "Long break",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "reset": "Reset",
+    "skip": "Skip",
+    "paused": "Paused",
+    "ready": "Ready",
+    "done": "complete",
+    "settings": "Timer settings",
+    "close": "Close",
+    "minutes": "Duration (minutes)",
+    "interval": "Focus sessions per long break",
+    "sound": "Sound alert",
+    "save": "Save settings",
+    "defaults": "Restore defaults",
+    "hint": "Changes to a running timer apply after reset or at the next phase.",
+    "confirm": "Switch phases and discard current progress?",
+    "count": "Completed today",
+    "total": "Focus time today",
+    "round": "This cycle",
+    "min": "min",
+    "hour": "h",
+    "offline": "Storage unavailable. Progress will be lost on reload."
   },
   "percentageCalculator": {
     "title": "Percentage Calculator",

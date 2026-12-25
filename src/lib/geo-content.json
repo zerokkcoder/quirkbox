@@ -197,6 +197,46 @@
       ]
     }
   },
+  "pomodoro-timer": {
+    "zh": {
+      "audience": "想分段学习、写作或办公的人。",
+      "notFor": "需要在浏览器关闭后准时响铃的人。",
+      "example": "用 25 分钟读完一节，起身活动 5 分钟，再开始下一节。",
+      "faq": [
+        {
+          "q": "什么是番茄工作法？",
+          "a": "把任务拆成一段段专注时间，中间安排休息。25 分钟是常用起点，可在设置里按任务调整。"
+        },
+        {
+          "q": "切换标签页后还会计时吗？",
+          "a": "会。返回时会按结束时间校准。浏览器冻结、休眠或静音可能导致提示音延迟或无法播放。"
+        },
+        {
+          "q": "记录保存在哪里？",
+          "a": "保存在当前浏览器。专注计时自然结束后计入结束当天，清除网站数据会删除记录。"
+        }
+      ]
+    },
+    "en": {
+      "audience": "Students, writers and anyone working in focused blocks.",
+      "notFor": "People who need an alarm after closing their browser.",
+      "example": "Read one chapter for 25 minutes, stretch for 5 and start the next chapter.",
+      "faq": [
+        {
+          "q": "What is the Pomodoro technique?",
+          "a": "Alternate focused work with regular breaks. Start with 25 minutes or adjust the duration in settings."
+        },
+        {
+          "q": "Can I switch tabs?",
+          "a": "Yes. The timer uses the end time to catch up. Suspended tabs, sleep or mute settings may delay or silence alerts."
+        },
+        {
+          "q": "Where is progress stored?",
+          "a": "In this browser. Completed focus sessions count toward the local day they end. Clearing site data removes progress."
+        }
+      ]
+    }
+  },
   "percentage-calculator": {
     "en": {
       "audience": "People who need to work out percentages, changes or shares quickly and exactly.",

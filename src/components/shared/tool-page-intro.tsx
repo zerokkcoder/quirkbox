@@ -91,8 +91,8 @@ export function ToolPageIntro({
       <JsonLd value={howToData} />
       {faqData ? <JsonLd value={faqData} /> : null}
 
-      <details className="rounded-2xl border bg-card shadow-sm" data-testid="tool-how-to">
-        <summary className="cursor-pointer rounded-2xl px-5 py-3 text-sm font-semibold text-primary hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring">
+      <details className="group/how-to rounded-2xl border bg-card shadow-sm" data-testid="tool-how-to">
+        <summary className="cursor-pointer rounded-2xl px-5 py-3 text-sm font-semibold text-primary group-open/how-to:rounded-b-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring">
           {howToLabel}{geo ? ` · ${geoLabels.faq}` : ""}
         </summary>
         <div className="border-t px-5 py-4">

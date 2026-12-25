@@ -40,7 +40,8 @@ try {
     }
   }
   console.log((await send("Browser.getVersion")).product);
-  const tools = readdirSync("src/app/tools", { withFileTypes: true }).filter(item => item.isDirectory());
+  const tools = readdirSync("src/app/tools", { withFileTypes: true })
+    .filter(item => item.isDirectory() && existsSync(join("src/app/tools", item.name, "page.tsx")));
   const slugs = tools.map(tool => tool.name);
   let passed = 0;
   for (const name of [...slugs, "trial.html"]) {
@@ -437,6 +438,30 @@ async function smoke(slug) {
       await fill("uc-input", "1/0");
       check(text("uc-error"), "Division by zero accepted");
       break;
+    case "pomodoro-timer": {
+      check(text("pom-time") === "25:00", "Wrong initial duration");
+      await click("pom-settings");
+      await fill(q('dialog input[name="focus"]'), "1");
+      await click("pom-save");
+      check(text("pom-time") === "01:00", "Settings not applied");
+      await click("pom-toggle");
+      await until(() => document.title.includes("00:59"));
+      await click("pom-toggle");
+      check(text("pom-toggle") === "Resume", "Failed to pause");
+      await click("pom-reset");
+      await click("pom-skip");
+      check(text("pom-count") === "0" && text("pom-time") === "05:00", "Skip counted");
+      await click("pom-focus");
+      await click("pom-toggle");
+      const now = Date.now;
+      try {
+        Date.now = () => now() + 61000;
+        await until(() => text("pom-count") === "1" && text("pom-time") === "05:00");
+      } finally {
+        Date.now = now;
+      }
+      break;
+    }
     case "percentage-calculator":
       await fill("pc-a", "30");
       check(q("[data-testid^=pc-result]").textContent === "15%", "Wrong percentage");
