@@ -408,15 +408,11 @@ export function ImageStudioTool({
       return;
     }
 
-    const seen = new Map<string, number>();
     const entries = await Promise.all(
-      results.map(async (job) => {
-        const original = job.result!.filename;
-        const count = seen.get(original) ?? 0;
-        seen.set(original, count + 1);
-        const name = count ? original.replace(/(\.[^.]+)$/, `-${count + 1}$1`) : original;
-        return { name, data: new Uint8Array(await job.result!.blob.arrayBuffer()) };
-      })
+      results.map(async (job) => ({
+        name: job.result!.filename,
+        data: new Uint8Array(await job.result!.blob.arrayBuffer()),
+      }))
     );
 
     const zip = createZip(entries);

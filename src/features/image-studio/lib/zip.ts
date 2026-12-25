@@ -44,11 +44,25 @@ function dosDateTime(date: Date) {
 /** Minimal ZIP with local headers, a central directory and a fixed EOCD. */
 export function createZip(entries: ZipEntry[], now = new Date()): Uint8Array {
   const { time, date } = dosDateTime(now);
-  const encoded = entries.map((entry) => ({
-    name: encoder.encode(entry.name),
-    data: entry.data,
-    crc: crc32(entry.data),
-  }));
+  // Reserve even later originals before numbering duplicates on case-insensitive filesystems.
+  const key = (name: string) => name.normalize().toLowerCase();
+  const reserved = new Set(entries.map(entry => key(entry.name)));
+  const counts = new Map<string, number>();
+  const encoded = entries.map(({ name, data }) => {
+    const original = key(name);
+    let count = counts.get(original) ?? 0;
+    if (count) {
+      const dot = name.lastIndexOf(".");
+      const stem = dot > 0 ? name.slice(0, dot) : name;
+      const extension = name.slice(stem.length);
+      do {
+        name = `${stem}-${++count}${extension}`;
+      } while (reserved.has(key(name)));
+      reserved.add(key(name));
+    }
+    counts.set(original, count || 1);
+    return { name: encoder.encode(name), data, crc: crc32(data) };
+  });
 
   let offset = 0;
   const localParts: Uint8Array[] = [];
