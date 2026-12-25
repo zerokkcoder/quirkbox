@@ -50,6 +50,7 @@ const toolSlugs = new Set([
   "unit-converter",
   "percentage-calculator",
   "pomodoro-timer",
+  "system-information",
   "landed-cost-calculator",
   "resume-ats-checker",
 ]);

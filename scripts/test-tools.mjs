@@ -81,7 +81,9 @@ try {
       await wait(200);
       const ready = await send("Runtime.evaluate", {
         expression: `location.pathname === "${path}" && document.readyState === "complete" &&
-          document.documentElement.lang === "zh" && (() => {
+          document.documentElement.lang === "zh" &&
+          (location.pathname !== "/zh/tools/system-information" || !!document.querySelector("[data-testid=si-refresh]")) &&
+          (() => {
             document.querySelector('[data-testid=tool-how-to] summary')?.focus();
             return document.activeElement.tagName === "SUMMARY";
           })()`,
@@ -438,6 +440,35 @@ async function smoke(slug) {
       await fill("uc-input", "1/0");
       check(text("uc-error"), "Division by zero accepted");
       break;
+    case "system-information": {
+      await until(() => by("si-copy"));
+      await click("si-expand");
+      check(document.querySelectorAll("main details[open] dl").length === 8, "Missing device details");
+      await click("si-copy");
+      check(copied.includes("Logical processors") && copied.includes("WebGL"), "Incomplete report");
+      check(await (await exportFile("si-txt")).text() === copied, "TXT differs from copied snapshot");
+      const { sections } = JSON.parse(await (await exportFile("si-json")).text());
+      check(sections.cpu.threads === navigator.hardwareConcurrency && sections.display.ratio === devicePixelRatio, "Wrong specs");
+      await click("si-image");
+      const card = await createImageBitmap(await exportFile("si-save"));
+      await click("si-full");
+      const full = await createImageBitmap(await exportFile("si-save"));
+      check(card.width === 1200 && full.width === 1200 && full.height > card.height, "Wrong PNG dimensions");
+      card.close();
+      full.close();
+      q("dialog[open]").close();
+      const context = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+        return kind.startsWith("webgl") ? null : context.call(this, kind, ...args);
+      };
+      await click("si-refresh");
+      await until(() => by("si-copy"));
+      const fallback = JSON.parse(await (await exportFile("si-json")).text());
+      check(fallback.sections.gpu.WebGL === null && fallback.sections.cpu.threads === sections.cpu.threads,
+        "Unavailable WebGL should not block the report");
+      HTMLCanvasElement.prototype.getContext = context;
+      break;
+    }
     case "pomodoro-timer": {
       check(text("pom-time") === "25:00", "Wrong initial duration");
       await click("pom-settings");

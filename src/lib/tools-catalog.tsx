@@ -13,6 +13,7 @@ import {
   ImageIcon,
   KeyRoundIcon,
   MapPinnedIcon,
+  MonitorIcon,
   PaletteIcon,
   PenLineIcon,
   QrCodeIcon,
@@ -55,6 +56,7 @@ export function toolGroups(messages: Messages): CatalogGroup[] {
       id: "engineering",
       icon: <Code2Icon />,
       tools: [
+        { ...messages.tools.systemInformation, href: "/tools/system-information", icon: <MonitorIcon /> },
         { ...messages.tools.unixTimestampConverter, href: "/tools/unix-timestamp-converter", icon: <ClockIcon /> },
         { ...messages.tools.tokenCostCalculator, href: "/tools/token-cost-calculator", icon: <CoinsIcon /> },
         { ...messages.tools.unitConverter, href: "/tools/unit-converter", icon: <BlendIcon /> },

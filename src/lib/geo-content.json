@@ -197,6 +197,46 @@
       ]
     }
   },
+  "system-information": {
+    "zh": {
+      "audience": "需要核对浏览器环境、显示参数或向技术支持提供配置的用户。",
+      "notFor": "需要精确硬件清单、温度、驱动版本或硬盘健康度的用户。",
+      "example": "检查网页图形异常时，复制渲染器、WebGL 版本与设备像素比发给技术支持。",
+      "faq": [
+        {
+          "q": "能检测全部硬件吗？",
+          "a": "浏览器可能隐藏显卡或限制线程数和内存值。无法可靠读取 CPU 具体型号、实际内存、显存容量、主板和硬盘型号。"
+        },
+        {
+          "q": "为什么检测结果与系统不同？",
+          "a": "显卡是当前图形接口使用的适配器，可能是软件渲染。内存会取整或封顶，网站配额不是硬盘容量。缩放会影响像素估算，帧率不等于显示器刷新率。"
+        },
+        {
+          "q": "需要授权吗？",
+          "a": "基础检测不申请权限。支持的浏览器可按需授权查看各屏幕尺寸。外设只统计浏览器已允许查看的设备，不打开摄像头或麦克风。"
+        }
+      ]
+    },
+    "en": {
+      "audience": "Anyone checking browser compatibility or sharing device details with support.",
+      "notFor": "Hardware inventory, temperatures, driver versions or disk health checks.",
+      "example": "Copy the renderer, WebGL version and device pixel ratio to troubleshoot graphics issues.",
+      "faq": [
+        {
+          "q": "Can this detect all hardware?",
+          "a": "Browsers may mask the GPU and limit CPU and RAM values. Exact CPU model, physical RAM, VRAM, motherboard and drive models are unavailable."
+        },
+        {
+          "q": "Why do the values differ from system settings?",
+          "a": "The graphics adapter may be a software renderer. RAM can be rounded or capped. Site quota is separate from disk size. Zoom affects pixel estimates and rendering rate can differ from display refresh rate."
+        },
+        {
+          "q": "Are permissions required?",
+          "a": "Only the optional display check requests permission. Peripheral counts include only devices already visible to the browser. Cameras and microphones stay off."
+        }
+      ]
+    }
+  },
   "pomodoro-timer": {
     "zh": {
       "audience": "想分段学习、写作或办公的人。",

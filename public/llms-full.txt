@@ -275,6 +275,27 @@ FAQ:
 - Q: Where is progress stored?
   A: In this browser. Completed focus sessions count toward the local day they end. Clearing site data removes progress.
 
+## System Information
+
+URL: https://starrudder.cc/tools/system-information
+
+Inspect browser-reported CPU, graphics, memory, screen and software details. Save a local TXT, JSON or PNG report without installing software.
+
+Who it is for: Anyone checking browser compatibility or sharing device details with support.
+
+Who it is not for: Hardware inventory, temperatures, driver versions or disk health checks.
+
+Example: Copy the renderer, WebGL version and device pixel ratio to troubleshoot graphics issues.
+
+FAQ:
+
+- Q: Can this detect all hardware?
+  A: Browsers may mask the GPU and limit CPU and RAM values. Exact CPU model, physical RAM, VRAM, motherboard and drive models are unavailable.
+- Q: Why do the values differ from system settings?
+  A: The graphics adapter may be a software renderer. RAM can be rounded or capped. Site quota is separate from disk size. Zoom affects pixel estimates and rendering rate can differ from display refresh rate.
+- Q: Are permissions required?
+  A: Only the optional display check requests permission. Peripheral counts include only devices already visible to the browser. Cameras and microphones stay off.
+
 ## LLM Price Compare
 
 URL: https://starrudder.cc/tools/token-cost-calculator

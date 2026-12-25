@@ -25,6 +25,7 @@ The launch version includes:
 - `Unit Converter`: convert common units of measurement.
 - `Percentage Calculator`: calculate ratios, percentage change and discounts.
 - `Pomodoro Timer`: time focus sessions and breaks, with daily totals stored locally.
+- `System Information`: inspect browser-visible hardware and export TXT, JSON or PNG locally.
 - `Landed Cost Calculator`: estimate purchase costs including tax and shipping.
 - `Resume ATS Checker`: check keyword coverage against a job description.
 - **English and Simplified Chinese** use `/` and `/zh` respectively. Run `npm run llms:update` after editing tool descriptions.

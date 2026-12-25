@@ -22,6 +22,7 @@ const tools = [
   ["unit-converter", "unitConverter"],
   ["percentage-calculator", "percentageCalculator"],
   ["pomodoro-timer", "pomodoroTimer"],
+  ["system-information", "systemInformation"],
   ["token-cost-calculator", "tokenCostCalculator"],
   ["landed-cost-calculator", "landedCostCalculator"],
   ["qr-code-generator", "qrCodeGenerator"],
