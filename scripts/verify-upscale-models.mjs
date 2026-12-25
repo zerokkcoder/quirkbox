@@ -6,6 +6,7 @@
  * Used before a release and by CI so a replaced or truncated .onnx is caught
  * before it reaches a browser cache.
  */
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -15,6 +16,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const directory = join(root, "public", "upscale");
 const manifest = JSON.parse(await readFile(join(directory, "manifest.json"), "utf8"));
 
+for (const key of ["standard", "ultra"]) assert(manifest.models[key], `Missing model: ${key}`);
 let failed = false;
 for (const [name, model] of Object.entries(manifest.models)) {
   const bytes = await readFile(join(directory, model.file));

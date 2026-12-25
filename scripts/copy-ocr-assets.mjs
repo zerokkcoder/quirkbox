@@ -3,7 +3,8 @@
  * a CDN: a ~10 MB PaddleOCR LSTM recognition model, its 6.6k-character
  * dictionary, and the ONNX Runtime WebAssembly runtime (~11 MB).
  */
-import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import assert from "node:assert/strict";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,11 +12,16 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const from = (...parts) => join(root, "node_modules", ...parts);
 const to = (...parts) => join(root, "public", "ocr", ...parts);
 
-mkdirSync(to(), { recursive: true });
+const check = process.argv.includes("--check");
+if (!check) mkdirSync(to(), { recursive: true });
 
 function copy(source, destination) {
   if (!existsSync(source)) throw new Error(`Missing OCR asset: ${source}`);
-  copyFileSync(source, destination);
+  if (check) {
+    assert(readFileSync(source).equals(readFileSync(destination)), `Outdated OCR asset: ${destination}`);
+  } else {
+    copyFileSync(source, destination);
+  }
   console.log(`${(statSync(destination).size / 1024 / 1024).toFixed(2)} MB  ${destination.slice(root.length + 1)}`);
 }
 

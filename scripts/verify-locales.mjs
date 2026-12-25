@@ -6,9 +6,10 @@ const slugs = readdirSync("src/app/tools", { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 const routes = ["/", "/about", "/tools", ...slugs.map((slug) => "/tools/" + slug)];
+assert(slugs.length >= 20, "Expected at least the 20 published tools");
 
 async function get(path) {
-  const response = await fetch(new URL(path, base), { redirect: "manual" });
+  const response = await fetch(new URL(path, base), { redirect: "manual", signal: AbortSignal.timeout(30000) });
   assert.equal(response.status, 200, path);
   return response.text();
 }
@@ -20,7 +21,7 @@ assert.equal(paths.length, routes.length * 2);
 for (const locale of ["en", "zh"]) {
   const suffix = locale === "zh" ? "-zh" : "";
   const short = await get("/llms" + suffix + ".txt");
-  const full = await get("/llms-full" + suffix + ".txt");
+  const full = new Set((await get("/llms-full" + suffix + ".txt")).split(/\r?\n/));
   for (const path of routes) {
     const zh = path === "/" ? "/zh" : "/zh" + path;
     const current = locale === "zh" ? zh : path;
@@ -34,7 +35,7 @@ for (const locale of ["en", "zh"]) {
     }
     if (path.startsWith("/tools/")) {
       const url = "https://starrudder.cc" + current;
-      assert(short.includes("(" + url + ")") && full.includes("URL: " + url + "\n"), url);
+      assert(short.includes("(" + url + ")") && full.has("URL: " + url), url);
     }
   }
   console.log(locale, routes.length, "routes verified");

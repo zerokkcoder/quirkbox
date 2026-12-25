@@ -34,9 +34,11 @@ The dev and production servers listen on port **4000** (`http://localhost:4000`)
 
 ```bash
 npm run dev
+npm test                       # JSON, sharing and travel storage regressions
+npm run typecheck
 npm run lint
 npm run build
-node scripts/verify-locales.mjs http://127.0.0.1:4000  # with the app running
+npm run verify:routes -- http://127.0.0.1:4000  # with the app running
 npm run rates:update            # refresh model prices + USD→CNY rate into public/data/rates.json
 npm run rates:update -- --dry-run  # preview changes without writing
 ```
@@ -60,12 +62,18 @@ without it, `notFound()` after streaming starts would keep a 200 status.
 
 Set `NEXT_PUBLIC_SITE_URL` before production deploys so metadata and sitemap URLs are correct. The site has no database or cache service.
 
-Install, build and restart the Node process on the server:
+Use Node 24 for release checks. Prepare a separate directory for each revision and keep the previous working release available. Record the commit, environment configuration reference and `.next/BUILD_ID` for each release. Builds need access to Google Fonts.
 
 ```sh
 npm ci
-npm run build
-# restart the process manager that runs `npm run start`
+npm run verify:release
+npm run start -- -H 127.0.0.1
 ```
 
-`next start` reads the build once at boot. Uploading new source or replacing `.next` while the old process is still running keeps serving the previous build, so always rebuild **and** restart.
+The release command stops on the first failing test, translation key, model or OCR asset check, type check, lint or production build. Run `npm run verify:routes -- http://127.0.0.1:4000` in a second terminal against the newly started build. Use a free port if 4000 is occupied. Check the configured canonical origin separately. Switch traffic only after the checks pass.
+
+### Rollback and recovery drill
+
+1. Use a disposable browser profile and a synthetic Travel Footprint map. Export JSON and keep a separate copy. Record the home, ordered places, coordinates and route styles. Real maps live in the browser and a server rollback cannot restore them.
+2. On a failed release, switch the local proxy back to the previous known-good process or restart from its intact directory. Keep the same browser origin. Never overwrite a running build. Verify the served revision, rerun the route checks and retest the failing flow. Keep releases with known privacy regressions isolated from public traffic.
+3. In the disposable profile, clear the sample map, reload, import the backup and reload again. Export and compare the complete `state` object with the backup, ignoring the export timestamp. Repeat after returning to the candidate. Stop the rollout on any mismatch. If real records are unreadable, download the original data before attempting recovery and keep it private.
