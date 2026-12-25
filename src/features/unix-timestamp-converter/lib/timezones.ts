@@ -146,7 +146,7 @@ export function resolveZone(zone: string): string {
 export function zoneOffsetLabel(
   timeZone: string,
   date: Date,
-  locale: "en" | "zh-Hant"
+  locale: "en" | "zh"
 ): string {
   try {
     const parts = new Intl.DateTimeFormat(locale, {

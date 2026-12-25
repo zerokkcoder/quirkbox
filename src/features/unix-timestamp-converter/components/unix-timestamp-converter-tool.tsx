@@ -101,7 +101,6 @@ export function UnixTimestampConverterTool({
   const [feedback, setFeedback] = useState("");
   const timerRef = useRef<number | null>(null);
 
-  const displayLocale: "en" | "zh-Hant" = locale === "zh-Hant" ? "zh-Hant" : "en";
   const shareUrl = `${siteConfig.url}${localizePath(
     locale,
     "/tools/unix-timestamp-converter"
@@ -163,11 +162,11 @@ export function UnixTimestampConverterTool({
       return null;
     }
     try {
-      return formatZoned(view, resolveZone(zone), displayLocale);
+      return formatZoned(view, resolveZone(zone), locale);
     } catch {
       return null;
     }
-  }, [view, zone, displayLocale]);
+  }, [view, zone, locale]);
 
   const rows: FormatRow[] = view
     ? [
@@ -196,7 +195,7 @@ export function UnixTimestampConverterTool({
           value:
             nowMs === null
               ? labels.loading
-              : relativeText(view, nowMs, displayLocale),
+              : relativeText(view, nowMs, locale),
         },
       ]
     : [];
@@ -208,7 +207,7 @@ export function UnixTimestampConverterTool({
         {
           id: "weekday",
           label: labels.moreNames.weekday,
-          value: weekday(view, displayLocale),
+          value: weekday(view, locale),
         },
         {
           id: "weekNumber",

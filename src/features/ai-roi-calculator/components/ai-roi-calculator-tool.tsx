@@ -33,7 +33,7 @@ type Step = "cost" | "benefit" | "timing";
 type SelectablePreset = (typeof presetIds)[number];
 
 function numberFormat(locale: Locale) {
-  return locale === "zh-Hant" ? "zh-Hant" : "en-US";
+  return locale === "zh" ? "zh" : "en-US";
 }
 
 function formatMoney(value: number, locale: Locale): string {

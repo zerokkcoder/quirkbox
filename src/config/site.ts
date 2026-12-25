@@ -6,7 +6,7 @@ export const siteConfig = {
     "Free tools that run locally in your browser: names, images, JSON, timestamps, calculators and more. No signup, no uploads.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://starrudder.cc",
   defaultLocale: "en",
-  locales: ["en", "zh-Hant"] as const,
+  locales: ["en", "zh"] as const,
 } as const;
 
 export type Locale = (typeof siteConfig.locales)[number];

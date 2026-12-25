@@ -17,8 +17,8 @@ export function ToolCard({ locale, tool }: { locale: Locale; tool: CatalogTool }
         {tool.icon}
       </span>
       <span className="flex-1">
-        <span className="block font-semibold tracking-tight group-hover:text-primary">{tool.title}</span>
-        <span className="mt-1.5 block text-sm leading-[1.45] text-muted-foreground">{tool.summary}</span>
+        <span className="block font-bold tracking-tight [&:lang(zh)]:font-semibold [&:lang(zh)]:tracking-normal group-hover:text-primary">{tool.title}</span>
+        <span className="mt-1.5 block text-sm leading-[1.55] text-muted-foreground">{tool.summary}</span>
       </span>
       <ArrowUpRightIcon aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground/65 group-hover:text-primary" />
     </Link>

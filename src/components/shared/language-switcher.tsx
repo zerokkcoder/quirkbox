@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const options = [
   { locale: "en", label: "EN" },
-  { locale: "zh-Hant", label: "简中" },
+  { locale: "zh", label: "简中" },
 ] as const;
 
 export function LanguageSwitcher({
@@ -33,6 +33,8 @@ export function LanguageSwitcher({
         return (
           <Link
             key={option.locale}
+            hrefLang={option.locale}
+            aria-label={option.locale === "zh" ? "简体中文" : "English"}
             href={localizePath(option.locale, basePath)}
             aria-current={isActive ? "true" : undefined}
             className={cn(

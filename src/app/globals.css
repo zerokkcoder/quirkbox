@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-manrope), "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -163,23 +163,51 @@
   }
 }
 
+.harbor h1:lang(zh) {
+  letter-spacing: .015em;
+  font-weight: 650;
+}
+
 .harbor {
-  --sky: #e8f0ff;
-  background: var(--sky);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(120deg, #f1f7ff, #deedff 50%, #c4e5fb);
+}
+
+.harbor::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 43%;
+  z-index: -1;
+  background: var(--harbor) right center / cover no-repeat;
+  mask-image: linear-gradient(99deg, transparent 5%, #00000008 10%, #00000024 16%,
+    #00000052 23%, #00000091 30%, #000000cc 38%, #000000f5 46%, black 54%);
 }
 
 .dark .harbor {
-  --sky: #182946;
+  background: linear-gradient(120deg, #14233c, #1c3457 53%, #23497b);
 }
 
-@media (min-width: 64rem) {
+.dark .harbor::before {
+  filter: saturate(.75) brightness(.73);
+}
+
+@media (width < 48rem) {
   .harbor {
-    background: linear-gradient(90deg, var(--sky) 44%, transparent 66%),
-      url("./harbor.svg") right center / 57% 100% no-repeat, var(--sky);
+    padding-bottom: clamp(9rem, 45vw, 15rem);
   }
 
-  .dark .harbor {
-    background-blend-mode: normal, luminosity;
+  .harbor::before {
+    inset: auto 0 0;
+    height: clamp(10.5rem, 48vw, 17rem);
+    mask-image: linear-gradient(transparent, #00000030 10%, #000000a6 21%, #000000f2 32%, black 40%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .harbor::before {
+    background-image: var(--harbor-still);
   }
 }
 

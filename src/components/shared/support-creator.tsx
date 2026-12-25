@@ -26,7 +26,7 @@ export function SupportCreator({
   // never compete with hydration. Skip it entirely when the locale already
   // guarantees the QR dialog.
   useEffect(() => {
-    if (locale === "zh-Hant") return;
+    if (locale === "zh") return;
 
     let active = true;
     const load = () => {

@@ -14,12 +14,6 @@ export type EmojiLibraryLabels = Pick<
   "emojiPlaceholder" | "emojiLoading" | "emojiEmpty"
 >;
 
-/** Emojibase ships lowercase locale folders, so the app locale needs folding. */
-const emojiDataLocales: Record<Locale, string> = {
-  en: "en",
-  "zh-Hant": "zh-hant",
-};
-
 function CategoryHeader({ category, ...props }: EmojiPickerListCategoryHeaderProps) {
   return (
     <div
@@ -65,7 +59,7 @@ export function EmojiLibrary({
 }) {
   return (
     <EmojiPicker.Root
-      locale={emojiDataLocales[locale]}
+      locale={locale}
       emojibaseUrl="/emoji-data"
       columns={9}
       data-testid="emoji-library"

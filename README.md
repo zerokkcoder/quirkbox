@@ -1,10 +1,8 @@
 # StarRudder
 
-StarRudder is a collection of free tools that run entirely in your browser, built with Next.js 16, TypeScript, Tailwind CSS v4, and shadcn/ui. No account, no uploads, no stored data — [starrudder.cc](https://starrudder.cc).
+StarRudder offers free [browser tools](https://starrudder.cc) without signup. Image processing runs locally. Features such as place search use network services.
 
-StarRudder是一组完全在浏览器中执行的免费工具。免注册、不上传、不保存任何用户数据，打开即可使用。
-
-See [docs/brand.md](docs/brand.md) for the full brand guide (中文 / English).
+星舵工坊提供免注册的[免费浏览器工具](https://starrudder.cc/zh)。图片在本地处理，地点搜索等功能需要联网。
 
 The launch version includes:
 
@@ -20,10 +18,15 @@ The launch version includes:
 - `JSON Toolkit`: format, validate and minify JSON with line/column error locations, and convert JSON ↔ CSV/TSV — locally, with share links carrying settings only.
 - `Password Generator`: generate strong passwords or memorable passphrases with the Web Crypto API — results live in the tab only, never in the URL.
 - `Unix Timestamp Converter`: read epoch seconds, milliseconds, microseconds or nanoseconds as UTC and any IANA time zone — BigInt precision, no uploads.
-- `LLM Price Compare`: compare per-million-token prices across 20 AI models side by side, with a custom USD/CNY rate and lowest-price highlight — no uploads.
+- `LLM Price Compare`: compare per-million-token prices across AI models side by side, with a custom USD/CNY rate and lowest-price highlight — no uploads.
 - `AI ROI Calculator`: estimate payback, ROI, NPV and break-even from industry defaults with finance-ready year-by-year cash flows — assumptions stay in a shareable URL, nothing uploaded.
 - `Image to Text`: local OCR for screenshots (English, Simplified and Traditional Chinese) with drag-and-drop, editable results and txt export — images never leave the device.
-- `English + Traditional Chinese`: English is the default route; Traditional Chinese lives under `/zh-Hant`.
+- `Image Upscaler`: enlarge one image at a time with browser resizing or local AI.
+- `Unit Converter`: convert common units of measurement.
+- `Percentage Calculator`: calculate ratios, percentage change and discounts.
+- `Landed Cost Calculator`: estimate purchase costs including tax and shipping.
+- `Resume ATS Checker`: check keyword coverage against a job description.
+- **English and Simplified Chinese** use `/` and `/zh` respectively. Run `npm run llms:update` after editing tool descriptions.
 
 ## Scripts
 
@@ -33,6 +36,7 @@ The dev and production servers listen on port **4000** (`http://localhost:4000`)
 npm run dev
 npm run lint
 npm run build
+node scripts/verify-locales.mjs http://127.0.0.1:4000  # with the app running
 npm run rates:update            # refresh model prices + USD→CNY rate into public/data/rates.json
 npm run rates:update -- --dry-run  # preview changes without writing
 ```

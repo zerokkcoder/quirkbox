@@ -60,7 +60,7 @@ export function UpscalerTool({
   const inputRef = useRef<HTMLInputElement>(null);
   const compareRef = useRef<HTMLDivElement>(null);
   const draggingCompare = useRef(false);
-  const addFileRef = useRef<(file: File) => void>(() => {});
+  const addFilesRef = useRef<(files: File[]) => void>(() => {});
 
   useEffect(() => { stateRef.current = state; }, [state]);
   useEffect(() => { sourceRef.current = source; }, [source]);
@@ -79,10 +79,10 @@ export function UpscalerTool({
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
-      const file = imageFiles(event.clipboardData?.files)[0];
-      if (!file) return;
+      const files = imageFiles(event.clipboardData?.files);
+      if (!files.length) return;
       event.preventDefault();
-      addFileRef.current(file);
+      addFilesRef.current(files);
     };
     window.addEventListener("paste", onPaste);
     return () => {
@@ -131,19 +131,20 @@ export function UpscalerTool({
   }, []);
 
   useEffect(() => {
-    addFileRef.current = (file) => { void addFile(file); };
-  }, [addFile]);
+    addFilesRef.current = (files) => {
+      if (files.length > 1) setError(labels.singleImage);
+      else if (files.length === 1) void addFile(files[0]).catch(() => setError(labels.errorGeneric));
+    };
+  }, [addFile, labels.errorGeneric, labels.singleImage]);
 
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setDragging(false);
-    const file = imageFiles(event.dataTransfer.files)[0];
-    if (file) void addFile(file);
+    addFilesRef.current(imageFiles(event.dataTransfer.files));
   };
 
   const onInput = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) void addFile(file);
+    addFilesRef.current(imageFiles(event.target.files));
     event.target.value = "";
   };
 
@@ -316,6 +317,7 @@ export function UpscalerTool({
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
         >
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {source ? (
             <div className="flex flex-1 flex-col gap-3">
               <div
@@ -548,7 +550,6 @@ export function UpscalerTool({
             </Button>
           )}
           <p role="status" className="text-xs text-primary">{status}</p>
-          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
         </div>
       </div>
 

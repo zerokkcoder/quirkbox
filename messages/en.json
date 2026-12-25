@@ -1263,8 +1263,9 @@
       "upscale image to 4k",
       "upscale image to 8k",
       "increase image resolution",
-      "batch image upscaler"
+      "local AI photo enlargement"
     ],
+    "singleImage": "Choose one image at a time to upscale.",
     "dropTitle": "Drop images here",
     "browse": "Choose image",
     "pasteHint": "or paste with Ctrl + V",

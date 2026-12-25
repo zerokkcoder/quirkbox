@@ -12,7 +12,7 @@ type MetadataInput = {
 
 const keywordsByLocale: Record<Locale, string[]> = {
   en: ["browser tools", "free online tools", "website directory", "no signup", "privacy tools"],
-  "zh-Hant": ["浏览器工具", "网址导航", "免费在线工具", "免注册", "本地运行"],
+  "zh": ["浏览器工具", "网址导航", "免费在线工具", "免注册", "本地运行"],
 };
 
 export function siteKeywords(locale: Locale) {
@@ -38,8 +38,8 @@ export function buildMetadata({
   keywords = [],
 }: MetadataInput): Metadata {
   const canonical = localizePath(locale, pathname);
-  const zhAlternate = localizePath("zh-Hant", pathname);
-  const brand = locale === "zh-Hant" ? siteConfig.nameZh : siteConfig.name;
+  const zhAlternate = localizePath("zh", pathname);
+  const brand = locale === "zh" ? siteConfig.nameZh : siteConfig.name;
   const images = [{ url: socialImagePath(pathname), width: 1200, height: 630, alt: title }];
 
   return {
@@ -50,7 +50,7 @@ export function buildMetadata({
       canonical,
       languages: {
         en: pathname,
-        "zh-Hant": zhAlternate,
+        "zh": zhAlternate,
         "x-default": pathname,
       },
     },
@@ -60,7 +60,7 @@ export function buildMetadata({
       description,
       url: absoluteUrl(canonical),
       siteName: brand,
-      locale: locale === "zh-Hant" ? "zh_CN" : "en_US",
+      locale: locale === "zh" ? "zh_CN" : "en_US",
       type: "website",
       images,
     },

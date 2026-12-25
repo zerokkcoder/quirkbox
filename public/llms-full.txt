@@ -1,6 +1,6 @@
 # StarRudder — full tool list
 
-> Every tool below runs locally in your browser. Inputs and results are never uploaded or stored.
+> Create, convert and calculate for free. No sign-up needed.
 
 ## Color Palette Generator
 
@@ -269,7 +269,7 @@ Example: Select three models, set a custom USD/CNY rate, and the tool highlights
 FAQ:
 
 - Q: Where do the prices come from?
-  A: Prices are refreshed from public model pricing data once a day. The page shows when the data was last updated.
+  A: Prices come from a snapshot of public listings. Check the update date and confirm pricing with the provider.
 - Q: What is blended cost?
   A: Blended cost combines input and output token prices into one number, so you can compare models with different pricing structures side by side.
 - Q: Are my queries uploaded?
@@ -353,7 +353,7 @@ Example: Add your home and a few visited cities, style the connecting lines, the
 FAQ:
 
 - Q: Is my location data uploaded?
-  A: No. Your places and routes stay in your browser and can be exported as JSON if you want to keep them.
+  A: Place searches send your query to Photon. The map is saved in this browser and can be exported as JSON.
 - Q: Can I export the map?
   A: Yes. You can save the styled map as a PNG or export the underlying data as JSON.
 - Q: Do I need an account?

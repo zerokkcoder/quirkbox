@@ -25,8 +25,8 @@ const publicFiles = new Set([
   "ko-fi-logo.png",
   "llms.txt",
   "llms-full.txt",
-  "llms-zh-Hant.txt",
-  "llms-full-zh-Hant.txt",
+  "llms-zh.txt",
+  "llms-full-zh.txt",
 ]);
 
 const toolSlugs = new Set([
@@ -66,7 +66,7 @@ const notFoundCopy: Record<Locale, NotFoundCopy> = {
     body: "This address isn't on the map. Head back to the tools.",
     cta: "Back to home",
   },
-  "zh-Hant": {
+  "zh": {
     eyebrow: `404 · ${siteConfig.nameZh}`,
     title: "找不到页面",
     body: "这个网址不存在。回到首页，继续使用浏览器工具。",
@@ -83,7 +83,7 @@ function notFoundHtml(locale: Locale) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex" />
-<title>${copy.title} | ${locale === "zh-Hant" ? siteConfig.nameZh : siteConfig.name}</title>
+<title>${copy.title} | ${locale === "zh" ? siteConfig.nameZh : siteConfig.name}</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center;
@@ -101,7 +101,7 @@ function notFoundHtml(locale: Locale) {
   <p class="eyebrow">${copy.eyebrow}</p>
   <h1>${copy.title}</h1>
   <p>${copy.body}</p>
-  <a href="/">${copy.cta}</a>
+  <a href="${locale === "zh" ? "/zh" : "/"}">${copy.cta}</a>
 </main>
 </body>
 </html>`;

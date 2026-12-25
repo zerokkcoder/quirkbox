@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import harbor from "@/app/harbor.svg";
 import { LayoutGridIcon, SearchIcon } from "lucide-react";
 import { ToolCard } from "@/components/shared/tool-card";
 import type { Locale } from "@/config/site";
@@ -39,10 +40,17 @@ export function ToolsDirectory({
 
   return (
     <div className="page-shell pb-8">
-      <header className="harbor mt-6 rounded-3xl border border-primary/10 px-5 py-7 sm:px-9 sm:py-10 lg:px-12 lg:py-12">
-        <h1 className="text-3xl font-bold tracking-[-0.045em] sm:text-4xl lg:text-[2.75rem] xl:text-5xl">{heading.title}</h1>
-        <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground lg:text-base">{heading.description}</p>
-        <label className="mt-6 flex max-w-lg items-center gap-3 rounded-xl border bg-card px-4 shadow-sm focus-within:ring-2 focus-within:ring-primary">
+      <header
+        className="harbor mt-6 rounded-3xl border border-primary/10 px-5 py-7 sm:px-9 sm:py-10 lg:px-12 lg:py-12"
+        style={{
+          "--harbor": `url("${harbor.src}")`,
+          // Turbopack strips SVG fragments from CSS url() imports.
+          "--harbor-still": `url("${harbor.src}#still")`,
+        } as CSSProperties}
+      >
+        <h1 className="text-3xl font-bold tracking-[-0.045em] sm:text-4xl md:max-lg:max-w-[50%] lg:text-[2.75rem] xl:text-5xl">{heading.title}</h1>
+        <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground md:max-lg:max-w-[48%] lg:text-base">{heading.description}</p>
+        <label className="mt-6 flex max-w-lg md:max-lg:max-w-[48%] items-center gap-3 rounded-xl border bg-card px-4 shadow-sm focus-within:ring-2 focus-within:ring-primary">
           <SearchIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
           <input
             type="search"

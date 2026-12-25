@@ -50,7 +50,7 @@ export function ToolPageIntro({
   geoLabels: Messages["tools"]["geo"];
 }) {
   const url = absoluteUrl(localizePath(locale, pathname));
-  const language = locale === "zh-Hant" ? "zh-CN" : "en";
+  const language = locale === "zh" ? "zh-CN" : "en";
   const geo = getGeo(pathname, locale);
 
   const software = {

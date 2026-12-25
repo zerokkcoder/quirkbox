@@ -1,14 +1,14 @@
 import "server-only";
 
 import enMessages from "../../messages/en.json";
-import zhHantMessages from "../../messages/zh-Hant.json";
+import zhMessages from "../../messages/zh.json";
 import { isPrefixedLocale } from "@/i18n/routing";
 import type { Locale } from "@/config/site";
 
 export type Messages = typeof enMessages;
 
 export function getMessages(locale: Locale): Messages {
-  return locale === "zh-Hant" ? zhHantMessages : enMessages;
+  return locale === "zh" ? zhMessages : enMessages;
 }
 
 export function assertPrefixedLocale(locale: string) {

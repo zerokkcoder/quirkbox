@@ -27,5 +27,5 @@ export function fetchCountryCode(): Promise<string | null> {
 }
 
 export function usesQrPayment(locale: string, countryCode: string | null): boolean {
-  return locale === "zh-Hant" || (countryCode !== null && qrCountries.has(countryCode));
+  return locale === "zh" || (countryCode !== null && qrCountries.has(countryCode));
 }

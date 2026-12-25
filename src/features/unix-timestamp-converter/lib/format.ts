@@ -1,7 +1,7 @@
 import { floorDiv, pow10 } from "./bigint";
 import type { InstantView, UnitId } from "./types";
 
-type DisplayLocale = "en" | "zh-Hant";
+type DisplayLocale = "en" | "zh";
 
 function pad(value: number, width = 2): string {
   return String(value).padStart(width, "0");
