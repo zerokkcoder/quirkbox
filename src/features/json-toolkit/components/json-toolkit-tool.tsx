@@ -2,7 +2,7 @@
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { BracesIcon, ClipboardIcon, Maximize2Icon, Minimize2Icon, UploadIcon } from "lucide-react";
+import { BracesIcon, ClipboardIcon, DownloadIcon, Maximize2Icon, Minimize2Icon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Toggle } from "@/components/ui/toggle";
@@ -13,6 +13,8 @@ import { localizePath } from "@/i18n/navigation";
 import { trackEvent } from "@/lib/analytics";
 import type { Messages } from "@/lib/i18n";
 import { replaceSearchState } from "@/lib/url-state";
+import { downloadBlob } from "@/features/image-studio/lib/output";
+import { precisionError } from "../lib/parse";
 import { JsonCodeBlock } from "./json-code-block";
 import { delimitedToJson, jsonToDelimited } from "../lib/csv";
 import { formatJson } from "../lib/format";
@@ -54,6 +56,7 @@ export function JsonToolkitTool({
   const [input, setInput] = useState(defaultSampleJson);
   const [feedback, setFeedback] = useState("");
   const [oneLine, setOneLine] = useState(false);
+  const [spreadsheetSafe, setSpreadsheetSafe] = useState(true);
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
@@ -62,43 +65,31 @@ export function JsonToolkitTool({
   // Keep the textarea responsive; the derived views may lag by a frame.
   const deferredInput = useDeferredValue(input);
 
-  // Only the active tab's transformation is needed. In particular the CSV
-  // conversion must not run while the user is formatting JSON, and vice versa.
-  const formatResult = useMemo(
-    () => (isFormat ? formatJson(deferredInput, { indent: state.indent, sortKeys: state.sortKeys }) : null),
-    [deferredInput, isFormat, state.indent, state.sortKeys]
-  );
-  const conversion = useMemo(
-    () =>
-      isFormat
-        ? null
-        : state.direction === "to-csv"
-          ? jsonToDelimited(deferredInput, state.delimiter)
-          : delimitedToJson(deferredInput, state.delimiter),
-    [deferredInput, isFormat, state.direction, state.delimiter]
-  );
-  const result = isFormat ? formatResult! : conversion!;
   const compact = isFormat && oneLine;
-  const minifiedResult = useMemo(
-    () => (compact ? formatJson(deferredInput, { minify: true, sortKeys: state.sortKeys }) : null),
-    [compact, deferredInput, state.sortKeys]
-  );
-  const displayText = !result.ok
-    ? labels.invalidOutput
-    : compact && minifiedResult?.ok
-      ? minifiedResult.text
-      : result.text;
-  // formatJson already parsed the input; reusing that value avoids a second parse.
-  const viewValue = !compact && formatResult?.ok ? formatResult.value : undefined;
+  const exportingTable = !isFormat && state.direction === "to-csv";
+  const result = useMemo(() => {
+    if (isFormat) return formatJson(deferredInput, {
+      indent: state.indent, sortKeys: state.sortKeys, minify: compact,
+    });
+    return exportingTable
+      ? jsonToDelimited(deferredInput, state.delimiter, spreadsheetSafe)
+      : delimitedToJson(deferredInput, state.delimiter);
+  }, [deferredInput, isFormat, compact, exportingTable, state.indent, state.sortKeys, state.delimiter, spreadsheetSafe]);
+  const canExport = result.ok && deferredInput === input;
+  const viewValue = !compact && "value" in result ? result.value : undefined;
   // The tree renderer creates one DOM node per line. Large documents fall back
   // to a single <pre> so pasting a big JSON file cannot freeze the page.
   const treeValue = result.ok && result.text.length < 100_000 ? viewValue : undefined;
 
-  const errorText = result.ok
-    ? ""
-    : "issue" in result
-      ? `${labels.line} ${result.issue.line}:${labels.column} ${result.issue.column} — ${result.issue.message}`
-      : result.message;
+  function getErrorText() {
+    if (result.ok) return "";
+    const message = "issue" in result ? result.issue.message : result.message;
+    if (message === precisionError) return labels.precisionError;
+    if ("issue" in result && result.issue.line) {
+      return `${labels.line} ${result.issue.line}:${labels.column} ${result.issue.column} — ${message}`;
+    }
+    return Object.hasOwn(labels.errors, message) ? labels.errors[message as keyof Labels["errors"]] : message;
+  }
 
   const shareParams = new URLSearchParams();
   for (const [key, value] of Object.entries(stateToParams(state))) {
@@ -149,18 +140,21 @@ export function JsonToolkitTool({
   }
 
   function handleMinify() {
-    const minified = formatJson(input, { minify: true, sortKeys: state.sortKeys });
-    if (!minified.ok) {
-      flash(errorText);
-      return;
-    }
-    setInput(minified.text);
+    if (!canExport) return;
+    setOneLine(true);
     flash(labels.minified);
     trackEvent({ name: "json_toolkit_minified" });
   }
 
+  function downloadOutput() {
+    if (!canExport) return;
+    const ext = exportingTable ? state.delimiter : "json";
+    const mime = { json: "application/json", csv: "text/csv", tsv: "text/tab-separated-values" };
+    downloadBlob(new Blob([result.text], { type: mime[ext] + ";charset=utf-8" }), "result." + ext);
+  }
+
   async function copyOutput() {
-    if (!result.ok) return;
+    if (!canExport) return;
     try {
       await navigator.clipboard.writeText(result.text);
       flash(labels.copied);
@@ -221,7 +215,7 @@ export function JsonToolkitTool({
         </Toggle>
         <FieldDescription>{labels.sortHint}</FieldDescription>
       </Field>
-      <Button variant="outline" onClick={handleMinify} data-testid="json-minify">
+      <Button variant="outline" disabled={!canExport} onClick={handleMinify} data-testid="json-minify">
         <BracesIcon />
         {labels.minify}
       </Button>
@@ -273,6 +267,20 @@ export function JsonToolkitTool({
         </ToggleGroup>
         <FieldDescription>{labels.lossyHint}</FieldDescription>
       </Field>
+      {exportingTable && (
+        <Field>
+          <FieldLabel>{labels.exportMode}</FieldLabel>
+          <ToggleGroup
+            variant="outline"
+            value={[spreadsheetSafe ? "safe" : "raw"]}
+            onValueChange={([mode]) => { if (mode) setSpreadsheetSafe(mode === "safe"); }}
+          >
+            <ToggleGroupItem value="safe" data-testid="json-safe">{labels.safe}</ToggleGroupItem>
+            <ToggleGroupItem value="raw" data-testid="json-raw">{labels.raw}</ToggleGroupItem>
+          </ToggleGroup>
+          <FieldDescription>{spreadsheetSafe ? labels.safeHint : labels.rawHint}</FieldDescription>
+        </Field>
+      )}
     </>
   );
 
@@ -381,7 +389,7 @@ export function JsonToolkitTool({
                 compact ? "whitespace-nowrap" : "whitespace-pre-wrap break-words"
               }`}
             >
-              {displayText}
+              {result.ok ? result.text : labels.invalidOutput}
             </pre>
           )}
           <p
@@ -390,8 +398,8 @@ export function JsonToolkitTool({
             className={`text-xs ${result.ok ? "text-muted-foreground" : "text-destructive"}`}
           >
             {result.ok
-              ? `${labels.validStatus} · ${result.text.length} chars`
-              : errorText}
+              ? `${exportingTable ? state.delimiter.toUpperCase() : labels.validStatus} · ${result.text.length} chars`
+              : getErrorText()}
           </p>
           <FieldDescription>{labels.shareHint}</FieldDescription>
           <FieldDescription>{labels.privacyNote}</FieldDescription>
@@ -399,9 +407,13 @@ export function JsonToolkitTool({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={() => void copyOutput()} data-testid="json-copy" disabled={!result.ok}>
+        <Button onClick={() => void copyOutput()} data-testid="json-copy" disabled={!canExport}>
           <ClipboardIcon />
           {labels.copy}
+        </Button>
+        <Button variant="outline" onClick={downloadOutput} disabled={!canExport} data-testid="json-download">
+          <DownloadIcon />
+          {labels.download}
         </Button>
         <ShareToXButton
           labels={shareLabels}

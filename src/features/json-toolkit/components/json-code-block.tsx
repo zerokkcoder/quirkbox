@@ -2,6 +2,7 @@
 
 import { Fragment, useState, type ReactNode } from "react";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
+import { isRawNumber } from "../lib/parse";
 import { indentUnit, type IndentId } from "../lib/types";
 
 type CodeBlockLabels = {
@@ -10,7 +11,7 @@ type CodeBlockLabels = {
 };
 
 function isContainer(value: unknown): value is Record<string, unknown> | unknown[] {
-  return value !== null && typeof value === "object";
+  return value !== null && typeof value === "object" && !isRawNumber(value);
 }
 
 /**

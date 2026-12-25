@@ -1,5 +1,6 @@
-import { defaultIndent, indentUnit, type IndentId } from "./types";
-import { locateSyntaxError, type SyntaxIssue } from "./validate";
+import { isRawNumber, parseJson } from "./parse.ts";
+import { defaultIndent, indentUnit, type IndentId } from "./types.ts";
+import { locateSyntaxError, type SyntaxIssue } from "./validate.ts";
 
 export type FormatOptions = {
   indent?: IndentId;
@@ -13,9 +14,9 @@ export type FormatResult =
 
 function sortValue(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortValue);
-  if (value !== null && typeof value === "object") {
+  if (value !== null && typeof value === "object" && !isRawNumber(value)) {
     const source = value as Record<string, unknown>;
-    const sorted: Record<string, unknown> = {};
+    const sorted: Record<string, unknown> = Object.create(null);
     for (const key of Object.keys(source).sort()) {
       sorted[key] = sortValue(source[key]);
     }
@@ -27,7 +28,7 @@ function sortValue(value: unknown): unknown {
 export function formatJson(input: string, options: FormatOptions = {}): FormatResult {
   let value: unknown;
   try {
-    value = JSON.parse(input);
+    value = parseJson(input);
   } catch (error) {
     return { ok: false, issue: locateSyntaxError(input, error) };
   }

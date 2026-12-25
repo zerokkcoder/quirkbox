@@ -897,7 +897,20 @@
       "csv": "CSV（逗号）",
       "tsv": "TSV（Tab）"
     },
-    "lossyHint": "嵌套值会以 JSON 文字保留在单元格中。CSV 单元格一律以字符串导入。",
+    "lossyHint": "嵌套值导出为 JSON 文本，缺失值与 null 导出为空。CSV / TSV 单元格均按字符串导入。",
+    "exportMode": "导出方式",
+    "safe": "表格保护",
+    "raw": "原始值",
+    "safeHint": "在疑似公式的文本和至少 16 位的整数前加英文单引号，降低公式执行和数字取整风险。表头也会处理。",
+    "rawHint": "保留原始值。表格软件可能执行公式或改写长数字，请仅用于可信数据。",
+    "download": "下载结果",
+    "precisionError": "当前浏览器无法保留这个数字的精度。请升级浏览器，或将数字用双引号括起来。",
+    "errors": {
+      "invalidRows": "请输入对象或对象数组，且至少包含一个字段。",
+      "invalidQuotes": "引号格式有误，请检查闭合和转义。",
+      "duplicateHeaders": "表头重复，请为每列使用不同的名称。",
+      "extraCells": "数据列数超过表头列数，请检查分隔符。"
+    },
     "outputLabel": "结果",
     "invalidOutput": "修正输入后即可看到结果。",
     "validStatus": "有效的 JSON",

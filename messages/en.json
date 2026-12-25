@@ -897,7 +897,20 @@
       "csv": "CSV (comma)",
       "tsv": "TSV (tab)"
     },
-    "lossyHint": "Nested values are kept as JSON text in a cell. CSV cells always import as strings.",
+    "lossyHint": "Nested values export as JSON text. Missing and null values become empty cells. CSV / TSV cells import as strings.",
+    "exportMode": "Export mode",
+    "safe": "Spreadsheet protection",
+    "raw": "Raw values",
+    "safeHint": "Adds an apostrophe before formula-like text and integers with 16 or more digits, including headers, to reduce formula execution and rounding risks.",
+    "rawHint": "Keeps raw values. Spreadsheets may run formulas or round long numbers. Use only with trusted data.",
+    "download": "Download result",
+    "precisionError": "This browser cannot preserve this number. Update your browser or put the number in double quotes.",
+    "errors": {
+      "invalidRows": "Enter an object or array of objects with at least one field.",
+      "invalidQuotes": "Check for unclosed or incorrectly escaped quotes.",
+      "duplicateHeaders": "Duplicate headers. Give each column a unique name.",
+      "extraCells": "A row has more cells than the header. Check the delimiter."
+    },
     "outputLabel": "Result",
     "invalidOutput": "Fix the input to see the result.",
     "validStatus": "Valid JSON",

@@ -1,4 +1,5 @@
-import { delimiterChar, type DelimiterId } from "./types";
+import { isRawNumber, parseJson } from "./parse.ts";
+import { delimiterChar, type DelimiterId } from "./types.ts";
 
 export type ConversionResult = { ok: true; text: string } | { ok: false; message: string };
 
@@ -8,31 +9,33 @@ function cellValue(value: unknown): string {
   return String(value);
 }
 
-function encodeCell(value: string, delimiter: string): string {
+function encodeCell(input: unknown, spreadsheetSafe: boolean): string {
+  let value = cellValue(input);
+  if (spreadsheetSafe && (
+    (typeof input === "string" && /^\s*(?:[=+@＝＋－＠\t\r\n]|-)/u.test(value)) ||
+    /^\s*[+-]?\d{16,}/.test(value)
+  )) value = "'" + value;
   const needsQuotes =
+    value === "" ||
     value.includes('"') ||
     value.includes("\n") ||
     value.includes("\r") ||
     value.includes(",") ||
-    value.includes("\t") ||
-    value.includes(delimiter);
+    value.includes("\t");
   return needsQuotes ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
-export function jsonToDelimited(jsonText: string, delimiterId: DelimiterId): ConversionResult {
+export function jsonToDelimited(jsonText: string, delimiterId: DelimiterId, spreadsheetSafe = true): ConversionResult {
   let value: unknown;
   try {
-    value = JSON.parse(jsonText.replace(/^\uFEFF/, ""));
+    value = parseJson(jsonText.replace(/^\uFEFF/, ""));
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : String(error) };
   }
 
-  const rows = Array.isArray(value) ? value : value !== null && typeof value === "object" ? [value] : null;
-  if (
-    !rows ||
-    rows.some((row) => row === null || typeof row !== "object" || Array.isArray(row))
-  ) {
-    return { ok: false, message: "Input must be an object or an array of objects." };
+  const rows = Array.isArray(value) ? value : [value];
+  if (rows.some((row) => row === null || typeof row !== "object" || Array.isArray(row) || isRawNumber(row))) {
+    return { ok: false, message: "invalidRows" };
   }
 
   const delimiter = delimiterChar(delimiterId);
@@ -43,22 +46,28 @@ export function jsonToDelimited(jsonText: string, delimiterId: DelimiterId): Con
     }
   }
 
-  const lines = [headers.map((header) => encodeCell(header, delimiter)).join(delimiter)];
+  if (!headers.length) return { ok: false, message: "invalidRows" };
+  const encoded = headers.map((header) => encodeCell(header, spreadsheetSafe));
+  if (new Set(encoded).size !== headers.length) return { ok: false, message: "duplicateHeaders" };
+  const lines = [encoded.join(delimiter)];
   for (const row of rows) {
     const record = row as Record<string, unknown>;
-    lines.push(headers.map((header) => encodeCell(cellValue(record[header]), delimiter)).join(delimiter));
+    lines.push(headers.map((header) =>
+      encodeCell(Object.hasOwn(record, header) ? record[header] : "", spreadsheetSafe)
+    ).join(delimiter));
   }
 
   return { ok: true, text: lines.join("\n") };
 }
 
 /** RFC 4180-style scanner: quoted cells, doubled quotes and embedded newlines. */
-function parseRows(text: string, delimiter: string): string[][] {
-  const normalized = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+function parseRows(text: string, delimiter: string): string[][] | null {
+  const normalized = text.replace(/^\uFEFF/, "");
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
   let inQuotes = false;
+  let closed = false;
 
   for (let index = 0; index < normalized.length; index += 1) {
     const char = normalized[index];
@@ -69,6 +78,7 @@ function parseRows(text: string, delimiter: string): string[][] {
         index += 1;
       } else if (char === '"') {
         inQuotes = false;
+        closed = true;
       } else {
         cell += char;
       }
@@ -76,21 +86,24 @@ function parseRows(text: string, delimiter: string): string[][] {
     }
 
     if (char === '"') {
+      if (cell || closed) return null;
       inQuotes = true;
-    } else if (char === delimiter) {
+    } else if (char === delimiter || char === "\r" || char === "\n") {
       row.push(cell);
       cell = "";
-    } else if (char === "\n") {
-      row.push(cell);
+      closed = false;
+      if (char === delimiter) continue;
+      if (char === "\r" && normalized[index + 1] === "\n") index += 1;
       rows.push(row);
       row = [];
-      cell = "";
     } else {
+      if (closed) return null;
       cell += char;
     }
   }
 
-  if (cell.length > 0 || row.length > 0) {
+  if (inQuotes) return null;
+  if (closed || cell.length > 0 || row.length > 0) {
     row.push(cell);
     rows.push(row);
   }
@@ -100,11 +113,14 @@ function parseRows(text: string, delimiter: string): string[][] {
 
 export function delimitedToJson(text: string, delimiterId: DelimiterId): ConversionResult {
   const rows = parseRows(text, delimiterChar(delimiterId));
+  if (!rows) return { ok: false, message: "invalidQuotes" };
   if (rows.length === 0) return { ok: true, text: "[]" };
 
   const [headers, ...dataRows] = rows;
+  if (new Set(headers).size !== headers.length) return { ok: false, message: "duplicateHeaders" };
+  if (dataRows.some((row) => row.length > headers.length)) return { ok: false, message: "extraCells" };
   const objects = dataRows.map((row) => {
-    const record: Record<string, string> = {};
+    const record: Record<string, string> = Object.create(null);
     headers.forEach((header, index) => {
       record[header] = row[index] ?? "";
     });
