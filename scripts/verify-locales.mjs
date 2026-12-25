@@ -15,30 +15,50 @@ async function get(path) {
 }
 
 const sitemap = await get("/sitemap.xml");
-const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
-assert.equal(paths.length, routes.length * 2);
+const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
+assert.equal(urls.length, routes.length * 2);
+const origin = new URL(urls[0]).origin;
+const robots = await get("/robots.txt");
+assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), "robots.txt sitemap");
+const titles = new Set();
 
 for (const locale of ["en", "zh"]) {
   const suffix = locale === "zh" ? "-zh" : "";
   const short = await get("/llms" + suffix + ".txt");
-  const full = new Set((await get("/llms-full" + suffix + ".txt")).split(/\r?\n/));
+  const sections = (await get("/llms-full" + suffix + ".txt")).replaceAll("\r\n", "\n").split("\n## ");
   for (const path of routes) {
     const zh = path === "/" ? "/zh" : "/zh" + path;
     const current = locale === "zh" ? zh : path;
-    assert(paths.includes(current), current);
+    assert(urls.includes(origin + current), current);
     const html = await get(current);
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    assert(title?.trim() && !titles.has(title), current + " missing or duplicate title");
+    titles.add(title);
+    assert(/<meta name="description" content="[^"]+"/.test(html), current + " description");
+    assert.equal(html.match(/<h1\b/g)?.length, 1, current + " heading");
+    assert(html.includes(`lang="${locale}"`), current + " language");
     if (path === "/about" && html.includes('href="/NOTICE.txt"')) {
       assert((await get("/NOTICE.txt")).includes("Electronic Frontier Foundation"), "Missing credits");
     }
     const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
-    assert(canonical && new URL(canonical).pathname === current, current);
+    assert.equal(new URL(canonical).href, origin + current, current);
     for (const [lang, expected] of [["en", path], ["zh", zh]]) {
       const href = html.match(new RegExp('hreflang="' + lang + '" href="([^"]+)"', "i"))?.[1];
-      assert(href && new URL(href).pathname === expected, current + " → " + lang);
+      assert.equal(new URL(href).href, origin + expected, current + " → " + lang);
     }
     if (path.startsWith("/tools/")) {
       const url = "https://starrudder.cc" + current;
-      assert(short.includes("(" + url + ")") && full.has("URL: " + url), url);
+      const section = sections.find(part => part.includes("\nURL: " + url + "\n"));
+      assert(short.includes("(" + url + ")") && section, url);
+      const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .map(([, json]) => JSON.parse(json));
+      const app = schemas.find(item => item["@type"] === "SoftwareApplication");
+      assert.equal(app?.url, canonical, current);
+      assert.equal(app.inLanguage, locale === "zh" ? "zh-CN" : "en", current);
+      const faq = schemas.find(item => item["@type"] === "FAQPage")?.mainEntity;
+      assert(faq?.length, current + " FAQ");
+      const pairs = faq.map(question => "- Q: " + question.name + "\n  A: " + question.acceptedAnswer.text);
+      assert.equal(section.slice(section.indexOf("- Q: ")).trimEnd(), pairs.join("\n"), current + " FAQ");
     }
   }
   console.log(locale, routes.length, "routes verified");

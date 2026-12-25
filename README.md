@@ -8,7 +8,7 @@ The launch version includes:
 
 - `Random Name Generator`: server-generated suggestions with optional on-device pronunciation.
 - `Pixel Avatar Maker`: deterministic pixel portraits with PNG export.
-- `Emoji Wallpaper Maker`: tiled emoji wallpapers at 4K, in any aspect ratio.
+- `Emoji Wallpaper Maker`: tiled PNG or JPG wallpapers in four portrait and landscape presets.
 - `Travel Footprint`: map your home and footprints, style the routes, export PNG/JSON.
 - `Color Palette Generator`: generate a palette from one seed color, with WCAG contrast checks, color-blind previews and CSS/Tailwind/PNG export.
 - `Image Converter`: batch-convert images between PNG, JPG, WebP, AVIF, GIF, BMP and ICO with resizing and ZIP download — all in the browser.
@@ -19,7 +19,7 @@ The launch version includes:
 - `Password Generator`: generate strong passwords or memorable passphrases with the Web Crypto API — results live in the tab only, never in the URL.
 - `Unix Timestamp Converter`: read epoch seconds, milliseconds, microseconds or nanoseconds as UTC and any IANA time zone — BigInt precision, no uploads.
 - `LLM Price Compare`: compare per-million-token prices across AI models side by side, with a custom USD/CNY rate and lowest-price highlight — no uploads.
-- `AI ROI Calculator`: estimate payback, ROI, NPV and break-even from industry defaults with finance-ready year-by-year cash flows — assumptions stay in a shareable URL, nothing uploaded.
+- `AI ROI Calculator`: estimate payback, ROI, NPV and break-even using adjustable examples. New links omit inputs and results. Legacy links may carry assumptions in the initial request.
 - `Image to Text`: local OCR for screenshots (English, Simplified and Traditional Chinese) with drag-and-drop, editable results and txt export — images never leave the device.
 - `Image Upscaler`: enlarge one image at a time with browser resizing or local AI.
 - `Unit Converter`: convert common units of measurement.
@@ -39,9 +39,12 @@ npm run typecheck
 npm run lint
 npm run build
 npm run verify:routes -- http://127.0.0.1:4000  # with the app running
+npm run test:tools -- http://127.0.0.1:4000
 npm run rates:update            # refresh model prices + USD→CNY rate into public/data/rates.json
 npm run rates:update -- --dry-run  # preview changes without writing
 ```
+
+Run `test:tools` against the local production server after `npm run build` and `npm start`. It exercises the English tool pages in headless Chrome. Set `CHROME_PATH` if Chrome is installed elsewhere. Downloads and clipboard writes are captured in memory and the Photon search response is simulated.
 
 `rates:update` pulls public prices from Models.dev and the reference FX rate
 from Frankfurter, then preserves manually annotated CNY peak prices and promo

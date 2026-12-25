@@ -70,7 +70,7 @@ export function LandedCostCalculatorTool({
         shippingCurrency,
         shippingRate,
         taxPercent: num(tax),
-        quantity: Math.floor(num(quantity)),
+        quantity: num(quantity),
       }),
     [price, currency, rate, discount, shipping, shippingCurrency, shippingRate, tax, quantity]
   );
@@ -84,7 +84,10 @@ export function LandedCostCalculatorTool({
           <label htmlFor="lc-currency" className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {labels.currencyLabel}
           </label>
-          <select id="lc-currency" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} className={selectClass} data-testid="lc-currency">
+          <select id="lc-currency" value={currency} onChange={(e) => {
+            setCurrency(e.target.value as Currency);
+            setManualRate("");
+          }} className={selectClass} data-testid="lc-currency">
             {currencies.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}

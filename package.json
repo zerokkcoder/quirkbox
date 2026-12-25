@@ -14,6 +14,7 @@
     "typecheck": "next typegen && tsc --noEmit --incremental false",
     "verify:release": "npm test && node scripts/verify-messages.mjs && node scripts/verify-upscale-models.mjs && node scripts/copy-ocr-assets.mjs --check && npm run typecheck && npm run lint && npm run build",
     "verify:routes": "node scripts/verify-locales.mjs",
+    "test:tools": "node scripts/test-tools.mjs",
     "llms:update": "node scripts/generate-llms.mjs",
     "rates:update": "node scripts/update-rates.mjs",
     "ocr:assets": "node scripts/copy-ocr-assets.mjs"

@@ -17,7 +17,7 @@ Example: Enter a seed color like #3B82F6, pick a harmony rule, and export the re
 FAQ:
 
 - Q: Does the palette generator upload my color?
-  A: No. Everything runs in your browser. Your seed color and the exported palette never leave your device.
+  A: Calculations run locally. The seed color appears in the address and can be read by anyone with the link.
 - Q: Can I check contrast for accessibility?
   A: Yes. Each swatch shows its WCAG contrast ratio, and the color-blind simulation previews how the palette looks to people with common vision deficiencies.
 - Q: What formats can I export?
@@ -40,7 +40,7 @@ FAQ:
 - Q: Are my images uploaded to a server?
   A: No. Conversion and resizing happen locally in your browser. Your images are never uploaded.
 - Q: Which formats are supported?
-  A: PNG, JPG, WebP, AVIF, GIF, BMP and ICO, with batch conversion and a ZIP download.
+  A: PNG, JPEG, WebP, GIF, BMP and ICO are available, plus AVIF when supported by your browser. GIF export is a single frame. Batch results can be downloaded as a ZIP.
 - Q: Does it work offline?
   A: Once the page and its assets are loaded, the conversion itself uses browser APIs and does not need a network connection.
 
@@ -54,16 +54,16 @@ Who it is for: People who need to enlarge low-resolution images, such as old pho
 
 Who it is not for: Cases that require reconstructing detail that was never captured — AI upscaling sharpens but cannot invent real content.
 
-Example: Load a 400px photo, pick the balanced model on WebGPU, and export a larger image for printing or a listing page.
+Example: Load a 1280 × 720 photo, choose 4K and Fast, then download a 3840 × 2160 image.
 
 FAQ:
 
 - Q: Where does the upscaling run?
   A: The model runs in your browser using WebGPU or WebAssembly. The image is not sent to a server.
 - Q: Which model should I choose?
-  A: The default model is the fastest and works everywhere. A higher-detail model is available on WebGPU but is significantly slower.
+  A: Fast resizes without a model. For AI detail, start with Standard. Maximum detail requires WebGPU and a larger download.
 - Q: Does it work on mobile?
-  A: It depends on the browser's WebGPU support. On devices without it, the default WebAssembly path still works.
+  A: Mobile output is capped at 4K. Try Fast first. AI mode needs enough memory and a compatible WebGPU or WebAssembly runtime.
 
 ## Emoji Wallpaper Maker
 
@@ -80,7 +80,7 @@ Example: Choose an emoji and a theme, set the pattern and aspect ratio for your 
 FAQ:
 
 - Q: What resolution can I export?
-  A: Up to 4K, in any aspect ratio you choose, so it fits phones and desktops.
+  A: Choose 9:16, 9:19.5, 9:20 or 16:9. The short edge is 2,160 pixels.
 - Q: Can I control the layout?
   A: Yes. You can choose the tiling pattern, columns and colors.
 - Q: Does it need an upload or account?
@@ -105,7 +105,7 @@ FAQ:
 - Q: Can I use the result in code?
   A: Yes. Copy the generated CSS and paste it directly into your project.
 - Q: Is anything uploaded?
-  A: No. generation and export happen entirely in your browser.
+  A: Gradients are generated locally. The address includes your gradient settings.
 
 ## Pixel Avatar Maker
 
@@ -122,7 +122,7 @@ Example: Pick a style and palette, shuffle until you like the result, then downl
 FAQ:
 
 - Q: What does deterministic mean here?
-  A: The same seed always recreates the exact same avatar, so you can share a seed instead of a file.
+  A: Use the same seed, style and palette to recreate an avatar.
 - Q: Which styles are available?
   A: Pixel art, Pixelbot, Voxel and Identicon, each with its own density and level of detail.
 - Q: Is anything uploaded?
@@ -258,13 +258,13 @@ FAQ:
 
 URL: https://starrudder.cc/tools/token-cost-calculator
 
-Compare per-million-token prices across 20 AI models. Select several at once, set your own USD/CNY rate, and spot the cheapest model instantly — all in your browser.
+Compare input and output prices per million tokens, set a USD/CNY rate and rank models using a fixed 3:1 input/output mix.
 
 Who it is for: Developers and product owners comparing the per-million-token price of AI models before choosing one.
 
 Who it is not for: Anyone who needs a final invoice — this tool compares published list prices, not account-specific discounts.
 
-Example: Select three models, set a custom USD/CNY rate, and the tool highlights the lowest blended cost for your input/output mix.
+Example: Select three models and set a USD/CNY rate to compare blended costs at a fixed 3:1 input/output ratio.
 
 FAQ:
 
@@ -279,20 +279,20 @@ FAQ:
 
 URL: https://starrudder.cc/tools/landed-cost-calculator
 
-See what overseas shopping really costs in CNY: item price, discount, international shipping, tax and live exchange rates combined. Runs in your browser with no uploads.
+Estimate the total and per-item cost in CNY using unit price, quantity, discount, shipping, a tax rate and an exchange rate snapshot.
 
 Who it is for: Cross-border shoppers and small importers who want the real cost of a product after shipping, duty and tax.
 
 Who it is not for: Cases that need a licensed customs broker or a binding tariff classification.
 
-Example: Enter a product price, shipping cost and destination country to estimate duty, tax and the final landed cost per item.
+Example: Choose CNY for goods and shipping. Two items at ¥200 each, a 10% discount, ¥40 shipping and 10% tax give ¥440 total or ¥220 each.
 
 FAQ:
 
 - Q: What does landed cost include?
-  A: It estimates the product price plus shipping, import duty and taxes, giving you an all-in per-item cost.
+  A: The estimate includes discounted goods, shipping and one tax rate applied to both.
 - Q: Are the duty rates authoritative?
-  A: They are estimates for planning. Confirm the final rate with your local customs authority before shipping.
+  A: You supply the tax rate. The calculator does not look up tariffs. Confirm the rate with your local customs authority.
 - Q: Is my data uploaded?
   A: No. The calculation runs in your browser.
 
@@ -363,20 +363,20 @@ FAQ:
 
 URL: https://starrudder.cc/tools/ai-roi-calculator
 
-Estimate AI payback, ROI, NPV and break-even in your browser. Start from industry defaults and adjust only what matters — no uploads.
+Estimate AI payback, ROI, NPV and break-even. Choose a sample scenario and replace the assumptions with your own figures.
 
 Who it is for: Managers and indie makers building a financial case for an AI project before committing budget.
 
 Who it is not for: Situations that need a certified financial model — this is a directional estimate with adjustable assumptions.
 
-Example: Start from industry defaults, change three inputs, and read the payback period, ROI, NPV and break-even year.
+Example: Choose Team, adjust user count and monthly cost, then compare payback, ROI and NPV.
 
 FAQ:
 
 - Q: What does this calculator estimate?
   A: It estimates payback period, return on investment, net present value and break-even from a set of adjustable cost and benefit assumptions.
 - Q: Where do the default assumptions come from?
-  A: From industry defaults built into the tool. You should replace them with your own numbers before making a decision.
+  A: The presets are illustrative examples. Replace the values with your own costs and expected savings.
 - Q: Is any data uploaded?
   A: Calculations run in your browser. New links omit your assumptions and results. Older links may contain inputs in the initial request.
 

@@ -390,7 +390,7 @@
     "seoTitle": "Pixel Avatar Maker — Download PNG",
     "description": "Turn a seed into a unique pixel avatar online. Choose a style and palette, shuffle, then download a PNG — no signup.",
     "intro": "A pixel art avatar generator that turns a shareable seed into a unique profile picture you can export as PNG.",
-    "howTo": "Pick a style and palette, keep or shuffle the seed, then click Download PNG. The same seed always recreates the same avatar.",
+    "howTo": "Pick a style and palette, set or shuffle the seed, then download a PNG.",
     "keywords": [
       "pixel avatar maker",
       "pixel art avatar generator",
@@ -401,7 +401,7 @@
     "style": "Style",
     "styleHint": "Each style has its own pixel density and level of detail.",
     "seed": "Seed",
-    "seedHint": "Keep the same seed to recreate the exact same avatar.",
+    "seedHint": "Reuse the seed, style and palette together to recreate an avatar.",
     "shuffle": "Shuffle",
     "download": "Download PNG",
     "preview": "Avatar preview",
@@ -459,7 +459,7 @@
       "scatter": "Scatter"
     },
     "ratio": "Aspect ratio",
-    "ratioHint": "Every ratio exports at 4K or larger on the short edge.",
+    "ratioHint": "The short edge is 2,160 px. The long edge depends on the selected ratio.",
     "ratios": {
       "9:16": "9:16",
       "9:19.5": "9:19.5",
@@ -494,7 +494,7 @@
       "jpg": "JPG"
     },
     "seed": "Seed",
-    "seedHint": "Keep the same seed to recreate the exact same wallpaper.",
+    "seedHint": "Reuse the seed and the same pattern, colors and emoji to repeat a design.",
     "shuffle": "Shuffle",
     "download": "Download",
     "rendering": "Rendering...",
@@ -1099,7 +1099,7 @@
   "tokenCostCalculator": {
     "title": "LLM Price Compare",
     "seoTitle": "LLM Price Compare — Compare AI Model API Costs",
-    "description": "Compare per-million-token prices across 20 AI models. Select several at once, set your own USD/CNY rate, and spot the cheapest model instantly — all in your browser.",
+    "description": "Compare input and output prices per million tokens, set a USD/CNY rate and rank models using a fixed 3:1 input/output mix.",
     "intro": "Compare AI model token prices in one place. Pick a few models to see their input, output and blended costs side by side.",
     "howTo": "Tick the models you care about, set the USD to CNY rate if you compare Chinese models, and read the highlighted lowest blended price. Check the snapshot date before relying on a price.",
     "keywords": [
@@ -1135,8 +1135,8 @@
   "aiRoiCalculator": {
     "title": "AI ROI Calculator",
     "seoTitle": "AI ROI Calculator — Payback, NPV & Break-even",
-    "description": "Estimate AI payback, ROI, NPV and break-even in your browser. Start from industry defaults and adjust only what matters — no uploads.",
-    "intro": "Turn an AI idea into a finance-ready case: costs, benefits, ramp-up and discount included.",
+    "description": "Estimate AI payback, ROI, NPV and break-even. Choose a sample scenario and replace the assumptions with your own figures.",
+    "intro": "Estimate how costs, adoption and time savings affect the return on an AI project.",
     "howTo": "Pick a starting point, adjust the three highlighted inputs, then read payback and NPV. Open 'Fine-tune assumptions' only when you need to defend a number.",
     "keywords": [
       "ai roi calculator",
@@ -1292,7 +1292,7 @@
     "seoTitle": "Image Upscaler — Enlarge Photos to 4K, 8K & 16K",
     "description": "Enlarge photos to 4K, 8K or 16K in your browser. Fast mode uses no model; high-quality mode rebuilds detail locally. No upload, no signup.",
     "intro": "Pick a photo, choose 4K, 8K or 16K, and let your own device do the work. The file is read here and stays here.",
-    "howTo": "Drop an image, choose an output size, then press Enlarge. Fast mode finishes in seconds; switch on high-quality mode to rebuild detail with a local model.",
+    "howTo": "Drop one image, select a size and press Enlarge. Fast mode resizes in the browser. High quality uses a local model.",
     "keywords": [
       "image upscaler",
       "upscale image to 4k",
@@ -1301,7 +1301,7 @@
       "local AI photo enlargement"
     ],
     "singleImage": "Choose one image at a time to upscale.",
-    "dropTitle": "Drop images here",
+    "dropTitle": "Drop a single image here",
     "browse": "Choose image",
     "pasteHint": "or paste with Ctrl + V",
     "targetTitle": "Output size",
@@ -1324,15 +1324,15 @@
     "download": "Download",
     "privacyNote": "Photos stay on this device. AI mode downloads model and runtime files from this site as needed.",
     "disclaimer": "4K and 8K are output sizes, not recovered detail. The model rebuilds texture from what it can see, so results look best at normal viewing distance — keep the original for archival or evidence.",
-    "limitsNote": "Desktop browsers can reach 8K. Phones and tablets stop at 4K. The largest single jump is eight times the original.",
+    "limitsNote": "Desktop offers up to 16K and mobile up to 4K, subject to available memory. High quality supports up to 16× enlargement.",
     "errorGpu": "This browser cannot use the GPU right now. Enlarging will run on the CPU and take much longer.",
     "errorMemory": "This image is too large for the available memory. Try a smaller output size.",
-    "errorSize": "That would be more than eight times the original. Pick a smaller output size.",
+    "errorSize": "High quality supports up to 16× enlargement. Choose a smaller output or switch to Fast.",
     "errorGeneric": "Something went wrong while enlarging. The original is untouched.",
     "feedback": "Tell us what looks off",
     "target16k": "16K",
     "fast": "Fast",
-    "fastHint": "Browser resampling — no model download, seconds even at 16K.",
+    "fastHint": "Fast mode resizes in the browser without downloading a model.",
     "highQuality": "Detail rebuilding",
     "highQualityOn": "High quality",
     "highQualityHint": "Runs a compact local model (2.4 MB). Detail rebuilding is on by default with sensible noise and sharpening settings.",
@@ -1492,22 +1492,22 @@
   "landedCostCalculator": {
     "title": "Landed Cost Calculator",
     "seoTitle": "Landed Cost Calculator — CNY Price After Shipping & Tax",
-    "description": "See what overseas shopping really costs in CNY: item price, discount, international shipping, tax and live exchange rates combined. Runs in your browser with no uploads.",
-    "intro": "A browser-only landed-cost calculator for cross-border shopping. Add price, discount, shipping and tax to see the real total in CNY.",
-    "howTo": "Pick the item currency and enter the price, discount and tax rate. Add shipping in its own currency and quantity. The tool checks for a rate snapshot each day; you can override the item rate manually.",
+    "description": "Estimate the total and per-item cost in CNY using unit price, quantity, discount, shipping, a tax rate and an exchange rate snapshot.",
+    "intro": "Estimate the order total and cost per item in CNY in your browser.",
+    "howTo": "Enter the unit price, whole number of items, discount and tax rate. Enter shipping once per order. You can override the exchange rate for the item currency.",
     "keywords": [
       "landed cost calculator",
       "import tax calculator",
       "international shipping cost",
       "cross border price calculator",
       "海淘 到手价",
-      "落地价計算"
+      "landed cost per item"
     ],
     "currencyLabel": "Item currency",
-    "priceLabel": "Item price",
+    "priceLabel": "Unit price",
     "discountLabel": "Discount (%)",
     "taxLabel": "Tax / duty (%)",
-    "shippingLabel": "Shipping",
+    "shippingLabel": "Shipping per order",
     "shippingCurrencyLabel": "Shipping currency",
     "quantityLabel": "Quantity",
     "rateLabel": "Rate",
@@ -1520,9 +1520,9 @@
     "shippingCostLabel": "Shipping",
     "taxCostLabel": "Tax",
     "recalculate": "Recalculate",
-    "errorInvalid": "Enter valid amounts to see the landed cost.",
+    "errorInvalid": "Check the amounts and rates. Quantity must be a positive whole number.",
     "howItWorksTitle": "How it works",
-    "howItWorksBody": "The discounted goods and shipping are each converted to CNY at their own rate, then tax is applied to their sum. Shipping keeps a separate rate so a JPY item with USD shipping still adds up correctly. Rates come from ECB reference data and may be reused on the same local day.",
+    "howItWorksBody": "Multiply the unit price by quantity and apply the discount. Convert goods and shipping to CNY, then apply your tax rate to their sum. A manual rate also applies to shipping in the same currency. Rates use a cached snapshot or built-in fallback values.",
     "privacyNote": "Public exchange rates from this site may be cached in this browser. Your amounts stay in this tab."
   },
   "resumeAtsChecker": {

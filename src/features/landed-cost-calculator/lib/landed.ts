@@ -41,18 +41,19 @@ export function calculateLanded(input: LandedInput): LandedResult | null {
     !valid(shippingRate, Number.MIN_VALUE) ||
     !valid(taxPercent) ||
     taxPercent > 1000 ||
-    !Number.isInteger(quantity) ||
+    !Number.isSafeInteger(quantity) ||
     quantity < 1
   ) {
     return null;
   }
 
-  const goodsCny = price * rate * (1 - discountPercent / 100);
+  const goodsCny = price * quantity * rate * (1 - discountPercent / 100);
   const shippingCny =
     shippingCurrency === currency ? shipping * rate : shipping * shippingRate;
   const taxBase = goodsCny + shippingCny;
   const taxCny = (taxBase * taxPercent) / 100;
   const totalCny = taxBase + taxCny;
+  if (!Number.isFinite(totalCny)) return null;
 
   return {
     goodsCny,
