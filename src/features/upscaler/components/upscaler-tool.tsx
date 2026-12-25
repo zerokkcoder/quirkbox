@@ -185,7 +185,7 @@ export function UpscalerTool({
     }
     if (message.type === "error") {
       setBusy(false);
-      setError(message.message);
+      setError(labels.errorModel);
       setStatus("");
       return;
     }
@@ -262,16 +262,6 @@ export function UpscalerTool({
     }
 
     setStatus(labels.loadingModel);
-    if (!workerRef.current) {
-      const worker = new Worker(workerUrl, { type: "module" });
-      worker.onmessage = handleWorkerMessage;
-      worker.onerror = (event) => {
-        setBusy(false);
-        setError(event.message || labels.errorGeneric);
-      };
-      workerRef.current = worker;
-    }
-
     const request: RunRequest = {
       type: "run",
       id: ++idRef.current,
@@ -286,7 +276,23 @@ export function UpscalerTool({
       denoise: settings.denoise,
       sharpen: settings.sharpen,
     };
-    workerRef.current.postMessage(request, [request.rgba]);
+    function workerFailed() {
+      workerRef.current?.terminate();
+      workerRef.current = null;
+      setBusy(false);
+      setStatus("");
+      setError(labels.errorModel);
+    }
+    try {
+      if (!workerRef.current) {
+        workerRef.current = new Worker(workerUrl, { type: "module" });
+        workerRef.current.onmessage = handleWorkerMessage;
+        workerRef.current.onerror = workerFailed;
+      }
+      workerRef.current.postMessage(request, [request.rgba]);
+    } catch {
+      workerFailed();
+    }
   }, [busy, handleWorkerMessage, labels, mobile, publish, webgpu]);
 
   const plan = source ? planUpscale(source.width, source.height, state, mobile).plan : undefined;

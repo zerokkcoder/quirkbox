@@ -56,6 +56,7 @@ export function RandomNameTool({
   const [filters, setFilters] = useState<NameFilters>(initialFilters);
   const [result, setResult] = useState<NameSuggestion>(initialResult);
   const [isLoading, setIsLoading] = useState(false);
+  const [requestFailed, setRequestFailed] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [pronunciationError, setPronunciationError] = useState(false);
 
@@ -82,20 +83,30 @@ export function RandomNameTool({
 
   async function requestSuggestion(nextFilters: NameFilters) {
     setPronunciationError(false);
+    setRequestFailed(false);
     setIsLoading(true);
-    setFilters(nextFilters);
-    if (syncUrl) {
-      replaceSearchState(pathname, new URLSearchParams(searchParams.toString()), {
-        culture: nextFilters.culture,
-        gender: nextFilters.gender,
-      });
-    }
 
     try {
-      const response = await fetch(`/api/random-name?${toApiQuery(nextFilters).toString()}`);
+      const response = await fetch(`/api/random-name?${toApiQuery(nextFilters).toString()}`, {
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error("Name request failed");
       const payload = (await response.json()) as { result: NameSuggestion };
+      const suggestion = payload.result;
+      if (suggestion?.culture !== nextFilters.culture || !nameGenders.includes(suggestion.gender) ||
+          typeof suggestion.fullName !== "string" || !suggestion.fullName.trim() ||
+          typeof suggestion.langCode !== "string") throw new Error("Invalid name response");
+      if (syncUrl) {
+        replaceSearchState(pathname, new URLSearchParams(searchParams.toString()), {
+          culture: nextFilters.culture,
+          gender: nextFilters.gender,
+        });
+      }
+      setFilters(nextFilters);
       setResult(payload.result);
       trackEvent({ name: "random_name_generated", metadata: { culture: nextFilters.culture } });
+    } catch {
+      setRequestFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -138,6 +149,7 @@ export function RandomNameTool({
             <Field>
               <FieldLabel>{labels.culture}</FieldLabel>
               <Select
+                disabled={isLoading}
                 items={cultures.map((culture) => ({ value: culture, label: labels.cultures[culture] }))}
                 value={filters.culture}
                 onValueChange={(value) => updateFilters({ culture: value as NameFilters["culture"] })}
@@ -160,6 +172,7 @@ export function RandomNameTool({
             <Field>
               <FieldLabel>{labels.gender}</FieldLabel>
               <ToggleGroup
+                disabled={isLoading}
                 variant="outline"
                 value={[filters.gender]}
                 onValueChange={(value) => {
@@ -227,6 +240,7 @@ export function RandomNameTool({
               <Volume2Icon />
             </Button>
           </div>
+          {requestFailed && <p role="alert" className="text-sm text-destructive">{labels.requestFailed}</p>}
           <p className="text-xs text-muted-foreground">{labels.privacyNote}</p>
           {pronunciationError ? (
             <p data-testid="pronunciation-error" role="status" className="text-sm text-destructive">

@@ -47,6 +47,7 @@ export function PixelAvatarTool({
   const pathname = usePathname();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [state, setState] = useState(initialState);
+  const [drawn, setDrawn] = useState<PixelAvatarState | null>(null);
 
   const shareUrl = `${siteConfig.url}${localizePath(locale, "/tools/pixel-avatar")}`;
   const activePalette = getAvatarPalette(state.palette);
@@ -60,10 +61,7 @@ export function PixelAvatarTool({
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
-    if (!canvas || !context) return;
-
-    canvas.width = avatarExportSize;
-    canvas.height = avatarExportSize;
+    if (!canvas || !context || state.seed !== renderSeed) return;
 
     let cancelled = false;
     const image = new Image();
@@ -71,16 +69,19 @@ export function PixelAvatarTool({
     image.onload = () => {
       if (cancelled) return;
 
+      canvas.width = avatarExportSize;
+      canvas.height = avatarExportSize;
       context.fillStyle = activePalette.background;
       context.fillRect(0, 0, avatarExportSize, avatarExportSize);
       context.drawImage(image, 0, 0, avatarExportSize, avatarExportSize);
+      setDrawn(state);
     };
     image.src = dataUri;
 
     return () => {
       cancelled = true;
     };
-  }, [activePalette, dataUri]);
+  }, [activePalette, dataUri, renderSeed, state]);
 
   const syncUrl = useDebouncedCallback((nextState: PixelAvatarState) => {
     replaceSearchState(pathname, new URLSearchParams(window.location.search), nextState);
@@ -129,7 +130,7 @@ export function PixelAvatarTool({
             <ShuffleIcon data-icon="inline-start" />
             {labels.shuffle}
           </Button>
-          <Button variant="outline" className="flex-1" onClick={download}>
+          <Button variant="outline" className="flex-1" onClick={download} disabled={drawn !== state}>
             <DownloadIcon data-icon="inline-start" />
             {labels.download}
           </Button>

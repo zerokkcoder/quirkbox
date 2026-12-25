@@ -172,12 +172,8 @@ scope.onmessage = (event) => {
         model: active.model,
         ms: Math.round(performance.now() - started),
       }, [result.rgba.buffer as ArrayBuffer]);
-    } catch (error) {
-      post({
-        type: "error",
-        id: request.id,
-        message: error instanceof Error ? error.message : String(error),
-      });
+    } catch {
+      post({ type: "error", id: request.id });
     }
   })();
 };

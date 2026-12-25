@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildSearchString, removeLegacyParams } from "../src/lib/url-state.ts";
 import { parseQrState, stateToParams as qrParams } from "../src/features/qr-code-generator/lib/settings.ts";
+import { logoLayout } from "../src/features/qr-code-generator/lib/types.ts";
 import { parseAsciiState, stateToParams as asciiParams } from "../src/features/ascii-art-generator/lib/settings.ts";
 import { parseAIRoiState } from "../src/features/ai-roi-calculator/lib/settings.ts";
 import {
@@ -9,6 +10,14 @@ import {
   travelFootprintStorageKey as key, legacyTravelFootprintStorageKey as legacy,
 } from "../src/features/travel-footprint/lib/storage.ts";
 import { parseTravelFootprintFile, serializeTravelFootprintState } from "../src/features/travel-footprint/lib/data-transfer.ts";
+
+test("QR logo and plate fit the active matrix in both orientations", () => {
+  for (const [w, h] of [[1, 1], [1, 10], [10, 1]]) {
+    const { width, height, padding } = logoLayout(21, w, h);
+    assert.ok(Math.max(width, height) + padding * 2 <= 21 / 5);
+    assert.ok(Math.abs(width / height - w / h) < 1e-10);
+  }
+});
 
 test("legacy text is decoded once and excluded from new URLs", () => {
   const text = Buffer.from("Sample-57").toString("base64url");

@@ -28,4 +28,4 @@ export type WorkerEvent =
       model: ModelKey;
       ms: number;
     }
-  | { type: "error"; id: number; message: string };
+  | { type: "error"; id: number };

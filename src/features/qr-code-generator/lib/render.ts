@@ -1,5 +1,5 @@
 import {
-  maxLogoRatio,
+  logoLayout,
   minContrastRatio,
   quietZone,
   type DotStyle,
@@ -56,7 +56,10 @@ function drawModule(
     return;
   }
 
-  context.fillRect(x, y, size, size);
+  // Shared integer edges prevent pale seams between adjacent dark modules.
+  const left = Math.round(x);
+  const top = Math.round(y);
+  context.fillRect(left, top, Math.round(x + size) - left, Math.round(y + size) - top);
 }
 
 /**
@@ -94,14 +97,12 @@ export function renderQr(
 
   if (!options.logo) return;
 
-  const logoWidth = canvas.width * maxLogoRatio;
-  const ratio = options.logo.naturalWidth && options.logo.naturalHeight
-    ? options.logo.naturalWidth / options.logo.naturalHeight
-    : 1;
-  const logoHeight = logoWidth / ratio;
+  const layout = logoLayout(matrix.count, options.logo.naturalWidth || 1, options.logo.naturalHeight || 1);
+  const logoWidth = layout.width * moduleSize;
+  const logoHeight = layout.height * moduleSize;
   const centerX = canvas.width / 2;
   const centerY = canvas.height / 2;
-  const platePadding = moduleSize * 1.2;
+  const platePadding = moduleSize * layout.padding;
 
   // Opaque plate hides the modules a logo would otherwise corrupt.
   context.fillStyle = options.transparent ? "#ffffff" : `#${options.background.replace(/^#/, "")}`;
@@ -111,7 +112,7 @@ export function renderQr(
     centerY - logoHeight / 2 - platePadding,
     logoWidth + platePadding * 2,
     logoHeight + platePadding * 2,
-    moduleSize * 1.5
+    platePadding
   );
   context.fill();
 

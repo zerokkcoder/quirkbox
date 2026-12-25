@@ -26,8 +26,12 @@ export const defaultTransparent = false;
 /** Fixed 4-module quiet zone — closing it breaks scan reliability. */
 export const quietZone = 4;
 
-/** A center logo may cover at most 1/5 of the code width. */
-export const maxLogoRatio = 0.2;
+/** Fit both axes, including padding, inside 1/5 of the active matrix. */
+export function logoLayout(count: number, width: number, height: number) {
+  const padding = 0.5;
+  const scale = (count / 5 - 2 * padding) / Math.max(width, height);
+  return { width: width * scale, height: height * scale, padding };
+}
 
 /** WCAG contrast below this is a warning for a graphic that must be read by a scanner. */
 export const minContrastRatio = 3;

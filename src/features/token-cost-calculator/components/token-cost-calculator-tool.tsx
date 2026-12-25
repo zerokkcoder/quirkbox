@@ -170,6 +170,7 @@ export function TokenCostCalculatorTool({
                 <span className="truncate">
                   {row.vendor} · {row.model}
                 </span>
+                {row.confidence === "low" && <span className="shrink-0 text-amber-700 dark:text-amber-400">{labels.lowConfidence}</span>}
               </label>
             );
           })}
@@ -228,6 +229,11 @@ export function TokenCostCalculatorTool({
                 </span>
               ) : null}
             </div>
+            {row.confidence === "low" && (
+              <p data-testid="tcc-low-confidence" className="text-xs wrap-anywhere text-amber-700 dark:text-amber-400">
+                {labels.lowConfidence} · {row.source || labels.unknownSource}
+              </p>
+            )}
             <dl className="flex flex-col gap-1 text-xs">
               <div className="flex justify-between gap-2">
                 <dt className="text-muted-foreground">{labels.inputLabel}</dt>

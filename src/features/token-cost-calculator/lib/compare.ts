@@ -17,6 +17,8 @@ export type PriceComparison = {
   vendor: string;
   model: string;
   currency: "USD" | "CNY";
+  confidence?: LlmPrice["confidence"];
+  source?: string;
   inputPerM: number;
   outputPerM: number;
   inputUsd: number;
@@ -51,6 +53,8 @@ export function comparePrices(
       vendor: price.vendor,
       model: price.model,
       currency: price.currency,
+      confidence: price.confidence,
+      source: price.source,
       inputPerM: effective.inputPerM,
       outputPerM: effective.outputPerM,
       inputUsd,

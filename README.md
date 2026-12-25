@@ -44,7 +44,7 @@ npm run rates:update            # refresh model prices + USD→CNY rate into pub
 npm run rates:update -- --dry-run  # preview changes without writing
 ```
 
-Run `test:tools` against the local production server after `npm run build` and `npm start`. It exercises the English tool pages in headless Chrome. Set `CHROME_PATH` if Chrome is installed elsewhere. Downloads and clipboard writes are captured in memory and the Photon search response is simulated.
+Run `test:tools` against the local production server after `npm run build` and `npm start`. It exercises English tool workflows and failure cases, the offline trial sheet, and Chinese FAQ keyboard activation at 390 × 844. Set `CHROME_PATH` to the Chrome or Edge executable. Downloads and clipboard writes are captured in memory. Photon responses, name service failure and an unavailable upscaler worker are simulated. The narrow viewport check does not cover physical mobile devices.
 
 `rates:update` pulls public prices from Models.dev and the reference FX rate
 from Frankfurter, then preserves manually annotated CNY peak prices and promo

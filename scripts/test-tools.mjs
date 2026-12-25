@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
@@ -13,7 +14,7 @@ const chrome = process.env.CHROME_PATH || ({
 })[process.platform] || "google-chrome";
 const profile = mkdtempSync(join(tmpdir(), "starrudder-test-"));
 const browser = spawn(chrome, [
-  "--headless=new", "--no-first-run", "--disable-extensions", "--disable-background-networking",
+  "--headless=new", "--no-first-run", "--disable-extensions", "--disable-background-networking", "--disable-background-mode",
   "--remote-debugging-port=0", "--window-size=1366,900", "--user-data-dir=" + profile, "about:blank",
 ], { windowsHide: true, stdio: "ignore" });
 
@@ -38,6 +39,7 @@ try {
       return message.result;
     }
   }
+  console.log((await send("Browser.getVersion")).product);
   const tools = readdirSync("src/app/tools", { withFileTypes: true }).filter(item => item.isDirectory());
   const slugs = tools.map(tool => tool.name);
   let passed = 0;
@@ -54,13 +56,13 @@ try {
         if (ready.result.value) break;
         if (i === 99) throw new Error("Page did not load");
       }
-      await wait(600);
+      await wait(1100);
       const result = await send("Runtime.evaluate", {
         expression: trial ? `(${testTrial})(${JSON.stringify(slugs)})` : `(${smoke})(${JSON.stringify(name)})`,
         awaitPromise: true, userGesture: true,
       });
       if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || "Page error");
-      console.log("PASS", name);
+      console.log("PASS", name, result.result.value ?? "");
       if (!trial) passed++;
     } catch (error) {
       process.exitCode = 1;
@@ -69,6 +71,42 @@ try {
   }
   console.log(`${passed}/${tools.length} tools passed`);
   if (passed !== tools.length || passed < 20) process.exitCode = 1;
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, mobile: true, deviceScaleFactor: 1 });
+  let mobile = 0;
+  for (const slug of slugs) {
+    const path = "/zh/tools/" + slug;
+    await send("Page.navigate", { url: new URL(path, base).href });
+    for (let attempt = 0; attempt < 60; attempt++) {
+      await wait(200);
+      const ready = await send("Runtime.evaluate", {
+        expression: `location.pathname === "${path}" && document.readyState === "complete" &&
+          document.documentElement.lang === "zh" && (() => {
+            document.querySelector('[data-testid=tool-how-to] summary')?.focus();
+            return document.activeElement.tagName === "SUMMARY";
+          })()`,
+      });
+      if (ready.result.value) break;
+    }
+    for (const type of ["keyDown", "keyUp"]) {
+      await send("Input.dispatchKeyEvent", { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: type === "keyDown" ? "\r" : "" });
+    }
+    await wait(300);
+    const opened = await send("Runtime.evaluate", {
+      expression: `location.pathname === "${path}" && document.documentElement.lang === "zh" &&
+        document.documentElement.scrollWidth <= 390 && !!document.querySelector('[data-testid=tool-how-to][open] dt')`,
+    });
+    await send("Runtime.evaluate", { expression: "document.querySelector('[data-testid=tool-how-to]').open = false" });
+    for (const type of ["keyDown", "keyUp"]) {
+      await send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    }
+    const entered = await send("Runtime.evaluate", {
+      expression: "!!document.activeElement.closest('main') && !document.activeElement.closest('details[data-testid=tool-how-to]')",
+    });
+    if (opened.result.value && entered.result.value) mobile++;
+    else console.error("FAIL mobile layout or keyboard", slug);
+  }
+  console.log(`${mobile}/${slugs.length} Chinese mobile FAQ keyboard checks passed`);
+  if (mobile !== slugs.length) process.exitCode = 1;
   await send("Browser.close");
   socket.close();
 } finally {
@@ -78,7 +116,8 @@ try {
     await exit;
     clearTimeout(timer);
   }
-  rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  // Edge helpers can retain Windows file handles after the main process exits.
+  await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 250 });
 }
 
 function testTrial(slugs) {
@@ -135,14 +174,14 @@ async function smoke(slug) {
     el.click();
     await pause(150);
   }
-  async function fill(target, value) {
+  async function fill(target, value, delay = 180) {
     const el = typeof target === "string" ? by(target) : target;
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value").set.call(el, value);
     el.dispatchEvent(new Event("input", { bubbles: true }));
     el.dispatchEvent(new Event("change", { bubbles: true }));
-    await pause(180);
+    await pause(delay);
   }
-  async function images(count = 1) {
+  async function images(count = 1, label = "HELLO 123") {
     const canvas = document.createElement("canvas");
     canvas.width = 640;
     canvas.height = 360;
@@ -151,18 +190,26 @@ async function smoke(slug) {
     ctx.fillRect(0, 0, 640, 360);
     ctx.font = "bold 56px Arial";
     ctx.fillStyle = "black";
-    ctx.fillText("HELLO 123", 30, 88);
+    ctx.fillText(label, 30, 88);
+    ctx.clearRect(0, 300, 100, 60);
     const blob = await new Promise(resolve => canvas.toBlob(resolve));
     const data = new DataTransfer();
     for (let i = 0; i < count; i++) data.items.add(new File([blob], i + ".png", { type: "image/png" }));
     return data;
   }
-  async function upload(id, count) {
-    by(id).files = (await images(count)).files;
+  async function upload(id, count, label) {
+    const data = await images(count, label);
+    if (count === 0) data.items.add(new File(["broken"], "broken.png", { type: "image/png" }));
+    by(id).files = data.files;
     by(id).dispatchEvent(new Event("change", { bubbles: true }));
     await pause(400);
   }
   let copied, download;
+  async function denyCopy(target, message) {
+    navigator.clipboard.writeText = async () => { throw new DOMException("Denied", "NotAllowedError"); };
+    await click(target);
+    await until(() => q("main").innerText.includes(message));
+  }
   navigator.clipboard.writeText = async value => { copied = value; };
   HTMLAnchorElement.prototype.click = function () {
     if (this.download) download = fetch(this.href).then(response => response.blob());
@@ -183,18 +230,35 @@ async function smoke(slug) {
     case "random-name": {
       const name = () => q("main p.text-4xl")?.textContent;
       const before = name();
+      const original = window.fetch;
+      window.fetch = async () => Response.json({}, { status: 503 });
       await click(button("Another name"));
-      await until(() => name() && name() !== before);
+      await until(() => q("main [role=alert]") && name() === before);
+      window.fetch = original;
+      await click(button("Another name"));
+      await until(() => name() && name() !== before && !q("main [role=alert]"));
       break;
     }
     case "pixel-avatar": {
-      const seed = q("main input").value;
+      const input = q("#pixel-avatar-seed");
+      const seed = input.value;
+      const canvas = q("main canvas");
+      await until(() => !button("Download PNG").disabled);
+      const first = canvas.toDataURL();
       await click(button("Shuffle"));
-      await until(() => q("main input").value !== seed);
+      await until(() => input.value !== seed && !button("Download PNG").disabled && canvas.toDataURL() !== first);
+      await fill(input, seed);
+      await until(() => !button("Download PNG").disabled && canvas.toDataURL() === first);
+      await fill(input, "changed", 10);
+      check(button("Download PNG").disabled, "Stale avatar available for export");
+      await until(() => !button("Download PNG").disabled);
       await image(button("Download PNG"), 512, 512);
       break;
     }
     case "emoji-wallpaper":
+      await click(button("Browse emoji"));
+      await fill(q("[data-testid=emoji-library] input"), "zzzzmissingemoji");
+      await until(() => text("emoji-library").includes("No emoji found"));
       await click(button("Shuffle"));
       await image(button("Download"), 2160, 3840);
       break;
@@ -205,6 +269,7 @@ async function smoke(slug) {
       window.fetch = (url, ...args) => {
         if (!String(url).startsWith("https://photon.komoot.io/")) return original(url, ...args);
         queries++;
+        if (queries === 1) return Promise.reject(new TypeError("Offline"));
         return Promise.resolve(Response.json({ features: [{
           geometry: { type: "Point", coordinates: [120, 35] },
           properties: { name: "Demo City", osm_id: 51, osm_type: "N" },
@@ -214,23 +279,35 @@ async function smoke(slug) {
       await pause(400);
       check(!queries, "Unsubmitted query sent");
       await click(button("Search"));
+      await until(() => q("main").innerText.includes("Place search is unavailable"));
+      await fill(q("input[role=combobox]"), "Demo City retry");
+      await click(button("Search"));
       await click(q("[role=listbox] [role=option]"));
       const { state } = JSON.parse(await (await exportFile(button("Export data"))).text());
-      check(queries === 1 && state.home.longitude === 120 && state.home.latitude === 35, "Wrong home");
+      check(queries === 2 && state.home.longitude === 120 && state.home.latitude === 35, "Wrong home");
       break;
     }
     case "color-palette-generator":
       await click("palette-preset-nature");
       await click("palette-harmony-triadic");
+      const swatch = by("palette-swatch-0");
+      const channels = swatch.style.backgroundColor.match(/\d+/g).map(n => Number(n) / 255);
+      const luminance = channels.reduce((sum, c, i) =>
+        sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), 0);
+      for (const ratio of [1.05 / (luminance + 0.05), (luminance + 0.05) / 0.05]) {
+        check(swatch.textContent.includes(ratio.toFixed(1) + ":1"), "Incorrect contrast");
+      }
       await click(button("Copy CSS"));
       check(/--palette-1: #[a-f0-9]{6}/i.test(copied), "Missing CSS color");
       await image(button("Download PNG"), 1200, 420);
+      await denyCopy(button("Copy CSS"), "Copy failed");
       break;
     case "gradient-wallpaper-generator":
       await fill("gradient-angle", "90");
       await click(button("Copy CSS"));
       check(copied === "background-image: " + text("gradient-css") + ";" && copied.includes("90deg"), "Wrong CSS");
       await image(button("Download PNG"), 2160, 3840);
+      await denyCopy(button("Copy CSS"), "Could not access the clipboard");
       break;
     case "image-converter": {
       await upload("image-file-input", 2);
@@ -239,6 +316,21 @@ async function smoke(slug) {
       await until(() => !by("image-download-all")?.disabled && text("image-jobs")?.match(/Done/g)?.length === 2);
       const zip = await (await exportFile("image-download-all")).text();
       check(zip.startsWith("PK") && zip.includes("0-webp.webp") && zip.includes("1-webp.webp"), "Missing ZIP entry");
+      const bitmap = await createImageBitmap(await exportFile("image-preview-download"));
+      const ctx = new OffscreenCanvas(640, 360).getContext("2d");
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      check(ctx.getImageData(10, 310, 1, 1).data[3] === 0 && ctx.getImageData(10, 10, 1, 1).data[3] === 255, "WebP alpha lost");
+      await upload("image-file-input", 0);
+      await click("image-convert-all");
+      await until(() => text("image-jobs").includes("Failed") && text("image-jobs").match(/Done/g)?.length === 2);
+      await click("image-format-gif");
+      await until(() => by("image-preview-download") && !by("image-preview-download").disabled);
+      const gif = await exportFile("image-preview-download");
+      const decoder = new ImageDecoder({ type: "image/gif", data: await gif.arrayBuffer() });
+      await decoder.tracks.ready;
+      check(decoder.tracks.selectedTrack.frameCount === 1, "Expected one GIF frame");
+      decoder.close();
       break;
     }
     case "image-upscaler": {
@@ -248,21 +340,44 @@ async function smoke(slug) {
       );
       await until(() => q("main [role=alert]")?.textContent.includes("one image"));
       await upload("upscaler-input");
+      await click("upscaler-hq");
+      const WorkerClass = window.Worker;
+      window.Worker = class { constructor() { throw new DOMException("Unavailable"); } };
+      await click("upscaler-run");
+      await until(() => q("main [role=alert]")?.textContent.includes("switch to Fast"));
+      window.Worker = WorkerClass;
       await click("upscaler-fast");
       await click("upscaler-run");
       await until(() => by("upscaler-download") && !by("upscaler-download").disabled);
       await image("upscaler-download", 3840, 2160);
       break;
     }
-    case "image-to-text":
+    case "image-to-text": {
+      const start = performance.now();
       await upload("itt-file");
       await until(() => by("itt-text")?.value.trim() === "HELLO 123");
-      break;
+      const repeat = performance.now();
+      await upload("itt-file", 1, "海洋帆船");
+      await until(() => by("itt-text")?.value.trim() === "海洋帆船");
+      const end = performance.now();
+      await click("itt-copy");
+      check(copied.trim() === "海洋帆船", "Wrong OCR clipboard");
+      await upload("itt-file", 0);
+      await until(() => text("itt-error"));
+      return `OCR first/repeat (ms) ${Math.round(repeat - start)}/${Math.round(end - repeat)}`;
+    }
     case "qr-code-generator":
       await fill("qr-text", "Hello-123");
       await click("qr-size-256");
       check((await (await exportFile("qr-download-svg")).text()).includes("<svg"), "Invalid SVG");
       await image("qr-download-png", 256, 256);
+      await upload("qr-logo-input");
+      await until(() => by("qr-logo-remove"));
+      await image("qr-download-png", 256, 256);
+      await fill("qr-foreground-hex", "#FFFFFF");
+      await until(() => text("qr-warning"));
+      await fill("qr-text", "海".repeat(3000));
+      await until(() => by("qr-download-png").disabled && by("qr-download-svg").disabled);
       break;
     case "ascii-art-generator": {
       // Wait for interactive controls before dispatching a synthetic text edit.
@@ -277,6 +392,8 @@ async function smoke(slug) {
       await until(() => text("ascii-preview") && text("ascii-preview") !== before);
       await click("ascii-copy");
       check(copied === text("ascii-preview"), "Preview differs from copy");
+      await fill("ascii-text", "");
+      await until(() => by("ascii-copy").disabled && by("ascii-download").disabled);
       break;
     }
     case "json-toolkit":
@@ -286,6 +403,8 @@ async function smoke(slug) {
       check(copied === by("json-input").value, "Rounded ID");
       await click("json-tab-convert");
       check(text("json-output") === "id\n'9007199254740993", "Unprotected CSV");
+      await fill("json-input", '{"broken":');
+      await until(() => by("json-copy").disabled && by("json-download").disabled);
       break;
     case "password-generator": {
       const before = text("pw-result-0");
@@ -293,15 +412,28 @@ async function smoke(slug) {
       await until(() => text("pw-result-0") && text("pw-result-0") !== before);
       await click("pw-preset-pin");
       await until(() => /^\d+$/.test(text("pw-result-0")));
+      await denyCopy("pw-copy-0", "Could not access the clipboard");
       break;
     }
     case "unix-timestamp-converter":
       await fill("ts-input", "-1");
       await until(() => text("ts-value-utc") === "1969-12-31 23:59:59 UTC");
+      await fill("ts-zone-search", "America/New_York");
+      await click("ts-zone-option");
+      await fill("ts-input", "1710053999");
+      await until(() => text("ts-value-local")?.includes("01:59:59"));
+      await fill("ts-input", "1710054000");
+      await until(() => text("ts-value-local")?.includes("03:00:00"));
+      await fill("ts-input", "invalid");
+      await until(() => text("ts-error") && !by("ts-value-utc"));
       break;
     case "unit-converter":
       await fill("uc-input", "(3+2)/2");
       check(text("uc-value-cm") === "250", "Wrong length");
+      const cm = text("uc-value-cm");
+      await click("uc-swap-cm");
+      await fill("uc-input", cm);
+      await until(() => text("uc-value-m") === "2.5");
       await fill("uc-input", "1/0");
       check(text("uc-error"), "Division by zero accepted");
       break;
@@ -329,17 +461,30 @@ async function smoke(slug) {
     case "ai-roi-calculator":
       await fill("roi-implementation", "26000");
       check(text("roi-total-costs").includes("65,600") && !location.search, "Wrong three-year cost or leaked inputs");
+      check(text("roi-net-benefit").includes("463,774"), "Wrong three-year cash flow");
+      await fill("roi-implementation", "-100");
+      check(text("roi-total-costs").includes("39,600"), "Negative cost accepted");
       break;
-    case "token-cost-calculator":
+    case "token-cost-calculator": {
+      check((text("tcc-updated") || text("tcc-stale")) && text("tcc-blend-note").includes("3 × input"), "Missing rate context");
+      const snapshot = await (await fetch("/data/rates.json")).json();
+      const low = snapshot.llmPricing.filter(row => row.confidence === "low");
+      await click("tcc-select-all");
+      const warnings = [...document.querySelectorAll("[data-testid=tcc-low-confidence]")];
+      check(warnings.length === low.length && low.every(row => warnings.some(note =>
+        note.textContent.includes(row.source || "Source unavailable"))), "Missing price source warning");
       await click("tcc-clear");
       check(by("tcc-empty"), "Expected empty selection");
       await click(q("[data-testid^=tcc-check]"));
       await until(() => text("tcc-card") && text("tcc-lowest"));
       break;
+    }
     case "resume-ats-checker":
       await fill("ats-resume", "React TypeScript SQL React");
       await fill("ats-jd", "React TypeScript SQL Python");
       await until(() => text("ats-coverage") === "75%" && text("ats-missing")?.includes("python"));
+      await fill("ats-resume", "   ");
+      await until(() => by("ats-empty") && !by("ats-coverage"));
       break;
     default:
       throw new Error("Missing test for " + slug);

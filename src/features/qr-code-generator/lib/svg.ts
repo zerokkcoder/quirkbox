@@ -1,4 +1,4 @@
-import { maxLogoRatio, quietZone, type DotStyle, type QrMatrix } from "./types";
+import { logoLayout, quietZone, type DotStyle, type QrMatrix } from "./types";
 
 export type SvgOptions = {
   foreground: string;
@@ -57,11 +57,9 @@ export function matrixToSvg(matrix: QrMatrix, options: SvgOptions): string {
   parts.push(`<g fill="${foreground}">${shapes.join("")}</g>`);
 
   if (options.logoDataUrl && options.logoWidth && options.logoHeight) {
-    const width = total * maxLogoRatio;
-    const height = width / (options.logoWidth / options.logoHeight || 1);
+    const { width, height, padding: plate } = logoLayout(matrix.count, options.logoWidth, options.logoHeight);
     const x = (total - width) / 2;
     const y = (total - height) / 2;
-    const plate = Math.max(quietZone / 2, 0.5);
     parts.push(
       `<rect x="${x - plate}" y="${y - plate}" width="${width + plate * 2}" height="${height + plate * 2}" rx="${plate}" fill="${options.transparent ? "#ffffff" : background}"/>`
     );
