@@ -27,7 +27,6 @@ import {
 } from "@/features/unix-timestamp-converter/lib/format";
 import { interpretInput } from "@/features/unix-timestamp-converter/lib/parse";
 import {
-  eventMetadata,
   readInputFromLocation,
   writeInputToLocation,
 } from "@/features/unix-timestamp-converter/lib/state";
@@ -267,8 +266,7 @@ export function UnixTimestampConverterTool({
     try {
       await navigator.clipboard.writeText(value);
       showFeedback(labels.copied);
-      // Metadata is a whitelist: never the pasted value (ADR-0002).
-      trackEvent({ name: "timestamp_copied", metadata: eventMetadata(unit, zone) });
+      trackEvent({ name: "timestamp_copied" });
     } catch {
       showFeedback(labels.copyFailed);
     }
@@ -283,7 +281,7 @@ export function UnixTimestampConverterTool({
 
   function changeZone(next: string) {
     setZone(next);
-    trackEvent({ name: "timestamp_zone", metadata: eventMetadata(unit, next) });
+    trackEvent({ name: "timestamp_zone" });
   }
 
   return (

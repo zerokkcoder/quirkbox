@@ -1,9 +1,18 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { trackEvent } from "../src/lib/analytics.ts";
 import { findVoice } from "../src/features/random-name/lib/speech.ts";
 import { loadFx } from "../src/features/landed-cost-calculator/lib/fx-cache.ts";
 import { loadRates } from "../src/features/token-cost-calculator/lib/cache.ts";
+
+test("disabled analytics discards events without reading fields or sending requests", t => {
+  const fetchMock = t.mock.method(globalThis, "fetch", () => {});
+  const read = t.mock.fn();
+  trackEvent(new Proxy({ name: "timestamp_copied" }, { get: read }));
+  assert.equal(read.mock.callCount(), 0);
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
 
 test("pronunciation requires a matching local voice even if a network voice matches exactly", () => {
   const remote = { lang: "en-US", localService: false };

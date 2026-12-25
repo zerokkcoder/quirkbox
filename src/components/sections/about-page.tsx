@@ -20,7 +20,7 @@ export function AboutPage({
           description={messages.about.description}
         />
         <p className="max-w-2xl text-base leading-7 text-muted-foreground">{messages.about.body}</p>
-        {(["network", "storage", "sharing"] as const).map((key) => (
+        {(["analytics", "network", "storage", "sharing"] as const).map((key) => (
           <section key={key} className="max-w-2xl space-y-2">
             <h2 className="text-lg font-semibold">{messages.about[key].title}</h2>
             <p className="leading-7 text-muted-foreground">{messages.about[key].body}</p>

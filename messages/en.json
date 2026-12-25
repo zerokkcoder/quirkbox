@@ -330,6 +330,10 @@
     "title": "About StarRudder",
     "description": "Free browser tools without signup. Learn what stays on your device and when a tool connects to a service.",
     "body": "Photos, OCR, JSON and resume comparisons are processed on your device. Some tools download models, dictionaries or public rates from this site.",
+    "analytics": {
+      "title": "Usage analytics are off",
+      "body": "The app does not send or store tool usage events or error reports. You can use every tool without opting in. No action is needed to opt out. Servers may keep separate request logs. Their retention periods have not been verified."
+    },
     "network": {
       "title": "Network requests",
       "body": "Name generation uses our server. Maps load CARTO tiles that can reveal the area in view. Submitting a place search sends the query to Photon. Location uses browser permission. Services receive your IP address and may log requests."

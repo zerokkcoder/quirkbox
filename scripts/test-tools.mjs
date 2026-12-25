@@ -39,10 +39,12 @@ try {
     }
   }
   const tools = readdirSync("src/app/tools", { withFileTypes: true }).filter(item => item.isDirectory());
+  const slugs = tools.map(tool => tool.name);
   let passed = 0;
-  for (const { name } of tools) {
+  for (const name of [...slugs, "trial.html"]) {
     try {
-      const url = new URL("/tools/" + name, base).href;
+      const trial = name === "trial.html";
+      const url = trial ? new URL("./trial.html", import.meta.url).href : new URL("/tools/" + name, base).href;
       await send("Page.navigate", { url });
       for (let i = 0; i < 100; i++) {
         await wait(100);
@@ -54,12 +56,14 @@ try {
       }
       await wait(600);
       const result = await send("Runtime.evaluate", {
-        expression: `(${smoke})(${JSON.stringify(name)})`, awaitPromise: true, userGesture: true,
+        expression: trial ? `(${testTrial})(${JSON.stringify(slugs)})` : `(${smoke})(${JSON.stringify(name)})`,
+        awaitPromise: true, userGesture: true,
       });
       if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || "Page error");
       console.log("PASS", name);
-      passed++;
+      if (!trial) passed++;
     } catch (error) {
+      process.exitCode = 1;
       console.error("FAIL", name, error.message);
     }
   }
@@ -75,6 +79,38 @@ try {
     clearTimeout(timer);
   }
   rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+}
+
+function testTrial(slugs) {
+  const form = document.querySelector("form");
+  const { tool, outcome, error, exportTriggered } = form.elements;
+  const rows = document.querySelector("tbody").rows;
+  const options = [...tool.options].map(option => option.value).filter(Boolean);
+  if (options.sort().join() !== slugs.sort().join()) throw new Error("Trial tool list out of sync");
+  function record(result, firstError, exported) {
+    outcome.value = result;
+    error.value = firstError;
+    exportTriggered.checked = exported;
+    form.requestSubmit();
+  }
+  tool.value = "image-converter";
+  record("failed", "none", false);
+  record("partial", "export", false);
+  if (rows.length) throw new Error("Invalid task counted");
+  record("success", "none", true);
+  record("partial", "processing", true);
+  record("failed", "processing", false);
+  record("cancelled", "none", false);
+  form.requestSubmit();
+  tool.value = "json-toolkit";
+  record("failed", "input", false);
+  const cells = [...rows[0].cells].map(cell => cell.textContent);
+  if (rows.length !== 2 || cells.slice(1).join() !== "4,1,1,1,1,2,处理失败 × 2" || rows[1].cells[4].textContent !== "1") {
+    throw new Error("Wrong per-tool counts: " + cells);
+  }
+  window.confirm = () => true;
+  document.querySelector("#clear").click();
+  if (rows.length || tool.value) throw new Error("Trial reset failed");
 }
 
 // Runs in the isolated browser. Capture downloads and clipboard writes in memory.
@@ -229,6 +265,13 @@ async function smoke(slug) {
       await image("qr-download-png", 256, 256);
       break;
     case "ascii-art-generator": {
+      // Wait for interactive controls before dispatching a synthetic text edit.
+      await until(() => {
+        if (by("ascii-image-input")) return true;
+        by("ascii-mode-image")?.click();
+      });
+      await click("ascii-mode-text");
+      await until(() => by("ascii-text"));
       const before = text("ascii-preview");
       await fill("ascii-text", "TEST");
       await until(() => text("ascii-preview") && text("ascii-preview") !== before);

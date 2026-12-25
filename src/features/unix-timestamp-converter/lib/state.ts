@@ -1,5 +1,3 @@
-import type { UnitChoice } from "./types";
-
 /**
  * ADR-0002: the input lives in the URL FRAGMENT. Fragments are never sent in an
  * HTTP request, so a pasted log/JWT value never reaches the server, SSR
@@ -42,13 +40,4 @@ export function writeInputToLocation(input: string): void {
   }
   const next = `${window.location.pathname}${window.location.search}${encodeHash(input)}`;
   window.history.replaceState(window.history.state, "", next);
-}
-
-/** Whitelist for analytics. The input value must never appear here. */
-export function eventMetadata(unit: UnitChoice, zone: string) {
-  return {
-    tool: "unix-timestamp-converter",
-    unit,
-    zone,
-  };
 }

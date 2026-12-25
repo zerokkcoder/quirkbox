@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>内部任务试用表 · StarRudder</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 5vh auto; padding: 0 20px; max-width: 1080px; background: #f2f7fa; color: #193449; font: 16px/1.6 system-ui, sans-serif }
+  h1 { font-size: 1.65rem; margin: 0 }
+  p { color: #476378; margin: .6rem 0 1.4rem }
+  form, section { background: white; border: 1px solid #d6e3eb; border-radius: 16px; padding: 20px; margin-bottom: 24px }
+  form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 16px; align-items: end }
+  select, button { font: inherit; padding: 9px; border: 1px solid #92adbd; border-radius: 8px; background: white; color: inherit }
+  select { display: block; width: 100%; margin-top: 6px }
+  button { cursor: pointer }
+  form button { color: white; background: #08665f; border-color: transparent }
+  section { overflow: auto }
+  table { width: 100%; border-collapse: collapse; white-space: nowrap }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e3edf2 }
+  caption { text-align: left; font-weight: bold }
+  output { grid-column: 1 / -1; color: #08665f }
+</style>
+<h1>StarRudder · 内部任务试用表</h1>
+<p>仅用合成样本自测。每次任务结束后记一次，重试另计。明确取消优先，否则按成功项占比选择结果。未结束的任务不录入。</p>
+<form autocomplete="off">
+  <label>工具<select name="tool" required>
+    <option value="">选择工具</option>
+    <option value="ai-roi-calculator">AI ROI</option>
+    <option value="ascii-art-generator">ASCII 艺术字</option>
+    <option value="color-palette-generator">配色</option>
+    <option value="emoji-wallpaper">Emoji 壁纸</option>
+    <option value="gradient-wallpaper-generator">渐变壁纸</option>
+    <option value="image-converter">图片转换</option>
+    <option value="image-to-text">图片转文字</option>
+    <option value="image-upscaler">图片放大</option>
+    <option value="json-toolkit">JSON 工具</option>
+    <option value="landed-cost-calculator">海淘到手价</option>
+    <option value="password-generator">密码生成</option>
+    <option value="percentage-calculator">百分比</option>
+    <option value="pixel-avatar">像素头像</option>
+    <option value="qr-code-generator">二维码</option>
+    <option value="random-name">随机姓名</option>
+    <option value="resume-ats-checker">简历 ATS</option>
+    <option value="token-cost-calculator">Token 成本</option>
+    <option value="travel-footprint">旅行足迹</option>
+    <option value="unit-converter">单位换算</option>
+    <option value="unix-timestamp-converter">时间戳</option>
+  </select></label>
+  <label>任务结果<select name="outcome" required>
+    <option value="">选择结果</option>
+    <option value="success">全部成功</option>
+    <option value="partial">部分失败</option>
+    <option value="failed">全部失败</option>
+    <option value="cancelled">明确取消</option>
+  </select></label>
+  <label>首个错误<select name="error">
+    <option value="none">无错误</option>
+    <option value="input">输入有误</option>
+    <option value="unsupported">格式或环境不支持</option>
+    <option value="resource">资源不足或加载失败</option>
+    <option value="processing">处理失败</option>
+    <option value="export">导出失败</option>
+    <option value="unknown">原因未知</option>
+  </select></label>
+  <label><input type="checkbox" name="exportTriggered"> 已触发导出</label>
+  <button>计入汇总</button>
+  <output aria-live="polite">尚未记录任务</output>
+</form>
+<section aria-label="任务汇总" tabindex="0">
+  <table>
+    <caption>按工具汇总</caption>
+    <thead><tr><th>工具</th><th>总计</th><th>成功</th><th>部分失败</th><th>全部失败</th><th>取消</th><th>触发导出</th><th>首错分布</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+<p>触发导出不代表文件已保存。仅在本页内存中计数，清空、刷新或离开即丢弃。请勿录入参与者试用数据。</p>
+<button id="clear">清空本次自测</button>
+<script>
+  const form = document.querySelector("form");
+  const { tool, outcome, error, exportTriggered } = form.elements;
+  const statusLine = document.querySelector("output");
+  const body = document.querySelector("tbody");
+  const totals = new Map();
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (["partial", "failed"].includes(outcome.value) && error.value === "none") {
+      statusLine.value = "请选择首个错误。无法判断时请选择原因未知。";
+      return;
+    }
+    if (error.value === "export" && !exportTriggered.checked) {
+      statusLine.value = "记录导出失败时请勾选已触发导出。";
+      return;
+    }
+    if (!totals.has(tool.value)) {
+      totals.set(tool.value, { row: body.insertRow(), success: 0, partial: 0, failed: 0, cancelled: 0, exports: 0, errors: new Map() });
+    }
+    const counts = totals.get(tool.value);
+    counts[outcome.value]++;
+    if (exportTriggered.checked) counts.exports++;
+    if (error.value !== "none") {
+      const label = error.selectedOptions[0].text;
+      counts.errors.set(label, (counts.errors.get(label) ?? 0) + 1);
+    }
+    const { row, success, partial, failed, cancelled, exports, errors } = counts;
+    const total = success + partial + failed + cancelled;
+    const distribution = [...errors].map(([label, n]) => label + " × " + n).join("、");
+    row.replaceChildren();
+    for (const value of [tool.selectedOptions[0].text, total, success, partial, failed, cancelled, exports, distribution || "—"]) {
+      row.insertCell().textContent = value;
+    }
+    statusLine.value = tool.selectedOptions[0].text + "已计入「" + outcome.selectedOptions[0].text + "」，累计 " + total + " 次。";
+    outcome.value = "";
+    error.value = "none";
+    exportTriggered.checked = false;
+  };
+  function clearTrial() {
+    totals.clear();
+    body.replaceChildren();
+    form.reset();
+    statusLine.value = "尚未记录任务";
+  }
+  document.querySelector("#clear").onclick = () => {
+    if (confirm("清空本次自测的所有计数？此操作无法撤销。")) clearTrial();
+  };
+  window.addEventListener("pagehide", clearTrial);
+</script>
+</html>

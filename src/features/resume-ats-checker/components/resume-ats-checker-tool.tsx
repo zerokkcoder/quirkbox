@@ -135,7 +135,7 @@ export function ResumeAtsCheckerTool({
           ) : null}
 
           <div className="flex justify-end">
-            <Button variant="outline" size="sm" onClick={() => trackEvent({ name: "ats_checked", metadata: { coverage: result.coverage } })} data-testid="ats-track">
+            <Button variant="outline" size="sm" onClick={() => trackEvent({ name: "ats_checked" })} data-testid="ats-track">
               {labels.recalculate}
             </Button>
           </div>
