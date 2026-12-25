@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { RefreshCcwIcon, Volume2Icon } from "lucide-react";
 import { cn } from "cn";
@@ -15,7 +15,7 @@ import { trackEvent } from "@/lib/analytics";
 import { replaceSearchState } from "@/lib/url-state";
 import { createSeed } from "@/lib/seeds";
 import { cultures, nameGenders, type NameFilters, type NameSuggestion } from "@/features/random-name/lib/types";
-import { fallbackAudioUrl, findVoice } from "@/features/random-name/lib/speech";
+import { findVoice } from "@/features/random-name/lib/speech";
 import type { Messages } from "@/lib/i18n";
 import { localizePath } from "@/i18n/navigation";
 import { siteConfig, type Locale } from "@/config/site";
@@ -58,7 +58,6 @@ export function RandomNameTool({
   const [isLoading, setIsLoading] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [pronunciationError, setPronunciationError] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const shareUrl = `${siteConfig.url}${localizePath(locale, "/tools/random-name")}`;
 
@@ -73,7 +72,6 @@ export function RandomNameTool({
     return () => {
       synth.removeEventListener("voiceschanged", sync);
       synth.cancel();
-      audioRef.current?.pause();
     };
   }, []);
 
@@ -83,6 +81,7 @@ export function RandomNameTool({
   );
 
   async function requestSuggestion(nextFilters: NameFilters) {
+    setPronunciationError(false);
     setIsLoading(true);
     setFilters(nextFilters);
     if (syncUrl) {
@@ -111,35 +110,21 @@ export function RandomNameTool({
   }
 
   function playPronunciation() {
-    audioRef.current?.pause();
-    audioRef.current = null;
     setPronunciationError(false);
 
     const synth = getSpeechSynthesis();
-    if (synth) {
-      // Prefer a voice matching the name's language, but still speak without
-      // one: the browser falls back to its default voice, which is audible
-      // even when only a different language's voice pack is installed.
-      const voice = findVoice(voices, result.langCode);
-      const utterance = new SpeechSynthesisUtterance(result.fullName);
-      utterance.lang = result.langCode;
-      if (voice) utterance.voice = voice;
-      utterance.onerror = () => setPronunciationError(true);
-      synth.cancel();
-      synth.resume();
-      synth.speak(utterance);
+    const voice = findVoice(voices, result.langCode);
+    if (!synth || !voice) {
+      setPronunciationError(true);
       return;
     }
-
-    // SpeechSynthesis is missing entirely — last resort is remote audio.
-    const audio = new Audio(fallbackAudioUrl(result.fullName));
-    audioRef.current = audio;
-    void audio.play().catch(() => {
-      if (audioRef.current === audio) {
-        audioRef.current = null;
-        setPronunciationError(true);
-      }
-    });
+    const utterance = new SpeechSynthesisUtterance(result.fullName);
+    utterance.lang = result.langCode;
+    utterance.voice = voice;
+    utterance.onerror = () => setPronunciationError(true);
+    synth.cancel();
+    synth.resume();
+    synth.speak(utterance);
   }
 
   return (
@@ -242,6 +227,7 @@ export function RandomNameTool({
               <Volume2Icon />
             </Button>
           </div>
+          <p className="text-xs text-muted-foreground">{labels.privacyNote}</p>
           {pronunciationError ? (
             <p data-testid="pronunciation-error" role="status" className="text-sm text-destructive">
               {labels.pronunciationFailed}

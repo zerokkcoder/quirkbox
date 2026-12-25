@@ -9,12 +9,13 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import type { Messages } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { searchPlaces, type GeocodingResult } from "@/features/travel-footprint/lib/geocoding";
 
 export type PlaceSearchLabels = Pick<
   Messages["travelFootprint"],
-  "searchPlaceholder" | "searching" | "searchNoResults" | "searchFailed"
+  "searchAction" | "searchPlaceholder" | "searching" | "searchNoResults" | "searchFailed"
 >;
 
 export type PlaceSearchSelection = {
@@ -22,9 +23,6 @@ export type PlaceSearchSelection = {
   longitude: number;
   latitude: number;
 };
-
-/** Wait this long after the last keystroke before hitting the geocoder. */
-const debounceMs = 300;
 
 /** Two latin characters is the point where a query becomes meaningful. */
 const minimumQueryLength = 2;
@@ -51,7 +49,6 @@ export function PlaceSearch({
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeocodingResult[]>([]);
@@ -59,15 +56,7 @@ export function PlaceSearch({
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
 
-  // Drop any pending debounce/request when the component unmounts.
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-      }
-      abortRef.current?.abort();
-    };
-  }, []);
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   // Close the dropdown when a click lands outside the component.
   useEffect(() => {
@@ -81,22 +70,17 @@ export function PlaceSearch({
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, []);
 
-  /** Cancels the in-flight timer and request, if any. */
-  function cancelPending() {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    abortRef.current?.abort();
-    abortRef.current = null;
-  }
+  const canSearch = meetsMinimumQueryLength(query.trim()) && status !== "loading";
 
-  /** Kicks off a request and publishes its result, ignoring aborted responses. */
-  function runSearch(value: string) {
+  function runSearch() {
+    if (!canSearch) return;
+    setStatus("loading");
+    setHighlighted(-1);
+    setOpen(true);
     const controller = new AbortController();
     abortRef.current = controller;
 
-    searchPlaces(value, { signal: controller.signal })
+    searchPlaces(query.trim(), { signal: controller.signal })
       .then((places) => {
         if (controller.signal.aborted) return;
         setResults(places);
@@ -112,37 +96,17 @@ export function PlaceSearch({
   }
 
   function handleQueryChange(value: string) {
+    abortRef.current?.abort();
     setQuery(value);
-    cancelPending();
-
-    const trimmed = value.trim();
-
-    if (!meetsMinimumQueryLength(trimmed)) {
-      setResults([]);
-      setStatus("idle");
-      setHighlighted(-1);
-      setOpen(false);
-      return;
-    }
-
-    setStatus("loading");
-    setHighlighted(-1);
-    setOpen(true);
-
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null;
-      runSearch(trimmed);
-    }, debounceMs);
-  }
-
-  function selectPlace(place: GeocodingResult) {
-    onSelect({ name: place.name, longitude: place.longitude, latitude: place.latitude });
-    cancelPending();
-    setQuery("");
     setResults([]);
     setStatus("idle");
     setHighlighted(-1);
     setOpen(false);
+  }
+
+  function selectPlace(place: GeocodingResult) {
+    onSelect({ name: place.name, longitude: place.longitude, latitude: place.latitude });
+    handleQueryChange("");
   }
 
   function moveHighlight(delta: number) {
@@ -180,10 +144,12 @@ export function PlaceSearch({
       return;
     }
 
-    if (event.key === "Enter") {
+    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+      event.preventDefault();
       if (open && highlighted >= 0 && highlighted < results.length) {
-        event.preventDefault();
         selectPlace(results[highlighted]);
+      } else {
+        runSearch();
       }
       return;
     }
@@ -199,7 +165,7 @@ export function PlaceSearch({
     showListbox && highlighted >= 0 ? `${baseId}-option-${highlighted}` : undefined;
 
   return (
-    <div ref={containerRef} className={cn("relative", className)}>
+    <div ref={containerRef} className={cn("relative flex gap-2", className)}>
       <Input
         role="combobox"
         aria-expanded={open}
@@ -215,6 +181,9 @@ export function PlaceSearch({
         onKeyDown={handleKeyDown}
       />
 
+      <Button type="button" onClick={runSearch} disabled={!canSearch}>
+        {labels.searchAction}
+      </Button>
       {open && status !== "idle" ? (
         <div className="absolute top-full right-0 left-0 z-50 mt-1 max-h-64 overflow-y-auto rounded-md border border-border bg-popover text-popover-foreground shadow-md">
           {status === "loading" ? (

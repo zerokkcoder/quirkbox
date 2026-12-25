@@ -1,6 +1,6 @@
 // EFF Large Wordlist - 7776 words (6^5), CC BY 4.0.
 // Upstream: https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt
-// Vendored verbatim as a TS constant, dice-number column removed. See NOTICE.md.
+// Vendored as a TS constant, dice-number column removed. See public/NOTICE.txt.
 // Generated file - do not edit by hand.
 
 const raw = `

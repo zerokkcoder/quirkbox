@@ -1,7 +1,7 @@
 {
   "site": {
     "title": "StarRudder — Free Browser Tools",
-    "description": "Everyday tools in one place, all running locally in your browser. No signup, no uploads, nothing stored."
+    "description": "Free browser tools without signup. Image processing runs on your device. Maps and name generation use network services."
   },
   "nav": {
     "main": "Main navigation",
@@ -22,7 +22,7 @@
     "wechat": "WeChat Pay",
     "alipay": "Alipay",
     "close": "Close",
-    "hint": "Every bit of support keeps these tools free and browser-only."
+    "hint": "Your support helps keep these tools free."
   },
   "share": {
     "action": "Share to X",
@@ -328,15 +328,29 @@
   },
   "about": {
     "title": "About StarRudder",
-    "description": "StarRudder makes free tools that run in your browser. No account, no uploads, no stored data — just open a tool and use it.",
-    "body": "Everything runs on your device: name generation, pixel avatars, emoji wallpapers and travel maps are built in the browser. We don't store your inputs, require an account, or send your results to a server."
+    "description": "Free browser tools without signup. Learn what stays on your device and when a tool connects to a service.",
+    "body": "Photos, OCR, JSON and resume comparisons are processed on your device. Some tools download models, dictionaries or public rates from this site.",
+    "network": {
+      "title": "Network requests",
+      "body": "Name generation uses our server. Maps load CARTO tiles that can reveal the area in view. Submitting a place search sends the query to Photon. Location uses browser permission. Services receive your IP address and may log requests."
+    },
+    "storage": {
+      "title": "Data on this device",
+      "body": "This browser can retain your theme, travel places, route settings and public price and exchange rate snapshots. Export your map before using Clear all or clearing site data in your browser. Clearing site data also removes preferences and caches."
+    },
+    "sharing": {
+      "title": "Links and external services",
+      "body": "Check links before sharing. They may include settings, avatar seeds or timestamp inputs. Old QR, ASCII and ROI links may send inputs on the first request. Opening X or Ko-fi or scanning a payment code connects you to that provider."
+    },
+    "credits": "Third-party credits and licenses (English)"
   },
   "randomName": {
     "title": "Random Name Generator",
     "seoTitle": "Random Name Generator — 14 Languages",
     "description": "Generate random full names in 14 languages with native scripts and browser pronunciation. Pick a language and style, then shuffle.",
-    "intro": "A free random name generator for full names in 14 languages, written in native script and read aloud by your browser.",
-    "howTo": "Choose a language and name style, then click Shuffle. Play the pronunciation to hear it, or share the result.",
+    "intro": "Generate names in 14 languages. Listen when a matching local voice is available.",
+    "howTo": "Pick a language and style, then shuffle. Sharing opens a link to the generator.",
+    "privacyNote": "Generating a new name sends the language, gender preference and random seed to this site's API. Playback uses only voices reported as local by your browser.",
     "keywords": [
       "random name generator",
       "foreign name generator",
@@ -348,7 +362,7 @@
     "result": "Suggested name",
     "shuffle": "Another name",
     "listen": "Play pronunciation",
-    "pronunciationFailed": "Audio couldn't play. Try another browser.",
+    "pronunciationFailed": "Playback failed. Check that a local voice for this language is installed.",
     "feminine": "Feminine",
     "masculine": "Masculine",
     "neutral": "Neutral",
@@ -510,6 +524,9 @@
     "locationFailed": "Couldn't read your location. Try clicking the map instead.",
     "clearHome": "Clear home",
     "fitView": "Fit all points",
+    "mapPrivacy": "CARTO loads map tiles for the area in view. Places and routes are saved in this browser when storage is available. Export them before clearing site data.",
+    "searchAction": "Search",
+    "searchPrivacy": "Search or Enter sends the query to Photon. Use coordinates below to skip the search.",
     "searchPlaceholder": "Search a city or landmark",
     "searching": "Searching…",
     "searchNoResults": "No matching places.",
@@ -1074,7 +1091,7 @@
     "negativeHint": "Negative values are instants before 1970-01-01 UTC.",
     "year2038Hint": "Signed 32-bit Unix seconds overflow here (2038-01-19 03:14:07 UTC).",
     "privacyNote": "Everything is computed in this tab. Nothing is uploaded, saved, or sent to a server.",
-    "privacyHashNote": "The link may contain your input after a #, which browsers never send in a request — sharing it stays private.",
+    "privacyHashNote": "Anyone with the full address can read input after #. Remove that part before sharing.",
     "howItWorksTitle": "How it works",
     "howItWorksBody": "Values are parsed as BigInt and normalised to nanoseconds, so microsecond and nanosecond timestamps never lose precision. Formatting uses the browser Intl API with IANA time zone rules, including daylight saving. Unix time ignores leap seconds by definition.",
     "loading": "Computing…"
@@ -1084,7 +1101,7 @@
     "seoTitle": "LLM Price Compare — Compare AI Model API Costs",
     "description": "Compare per-million-token prices across 20 AI models. Select several at once, set your own USD/CNY rate, and spot the cheapest model instantly — all in your browser.",
     "intro": "Compare AI model token prices in one place. Pick a few models to see their input, output and blended costs side by side.",
-    "howTo": "Tick the models you care about, set the USD to CNY rate if you compare Chinese models, and read the highlighted lowest blended price. Prices refresh once a day.",
+    "howTo": "Tick the models you care about, set the USD to CNY rate if you compare Chinese models, and read the highlighted lowest blended price. Check the snapshot date before relying on a price.",
     "keywords": [
       "llm price comparison",
       "ai model cost compare",
@@ -1112,8 +1129,8 @@
     "updatedAt": "Price data: {date}",
     "promoNote": "Promotional price through {date}.",
     "howItWorksTitle": "How it works",
-    "howItWorksBody": "Every model's published input and output price per million tokens is loaded from a public file that refreshes once a day. CNY prices are converted at your rate, then a fixed 3:1 input/output blend gives one number you can rank. Category commissions and negotiated rates are never included.",
-    "privacyNote": "Nothing is uploaded. Only the public price file is requested from this site — your model selection and rate stay in this tab."
+    "howItWorksBody": "Every model's published input and output price per million tokens is loaded from a public snapshot. CNY prices are converted at your rate, then a fixed 3:1 input/output blend gives one number you can rank. Category commissions and negotiated rates are never included.",
+    "privacyNote": "Public prices from this site may be cached in this browser. Your selections and custom rate stay in this tab."
   },
   "aiRoiCalculator": {
     "title": "AI ROI Calculator",
@@ -1249,7 +1266,7 @@
     "cameraAction": "Take photo",
     "formats": "PNG, JPG or WebP · up to 10 MB",
     "languages": "English · 简体中文 · 繁體中文",
-    "firstLoad": "First run loads about 37 MB of local OCR assets; they are cached for next time.",
+    "firstLoad": "The first run loads about 37 MB of OCR assets from this site. Your browser may cache them.",
     "privacyNote": "Your image stays on this device. No upload, no account, no storage.",
     "progress": "Recognizing…",
     "progressLoading": "Loading local OCR engine…",
@@ -1301,11 +1318,11 @@
     "start": "Enlarge",
     "processing": "Enlarging",
     "loadingModel": "Loading model",
-    "modelHint": "The model downloads once and stays cached in this browser.",
+    "modelHint": "Your browser may cache the model and download it again when needed.",
     "compare": "Drag to compare",
     "resultTitle": "Result",
     "download": "Download",
-    "privacyNote": "Your photos are decoded, enlarged and encoded inside this tab. The only network request is the model file itself.",
+    "privacyNote": "Photos stay on this device. AI mode downloads model and runtime files from this site as needed.",
     "disclaimer": "4K and 8K are output sizes, not recovered detail. The model rebuilds texture from what it can see, so results look best at normal viewing distance — keep the original for archival or evidence.",
     "limitsNote": "Desktop browsers can reach 8K. Phones and tablets stop at 4K. The largest single jump is eight times the original.",
     "errorGpu": "This browser cannot use the GPU right now. Enlarging will run on the CPU and take much longer.",
@@ -1477,7 +1494,7 @@
     "seoTitle": "Landed Cost Calculator — CNY Price After Shipping & Tax",
     "description": "See what overseas shopping really costs in CNY: item price, discount, international shipping, tax and live exchange rates combined. Runs in your browser with no uploads.",
     "intro": "A browser-only landed-cost calculator for cross-border shopping. Add price, discount, shipping and tax to see the real total in CNY.",
-    "howTo": "Pick the item currency and enter the price, discount and tax rate. Add shipping in its own currency and quantity. The exchange rates load once per day; you can override the item rate manually.",
+    "howTo": "Pick the item currency and enter the price, discount and tax rate. Add shipping in its own currency and quantity. The tool checks for a rate snapshot each day; you can override the item rate manually.",
     "keywords": [
       "landed cost calculator",
       "import tax calculator",
@@ -1505,8 +1522,8 @@
     "recalculate": "Recalculate",
     "errorInvalid": "Enter valid amounts to see the landed cost.",
     "howItWorksTitle": "How it works",
-    "howItWorksBody": "The discounted goods and shipping are each converted to CNY at their own rate, then tax is applied to their sum. Shipping keeps a separate rate so a JPY item with USD shipping still adds up correctly. Rates come from ECB reference data and are cached for one local day.",
-    "privacyNote": "Only public exchange rates are fetched. Your amounts are never uploaded or saved."
+    "howItWorksBody": "The discounted goods and shipping are each converted to CNY at their own rate, then tax is applied to their sum. Shipping keeps a separate rate so a JPY item with USD shipping still adds up correctly. Rates come from ECB reference data and may be reused on the same local day.",
+    "privacyNote": "Public exchange rates from this site may be cached in this browser. Your amounts stay in this tab."
   },
   "resumeAtsChecker": {
     "title": "Resume ATS Checker",

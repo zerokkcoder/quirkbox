@@ -315,7 +315,7 @@ FAQ:
 - Q: Which export formats are available?
   A: PNG and SVG, with custom colors, dot styles and an optional center logo.
 - Q: Is my data uploaded?
-  A: No. The QR code is generated locally in your browser.
+  A: Generation is local. New links omit the input. Opening a legacy link may send encoded text in the first request.
 
 ## Random Name Generator
 
@@ -323,7 +323,7 @@ URL: https://starrudder.cc/tools/random-name
 
 Generate random full names in 14 languages with native scripts and browser pronunciation. Pick a language and style, then shuffle.
 
-Who it is for: Writers, game masters and makers who need a culture-aware name suggestion with correct pronunciation.
+Who it is for: Writers and game masters looking for names in a particular language.
 
 Who it is not for: Anyone who needs a legally verified or culturally certified name.
 
@@ -334,9 +334,9 @@ FAQ:
 - Q: Are the names real people?
   A: No. Suggestions are generated for creative use and are not associated with real individuals.
 - Q: Can I hear how a name is pronounced?
-  A: Yes. The tool uses browser speech synthesis to pronounce the name in its native language.
-- Q: Does it need an account or upload?
-  A: No. Names are generated through a lightweight request and nothing you enter is stored.
+  A: Playback requires a matching local voice on your device.
+- Q: What does generation send?
+  A: No account is needed. The site receives the language, gender preference and seed to generate a suggestion.
 
 ## Travel Footprint
 
@@ -353,11 +353,11 @@ Example: Add your home and a few visited cities, style the connecting lines, the
 FAQ:
 
 - Q: Is my location data uploaded?
-  A: Place searches send your query to Photon. The map is saved in this browser and can be exported as JSON.
+  A: Submitting a search sends the query to Photon. CARTO tile requests can reveal the map area. Your browser can save the map locally. Export JSON before clearing site data.
 - Q: Can I export the map?
   A: Yes. You can save the styled map as a PNG or export the underlying data as JSON.
 - Q: Do I need an account?
-  A: No. There is no signup and no server-side storage.
+  A: No. Transfer a map between devices by exporting and importing JSON.
 
 ## AI ROI Calculator
 

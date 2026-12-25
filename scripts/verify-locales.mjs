@@ -27,6 +27,9 @@ for (const locale of ["en", "zh"]) {
     const current = locale === "zh" ? zh : path;
     assert(paths.includes(current), current);
     const html = await get(current);
+    if (path === "/about" && html.includes('href="/NOTICE.txt"')) {
+      assert((await get("/NOTICE.txt")).includes("Electronic Frontier Foundation"), "Missing credits");
+    }
     const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
     assert(canonical && new URL(canonical).pathname === current, current);
     for (const [lang, expected] of [["en", path], ["zh", zh]]) {

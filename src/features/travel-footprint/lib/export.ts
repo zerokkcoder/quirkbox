@@ -140,5 +140,8 @@ export function exportTravelFootprintPng({
   drawDot(context, homeX, homeY, homeDotRadius * scale, homeFill, scale);
   drawLabel(context, truncateLabel(home.name), homeX, homeY - (homeDotRadius + 4) * scale, scale);
 
+  // MapLibre's attribution lives outside the WebGL canvas.
+  drawLabel(context, "© OpenStreetMap contributors · © CARTO", canvas.width / 2, canvas.height - 18 * scale, scale);
+  drawLabel(context, "openstreetmap.org/copyright", canvas.width / 2, canvas.height - 3 * scale, scale);
   downloadCanvas(canvas, filename);
 }

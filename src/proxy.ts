@@ -20,6 +20,7 @@ const publicRoots = new Set([
 
 // Root-level files served from /public that must reach the asset handler.
 const publicFiles = new Set([
+  "NOTICE.txt",
   "wechat-pay.jpg",
   "allipay.jpg",
   "ko-fi-logo.png",

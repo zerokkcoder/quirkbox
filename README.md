@@ -6,7 +6,7 @@ StarRudder offers free [browser tools](https://starrudder.cc) without signup. Im
 
 The launch version includes:
 
-- `Random Name Generator`: culture-aware name suggestions with browser pronunciation.
+- `Random Name Generator`: server-generated suggestions with optional on-device pronunciation.
 - `Pixel Avatar Maker`: deterministic pixel portraits with PNG export.
 - `Emoji Wallpaper Maker`: tiled emoji wallpapers at 4K, in any aspect ratio.
 - `Travel Footprint`: map your home and footprints, style the routes, export PNG/JSON.

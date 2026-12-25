@@ -249,7 +249,7 @@
       "faq": [
         { "q": "Can I change the code after exporting?", "a": "No. These are static QR codes that always point to the same content. For changing targets, use a dynamic QR service." },
         { "q": "Which export formats are available?", "a": "PNG and SVG, with custom colors, dot styles and an optional center logo." },
-        { "q": "Is my data uploaded?", "a": "No. The QR code is generated locally in your browser." }
+        { "q": "Is my data uploaded?", "a": "Generation is local. New links omit the input. Opening a legacy link may send encoded text in the first request." }
       ]
     },
     "zh": {
@@ -259,19 +259,19 @@
       "faq": [
         { "q": "导出后可以更换内容吗？", "a": "不行。这是静态 QR 码，永远指向同一内容。需要变更目标请用动态 QR 服务。" },
         { "q": "支援哪些导出格式？", "a": "PNG 与 SVG，可自订颜色、点样式与置中 Logo。" },
-        { "q": "资料会上传吗？", "a": "不会。QR 码在浏览器本机产生。" }
+        { "q": "资料会上传吗？", "a": "二维码在本机生成，新链接不含正文。打开旧链接时，首次请求可能携带编码后的文字。" }
       ]
     }
   },
   "random-name": {
     "en": {
-      "audience": "Writers, game masters and makers who need a culture-aware name suggestion with correct pronunciation.",
+      "audience": "Writers and game masters looking for names in a particular language.",
       "notFor": "Anyone who needs a legally verified or culturally certified name.",
       "example": "Pick a culture and gender, shuffle for a name, and use the built-in pronunciation button to hear it before you use it.",
       "faq": [
         { "q": "Are the names real people?", "a": "No. Suggestions are generated for creative use and are not associated with real individuals." },
-        { "q": "Can I hear how a name is pronounced?", "a": "Yes. The tool uses browser speech synthesis to pronounce the name in its native language." },
-        { "q": "Does it need an account or upload?", "a": "No. Names are generated through a lightweight request and nothing you enter is stored." }
+        { "q": "Can I hear how a name is pronounced?", "a": "Playback requires a matching local voice on your device." },
+        { "q": "What does generation send?", "a": "No account is needed. The site receives the language, gender preference and seed to generate a suggestion." }
       ]
     },
     "zh": {
@@ -280,8 +280,8 @@
       "example": "选择文化与性别，随机产生名字，再用内建发音钮先听一遍再决定。",
       "faq": [
         { "q": "这些名字是真人吗？", "a": "不是。建议仅供创作使用，与真实人物无关。" },
-        { "q": "可以听发音吗？", "a": "可以。工具使用浏览器语音合成，以原文语言念出名字。" },
-        { "q": "需要账号或上传吗？", "a": "不需要。名字通过轻量请求产生，输入的内容不会被储存。" }
+        { "q": "可以听发音吗？", "a": "设备上有匹配语言的本地语音时可以朗读。" },
+        { "q": "生成姓名会发送什么？", "a": "无需注册。本站会接收语言、性别偏好和随机种子来生成姓名。" }
       ]
     }
   },
@@ -291,9 +291,9 @@
       "notFor": "Professional route planning with turn-by-turn navigation or real-time traffic.",
       "example": "Add your home and a few visited cities, style the connecting lines, then export the map as a PNG or share the JSON data.",
       "faq": [
-        { "q": "Is my location data uploaded?", "a": "Place searches send your query to Photon. The map is saved in this browser and can be exported as JSON." },
+        { "q": "Is my location data uploaded?", "a": "Submitting a search sends the query to Photon. CARTO tile requests can reveal the map area. Your browser can save the map locally. Export JSON before clearing site data." },
         { "q": "Can I export the map?", "a": "Yes. You can save the styled map as a PNG or export the underlying data as JSON." },
-        { "q": "Do I need an account?", "a": "No. There is no signup and no server-side storage." }
+        { "q": "Do I need an account?", "a": "No. Transfer a map between devices by exporting and importing JSON." }
       ]
     },
     "zh": {
@@ -301,9 +301,9 @@
       "notFor": "需要逐 turn 导航或即时车况的专业路线规划。",
       "example": "加入住家与几个去过的城市、设定连线样式，再把地图导出成 PNG 或分享 JSON 资料。",
       "faq": [
-        { "q": "我的地点资料会上传吗？", "a": "搜索地点时，搜索词会发送给 Photon。地图保存在当前浏览器中，可导出为 JSON。" },
+        { "q": "我的地点资料会上传吗？", "a": "提交地点搜索时，搜索词会发送给 Photon。CARTO 底图请求可能反映浏览区域。地图可保存在本机，清除站点数据前请先导出 JSON。" },
         { "q": "可以导出地图吗？", "a": "可以。可将样式化后的地图存成 PNG，或把原始资料导出成 JSON。" },
-        { "q": "需要账号吗？", "a": "不需要。没有注册，也没有服务器端储存。" }
+        { "q": "需要账号吗？", "a": "不需要。跨设备迁移地图可以导出再导入 JSON。" }
       ]
     }
   },

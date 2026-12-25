@@ -535,6 +535,7 @@ export function TravelFootprintTool({
 
   return (
     <div className="flex flex-col gap-6">
+      <p className="text-sm text-muted-foreground">{labels.mapPrivacy}</p>
       {state.spots.length >= maxSpots && <p role="status">{labels.spotLimit}</p>}
       {storageError && (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 p-3 text-sm">
@@ -554,6 +555,7 @@ export function TravelFootprintTool({
           <MapErrorBoundary onError={handleMapError}>
             <Map
               ref={mapRef}
+              attributionControl={{ compact: false }}
               canvasContextAttributes={{ preserveDrawingBuffer: true }}
               renderWorldCopies
               className="h-full w-full"
@@ -848,6 +850,7 @@ export function TravelFootprintTool({
             }
           >
             <div className="flex flex-col gap-3">
+              <p className="text-xs text-muted-foreground">{labels.searchPrivacy}</p>
               <PlaceSearch labels={labels} onSelect={handleSelect} className="w-full" />
               <CoordinateEntry
                 labels={labels}

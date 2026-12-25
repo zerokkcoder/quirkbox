@@ -8,13 +8,6 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async headers() {
-    // The pronunciation fallback loads audio straight from translate.google.com, which
-    // rejects any request that carries a Referer. Keep same-origin referrers intact.
-    const referrer = ["/tools/random-name", "/:locale/tools/random-name"].map((source) => ({
-      source,
-      headers: [{ key: "Referrer-Policy", value: "same-origin" }],
-    }));
-
     // Legacy links can contain private text or costs before hydration cleans the URL.
     const privateTools = ["qr-code-generator", "ascii-art-generator", "ai-roi-calculator"]
       .flatMap((tool) => ["/tools/" + tool, "/zh/tools/" + tool])
@@ -53,7 +46,7 @@ const nextConfig: NextConfig = {
       },
     ];
 
-    return [...referrer, ...privateTools, ...inference, ...noStoreHtml];
+    return [...privateTools, ...inference, ...noStoreHtml];
   },
   turbopack: {
     rules: {

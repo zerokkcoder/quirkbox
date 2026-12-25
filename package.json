@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start -p 4000",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test scripts/test-json-toolkit.mjs scripts/test-sharing-storage.mjs",
+    "test": "node --experimental-strip-types --test scripts/test-json-toolkit.mjs scripts/test-sharing-storage.mjs scripts/test-privacy.mjs",
     "typecheck": "next typegen && tsc --noEmit --incremental false",
     "verify:release": "npm test && node scripts/verify-messages.mjs && node scripts/verify-upscale-models.mjs && node scripts/copy-ocr-assets.mjs --check && npm run typecheck && npm run lint && npm run build",
     "verify:routes": "node scripts/verify-locales.mjs",

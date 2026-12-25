@@ -1,6 +1,5 @@
 /**
- * Thin client around the Photon geocoder (Komoot). Photon is free, key-less and supports
- * prefix autocompletion, which makes it a good fit for an as-you-type place search.
+ * Use the public Photon demo only for occasional, explicitly submitted queries.
  *
  * Photon answers with a GeoJSON `FeatureCollection` shaped roughly like:
  *   { geometry: { coordinates: [longitude, latitude] }, properties: { name?, city?, country?, osm_id?, ... } }

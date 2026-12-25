@@ -11,10 +11,6 @@ export type FxResult = {
   updatedAt: string;
 };
 
-function hasStorage(): boolean {
-  return typeof window !== "undefined" && !!window.localStorage;
-}
-
 function parseRates(value: unknown): Record<Currency, number> | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Record<string, unknown>;
@@ -31,7 +27,7 @@ function parseRates(value: unknown): Record<Currency, number> | null {
 }
 
 export function readFxCache(today: string): FxResult | null {
-  if (!hasStorage()) return null;
+  if (typeof window === "undefined") return null;
   try {
     const parsed = JSON.parse(window.localStorage.getItem(CACHE_KEY) ?? "null") as {
       date?: unknown;
@@ -52,7 +48,7 @@ export function readFxCache(today: string): FxResult | null {
 }
 
 function writeFxCache(rates: Record<Currency, number>, updatedAt: string, today: string): void {
-  if (!hasStorage()) return;
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(
       CACHE_KEY,

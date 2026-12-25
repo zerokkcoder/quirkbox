@@ -3,7 +3,7 @@ export const siteConfig = {
   nameZh: "星舵工坊",
   title: "StarRudder — Free Browser Tools",
   description:
-    "Free tools that run locally in your browser: names, images, JSON, timestamps, calculators and more. No signup, no uploads.",
+    "Free browser tools for images, JSON, names, maps and calculations. No signup. Image processing runs on your device.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://starrudder.cc",
   defaultLocale: "en",
   locales: ["en", "zh"] as const,

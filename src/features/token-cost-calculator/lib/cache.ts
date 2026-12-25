@@ -1,11 +1,7 @@
-import { parseRates } from "./rates";
+import { parseRates } from "./rates.ts";
 import type { RatesData } from "./types";
 
-/**
- * Public rate tables are site configuration, not user data, so caching them in
- * localStorage does not touch the "nothing saved" promise. Only the rates and
- * the fetch date are stored — never a user's prompt or computed result.
- */
+// Cache public rates and the fetch date only.
 const CACHE_KEY = "starrudder:rates-cache";
 
 /** Bundled safety net: used only when the fetch AND any cached copy both fail. */
@@ -36,12 +32,8 @@ export type LoadRatesResult = {
   source: "cache" | "network" | "stale" | "fallback";
 };
 
-function hasStorage(): boolean {
-  return typeof window !== "undefined" && !!window.localStorage;
-}
-
 export function readRatesCache(today: string): RatesData | null {
-  if (!hasStorage()) return null;
+  if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
@@ -54,7 +46,7 @@ export function readRatesCache(today: string): RatesData | null {
 }
 
 export function writeRatesCache(data: RatesData, today: string): void {
-  if (!hasStorage()) return;
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(CACHE_KEY, JSON.stringify({ date: today, data }));
   } catch {
@@ -63,7 +55,7 @@ export function writeRatesCache(data: RatesData, today: string): void {
 }
 
 export function clearRatesCache(): void {
-  if (!hasStorage()) return;
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(CACHE_KEY);
   } catch {
@@ -87,7 +79,7 @@ export async function loadRates({
   if (fresh) return { data: fresh, source: "cache" };
 
   let stale: RatesData | null = null;
-  if (hasStorage()) {
+  if (typeof window !== "undefined") {
     try {
       const raw = window.localStorage.getItem(CACHE_KEY);
       if (raw) {
