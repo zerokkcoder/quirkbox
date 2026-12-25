@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start -p 4000",
     "lint": "eslint .",
+    "llms:update": "node scripts/generate-llms.mjs",
     "rates:update": "node scripts/update-rates.mjs",
     "ocr:assets": "node scripts/copy-ocr-assets.mjs"
   },

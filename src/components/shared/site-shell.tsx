@@ -35,7 +35,7 @@ export function SiteShell({
           className={
             flush
               ? "flex-1 [--tool-sticky-top:5rem]"
-              : "page-shell py-10 sm:py-14 [--tool-sticky-top:5rem]"
+              : "page-shell py-7 sm:py-10 [--tool-sticky-top:5rem]"
           }
         >
           {children}

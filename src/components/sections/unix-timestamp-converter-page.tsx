@@ -33,6 +33,7 @@ export function UnixTimestampConverterPage({
           howTo={messages.unixTimestampConverter.howTo}
           howToLabel={messages.tools.howToTitle}
           supportLabels={messages.support}
+          geoLabels={messages.tools.geo}
         />
         <UnixTimestampConverterTool
           locale={locale}

@@ -29,6 +29,7 @@ export function TravelFootprintPage({
           howTo={messages.travelFootprint.howTo}
           howToLabel={messages.tools.howToTitle}
           supportLabels={messages.support}
+          geoLabels={messages.tools.geo}
         />
         <TravelFootprintTool
           locale={locale}

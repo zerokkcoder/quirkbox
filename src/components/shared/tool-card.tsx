@@ -1,32 +1,26 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
+import { ArrowUpRightIcon } from "lucide-react";
 import type { Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
+import type { CatalogTool } from "@/lib/tools-catalog";
 
-export function ToolCard({
-  locale,
-  icon,
-  title,
-  href,
-}: {
-  locale: Locale;
-  icon: ReactNode;
-  title: string;
-  href: string;
-}) {
+export function ToolCard({ locale, tool }: { locale: Locale; tool: CatalogTool }) {
   return (
     <Link
-      href={localizePath(locale, href)}
+      id={`tool-${tool.href.split("/").pop()}`}
+      href={localizePath(locale, tool.href)}
       target="_blank"
       rel="noopener noreferrer"
-      className="group/card flex flex-col items-center gap-3 rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:scale-[0.97]"
+      className="group flex h-full scroll-mt-24 items-start gap-4 rounded-2xl border bg-card p-5 shadow-[0_2px_5px_#10265405] transition hover:border-primary/50 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none motion-safe:hover:-translate-y-0.5"
     >
-      <span className="flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-[transform,background-color,color,box-shadow] duration-200 ease-[var(--ease-out)] group-hover/card:-translate-y-1 group-hover/card:bg-primary group-hover/card:text-primary-foreground group-hover/card:shadow-[0_18px_40px_-24px_var(--color-primary)] group-active/card:translate-y-0 group-active/card:scale-95 [&_svg]:size-7">
-        {icon}
+      <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl bg-current/10 text-[var(--tile)] [&_svg]:size-[23px]">
+        {tool.icon}
       </span>
-      <span className="text-center text-sm font-medium tracking-tight transition-colors duration-200 ease-[var(--ease-out)] group-hover/card:text-primary">
-        {title}
+      <span className="flex-1">
+        <span className="block font-semibold tracking-tight group-hover:text-primary">{tool.title}</span>
+        <span className="mt-1.5 block text-sm leading-[1.45] text-muted-foreground">{tool.summary}</span>
       </span>
+      <ArrowUpRightIcon aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground/65 group-hover:text-primary" />
     </Link>
   );
 }

@@ -30,33 +30,43 @@
     "failed": "无法开启 X，请再试一次。"
   },
   "home": {
-    "title": "免费的浏览器工具箱",
-    "description": "StarRudder 把常用工具按类别整理好，打开即用。输入与结果都留在你的设备上，不上传、不保存。"
+    "title": "常用工具，打开即用",
+    "description": "图片处理、设计与开发工具，无需注册。"
   },
   "tools": {
-    "title": "工具清单",
-    "description": "在浏览器里生成名字、头像、壁纸与地图的免费工具。免注册、不上传、不保存资料。",
-    "note": "所有工具都在浏览器中执行，输入与成果都不会上传或保存。选一个工具，打开就能开始。",
+    "title": "全部工具",
+    "description": "按用途浏览，或直接搜索工具名称。",
+    "search": "搜索工具名称或用途…",
+    "all": "全部",
+    "empty": "没有匹配的工具",
+    "reset": "清除筛选",
     "howToTitle": "怎么用",
     "randomName": {
+      "summary": "按文化背景生成名字，试听发音。",
       "title": "随机名字生成器"
     },
     "pixelAvatar": {
+      "summary": "生成像素头像，导出 PNG 图片。",
       "title": "像素头像生成器"
     },
     "emojiWallpaper": {
+      "summary": "用喜欢的表情符号制作平铺壁纸。",
       "title": "Emoji 手机壁纸生成器"
     },
     "travelFootprint": {
+      "summary": "标记旅行足迹，导出路线地图。",
       "title": "旅行足迹"
     },
     "paletteStudio": {
+      "summary": "生成配色方案，检查色彩对比度。",
       "title": "配色方案生成器"
     },
     "imageStudio": {
+      "summary": "批量调整尺寸、压缩和转换图片格式。",
       "title": "图片格式转换器"
     },
     "qrCodeGenerator": {
+      "summary": "自定义二维码，导出 PNG 或 SVG。",
       "title": "QR 码生成器"
     },
     "categoriesLabel": "依分类浏览",
@@ -166,43 +176,56 @@
       }
     },
     "gradientWallpaper": {
+      "summary": "混合多种颜色，导出渐变壁纸或 CSS。",
       "title": "渐变壁纸生成器"
     },
     "asciiArt": {
+      "summary": "将文字和图片转换为字符画。",
       "title": "ASCII 艺术生成器"
     },
     "jsonToolkit": {
+      "summary": "格式化、校验 JSON，或转换为 CSV。",
       "title": "JSON 工具箱"
     },
     "passwordGenerator": {
+      "summary": "在设备上生成随机密码和口令。",
       "title": "密码生成器"
     },
     "unixTimestampConverter": {
+      "summary": "在时间戳与不同时区的日期间转换。",
       "title": "Unix 时间戳转换器"
     },
     "tokenCostCalculator": {
+      "summary": "对比不同 AI 模型的百万 Token 价格。",
       "title": "Token 成本计算器"
     },
     "aiRoiCalculator": {
+      "summary": "估算 AI 项目的成本节省和回收期。",
       "title": "AI 投资报酬率计算器"
     },
     "imageToText": {
+      "summary": "通过 OCR 提取截图中的可编辑文字。",
       "title": "图片转文字"
     },
     "upscaler": {
+      "summary": "使用本地 AI 或快速缩放放大照片。",
       "title": "图片放大工具",
       "description": "用自己的设备把照片放大到 4K、8K 或 16K，不上传、不加水印。"
     },
     "unitConverter": {
+      "summary": "换算长度、重量、温度等常用单位。",
       "title": "单位换算器"
     },
     "percentageCalculator": {
+      "summary": "计算占比、折扣和增减幅度。",
       "title": "百分比计算器"
     },
     "landedCostCalculator": {
+      "summary": "估算包含税费与国际运费的到手价。",
       "title": "海淘到手价计算器"
     },
     "resumeAtsChecker": {
+      "summary": "对照职位要求，检查简历关键词。",
       "title": "简历 ATS 关键词检测"
     },
     "groups": {
@@ -222,7 +245,13 @@
         "title": "生活服务"
       }
     },
-    "pending": "待开发"
+    "pending": "待开发",
+    "geo": {
+      "audience": "適合誰",
+      "notFor": "不適合誰",
+      "example": "使用範例",
+      "faq": "常見問題"
+    }
   },
   "paletteStudio": {
     "title": "配色方案生成器",

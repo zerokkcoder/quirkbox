@@ -36,6 +36,7 @@ export function PaletteStudioPage({
           howTo={messages.paletteStudio.howTo}
           howToLabel={messages.tools.howToTitle}
           supportLabels={messages.support}
+          geoLabels={messages.tools.geo}
         />
         <PaletteStudioTool
           locale={locale}

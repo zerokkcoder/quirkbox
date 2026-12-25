@@ -35,6 +35,7 @@ export function PixelAvatarPage({
           howTo={messages.pixelAvatar.howTo}
           howToLabel={messages.tools.howToTitle}
           supportLabels={messages.support}
+          geoLabels={messages.tools.geo}
         />
         <PixelAvatarTool
           locale={locale}

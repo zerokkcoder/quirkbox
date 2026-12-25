@@ -31,6 +31,7 @@ export function TokenCostCalculatorPage({
           howTo={messages.tokenCostCalculator.howTo}
           howToLabel={messages.tools.howToTitle}
           supportLabels={messages.support}
+          geoLabels={messages.tools.geo}
         />
         <TokenCostCalculatorTool
           locale={locale}

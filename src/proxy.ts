@@ -23,6 +23,10 @@ const publicFiles = new Set([
   "wechat-pay.jpg",
   "allipay.jpg",
   "ko-fi-logo.png",
+  "llms.txt",
+  "llms-full.txt",
+  "llms-zh-Hant.txt",
+  "llms-full-zh-Hant.txt",
 ]);
 
 const toolSlugs = new Set([

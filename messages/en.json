@@ -30,33 +30,43 @@
     "failed": "Couldn't open X. Please try again."
   },
   "home": {
-    "title": "Free tools that run in your browser",
-    "description": "StarRudder gathers everyday tools by category. Open one and start. Inputs and results stay on your device — nothing is uploaded or saved."
+    "title": "Everyday browser tools",
+    "description": "Create, convert and calculate for free. No sign-up needed."
   },
   "tools": {
-    "title": "The tools",
-    "description": "Free browser tools for names, avatars, wallpapers and maps. No signup, no uploads, no stored data.",
-    "note": "Every tool works locally in your browser. Your inputs and results are never uploaded or saved — open a tool and start.",
+    "title": "Tool directory",
+    "description": "Browse by category or search for a specific task.",
+    "search": "Search tools…",
+    "all": "All tools",
+    "empty": "No matching tools",
+    "reset": "Clear filters",
     "howToTitle": "How to use",
     "randomName": {
+      "summary": "Explore names by culture and hear them spoken.",
       "title": "Random Name Generator"
     },
     "pixelAvatar": {
+      "summary": "Build a pixel portrait and save it as a PNG.",
       "title": "Pixel Avatar Maker"
     },
     "emojiWallpaper": {
+      "summary": "Turn your favorite emoji into a custom pattern.",
       "title": "Emoji Wallpaper Maker"
     },
     "travelFootprint": {
+      "summary": "Map your trips and export your routes.",
       "title": "Travel Footprint"
     },
     "paletteStudio": {
+      "summary": "Create a palette and check color contrast.",
       "title": "Color Palette Generator"
     },
     "imageStudio": {
+      "summary": "Resize, compress and convert images in batches.",
       "title": "Image Converter"
     },
     "qrCodeGenerator": {
+      "summary": "Design QR codes and export PNG or SVG files.",
       "title": "QR Code Generator"
     },
     "categoriesLabel": "Browse by category",
@@ -166,43 +176,56 @@
       }
     },
     "gradientWallpaper": {
+      "summary": "Blend colors into wallpapers or CSS gradients.",
       "title": "Gradient Wallpaper Generator"
     },
     "asciiArt": {
+      "summary": "Turn text and images into character art.",
       "title": "ASCII Art Generator"
     },
     "jsonToolkit": {
+      "summary": "Format and validate JSON or convert it to CSV.",
       "title": "JSON Toolkit"
     },
     "passwordGenerator": {
+      "summary": "Generate random passwords and passphrases.",
       "title": "Password Generator"
     },
     "unixTimestampConverter": {
+      "summary": "Convert timestamps across time zones.",
       "title": "Unix Timestamp Converter"
     },
     "tokenCostCalculator": {
+      "summary": "Compare AI model prices per million tokens.",
       "title": "Token Cost Calculator"
     },
     "aiRoiCalculator": {
+      "summary": "Estimate savings and payback for AI projects.",
       "title": "AI ROI Calculator"
     },
     "imageToText": {
+      "summary": "Extract editable text from screenshots with OCR.",
       "title": "Image to Text"
     },
     "upscaler": {
+      "summary": "Enlarge a photo with local AI or fast resizing.",
       "title": "Image Upscaler",
       "description": "Enlarge photos to 4K, 8K or 16K on your own device — no upload, no watermark."
     },
     "unitConverter": {
+      "summary": "Convert length, weight, temperature and more.",
       "title": "Unit Converter"
     },
     "percentageCalculator": {
+      "summary": "Calculate ratios, discounts and percent change.",
       "title": "Percentage Calculator"
     },
     "landedCostCalculator": {
+      "summary": "Estimate costs including tax and shipping.",
       "title": "Landed Cost Calculator"
     },
     "resumeAtsChecker": {
+      "summary": "Match resume keywords to a job description.",
       "title": "Resume ATS Checker"
     },
     "groups": {
@@ -222,7 +245,13 @@
         "title": "Life"
       }
     },
-    "pending": "Coming soon"
+    "pending": "Coming soon",
+    "geo": {
+      "audience": "Who it is for",
+      "notFor": "Who it is not for",
+      "example": "Example",
+      "faq": "Frequently asked questions"
+    }
   },
   "paletteStudio": {
     "title": "Color Palette Generator",

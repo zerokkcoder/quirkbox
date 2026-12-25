@@ -22,7 +22,10 @@ export function SiteHeader({
   pathname: string;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const links = [{ href: "/about", label: messages.nav.about }];
+  const links = [
+    { href: "/tools", label: messages.nav.tools },
+    { href: "/about", label: messages.nav.about },
+  ];
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -36,8 +39,8 @@ export function SiteHeader({
   }, [menuOpen]);
 
   return (
-    <header className="header-scroll sticky top-0 z-20 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="px-4 sm:px-6">
+    <header className="header-scroll sticky top-0 z-20 border-b border-border/60 bg-card/95 backdrop-blur-md">
+      <div className="page-shell">
         <div className="flex min-h-16 items-center justify-between gap-2 sm:gap-4">
           <Link
             href={localizePath(locale, "/")}
@@ -48,11 +51,11 @@ export function SiteHeader({
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <BrandMark size={22} />
             </span>
-            <span className="hidden font-heading text-lg font-semibold tracking-tight sm:inline">
+            <span className="hidden font-heading text-xl font-bold tracking-tight md:inline">
               {siteConfig.name}
             </span>
           </Link>
-          <nav aria-label={messages.nav.main} className="ms-auto hidden items-center gap-1 text-sm sm:flex">
+          <nav aria-label={messages.nav.main} className="me-auto ms-4 hidden items-center gap-1 text-sm sm:flex">
             {links.map((item) => {
               const href = localizePath(locale, item.href);
               const active = isActive(href);

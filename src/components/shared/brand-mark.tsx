@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * StarRudder mark: an eight-spoke helm ring around a Polaris star.
- * Single-color currentColor so it inherits the golden primary tone.
+ * Single-color currentColor so it inherits the primary tone.
  */
 export function BrandMark({
   className,

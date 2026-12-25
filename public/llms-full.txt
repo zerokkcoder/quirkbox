@@ -1,0 +1,424 @@
+# StarRudder — full tool list
+
+> Every tool below runs locally in your browser. Inputs and results are never uploaded or stored.
+
+## Color Palette Generator
+
+URL: https://starrudder.cc/tools/color-palette-generator
+
+Generate a harmonious color palette from one seed color. Check WCAG contrast, simulate color blindness, and copy CSS variables or Tailwind tokens — no signup.
+
+Who it is for: Designers, front-end developers and makers who need a coherent color palette quickly.
+
+Who it is not for: Teams with a locked brand guideline, or anyone needing professional color-management tooling.
+
+Example: Enter a seed color like #3B82F6, pick a harmony rule, and export the result as CSS variables to paste into a stylesheet.
+
+FAQ:
+
+- Q: Does the palette generator upload my color?
+  A: No. Everything runs in your browser. Your seed color and the exported palette never leave your device.
+- Q: Can I check contrast for accessibility?
+  A: Yes. Each swatch shows its WCAG contrast ratio, and the color-blind simulation previews how the palette looks to people with common vision deficiencies.
+- Q: What formats can I export?
+  A: You can copy individual hex values, or export all colors as CSS variables, Tailwind tokens or JSON.
+
+## Image Converter
+
+URL: https://starrudder.cc/tools/image-converter
+
+Convert images between PNG, JPEG, WebP, AVIF, GIF, ICO and BMP entirely in your browser. Batch convert, resize and compress locally — no uploads, no signup.
+
+Who it is for: Anyone who needs to convert or resize images without uploading them to a third-party site.
+
+Who it is not for: Users who need advanced editing such as layers, retouching or vector conversion.
+
+Example: Drop a folder of PNG screenshots, choose WebP at 80% quality, resize to 1200px wide and download all files as a ZIP.
+
+FAQ:
+
+- Q: Are my images uploaded to a server?
+  A: No. Conversion and resizing happen locally in your browser. Your images are never uploaded.
+- Q: Which formats are supported?
+  A: PNG, JPG, WebP, AVIF, GIF, BMP and ICO, with batch conversion and a ZIP download.
+- Q: Does it work offline?
+  A: Once the page and its assets are loaded, the conversion itself uses browser APIs and does not need a network connection.
+
+## Image Upscaler
+
+URL: https://starrudder.cc/tools/image-upscaler
+
+Enlarge photos to 4K, 8K or 16K in your browser. Fast mode uses no model; high-quality mode rebuilds detail locally. No upload, no signup.
+
+Who it is for: People who need to enlarge low-resolution images, such as old photos or small product shots.
+
+Who it is not for: Cases that require reconstructing detail that was never captured — AI upscaling sharpens but cannot invent real content.
+
+Example: Load a 400px photo, pick the balanced model on WebGPU, and export a larger image for printing or a listing page.
+
+FAQ:
+
+- Q: Where does the upscaling run?
+  A: The model runs in your browser using WebGPU or WebAssembly. The image is not sent to a server.
+- Q: Which model should I choose?
+  A: The default model is the fastest and works everywhere. A higher-detail model is available on WebGPU but is significantly slower.
+- Q: Does it work on mobile?
+  A: It depends on the browser's WebGPU support. On devices without it, the default WebAssembly path still works.
+
+## Emoji Wallpaper Maker
+
+URL: https://starrudder.cc/tools/emoji-wallpaper
+
+Make a 4K emoji wallpaper in your browser. Pick emoji, pattern and aspect ratio, then download PNG or JPG.
+
+Who it is for: Anyone who wants a playful, custom emoji wallpaper for a phone at 4K resolution.
+
+Who it is not for: Users who need a professional or minimal wallpaper without decorative patterns.
+
+Example: Choose an emoji and a theme, set the pattern and aspect ratio for your phone, then export a 4K PNG.
+
+FAQ:
+
+- Q: What resolution can I export?
+  A: Up to 4K, in any aspect ratio you choose, so it fits phones and desktops.
+- Q: Can I control the layout?
+  A: Yes. You can choose the tiling pattern, columns and colors.
+- Q: Does it need an upload or account?
+  A: No. The wallpaper is generated locally in your browser.
+
+## Gradient Wallpaper Generator
+
+URL: https://starrudder.cc/tools/gradient-wallpaper-generator
+
+Design a gradient wallpaper in your browser. Drag color stops, switch linear/radial/conic, copy CSS or export high-res PNG. No upload, no account.
+
+Who it is for: People who want a custom high-resolution gradient wallpaper for a desktop or phone without a design tool.
+
+Who it is not for: Users who need photo-based or illustration wallpapers.
+
+Example: Pick two color stops, choose a radial gradient, then copy the CSS or export a high-resolution PNG wallpaper.
+
+FAQ:
+
+- Q: What gradient types are supported?
+  A: Linear, radial and conic gradients with adjustable color stops.
+- Q: Can I use the result in code?
+  A: Yes. Copy the generated CSS and paste it directly into your project.
+- Q: Is anything uploaded?
+  A: No. generation and export happen entirely in your browser.
+
+## Pixel Avatar Maker
+
+URL: https://starrudder.cc/tools/pixel-avatar
+
+Turn a seed into a unique pixel avatar online. Choose a style and palette, shuffle, then download a PNG — no signup.
+
+Who it is for: Makers who need a deterministic pixel avatar for a profile, README or community site.
+
+Who it is not for: Anyone who wants a photo-realistic or hand-drawn portrait.
+
+Example: Pick a style and palette, shuffle until you like the result, then download a PNG with one click.
+
+FAQ:
+
+- Q: What does deterministic mean here?
+  A: The same seed always recreates the exact same avatar, so you can share a seed instead of a file.
+- Q: Which styles are available?
+  A: Pixel art, Pixelbot, Voxel and Identicon, each with its own density and level of detail.
+- Q: Is anything uploaded?
+  A: No. The avatar is generated in your browser and downloaded directly.
+
+## ASCII Art Generator
+
+URL: https://starrudder.cc/tools/ascii-art-generator
+
+Turn text or an image into ASCII art in your browser. Pick fonts or image settings, copy the text or export a PNG. No signup, no upload.
+
+Who it is for: Developers and hobbyists who want to turn short text or a local image into character art.
+
+Who it is not for: Anyone needing high-resolution photo-to-art conversion or print-ready raster output.
+
+Example: Type a short phrase, choose a dot-matrix style, then copy the plain-text art or export it as a PNG.
+
+FAQ:
+
+- Q: Does it work with images?
+  A: Yes. You can upload a local image and convert it using character ramps, Braille or dithering, with optional color output.
+- Q: Are uploads stored?
+  A: No. Images are processed locally in your browser and never uploaded.
+- Q: What can I do with the output?
+  A: Copy the plain text into a terminal, README or chat, or export a PNG for sharing.
+
+## JSON Toolkit
+
+URL: https://starrudder.cc/tools/json-toolkit
+
+Format, validate and minify JSON in your browser. Convert JSON to CSV or TSV and back. No signup, no upload — your data never leaves your device.
+
+Who it is for: Developers who need to format, validate, minify or convert JSON without pasting data into a random website.
+
+Who it is not for: People handling highly sensitive data who are not comfortable with any browser-based tool, even local ones.
+
+Example: Paste minified JSON, choose two-space indentation, then switch to Convert to turn it into a CSV table.
+
+FAQ:
+
+- Q: Is my JSON data uploaded or stored?
+  A: No. Formatting, validation and conversion run entirely in your browser. Nothing is uploaded or saved.
+- Q: What can I convert between?
+  A: JSON to CSV or TSV and back. Share links carry only your settings, never your data.
+- Q: Does it report where an error is?
+  A: Yes. Invalid JSON shows a line and column location so you can fix the exact spot.
+
+## Password Generator
+
+URL: https://starrudder.cc/tools/password-generator
+
+Generate strong random passwords or memorable passphrases in your browser. Cryptographically secure, nothing uploaded, no signup — copy any result in one click.
+
+Who it is for: Anyone who needs a strong password or a memorable passphrase generated on their own device.
+
+Who it is not for: Users of a corporate password manager with its own generation policy.
+
+Example: Generate a 20-character password with symbols, or a four-word passphrase, then copy it directly into your password manager.
+
+FAQ:
+
+- Q: Are the generated passwords sent anywhere?
+  A: No. They are generated with the Web Crypto API in your browser and live only in that tab, never in the URL.
+- Q: What is a passphrase?
+  A: A password made of several random words. It is easier to remember than a string of random characters while still being hard to guess.
+- Q: Can I share the settings?
+  A: The tool keeps results out of the URL on purpose, so a copied link never exposes a generated password.
+
+## Unix Timestamp Converter
+
+URL: https://starrudder.cc/tools/unix-timestamp-converter
+
+Convert Unix timestamps to dates and back in your browser. Seconds, milliseconds, microseconds and nanoseconds, UTC and any IANA time zone — nothing uploaded.
+
+Who it is for: Developers and data analysts who need to read epoch timestamps in UTC or a specific time zone.
+
+Who it is not for: Anyone who just needs a human-friendly date picker.
+
+Example: Paste 1700000000 and see it as a readable date in UTC and in your local IANA time zone, down to nanosecond precision.
+
+FAQ:
+
+- Q: Which timestamp formats are supported?
+  A: Seconds, milliseconds, microseconds and nanoseconds, using BigInt precision so large values stay accurate.
+- Q: Can I convert a date back to a timestamp?
+  A: Yes. The tool works in both directions and shows the result in any IANA time zone.
+- Q: Is anything uploaded?
+  A: No. All conversion happens locally in your browser.
+
+## Unit Converter
+
+URL: https://starrudder.cc/tools/unit-converter
+
+Convert length, weight, temperature, area, volume, pressure and data units in your browser. Type an expression like 2*3 and see every unit at once — nothing uploaded.
+
+Who it is for: Anyone who needs a quick unit conversion without a search engine or a signup.
+
+Who it is not for: Specialized scientific or engineering conversions that need certified constants.
+
+Example: Convert 72 degrees Fahrenheit to Celsius, or kilometers to miles, and copy the result with one click.
+
+FAQ:
+
+- Q: Which units are covered?
+  A: Common length, weight, temperature and data units used in everyday work.
+- Q: Does it work offline?
+  A: Once the page is loaded, conversions use local code and do not need a network connection.
+- Q: Is any input stored?
+  A: No. Conversions run in your browser and nothing is saved.
+
+## Percentage Calculator
+
+URL: https://starrudder.cc/tools/percentage-calculator
+
+Five percentage calculators in one: what percent, percent change, reverse percentage, stacked discounts and tips. Instant results, all in your browser.
+
+Who it is for: People who need to work out percentages, changes or shares quickly and exactly.
+
+Who it is not for: Users who need compound interest or statistical significance testing.
+
+Example: Find what percent 48 is of 240, or calculate a 15% increase on a price, and copy the result.
+
+FAQ:
+
+- Q: What can I calculate?
+  A: Percent of a value, percentage change between two values, and similar everyday percentage problems.
+- Q: Is my input uploaded?
+  A: No. All math runs locally in your browser.
+- Q: Does it work offline?
+  A: Yes, once the page and its assets have loaded.
+
+## LLM Price Compare
+
+URL: https://starrudder.cc/tools/token-cost-calculator
+
+Compare per-million-token prices across 20 AI models. Select several at once, set your own USD/CNY rate, and spot the cheapest model instantly — all in your browser.
+
+Who it is for: Developers and product owners comparing the per-million-token price of AI models before choosing one.
+
+Who it is not for: Anyone who needs a final invoice — this tool compares published list prices, not account-specific discounts.
+
+Example: Select three models, set a custom USD/CNY rate, and the tool highlights the lowest blended cost for your input/output mix.
+
+FAQ:
+
+- Q: Where do the prices come from?
+  A: Prices are refreshed from public model pricing data once a day. The page shows when the data was last updated.
+- Q: What is blended cost?
+  A: Blended cost combines input and output token prices into one number, so you can compare models with different pricing structures side by side.
+- Q: Are my queries uploaded?
+  A: No. All comparison math runs in your browser; nothing you type is sent to a server.
+
+## Landed Cost Calculator
+
+URL: https://starrudder.cc/tools/landed-cost-calculator
+
+See what overseas shopping really costs in CNY: item price, discount, international shipping, tax and live exchange rates combined. Runs in your browser with no uploads.
+
+Who it is for: Cross-border shoppers and small importers who want the real cost of a product after shipping, duty and tax.
+
+Who it is not for: Cases that need a licensed customs broker or a binding tariff classification.
+
+Example: Enter a product price, shipping cost and destination country to estimate duty, tax and the final landed cost per item.
+
+FAQ:
+
+- Q: What does landed cost include?
+  A: It estimates the product price plus shipping, import duty and taxes, giving you an all-in per-item cost.
+- Q: Are the duty rates authoritative?
+  A: They are estimates for planning. Confirm the final rate with your local customs authority before shipping.
+- Q: Is my data uploaded?
+  A: No. The calculation runs in your browser.
+
+## QR Code Generator
+
+URL: https://starrudder.cc/tools/qr-code-generator
+
+Create scannable QR codes in your browser. Customize colors, dot styles and a center logo, then export PNG or SVG. Nothing uploaded, no watermark.
+
+Who it is for: Makers who need a scannable QR code with custom colors or a center logo for a poster, menu or campaign.
+
+Who it is not for: Use cases that need dynamic QR codes whose target can be changed after printing.
+
+Example: Enter a URL, choose a dot style and brand color, add a center logo, then export a transparent PNG or SVG.
+
+FAQ:
+
+- Q: Can I change the code after exporting?
+  A: No. These are static QR codes that always point to the same content. For changing targets, use a dynamic QR service.
+- Q: Which export formats are available?
+  A: PNG and SVG, with custom colors, dot styles and an optional center logo.
+- Q: Is my data uploaded?
+  A: No. The QR code is generated locally in your browser.
+
+## Random Name Generator
+
+URL: https://starrudder.cc/tools/random-name
+
+Generate random full names in 14 languages with native scripts and browser pronunciation. Pick a language and style, then shuffle.
+
+Who it is for: Writers, game masters and makers who need a culture-aware name suggestion with correct pronunciation.
+
+Who it is not for: Anyone who needs a legally verified or culturally certified name.
+
+Example: Pick a culture and gender, shuffle for a name, and use the built-in pronunciation button to hear it before you use it.
+
+FAQ:
+
+- Q: Are the names real people?
+  A: No. Suggestions are generated for creative use and are not associated with real individuals.
+- Q: Can I hear how a name is pronounced?
+  A: Yes. The tool uses browser speech synthesis to pronounce the name in its native language.
+- Q: Does it need an account or upload?
+  A: No. Names are generated through a lightweight request and nothing you enter is stored.
+
+## Travel Footprint
+
+URL: https://starrudder.cc/tools/travel-footprint
+
+Plot home and visited places on a travel map, draw animated routes, then export PNG or JSON. Runs in your browser.
+
+Who it is for: Travelers who want to visualize the places they have been and draw routes between them on a map.
+
+Who it is not for: Professional route planning with turn-by-turn navigation or real-time traffic.
+
+Example: Add your home and a few visited cities, style the connecting lines, then export the map as a PNG or share the JSON data.
+
+FAQ:
+
+- Q: Is my location data uploaded?
+  A: No. Your places and routes stay in your browser and can be exported as JSON if you want to keep them.
+- Q: Can I export the map?
+  A: Yes. You can save the styled map as a PNG or export the underlying data as JSON.
+- Q: Do I need an account?
+  A: No. There is no signup and no server-side storage.
+
+## AI ROI Calculator
+
+URL: https://starrudder.cc/tools/ai-roi-calculator
+
+Estimate AI payback, ROI, NPV and break-even in your browser. Start from industry defaults and adjust only what matters — no uploads.
+
+Who it is for: Managers and indie makers building a financial case for an AI project before committing budget.
+
+Who it is not for: Situations that need a certified financial model — this is a directional estimate with adjustable assumptions.
+
+Example: Start from industry defaults, change three inputs, and read the payback period, ROI, NPV and break-even year.
+
+FAQ:
+
+- Q: What does this calculator estimate?
+  A: It estimates payback period, return on investment, net present value and break-even from a set of adjustable cost and benefit assumptions.
+- Q: Where do the default assumptions come from?
+  A: From industry defaults built into the tool. You should replace them with your own numbers before making a decision.
+- Q: Is any data uploaded?
+  A: No. Every calculation runs locally in your browser, and assumptions can be shared through the URL instead of a server.
+
+## Image to Text
+
+URL: https://starrudder.cc/tools/image-to-text
+
+Turn screenshots and photos into editable text with local OCR. English, Simplified and Traditional Chinese, no uploads and no signup.
+
+Who it is for: People who need to extract text from a screenshot or photo without uploading it to a cloud OCR service.
+
+Who it is not for: Documents needing layout-preserving conversion to editable files with formatting.
+
+Example: Drop a screenshot, wait for local recognition, edit any wrong characters, then export the result as a .txt file.
+
+FAQ:
+
+- Q: Which languages are supported?
+  A: English, Simplified Chinese and Traditional Chinese, with local OCR models.
+- Q: Are my images uploaded?
+  A: No. Recognition runs locally in your browser using WebAssembly, so images never leave your device.
+- Q: Can I correct the result?
+  A: Yes. The recognized text is editable before you copy or export it.
+
+## Resume ATS Checker
+
+URL: https://starrudder.cc/tools/resume-ats-checker
+
+Paste your resume and a job description to see which keywords are missing and what overlaps. Purely local keyword analysis — your resume is never uploaded or stored.
+
+Who it is for: Job seekers who want to check whether their resume matches a job description's keywords.
+
+Who it is not for: Anyone who needs a guaranteed pass through a specific employer's ATS.
+
+Example: Paste a job description and your resume, then review which keywords are missing before applying.
+
+FAQ:
+
+- Q: What does the checker do?
+  A: It compares your resume text with keywords from a job description and highlights terms you may be missing.
+- Q: Does it guarantee an ATS pass?
+  A: No. Each employer's system differs. It is a guide to help you tailor your resume, not a guarantee.
+- Q: Is my resume uploaded?
+  A: No. The comparison runs locally in your browser.
+

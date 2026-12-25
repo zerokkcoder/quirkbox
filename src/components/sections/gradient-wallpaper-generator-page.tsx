@@ -38,6 +38,7 @@ export function GradientWallpaperGeneratorPage({
           howTo={messages.gradientWallpaper.howTo}
           howToLabel={messages.tools.howToTitle}
           supportLabels={messages.support}
+          geoLabels={messages.tools.geo}
         />
         <GradientWallpaperGeneratorTool
           locale={locale}

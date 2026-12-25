@@ -31,6 +31,7 @@ export function EmojiWallpaperPage({
           howTo={messages.emojiWallpaper.howTo}
           howToLabel={messages.tools.howToTitle}
           supportLabels={messages.support}
+          geoLabels={messages.tools.geo}
         />
         <EmojiWallpaperTool
           locale={locale}

@@ -1,0 +1,442 @@
+{
+  "color-palette-generator": {
+    "en": {
+      "audience": "Designers, front-end developers and makers who need a coherent color palette quickly.",
+      "notFor": "Teams with a locked brand guideline, or anyone needing professional color-management tooling.",
+      "example": "Enter a seed color like #3B82F6, pick a harmony rule, and export the result as CSS variables to paste into a stylesheet.",
+      "faq": [
+        { "q": "Does the palette generator upload my color?", "a": "No. Everything runs in your browser. Your seed color and the exported palette never leave your device." },
+        { "q": "Can I check contrast for accessibility?", "a": "Yes. Each swatch shows its WCAG contrast ratio, and the color-blind simulation previews how the palette looks to people with common vision deficiencies." },
+        { "q": "What formats can I export?", "a": "You can copy individual hex values, or export all colors as CSS variables, Tailwind tokens or JSON." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要快速配出和谐配色的設計師、前端工程師與獨立開發者。",
+      "notFor": "已有固定品牌規範的團隊，或需要專業色彩管理工具的人。",
+      "example": "輸入種子色 #3B82F6，選一種和諧規則，然後匯出 CSS 變數直接貼到樣式表裡。",
+      "faq": [
+        { "q": "配色產生器會上傳我的顏色嗎？", "a": "不會。所有運算都在瀏覽器完成，種子色與匯出的配色不會離開你的裝置。" },
+        { "q": "可以檢查無障礙對比度嗎？", "a": "可以。每個色票都顯示 WCAG 對比度，並有色盲模擬預覽常見色覺障礙者看到的結果。" },
+        { "q": "可以匯出哪些格式？", "a": "可複製單一色碼，或把全部顏色匯出成 CSS 變數、Tailwind token 或 JSON。" }
+      ]
+    }
+  },
+  "image-converter": {
+    "en": {
+      "audience": "Anyone who needs to convert or resize images without uploading them to a third-party site.",
+      "notFor": "Users who need advanced editing such as layers, retouching or vector conversion.",
+      "example": "Drop a folder of PNG screenshots, choose WebP at 80% quality, resize to 1200px wide and download all files as a ZIP.",
+      "faq": [
+        { "q": "Are my images uploaded to a server?", "a": "No. Conversion and resizing happen locally in your browser. Your images are never uploaded." },
+        { "q": "Which formats are supported?", "a": "PNG, JPG, WebP, AVIF, GIF, BMP and ICO, with batch conversion and a ZIP download." },
+        { "q": "Does it work offline?", "a": "Once the page and its assets are loaded, the conversion itself uses browser APIs and does not need a network connection." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要在不上傳到第三方網站的情況下轉換或縮放圖片的人。",
+      "notFor": "需要進階編輯功能（圖層、修圖、向量轉換）的使用者。",
+      "example": "拖入一批 PNG 截圖，選擇 WebP、80% 品質、寬度 1200px，再一次下載成 ZIP。",
+      "faq": [
+        { "q": "我的圖片會上傳到伺服器嗎？", "a": "不會。轉換與縮放都在瀏覽器本機完成，圖片永不上傳。" },
+        { "q": "支援哪些格式？", "a": "PNG、JPG、WebP、AVIF、GIF、BMP 與 ICO，並支援批次轉換與 ZIP 下載。" },
+        { "q": "可以離線使用嗎？", "a": "頁面與資源載入後，轉換使用瀏覽器 API，不需要網路連線。" }
+      ]
+    }
+  },
+  "image-upscaler": {
+    "en": {
+      "audience": "People who need to enlarge low-resolution images, such as old photos or small product shots.",
+      "notFor": "Cases that require reconstructing detail that was never captured — AI upscaling sharpens but cannot invent real content.",
+      "example": "Load a 400px photo, pick the balanced model on WebGPU, and export a larger image for printing or a listing page.",
+      "faq": [
+        { "q": "Where does the upscaling run?", "a": "The model runs in your browser using WebGPU or WebAssembly. The image is not sent to a server." },
+        { "q": "Which model should I choose?", "a": "The default model is the fastest and works everywhere. A higher-detail model is available on WebGPU but is significantly slower." },
+        { "q": "Does it work on mobile?", "a": "It depends on the browser's WebGPU support. On devices without it, the default WebAssembly path still works." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要放大低解析度圖片的人，例如舊照片或小型商品圖。",
+      "notFor": "需要重建從未拍到的細節的情況 — AI 放大能銳利化，但無法凭空捏造真實內容。",
+      "example": "載入一張 400px 照片，在 WebGPU 上選擇平衡模型，匯出更大的圖片用於列印或商品頁。",
+      "faq": [
+        { "q": "放大在哪裡執行？", "a": "模型透過 WebGPU 或 WebAssembly 在瀏覽器中執行，圖片不會傳到伺服器。" },
+        { "q": "該選哪個模型？", "a": "預設模型最快且各平台可用；WebGPU 上有更高細節的模型，但速度明顯較慢。" },
+        { "q": "手機可以用嗎？", "a": "取決於瀏覽器是否支援 WebGPU。不支援時仍可使用預設的 WebAssembly 模式。" }
+      ]
+    }
+  },
+  "token-cost-calculator": {
+    "en": {
+      "audience": "Developers and product owners comparing the per-million-token price of AI models before choosing one.",
+      "notFor": "Anyone who needs a final invoice — this tool compares published list prices, not account-specific discounts.",
+      "example": "Select three models, set a custom USD/CNY rate, and the tool highlights the lowest blended cost for your input/output mix.",
+      "faq": [
+        { "q": "Where do the prices come from?", "a": "Prices are refreshed from public model pricing data once a day. The page shows when the data was last updated." },
+        { "q": "What is blended cost?", "a": "Blended cost combines input and output token prices into one number, so you can compare models with different pricing structures side by side." },
+        { "q": "Are my queries uploaded?", "a": "No. All comparison math runs in your browser; nothing you type is sent to a server." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "在選擇模型前，想比較 AI 模型每百萬 token 價格的開發者與產品負責人。",
+      "notFor": "需要最終帳單金額的人 — 此工具比較公開定價，不包含帳戶專屬折扣。",
+      "example": "選三個模型、設定自訂美元兌人民幣匯率，工具會標出在你的輸入／輸出比例下混合成本最低的模型。",
+      "faq": [
+        { "q": "價格從哪裡來？", "a": "價格每天從公開模型定價資料更新一次，頁面會顯示資料最後更新時間。" },
+        { "q": "什麼是混合成本？", "a": "混合成本把輸入與輸出 token 價格合併成一個數字，方便比較定價結構不同的模型。" },
+        { "q": "我的查詢會上傳嗎？", "a": "不會。所有比較運算都在瀏覽器完成，輸入的內容不會傳到伺服器。" }
+      ]
+    }
+  },
+  "ai-roi-calculator": {
+    "en": {
+      "audience": "Managers and indie makers building a financial case for an AI project before committing budget.",
+      "notFor": "Situations that need a certified financial model — this is a directional estimate with adjustable assumptions.",
+      "example": "Start from industry defaults, change three inputs, and read the payback period, ROI, NPV and break-even year.",
+      "faq": [
+        { "q": "What does this calculator estimate?", "a": "It estimates payback period, return on investment, net present value and break-even from a set of adjustable cost and benefit assumptions." },
+        { "q": "Where do the default assumptions come from?", "a": "From industry defaults built into the tool. You should replace them with your own numbers before making a decision." },
+        { "q": "Is any data uploaded?", "a": "No. Every calculation runs locally in your browser, and assumptions can be shared through the URL instead of a server." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "在投入預算前，需要為 AI 專案建立財務依據的主管與獨立開發者。",
+      "notFor": "需要認證財務模型的情境 — 這是可調參數的方向性估算。",
+      "example": "從產業預設值開始，調整三個輸入，即可看到回本期、ROI、NPV 與損益平衡年。",
+      "faq": [
+        { "q": "這個計算器估算什麼？", "a": "根據可調的成本與效益假設，估算回本期、投資報酬率、淨現值與損益平衡。" },
+        { "q": "預設假設從哪裡來？", "a": "來自工具內建的產業預設值。決策前請換成你自己的數字。" },
+        { "q": "資料會上傳嗎？", "a": "不會。所有計算都在瀏覽器本機執行，假設可透過網址分享，不需要伺服器。" }
+      ]
+    }
+  },
+  "json-toolkit": {
+    "en": {
+      "audience": "Developers who need to format, validate, minify or convert JSON without pasting data into a random website.",
+      "notFor": "People handling highly sensitive data who are not comfortable with any browser-based tool, even local ones.",
+      "example": "Paste minified JSON, choose two-space indentation, then switch to Convert to turn it into a CSV table.",
+      "faq": [
+        { "q": "Is my JSON data uploaded or stored?", "a": "No. Formatting, validation and conversion run entirely in your browser. Nothing is uploaded or saved." },
+        { "q": "What can I convert between?", "a": "JSON to CSV or TSV and back. Share links carry only your settings, never your data." },
+        { "q": "Does it report where an error is?", "a": "Yes. Invalid JSON shows a line and column location so you can fix the exact spot." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要格式化、驗證、壓縮或轉換 JSON，又不願把資料貼到陌生網站的開發者。",
+      "notFor": "處理高度敏感資料、對任何瀏覽器工具（即使在本機）都不放心的人。",
+      "example": "貼入壓縮過的 JSON，選擇兩個空格縮排，再切換到「轉換」把它變成 CSV 表格。",
+      "faq": [
+        { "q": "我的 JSON 資料會上傳或儲存嗎？", "a": "不會。格式化、驗證與轉換都在瀏覽器完成，不上傳也不儲存。" },
+        { "q": "可以在哪些格式間轉換？", "a": "JSON 與 CSV／TSV 可雙向轉換。分享連結只帶設定，不帶資料。" },
+        { "q": "會顯示錯誤位置嗎？", "a": "會。無效的 JSON 會顯示行號與欄位，方便你修正確切位置。" }
+      ]
+    }
+  },
+  "password-generator": {
+    "en": {
+      "audience": "Anyone who needs a strong password or a memorable passphrase generated on their own device.",
+      "notFor": "Users of a corporate password manager with its own generation policy.",
+      "example": "Generate a 20-character password with symbols, or a four-word passphrase, then copy it directly into your password manager.",
+      "faq": [
+        { "q": "Are the generated passwords sent anywhere?", "a": "No. They are generated with the Web Crypto API in your browser and live only in that tab, never in the URL." },
+        { "q": "What is a passphrase?", "a": "A password made of several random words. It is easier to remember than a string of random characters while still being hard to guess." },
+        { "q": "Can I share the settings?", "a": "The tool keeps results out of the URL on purpose, so a copied link never exposes a generated password." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要在自己裝置上產生高強度密碼或好記口令的人。",
+      "notFor": "使用企業密碼管理工具、且已有 itself 產生政策的使用者。",
+      "example": "產生一組含符號的 20 字元密碼，或四個單字的口令，再直接貼到密碼管理工具。",
+      "faq": [
+        { "q": "產生的密碼會傳到哪裡嗎？", "a": "不會。透過瀏覽器的 Web Crypto API 在本機產生，只存在於該分頁，也不放進網址。" },
+        { "q": "什麼是口令？", "a": "由多個隨機單字組成的密碼，比隨機字元好記，同時仍難以猜中。" },
+        { "q": "可以分享設定嗎？", "a": "工具刻意不把結果放進網址，因此複製的連結不會洩漏產生的密碼。" }
+      ]
+    }
+  },
+  "unix-timestamp-converter": {
+    "en": {
+      "audience": "Developers and data analysts who need to read epoch timestamps in UTC or a specific time zone.",
+      "notFor": "Anyone who just needs a human-friendly date picker.",
+      "example": "Paste 1700000000 and see it as a readable date in UTC and in your local IANA time zone, down to nanosecond precision.",
+      "faq": [
+        { "q": "Which timestamp formats are supported?", "a": "Seconds, milliseconds, microseconds and nanoseconds, using BigInt precision so large values stay accurate." },
+        { "q": "Can I convert a date back to a timestamp?", "a": "Yes. The tool works in both directions and shows the result in any IANA time zone." },
+        { "q": "Is anything uploaded?", "a": "No. All conversion happens locally in your browser." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要用 UTC 或特定時區判讀 epoch 時間戳的開發者與數據分析師。",
+      "notFor": "只是需要一般友善日期選擇器的人。",
+      "example": "貼入 1700000000，即可看到它在 UTC 與你所在 IANA 時區的可讀日期，並支援到奈秒精度。",
+      "faq": [
+        { "q": "支援哪些時間戳格式？", "a": "秒、毫秒、微秒與奈秒，使用 BigInt 精度確保大數值不失精確。" },
+        { "q": "可以把日期轉回時間戳嗎？", "a": "可以。工具雙向轉換，並可在任何 IANA 時區顯示結果。" },
+        { "q": "資料會上傳嗎？", "a": "不會。所有轉換都在瀏覽器本機完成。" }
+      ]
+    }
+  },
+  "unit-converter": {
+    "en": {
+      "audience": "Anyone who needs a quick unit conversion without a search engine or a signup.",
+      "notFor": "Specialized scientific or engineering conversions that need certified constants.",
+      "example": "Convert 72 degrees Fahrenheit to Celsius, or kilometers to miles, and copy the result with one click.",
+      "faq": [
+        { "q": "Which units are covered?", "a": "Common length, weight, temperature and data units used in everyday work." },
+        { "q": "Does it work offline?", "a": "Once the page is loaded, conversions use local code and do not need a network connection." },
+        { "q": "Is any input stored?", "a": "No. Conversions run in your browser and nothing is saved." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要快速換算單位、不想開搜尋引擎或註冊帳號的人。",
+      "notFor": "需要認證常數的專業科學或工程的特殊換算。",
+      "example": "把 72 華氏度換算成攝氏，或公里換成英里，一鍵複製結果。",
+      "faq": [
+        { "q": "支援哪些單位？", "a": "日常工作中常見的長度、重量、溫度與資料單位。" },
+        { "q": "可以離線使用嗎？", "a": "頁面載入後，換算使用本機程式碼，不需要網路。" },
+        { "q": "輸入會被储存嗎？", "a": "不會。換算在瀏覽器完成，不儲存任何內容。" }
+      ]
+    }
+  },
+  "percentage-calculator": {
+    "en": {
+      "audience": "People who need to work out percentages, changes or shares quickly and exactly.",
+      "notFor": "Users who need compound interest or statistical significance testing.",
+      "example": "Find what percent 48 is of 240, or calculate a 15% increase on a price, and copy the result.",
+      "faq": [
+        { "q": "What can I calculate?", "a": "Percent of a value, percentage change between two values, and similar everyday percentage problems." },
+        { "q": "Is my input uploaded?", "a": "No. All math runs locally in your browser." },
+        { "q": "Does it work offline?", "a": "Yes, once the page and its assets have loaded." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要快速精確算出百分比、變化率或占比的人。",
+      "notFor": "需要複利或統計顯著性檢定的使用者。",
+      "example": "算出 48 是 240 的百分之幾，或計算價格增加 15% 後的結果，再複製答案。",
+      "faq": [
+        { "q": "可以計算什麼？", "a": "某值的百分比、兩值之間的變化率，以及日常常見的百分比問題。" },
+        { "q": "輸入會上傳嗎？", "a": "不會。所有運算都在瀏覽器本機執行。" },
+        { "q": "可以離線使用嗎？", "a": "可以，頁面與資源載入後即可。" }
+      ]
+    }
+  },
+  "landed-cost-calculator": {
+    "en": {
+      "audience": "Cross-border shoppers and small importers who want the real cost of a product after shipping, duty and tax.",
+      "notFor": "Cases that need a licensed customs broker or a binding tariff classification.",
+      "example": "Enter a product price, shipping cost and destination country to estimate duty, tax and the final landed cost per item.",
+      "faq": [
+        { "q": "What does landed cost include?", "a": "It estimates the product price plus shipping, import duty and taxes, giving you an all-in per-item cost." },
+        { "q": "Are the duty rates authoritative?", "a": "They are estimates for planning. Confirm the final rate with your local customs authority before shipping." },
+        { "q": "Is my data uploaded?", "a": "No. The calculation runs in your browser." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "想知道商品加上運費、關稅與稅金後真實成本的跨境購物者與小型進口商。",
+      "notFor": "需要報關行或具約束力稅則分類的案件。",
+      "example": "輸入商品價格、運費與目的地國家，估算關稅、稅金與每件商品的最終到手成本。",
+      "faq": [
+        { "q": "到手成本包含什麼？", "a": "估算商品價格加上運費、進口關稅與稅金，得到每件的總成本。" },
+        { "q": "關稅稅率是權威資料嗎？", "a": "僅供規劃估算。出貨前請向當地海關確認最終稅率。" },
+        { "q": "我的資料會上傳嗎？", "a": "不會。計算在瀏覽器本機執行。" }
+      ]
+    }
+  },
+  "qr-code-generator": {
+    "en": {
+      "audience": "Makers who need a scannable QR code with custom colors or a center logo for a poster, menu or campaign.",
+      "notFor": "Use cases that need dynamic QR codes whose target can be changed after printing.",
+      "example": "Enter a URL, choose a dot style and brand color, add a center logo, then export a transparent PNG or SVG.",
+      "faq": [
+        { "q": "Can I change the code after exporting?", "a": "No. These are static QR codes that always point to the same content. For changing targets, use a dynamic QR service." },
+        { "q": "Which export formats are available?", "a": "PNG and SVG, with custom colors, dot styles and an optional center logo." },
+        { "q": "Is my data uploaded?", "a": "No. The QR code is generated locally in your browser." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要為海報、菜單或活動製作可掃描、可自訂顏色或置中 Logo 的 QR 碼的創作者。",
+      "notFor": "需要列印後仍能Change目標網址的動態 QR 碼使用情境。",
+      "example": "輸入網址、選擇點樣式與品牌色、加入置中 Logo，再匯出透明 PNG 或 SVG。",
+      "faq": [
+        { "q": "匯出後可以更換內容嗎？", "a": "不行。這是靜態 QR 碼，永遠指向同一內容。需要變更目標請用動態 QR 服務。" },
+        { "q": "支援哪些匯出格式？", "a": "PNG 與 SVG，可自訂顏色、點樣式與置中 Logo。" },
+        { "q": "資料會上傳嗎？", "a": "不會。QR 碼在瀏覽器本機產生。" }
+      ]
+    }
+  },
+  "random-name": {
+    "en": {
+      "audience": "Writers, game masters and makers who need a culture-aware name suggestion with correct pronunciation.",
+      "notFor": "Anyone who needs a legally verified or culturally certified name.",
+      "example": "Pick a culture and gender, shuffle for a name, and use the built-in pronunciation button to hear it before you use it.",
+      "faq": [
+        { "q": "Are the names real people?", "a": "No. Suggestions are generated for creative use and are not associated with real individuals." },
+        { "q": "Can I hear how a name is pronounced?", "a": "Yes. The tool uses browser speech synthesis to pronounce the name in its native language." },
+        { "q": "Does it need an account or upload?", "a": "No. Names are generated through a lightweight request and nothing you enter is stored." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要附上正確發音、具文化脈絡的名字建議的作家、桌遊主持人與創作者。",
+      "notFor": "需要法律驗證或文化認證姓名的人。",
+      "example": "選擇文化與性別，隨機產生名字，再用內建發音鈕先聽一遍再決定。",
+      "faq": [
+        { "q": "這些名字是真人嗎？", "a": "不是。建議僅供創作使用，與真實人物無關。" },
+        { "q": "可以聽發音嗎？", "a": "可以。工具使用瀏覽器語音合成，以原文語言唸出名字。" },
+        { "q": "需要帳號或上傳嗎？", "a": "不需要。名字透過輕量請求產生，輸入的內容不會被儲存。" }
+      ]
+    }
+  },
+  "travel-footprint": {
+    "en": {
+      "audience": "Travelers who want to visualize the places they have been and draw routes between them on a map.",
+      "notFor": "Professional route planning with turn-by-turn navigation or real-time traffic.",
+      "example": "Add your home and a few visited cities, style the connecting lines, then export the map as a PNG or share the JSON data.",
+      "faq": [
+        { "q": "Is my location data uploaded?", "a": "No. Your places and routes stay in your browser and can be exported as JSON if you want to keep them." },
+        { "q": "Can I export the map?", "a": "Yes. You can save the styled map as a PNG or export the underlying data as JSON." },
+        { "q": "Do I need an account?", "a": "No. There is no signup and no server-side storage." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "想把去過的地點視覺化、並在地圖上畫出路線的旅行者。",
+      "notFor": "需要逐 turn 導航或即時車況的專業路線規劃。",
+      "example": "加入住家與幾個去過的城市、設定連線樣式，再把地圖匯出成 PNG 或分享 JSON 資料。",
+      "faq": [
+        { "q": "我的地點資料會上傳嗎？", "a": "不會。地點與路線留在瀏覽器中，需要時可匯出成 JSON 保存。" },
+        { "q": "可以匯出地圖嗎？", "a": "可以。可將樣式化後的地圖存成 PNG，或把原始資料匯出成 JSON。" },
+        { "q": "需要帳號嗎？", "a": "不需要。沒有註冊，也沒有伺服器端儲存。" }
+      ]
+    }
+  },
+  "ascii-art-generator": {
+    "en": {
+      "audience": "Developers and hobbyists who want to turn short text or a local image into character art.",
+      "notFor": "Anyone needing high-resolution photo-to-art conversion or print-ready raster output.",
+      "example": "Type a short phrase, choose a dot-matrix style, then copy the plain-text art or export it as a PNG.",
+      "faq": [
+        { "q": "Does it work with images?", "a": "Yes. You can upload a local image and convert it using character ramps, Braille or dithering, with optional color output." },
+        { "q": "Are uploads stored?", "a": "No. Images are processed locally in your browser and never uploaded." },
+        { "q": "What can I do with the output?", "a": "Copy the plain text into a terminal, README or chat, or export a PNG for sharing." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "想把短文字或本機圖片轉成字元畫的開發者與愛好者。",
+      "notFor": "需要高解析度照片轉藝術或列印級點陣圖 output 的人。",
+      "example": "輸入一段短句、選擇點陣樣式，然後複製純文字字元畫或匯出成 PNG。",
+      "faq": [
+        { "q": "支援圖片嗎？", "a": "支援。可上傳本機圖片，用字元梯度、點字或抖動轉換，並可選擇彩色輸出。" },
+        { "q": "上傳的圖片會被儲存嗎？", "a": "不會。圖片在瀏覽器本機處理，永不上傳。" },
+        { "q": "輸出可以拿來做什麼？", "a": "可複製純文字到終端機、README 或聊天室，或匯出 PNG 分享。" }
+      ]
+    }
+  },
+  "gradient-wallpaper-generator": {
+    "en": {
+      "audience": "People who want a custom high-resolution gradient wallpaper for a desktop or phone without a design tool.",
+      "notFor": "Users who need photo-based or illustration wallpapers.",
+      "example": "Pick two color stops, choose a radial gradient, then copy the CSS or export a high-resolution PNG wallpaper.",
+      "faq": [
+        { "q": "What gradient types are supported?", "a": "Linear, radial and conic gradients with adjustable color stops." },
+        { "q": "Can I use the result in code?", "a": "Yes. Copy the generated CSS and paste it directly into your project." },
+        { "q": "Is anything uploaded?", "a": "No. generation and export happen entirely in your browser." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "想要為電腦或手機製作客製高解析度漸層桌布、又不想開設計工具的人。",
+      "notFor": "需要照片或插畫風格桌布的使用者。",
+      "example": "選兩個色標、選擇放射狀漸層，然後複製 CSS 或匯出高解析度 PNG 桌布。",
+      "faq": [
+        { "q": "支援哪些漸層類型？", "a": "線性、放射狀與圓錐漸層，色標皆可調整。" },
+        { "q": "結果可以用在程式裡嗎？", "a": "可以。複製產生的 CSS 直接貼到專案即可。" },
+        { "q": "資料會上傳嗎？", "a": "不會。產生與匯出都在瀏覽器完成。" }
+      ]
+    }
+  },
+  "emoji-wallpaper": {
+    "en": {
+      "audience": "Anyone who wants a playful, custom emoji wallpaper for a phone at 4K resolution.",
+      "notFor": "Users who need a professional or minimal wallpaper without decorative patterns.",
+      "example": "Choose an emoji and a theme, set the pattern and aspect ratio for your phone, then export a 4K PNG.",
+      "faq": [
+        { "q": "What resolution can I export?", "a": "Up to 4K, in any aspect ratio you choose, so it fits phones and desktops." },
+        { "q": "Can I control the layout?", "a": "Yes. You can choose the tiling pattern, columns and colors." },
+        { "q": "Does it need an upload or account?", "a": "No. The wallpaper is generated locally in your browser." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "想要為手機製作有趣、客製 Emoji 桌布並輸出 4K 解析度的人。",
+      "notFor": "需要專業或極簡、不含裝飾圖樣桌布的使用者。",
+      "example": "選擇 Emoji 與主題、設定手機的圖樣與長寬比，再匯出 4K PNG。",
+      "faq": [
+        { "q": "可以匯出多高的解析度？", "a": "最高 4K，可自訂任何長寬比，適用於手機與電腦。" },
+        { "q": "可以控制排版嗎？", "a": "可以。可選擇平鋪圖樣、欄數與顏色。" },
+        { "q": "需要上傳或帳號嗎？", "a": "不需要。桌布在瀏覽器本機產生。" }
+      ]
+    }
+  },
+  "pixel-avatar": {
+    "en": {
+      "audience": "Makers who need a deterministic pixel avatar for a profile, README or community site.",
+      "notFor": "Anyone who wants a photo-realistic or hand-drawn portrait.",
+      "example": "Pick a style and palette, shuffle until you like the result, then download a PNG with one click.",
+      "faq": [
+        { "q": "What does deterministic mean here?", "a": "The same seed always recreates the exact same avatar, so you can share a seed instead of a file." },
+        { "q": "Which styles are available?", "a": "Pixel art, Pixelbot, Voxel and Identicon, each with its own density and level of detail." },
+        { "q": "Is anything uploaded?", "a": "No. The avatar is generated in your browser and downloaded directly." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要為個人檔案、README 或社群網站製作固定產出像素頭像的創作者。",
+      "notFor": "想要照片寫實或手繪風格肖像的人。",
+      "example": "選好風格與配色，隨機到喜歡的結果，再一鍵下載 PNG。",
+      "faq": [
+        { "q": "這裡的「固定產出」是什麼意思？", "a": "同一個種子永遠產生完全相同的頭像，所以你可以分享種子而不是檔案。" },
+        { "q": "有哪些風格？", "a": "像素藝術、Pixelbot、Voxel 與 Identicon，各有不同密度與細節。" },
+        { "q": "資料會上傳嗎？", "a": "不會。頭像在瀏覽器產生並直接下載。" }
+      ]
+    }
+  },
+  "image-to-text": {
+    "en": {
+      "audience": "People who need to extract text from a screenshot or photo without uploading it to a cloud OCR service.",
+      "notFor": "Documents needing layout-preserving conversion to editable files with formatting.",
+      "example": "Drop a screenshot, wait for local recognition, edit any wrong characters, then export the result as a .txt file.",
+      "faq": [
+        { "q": "Which languages are supported?", "a": "English, Simplified Chinese and Traditional Chinese, with local OCR models." },
+        { "q": "Are my images uploaded?", "a": "No. Recognition runs locally in your browser using WebAssembly, so images never leave your device." },
+        { "q": "Can I correct the result?", "a": "Yes. The recognized text is editable before you copy or export it." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "需要從截圖或照片擷取文字、又不願上傳到雲端 OCR 服務的人。",
+      "notFor": "需要保留排版並轉成格式化可編輯文件的文件。",
+      "example": "拖入截圖、等待本機辨識、修正辨錯的字，再匯出成 .txt 檔。",
+      "faq": [
+        { "q": "支援哪些語言？", "a": "英文、簡體中文與繁體中文，使用本機 OCR 模型。" },
+        { "q": "我的圖片會上傳嗎？", "a": "不會。辨識透過 WebAssembly 在瀏覽器本機執行，圖片永不離開裝置。" },
+        { "q": "可以修正結果嗎？", "a": "可以。複製或匯出前，辨識出的文字可直接編輯。" }
+      ]
+    }
+  },
+  "resume-ats-checker": {
+    "en": {
+      "audience": "Job seekers who want to check whether their resume matches a job description's keywords.",
+      "notFor": "Anyone who needs a guaranteed pass through a specific employer's ATS.",
+      "example": "Paste a job description and your resume, then review which keywords are missing before applying.",
+      "faq": [
+        { "q": "What does the checker do?", "a": "It compares your resume text with keywords from a job description and highlights terms you may be missing." },
+        { "q": "Does it guarantee an ATS pass?", "a": "No. Each employer's system differs. It is a guide to help you tailor your resume, not a guarantee." },
+        { "q": "Is my resume uploaded?", "a": "No. The comparison runs locally in your browser." }
+      ]
+    },
+    "zh-Hant": {
+      "audience": "想檢查履歷是否符合職缺關鍵字的求職者。",
+      "notFor": "需要保證通過特定雇主 ATS 系統的人。",
+      "example": "貼上職缺描述與你的履歷，在投遞前查看缺少哪些關鍵字。",
+      "faq": [
+        { "q": "檢查工具做什麼？", "a": "比較你的履歷文字與職缺描述的關鍵字，標出可能缺少的詞。" },
+        { "q": "能保證通過 ATS 嗎？", "a": "不能。每個雇主系統不同，這只是協助你調整履歷的參考，並非保證。" },
+        { "q": "我的履歷會上傳嗎？", "a": "不會。比對在瀏覽器本機執行。" }
+      ]
+    }
+  }
+}

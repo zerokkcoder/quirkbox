@@ -38,6 +38,7 @@ export function AsciiArtGeneratorPage({
           howTo={messages.asciiArt.howTo}
           howToLabel={messages.tools.howToTitle}
           supportLabels={messages.support}
+          geoLabels={messages.tools.geo}
         />
         <AsciiArtGeneratorTool
           locale={locale}

@@ -16,12 +16,11 @@ export const defaultDelimiter: DelimiterId = "csv";
 
 export const defaultSortKeys = false;
 
-export const defaultSampleJson = `{
-  "name": "StarRudder",
-  "browserOnly": true,
-  "tools": ["JSON Toolkit", "ASCII Art"],
-  "meta": { "uploads": 0, "offline": true }
-}`;
+export const defaultSampleJson = `[
+  { "sku": "DEMO-01", "item": "Compass", "price": 18, "stock": 24 },
+  { "sku": "DEMO-02", "item": "Notebook", "price": 6, "stock": 52 },
+  { "sku": "DEMO-03", "item": "Tote bag", "price": 12, "stock": 9 }
+]`;
 
 export type ToolkitState = {
   tab: ToolkitTab;
