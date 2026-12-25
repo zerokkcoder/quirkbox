@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import { ChevronDownIcon, CopyIcon, RotateCcwIcon } from "lucide-react";
 import { ShareToXButton } from "@/components/shared/share-to-x-button";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,6 @@ import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { siteConfig, type Locale } from "@/config/site";
 import { calculateAIRoi } from "@/features/ai-roi-calculator/lib/model";
-import { stateToParams } from "@/features/ai-roi-calculator/lib/settings";
 import {
   applyPreset,
   defaultPreset,
@@ -25,8 +23,7 @@ import {
 import { localizePath } from "@/i18n/navigation";
 import { trackEvent } from "@/lib/analytics";
 import type { Messages } from "@/lib/i18n";
-import { replaceSearchState } from "@/lib/url-state";
-import { useDebouncedCallback } from "@/lib/use-debounced";
+import { removeLegacyParams } from "@/lib/url-state";
 
 type Labels = Messages["aiRoiCalculator"];
 type Step = "cost" | "benefit" | "timing";
@@ -162,7 +159,6 @@ export function AIRoiCalculatorTool({
   shareLabels: Messages["share"];
   initialState: AIRoiState;
 }) {
-  const pathname = usePathname();
   const [state, setState] = useState<AIRoiState>(initialState);
   const [feedback, setFeedback] = useState("");
   const [activeStep, setActiveStep] = useState<Step>("cost");
@@ -174,12 +170,8 @@ export function AIRoiCalculatorTool({
   const result = useMemo(() => calculateAIRoi(state), [state]);
   const shareUrl = `${siteConfig.url}${localizePath(locale, "/tools/ai-roi-calculator")}`;
 
-  // Keep the URL shareable without calling history.replaceState on every keystroke.
-  const syncUrl = useDebouncedCallback((next: AIRoiState) => {
-    replaceSearchState(pathname, new URLSearchParams(window.location.search), stateToParams(next));
-  });
-
   useEffect(() => {
+    removeLegacyParams(["p", "u", "hr", "h", "vc", "ad", "ic", "pf", "mc", "rg", "es", "ru", "hy", "dr", "rv"]);
     return () => {
       if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
     };
@@ -188,13 +180,11 @@ export function AIRoiCalculatorTool({
   function updateState(patch: Partial<AIRoiState>) {
     const next = { ...state, ...patch, preset: "custom" as const };
     setState(next);
-    syncUrl(next);
   }
 
   function selectPreset(preset: SelectablePreset) {
     const next = applyPreset(state, preset);
     setState(next);
-    syncUrl(next);
     trackEvent({ name: "ai_roi_preset", metadata: { preset } });
   }
 
@@ -204,7 +194,6 @@ export function AIRoiCalculatorTool({
       : defaultPreset;
     const next = applyPreset(state, preset);
     setState(next);
-    syncUrl(next);
   }
 
   function focusStep(step: Step) {
@@ -624,6 +613,7 @@ export function AIRoiCalculatorTool({
               size="sm"
             />
           </div>
+          <p className="text-xs text-muted-foreground">{labels.privacyHashNote}</p>
           <p aria-live="polite" data-testid="roi-feedback" className="text-xs text-muted-foreground">
             {feedback || labels.results.note}
           </p>

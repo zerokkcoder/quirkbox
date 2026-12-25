@@ -30,3 +30,10 @@ export function replaceSearchState(
   const nextUrl = query ? `${pathname}?${query}` : pathname;
   window.history.replaceState(null, "", nextUrl);
 }
+
+export function removeLegacyParams(keys: string[]) {
+  const url = new URL(window.location.href);
+  if (!keys.some((key) => url.searchParams.has(key))) return;
+  for (const key of keys) url.searchParams.delete(key);
+  window.history.replaceState(null, "", url.href);
+}

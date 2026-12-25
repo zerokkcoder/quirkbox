@@ -1,16 +1,16 @@
-import { normalizeEnum, normalizeLineWidth } from "./line-styles";
+import { normalizeEnum, normalizeLineWidth } from "./line-styles.ts";
 import {
   DEFAULT_TRAVEL_FOOTPRINT_STATE,
   type FootprintSpot,
   type TravelFootprintState,
-} from "./types";
+} from "./types.ts";
 
 export const travelFootprintStorageKey = "starrudder:travel-footprint:v1";
-/** Legacy key from the QuirkBox era. Read as a fallback, never deleted. */
+/** Legacy key from the QuirkBox era. Read as a fallback, removed only on explicit clear. */
 export const legacyTravelFootprintStorageKey = "quirkbox:travel-footprint:v1";
 
 /** Guards against pathological payloads; a longer list is treated as corrupt. */
-const maxSpots = 1000;
+export const maxSpots = 1000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -42,20 +42,16 @@ function readSpot(value: unknown): FootprintSpot | null {
   return { id, name, longitude, latitude };
 }
 
-/**
- * Normalizes an arbitrary parsed value into a valid state. Bad spots are dropped individually;
- * a non-array or oversized spots list is discarded entirely.
- */
-export function parseTravelFootprintState(value: unknown): TravelFootprintState {
-  if (!isRecord(value)) {
-    return { ...DEFAULT_TRAVEL_FOOTPRINT_STATE, spots: [] };
-  }
-
+/** Reject partial data instead of saving a map with silently missing places. */
+export function parseTravelFootprintState(value: unknown): TravelFootprintState | null {
+  if (!isRecord(value) || !Array.isArray(value.spots) || value.spots.length > maxSpots) return null;
   const home = value.home == null ? null : readSpot(value.home);
-
-  let spots: FootprintSpot[] = [];
-  if (Array.isArray(value.spots) && value.spots.length <= maxSpots) {
-    spots = value.spots.map(readSpot).filter((spot): spot is FootprintSpot => spot !== null);
+  if (value.home != null && !home) return null;
+  const spots: FootprintSpot[] = [];
+  for (const item of value.spots) {
+    const spot = readSpot(item);
+    if (!spot) return null;
+    spots.push(spot);
   }
 
   return {
@@ -70,42 +66,40 @@ export function parseTravelFootprintState(value: unknown): TravelFootprintState 
   };
 }
 
-/** Reads the persisted state, degrading to the default empty state on any failure. */
-export function readTravelFootprintState(): TravelFootprintState {
-  if (typeof window === "undefined") {
-    return { ...DEFAULT_TRAVEL_FOOTPRINT_STATE, spots: [] };
-  }
-
+export function readTravelFootprintState() {
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(travelFootprintStorageKey);
-    if (raw !== null) {
-      return parseTravelFootprintState(JSON.parse(raw));
+    const current = window.localStorage.getItem(travelFootprintStorageKey);
+    raw = current ?? window.localStorage.getItem(legacyTravelFootprintStorageKey);
+    if (raw === null) return { state: DEFAULT_TRAVEL_FOOTPRINT_STATE, error: null };
+    const state = parseTravelFootprintState(JSON.parse(raw));
+    if (state) {
+      const migrated = current !== null || writeTravelFootprintState(state);
+      return { state, error: migrated ? null : "writeFailed" as const };
     }
-
-    // Migrate legacy data once: read the old key, write the new one, and keep
-    // the old key intact as a rollback backup.
-    const legacyRaw = window.localStorage.getItem(legacyTravelFootprintStorageKey);
-    if (legacyRaw === null) {
-      return { ...DEFAULT_TRAVEL_FOOTPRINT_STATE, spots: [] };
-    }
-
-    const migrated = parseTravelFootprintState(JSON.parse(legacyRaw));
-    writeTravelFootprintState(migrated);
-    return migrated;
   } catch {
-    return { ...DEFAULT_TRAVEL_FOOTPRINT_STATE, spots: [] };
+    // Keep unreadable data intact until the user explicitly clears it.
+  }
+  return { state: DEFAULT_TRAVEL_FOOTPRINT_STATE, error: "readFailed" as const, raw };
+}
+
+export function writeTravelFootprintState(state: TravelFootprintState): boolean {
+  if (state.spots.length > maxSpots) return false;
+  try {
+    window.localStorage.setItem(travelFootprintStorageKey, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
   }
 }
 
-/** Persists the state, silently ignoring storage that is disabled or over quota. */
-export function writeTravelFootprintState(state: TravelFootprintState): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-
+export function clearTravelFootprintState(): boolean {
   try {
-    window.localStorage.setItem(travelFootprintStorageKey, JSON.stringify(state));
+    // Remove the fallback first so a failed clear cannot restore an older map.
+    window.localStorage.removeItem(legacyTravelFootprintStorageKey);
+    window.localStorage.removeItem(travelFootprintStorageKey);
+    return true;
   } catch {
-    // Persistence is best-effort.
+    return false;
   }
 }

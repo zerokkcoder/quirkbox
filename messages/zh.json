@@ -573,7 +573,12 @@
     "importSuccess": "资料已导入。",
     "importFailed": "这不是有效的旅行足迹数据文件。",
     "clearAll": "全部清除",
-    "clearConfirm": "确定清除起点与所有足迹？此动作无法复原。"
+    "readFailed": "无法读取本地记录，已暂停自动保存。清除本地数据前请先导出备份。",
+    "writeFailed": "更改未保存，请在离开前导出 JSON。请检查浏览器存储权限、剩余空间和 1000 个足迹上限。",
+    "clearFailed": "本地记录未能全部清除，已暂停自动保存。请先导出备份并检查存储权限。",
+    "spotLimit": "已达到 1000 个足迹上限，请删除已有足迹后再添加。",
+    "exportOriginal": "下载无法读取的原始数据",
+    "clearConfirm": "确定清除当前地图和此设备上的新旧版足迹记录？此操作无法撤销。"
   },
   "imageStudio": {
     "title": "图片格式转换器",
@@ -693,7 +698,7 @@
     "tooLong": "内容超过此容错级别的容量。请缩短内容或降低级别。",
     "lowContrast": "对比不足，可能不易扫描。请加大两色之间的差异。",
     "logoHint": "Logo 请保持小巧，以维持可扫描性。",
-    "shareWarning": "分享链接含有你输入的内容——只分享给可以看到该内容的人。",
+    "shareWarning": "分享链接只包含样式设置。拿到导出二维码的人仍可扫码读取内容。",
     "privacyNote": "所有处理都在本页面完成。内容与 Logo 不上传、不保存；Logo 也不会写入分享链接。",
     "feedback": {
       "logoAdded": "已加入 Logo。",
@@ -847,7 +852,7 @@
     "download": "下载 PNG",
     "downloaded": "PNG 已下载。",
     "downloadFailed": "无法导出 PNG，请再试一次。",
-    "privacyNote": "文字与图片都在你设备上转换，不上传、不保存，也不会传到任何地方。"
+    "privacyNote": "文字和图片在本机转换，分享链接只包含设置。"
   },
   "jsonToolkit": {
     "title": "JSON 工具箱",
@@ -1223,7 +1228,7 @@
     "howItWorksTitle": "数字怎么算",
     "howItWorksBody": "节省时数 × 每小时成本 × 采用率 × 价值实现比例，再加上可归因营收与避免的重做。效益由 25% 爬坡至 100%，再依年折现率折现；回本期是累计净额转正的月份。",
     "privacyNote": "所有计算都在本地完成，输入与结果都不会上传。",
-    "privacyHashNote": "分享链接只把假设写在网址查询参数中。"
+    "privacyHashNote": "分享链接只打开计算器，不包含你的经营假设或计算结果。"
   },
   "imageToText": {
     "title": "图片转文字",

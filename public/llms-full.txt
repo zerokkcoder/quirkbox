@@ -378,7 +378,7 @@ FAQ:
 - Q: Where do the default assumptions come from?
   A: From industry defaults built into the tool. You should replace them with your own numbers before making a decision.
 - Q: Is any data uploaded?
-  A: No. Every calculation runs locally in your browser, and assumptions can be shared through the URL instead of a server.
+  A: Calculations run in your browser. New links omit your assumptions and results. Older links may contain inputs in the initial request.
 
 ## Image to Text
 

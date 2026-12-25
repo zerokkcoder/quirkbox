@@ -13,7 +13,7 @@ import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import { trackEvent } from "@/lib/analytics";
 import type { Messages } from "@/lib/i18n";
-import { replaceSearchState } from "@/lib/url-state";
+import { removeLegacyParams, replaceSearchState } from "@/lib/url-state";
 import { useDebouncedCallback, useDebouncedValue } from "@/lib/use-debounced";
 import { AsciiPreview, type AsciiPreviewLabels } from "./ascii-preview";
 import {
@@ -171,11 +171,15 @@ export function AsciiArtGeneratorTool({
   const result = state.mode === "image" ? imageResult : textResult;
   const hasResult = result.lines.length > 0;
 
+  useEffect(() => {
+    if (shouldSyncUrl) removeLegacyParams(["text"]);
+  }, [shouldSyncUrl]);
+
   const shareParams = new URLSearchParams();
   for (const [key, value] of Object.entries(stateToParams(state))) {
     if (value !== undefined) shareParams.set(key, value);
   }
-  const shareUrl = `${siteConfig.url}${localizePath(locale, "/tools/ascii-art-generator")}?${shareParams.toString()}`;
+  const shareUrl = `${siteConfig.url}${localizePath(locale, "/tools/ascii-art-generator")}${shareParams.size ? "?" + shareParams : ""}`;
 
   const flash = useCallback((message: string) => {
     setFeedback(message);

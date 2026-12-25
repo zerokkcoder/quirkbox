@@ -39,6 +39,7 @@ import {
 } from "@/features/travel-footprint/components/place-search";
 import { SpotList } from "./spot-list";
 import {
+  downloadTextFile,
   downloadTravelFootprintData,
   parseTravelFootprintFile,
 } from "@/features/travel-footprint/lib/data-transfer";
@@ -61,6 +62,8 @@ import {
   toLineStyleId,
 } from "@/features/travel-footprint/lib/line-styles";
 import {
+  clearTravelFootprintState,
+  maxSpots,
   readTravelFootprintState,
   writeTravelFootprintState,
 } from "@/features/travel-footprint/lib/storage";
@@ -289,7 +292,9 @@ export function TravelFootprintTool({
   shareLabels: Messages["share"];
 }) {
   const [state, setState] = useState<TravelFootprintState>(DEFAULT_TRAVEL_FOOTPRINT_STATE);
-  const [hydrated, setHydrated] = useState(false);
+  const [storageError, setStorageError] = useState<"readFailed" | "writeFailed" | "clearFailed" | null>(null);
+  const [rawBackup, setRawBackup] = useState<string | null>(null);
+  const lastState = useRef<TravelFootprintState | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -306,16 +311,21 @@ export function TravelFootprintTool({
   // Hydrate from localStorage after mount so the SSR frame and the first client frame stay empty.
   useEffect(() => {
     startTransition(() => {
-      setState(readTravelFootprintState());
-      setHydrated(true);
+      const saved = readTravelFootprintState();
+      lastState.current = saved.state;
+      setState(saved.state);
+      setStorageError(saved.error);
+      setRawBackup(saved.raw ?? null);
     });
   }, []);
 
-  // Persist only once hydrated, otherwise the empty initial state would overwrite stored data.
   useEffect(() => {
-    if (!hydrated) return;
-    writeTravelFootprintState(state);
-  }, [hydrated, state]);
+    if (lastState.current === state || !lastState.current) return;
+    if (storageError === "readFailed" || storageError === "clearFailed") return;
+    lastState.current = state;
+    const saved = writeTravelFootprintState(state);
+    startTransition(() => setStorageError(saved ? null : "writeFailed"));
+  }, [state, storageError]);
 
   // A map that never reports ready within the budget is treated as failed (e.g. blocked tiles).
   useEffect(() => {
@@ -342,6 +352,7 @@ export function TravelFootprintTool({
           return { ...current, home: spot };
         }
 
+        if (current.spots.length >= maxSpots) return current;
         return { ...current, spots: [...current.spots, spot] };
       });
     },
@@ -474,7 +485,14 @@ export function TravelFootprintTool({
 
   function clearAll() {
     if (!window.confirm(labels.clearConfirm)) return;
-    setState({ ...DEFAULT_TRAVEL_FOOTPRINT_STATE, spots: [] });
+    if (!clearTravelFootprintState()) {
+      setStorageError("clearFailed");
+      return;
+    }
+    lastState.current = DEFAULT_TRAVEL_FOOTPRINT_STATE;
+    setStorageError(null);
+    setRawBackup(null);
+    setState(DEFAULT_TRAVEL_FOOTPRINT_STATE);
     setImportStatus("");
   }
 
@@ -517,6 +535,18 @@ export function TravelFootprintTool({
 
   return (
     <div className="flex flex-col gap-6">
+      {state.spots.length >= maxSpots && <p role="status">{labels.spotLimit}</p>}
+      {storageError && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 p-3 text-sm">
+          <span>{labels[storageError]}</span>
+          <Button variant="outline" onClick={handleExportData}>{labels.exportJson}</Button>
+          {rawBackup !== null && (
+            <Button variant="outline" onClick={() => downloadTextFile(rawBackup, "travel-recovery.txt", "text/plain")}>
+              {labels.exportOriginal}
+            </Button>
+          )}
+        </div>
+      )}
       <div
         data-testid="travel-footprint-map"
         className="relative h-[400px] w-full overflow-hidden rounded-2xl border border-border bg-muted/20 sm:h-[480px] lg:h-[560px]"

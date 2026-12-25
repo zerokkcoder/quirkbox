@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
       headers: [{ key: "Referrer-Policy", value: "same-origin" }],
     }));
 
+    // Legacy links can contain private text or costs before hydration cleans the URL.
+    const privateTools = ["qr-code-generator", "ascii-art-generator", "ai-roi-calculator"]
+      .flatMap((tool) => ["/tools/" + tool, "/zh/tools/" + tool])
+      .map((source) => ({
+        source,
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      }));
+
     // OCR uses a threaded WASM build and needs SharedArrayBuffer. The upscaler
     // runs a single-threaded session, so it deliberately stays non-isolated —
     // COEP would block the bundled worker chunk.
@@ -45,7 +53,7 @@ const nextConfig: NextConfig = {
       },
     ];
 
-    return [...referrer, ...inference, ...noStoreHtml];
+    return [...referrer, ...privateTools, ...inference, ...noStoreHtml];
   },
   turbopack: {
     rules: {

@@ -1,5 +1,5 @@
-import { parseTravelFootprintState } from "./storage";
-import type { TravelFootprintState } from "./types";
+import { parseTravelFootprintState } from "./storage.ts";
+import type { TravelFootprintState } from "./types.ts";
 
 export const travelFootprintFileVersion = 1;
 export const travelFootprintDataFilename = "starrudder-travel-footprint.json";
@@ -50,10 +50,6 @@ export function parseTravelFootprintFile(text: string): TravelFootprintState | n
     isKnownApp && parsed.tool === "travel-footprint" && isRecord(parsed.state)
       ? parsed.state
       : parsed;
-
-  if (!isRecord(candidate) || !Array.isArray(candidate.spots) || candidate.spots.length > 1000) {
-    return null;
-  }
 
   return parseTravelFootprintState(candidate);
 }

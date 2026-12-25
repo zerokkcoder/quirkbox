@@ -1,4 +1,4 @@
-import { utf8Bytes, utf8Decode } from "./utf8";
+import { utf8Bytes, utf8Decode } from "./utf8.ts";
 import {
   defaultBackground,
   defaultDotStyle,
@@ -14,16 +14,9 @@ import {
   type ErrorLevel,
   type ExportSize,
   type QrState,
-} from "./types";
+} from "./types.ts";
 
-/** Text is base64url-encoded so Chinese, emoji and `?`/`&` survive a share URL. */
-export function encodeText(text: string): string {
-  const binary = utf8Bytes(text)
-    .map((byte) => String.fromCharCode(byte))
-    .join("");
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
+/** Decode legacy links only. */
 export function decodeText(encoded: string | undefined): string {
   if (!encoded) return defaultText;
   try {
@@ -96,7 +89,7 @@ export function parseQrState(params: SearchParams): QrState {
 /** Only parameters, never uploaded content blobs — safe to put in a shared URL. */
 export function stateToParams(state: QrState): Record<string, string | undefined> {
   return {
-    text: state.text === defaultText ? undefined : encodeText(state.text),
+    text: undefined,
     ec: state.level === defaultLevel ? undefined : state.level,
     size: state.size === defaultSize ? undefined : String(state.size),
     fg: state.foreground === defaultForeground ? undefined : state.foreground,

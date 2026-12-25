@@ -573,7 +573,12 @@
     "importSuccess": "Data imported.",
     "importFailed": "That file isn't a valid travel footprint file.",
     "clearAll": "Clear all",
-    "clearConfirm": "Clear home and every footprint? This cannot be undone."
+    "readFailed": "Could not read local records. Autosave is paused. Export your work before clearing local data.",
+    "writeFailed": "Changes are not saved. Export JSON before leaving. Check browser storage and the 1,000-place limit.",
+    "clearFailed": "Could not finish clearing local records. Autosave is paused. Export your work and check storage permissions.",
+    "spotLimit": "This map has reached 1,000 places. Remove a place before adding another.",
+    "exportOriginal": "Download unreadable data",
+    "clearConfirm": "Delete this map and both current and legacy records on this device? This cannot be undone."
   },
   "imageStudio": {
     "title": "Image Converter",
@@ -693,7 +698,7 @@
     "tooLong": "Content is too long for this error-correction level. Shorten it or lower the level.",
     "lowContrast": "Low contrast — the code may be hard to scan. Increase the difference between the two colors.",
     "logoHint": "Keep the logo small so the code stays scannable.",
-    "shareWarning": "The share link contains the text you entered — only share it with people who should see it.",
+    "shareWarning": "Share links include style settings only. Anyone with the exported QR code can read its contents.",
     "privacyNote": "Everything runs in this tab. Your content and logo are never uploaded or stored; the logo is not included in the share link.",
     "feedback": {
       "logoAdded": "Logo added.",
@@ -847,7 +852,7 @@
     "download": "Download PNG",
     "downloaded": "PNG downloaded.",
     "downloadFailed": "Could not export the PNG. Please try again.",
-    "privacyNote": "Your text and images are converted on this device. Nothing is uploaded, saved or sent anywhere."
+    "privacyNote": "Text and images are converted on this device. Share links include settings only."
   },
   "jsonToolkit": {
     "title": "JSON Toolkit",
@@ -1223,7 +1228,7 @@
     "howItWorksTitle": "How the numbers work",
     "howItWorksBody": "Saved hours × loaded hourly cost × adoption × value captured, plus attributed revenue and avoided rework. Benefits ramp from 25% to 100% and are discounted at your annual rate. Payback is the month cumulative net turns positive.",
     "privacyNote": "Everything is computed locally. No inputs or results are uploaded.",
-    "privacyHashNote": "A share link encodes only your assumptions in the URL."
+    "privacyHashNote": "Share links open the calculator without your assumptions or results."
   },
   "imageToText": {
     "title": "Image to Text",

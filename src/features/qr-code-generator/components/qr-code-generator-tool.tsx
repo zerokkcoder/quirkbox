@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { usePathname } from "next/navigation";
 import { ImagePlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -27,7 +27,7 @@ import {
 } from "@/features/qr-code-generator/lib/types";
 import { trackEvent } from "@/lib/analytics";
 import type { Messages } from "@/lib/i18n";
-import { replaceSearchState } from "@/lib/url-state";
+import { removeLegacyParams, replaceSearchState } from "@/lib/url-state";
 import { localizePath } from "@/i18n/navigation";
 import { siteConfig, type Locale } from "@/config/site";
 
@@ -47,7 +47,6 @@ export function QrCodeGeneratorTool({
   syncUrl?: boolean;
 }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const [state, setState] = useState(initialState);
   const [logo, setLogo] = useState<LogoData | null>(null);
   const [feedback, setFeedback] = useState("");
@@ -69,11 +68,15 @@ export function QrCodeGeneratorTool({
   const byteLength = textByteLength(state.text);
   const capacity = maxBytesByLevel[state.level];
   const lowContrast = hasLowContrast(state.foreground, state.background);
+  useEffect(() => {
+    if (shouldSyncUrl) removeLegacyParams(["text"]);
+  }, [shouldSyncUrl]);
+
   const shareParams = new URLSearchParams();
   for (const [key, value] of Object.entries(stateToParams(state))) {
     if (value !== undefined) shareParams.set(key, value);
   }
-  const shareUrl = `${siteConfig.url}${localizePath(locale, "/tools/qr-code-generator")}?${shareParams.toString()}`;
+  const shareUrl = `${siteConfig.url}${localizePath(locale, "/tools/qr-code-generator")}${shareParams.size ? "?" + shareParams : ""}`;
 
   function showFeedback(message: string) {
     setFeedback(message);
@@ -85,7 +88,7 @@ export function QrCodeGeneratorTool({
     if (!shouldSyncUrl) return;
     // Never call replaceState from a setState updater — the App Router patches
     // history and would update Router during render.
-    replaceSearchState(pathname, new URLSearchParams(searchParams.toString()), stateToParams(next));
+    replaceSearchState(pathname, new URLSearchParams(window.location.search), stateToParams(next));
   }
 
   function updateState(next: Partial<QrState>) {

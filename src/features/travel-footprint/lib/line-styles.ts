@@ -12,7 +12,7 @@ import {
   type LineShapeId,
   type LineStyleId,
   type TravelFootprintState,
-} from "./types";
+} from "./types.ts";
 
 export type LineStyleOption = {
   id: LineStyleId;

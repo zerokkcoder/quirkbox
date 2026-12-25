@@ -4,7 +4,7 @@ import {
   presetIds,
   presetValues,
   type AIRoiState,
-} from "./types";
+} from "./types.ts";
 
 export type ParamSource = URLSearchParams | Record<string, string | string[] | undefined>;
 
@@ -21,7 +21,7 @@ function readNumber(source: ParamSource, key: string, fallback: number): number 
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-/** Query params (not the fragment): assumptions are shareable, not sensitive. */
+/** Read assumptions from legacy links only. */
 export function parseAIRoiState(source: ParamSource): AIRoiState {
   const presetParam = readParam(source, "p");
   const preset = presetIds.includes(presetParam as (typeof presetIds)[number])
@@ -46,29 +46,4 @@ export function parseAIRoiState(source: ParamSource): AIRoiState {
     discountRate: readNumber(source, "dr", base.discountRate),
     annualRevenue: readNumber(source, "rv", base.annualRevenue),
   });
-}
-
-function numberParam(value: number, fallback: number): string | undefined {
-  return value === fallback ? undefined : String(value);
-}
-
-export function stateToParams(state: AIRoiState): Record<string, string | undefined> {
-  const base = presetValues[defaultPreset];
-  return {
-    p: state.preset === defaultPreset ? undefined : state.preset,
-    u: numberParam(state.users, base.users),
-    hr: numberParam(state.hourlyRate, base.hourlyRate),
-    h: numberParam(state.hoursSavedPerWeek, base.hoursSavedPerWeek),
-    vc: numberParam(state.valueCapture, base.valueCapture),
-    ad: numberParam(state.adoption, base.adoption),
-    ic: numberParam(state.implementationCost, base.implementationCost),
-    pf: numberParam(state.monthlyPlatformCost, base.monthlyPlatformCost),
-    mc: numberParam(state.monthlyMaintenanceCost, base.monthlyMaintenanceCost),
-    rg: numberParam(state.monthlyRevenueGain, base.monthlyRevenueGain),
-    es: numberParam(state.monthlyErrorSavings, base.monthlyErrorSavings),
-    ru: numberParam(state.rampUpMonths, base.rampUpMonths),
-    hy: numberParam(state.horizonYears, base.horizonYears),
-    dr: numberParam(state.discountRate, base.discountRate),
-    rv: numberParam(state.annualRevenue, base.annualRevenue),
-  };
 }
