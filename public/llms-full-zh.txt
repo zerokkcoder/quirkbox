@@ -317,6 +317,27 @@ URL: https://starrudder.cc/zh/tools/website-carbon-calculator
 - Q: 为什么要用已传输大小？
   A: 解压后的资源大小可能高于网络流量。优先使用传输字节数，缺失时估算响应体和可用的响应头大小。
 
+## Emoji 网站图标生成器
+
+URL: https://starrudder.cc/zh/tools/emoji-favicon-generator
+
+搜索 Unicode 18 全套表情、肤色变体、旗帜和组合图标。自定义网站图标并导出 PNG、ICO、HTML 或 ZIP。
+
+适合谁：为个人网站、博客或原型快速制作图标的用户。
+
+不适合谁：需要原创矢量商标或多分辨率 ICO 容器的项目。
+
+范例：搜索火箭，选择深色圆角背景，检查 16 像素预览，再下载图标套装。
+
+常见问题：
+
+- Q: 如何使用肤色和组合表情？
+  A: 选择支持变体的表情，或直接在搜索框粘贴完整表情。混合肤色握手也可单独选择。
+- Q: 图标外观会随系统变化吗？
+  A: 工具使用本地 Noto 彩色字体。导出图标和内嵌 HTML 使用已生成的像素图，无需访问者安装字体。
+- Q: 网站禁止 data: 图片怎么办？
+  A: 将 ZIP 中的资源放到网站根目录，使用 head.html 的文件链接，按需合并已有网站清单。
+
 ## 模型价格比较器
 
 URL: https://starrudder.cc/zh/tools/token-cost-calculator

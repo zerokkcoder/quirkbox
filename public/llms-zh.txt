@@ -19,6 +19,7 @@
 - [番茄钟计时器](https://starrudder.cc/zh/tools/pomodoro-timer): 免费在线番茄钟，支持自定义专注时长、短休息、长休息和每日专注统计，无需注册。
 - [电脑配置检测](https://starrudder.cc/zh/tools/system-information): 在线查看浏览器可读取的系统、CPU、显卡、内存及显示器参数，免安装，一键保存 TXT、JSON 或 PNG 配置图片。
 - [网站碳排放计算器](https://starrudder.cc/zh/tools/website-carbon-calculator): 按单次浏览、月度和年度估算网站碳排放。本地分析 HAR 文件，找出流量占比高的资源并模拟减排效果。
+- [Emoji 网站图标生成器](https://starrudder.cc/zh/tools/emoji-favicon-generator): 搜索 Unicode 18 全套表情、肤色变体、旗帜和组合图标。自定义网站图标并导出 PNG、ICO、HTML 或 ZIP。
 - [模型价格比较器](https://starrudder.cc/zh/tools/token-cost-calculator): 比较每百万 Token 的输入和输出价格，设置美元兑人民币汇率，按固定的 3:1 输入输出比查看加权排名。
 - [海淘到手价计算器](https://starrudder.cc/zh/tools/landed-cost-calculator): 根据商品单价、数量、折扣、运费、税率和汇率快照，估算人民币到手总价与单件成本。
 - [QR 码生成器](https://starrudder.cc/zh/tools/qr-code-generator): 在浏览器生成可扫描的 QR 码，自定义颜色、点样式与中心 Logo，导出 PNG 或 SVG。不上传、无水印。

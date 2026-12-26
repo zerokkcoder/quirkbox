@@ -197,6 +197,46 @@
       ]
     }
   },
+  "emoji-favicon-generator": {
+    "zh": {
+      "audience": "为个人网站、博客或原型快速制作图标的用户。",
+      "notFor": "需要原创矢量商标或多分辨率 ICO 容器的项目。",
+      "example": "搜索火箭，选择深色圆角背景，检查 16 像素预览，再下载图标套装。",
+      "faq": [
+        {
+          "q": "如何使用肤色和组合表情？",
+          "a": "选择支持变体的表情，或直接在搜索框粘贴完整表情。混合肤色握手也可单独选择。"
+        },
+        {
+          "q": "图标外观会随系统变化吗？",
+          "a": "工具使用本地 Noto 彩色字体。导出图标和内嵌 HTML 使用已生成的像素图，无需访问者安装字体。"
+        },
+        {
+          "q": "网站禁止 data: 图片怎么办？",
+          "a": "将 ZIP 中的资源放到网站根目录，使用 head.html 的文件链接，按需合并已有网站清单。"
+        }
+      ]
+    },
+    "en": {
+      "audience": "Bloggers and makers creating an icon for a website or prototype.",
+      "notFor": "Original vector trademarks or multi-resolution ICO containers.",
+      "example": "Search for rocket, pick a dark rounded background, check the 16 px preview and download the kit.",
+      "faq": [
+        {
+          "q": "How do I choose skin tones and combinations?",
+          "a": "Select an emoji with variants or paste a complete sequence into search. Mixed skin tone handshakes are individually selectable."
+        },
+        {
+          "q": "Will the design change on another device?",
+          "a": "The tool renders local Noto Color Emoji into pixels. The exported icons and inline HTML do not depend on your visitors’ fonts."
+        },
+        {
+          "q": "What if my site blocks data: images?",
+          "a": "Host the kit files at the site root and use the file links in head.html. Merge the icons into an existing manifest if needed."
+        }
+      ]
+    }
+  },
   "website-carbon-calculator": {
     "zh": {
       "audience": "想量化页面减重效果的网站维护者、设计师和开发者。",

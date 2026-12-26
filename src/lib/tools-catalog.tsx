@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  AppWindowIcon,
   BarChart3Icon,
   BlendIcon,
   BracesIcon,
@@ -47,6 +48,7 @@ export function toolGroups(messages: Messages): CatalogGroup[] {
         { ...messages.tools.randomName, href: "/tools/random-name", icon: <DicesIcon /> },
         { ...messages.tools.paletteStudio, href: "/tools/color-palette-generator", icon: <PaletteIcon /> },
         { ...messages.tools.gradientWallpaper, href: "/tools/gradient-wallpaper-generator", icon: <BlendIcon /> },
+        { ...messages.tools.emojiFaviconGenerator, href: "/tools/emoji-favicon-generator", icon: <AppWindowIcon /> },
         { ...messages.tools.emojiWallpaper, href: "/tools/emoji-wallpaper", icon: <SmileIcon /> },
         { ...messages.tools.imageStudio, href: "/tools/image-converter", icon: <ImageIcon /> },
         { ...messages.tools.upscaler, href: "/tools/image-upscaler", icon: <ExpandIcon /> },

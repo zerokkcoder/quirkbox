@@ -24,6 +24,7 @@ const tools = [
   ["pomodoro-timer", "pomodoroTimer"],
   ["system-information", "systemInformation"],
   ["website-carbon-calculator", "websiteCarbonCalculator"],
+  ["emoji-favicon-generator", "emojiFaviconGenerator"],
   ["token-cost-calculator", "tokenCostCalculator"],
   ["landed-cost-calculator", "landedCostCalculator"],
   ["qr-code-generator", "qrCodeGenerator"],

@@ -27,6 +27,7 @@ The launch version includes:
 - `Pomodoro Timer`: time focus sessions and breaks, with daily totals stored locally.
 - `System Information`: inspect browser-visible hardware and export TXT, JSON or PNG locally.
 - `Website Carbon Calculator`: estimate page emissions from transferred bytes or a local HAR and compare a lighter page.
+- `Emoji Favicon Generator`: search Unicode emoji, preview browser tabs and export PNG, ICO or a site icon kit.
 - `Landed Cost Calculator`: estimate purchase costs including tax and shipping.
 - `Resume ATS Checker`: check keyword coverage against a job description.
 - **English and Simplified Chinese** use `/` and `/zh` respectively. Run `npm run llms:update` after editing tool descriptions.

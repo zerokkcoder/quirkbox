@@ -27,6 +27,7 @@ const routes = [
   "/tools/pomodoro-timer",
   "/tools/system-information",
   "/tools/website-carbon-calculator",
+  "/tools/emoji-favicon-generator",
   "/tools/landed-cost-calculator",
   "/tools/resume-ats-checker",
   "/about",

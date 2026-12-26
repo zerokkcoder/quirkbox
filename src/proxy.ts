@@ -52,6 +52,7 @@ const toolSlugs = new Set([
   "pomodoro-timer",
   "system-information",
   "website-carbon-calculator",
+  "emoji-favicon-generator",
   "landed-cost-calculator",
   "resume-ats-checker",
 ]);

@@ -114,6 +114,10 @@
       "summary": "Convert length, weight, temperature and more.",
       "title": "Unit Converter"
     },
+    "emojiFaviconGenerator": {
+      "title": "Emoji Favicon Generator",
+      "summary": "Turn any emoji into a browser tab icon and download a complete favicon kit."
+    },
     "websiteCarbonCalculator": {
       "title": "Website Carbon Calculator",
       "summary": "Estimate a page’s carbon footprint and compare a lighter version."
@@ -1358,6 +1362,50 @@
     "howItWorksTitle": "How it works",
     "howItWorksBody": "Every category converts through one base unit with exact factors; temperature uses the affine Celsius formula so °C, °F and K stay consistent. Data units keep the decimal (1000) and binary (1024) systems separate. All arithmetic runs in this tab.",
     "privacyNote": "Nothing is uploaded, saved, or sent to a server."
+  },
+  "emojiFaviconGenerator": {
+    "title": "Emoji Favicon Generator",
+    "seoTitle": "Free Emoji Favicon Generator – PNG, ICO and HTML",
+    "description": "Search the Unicode 18 emoji library with skin tones, flags and combinations. Customize your favicon and export PNG, ICO, inline HTML or a ZIP kit.",
+    "intro": "Pick an emoji, style it and preview your favicon at real browser sizes.",
+    "howTo": "Search by name or paste an emoji. Choose a variant, adjust the background and copy the HTML into your page’s <head>. For the ZIP kit, upload the assets to the site root and use the tags in head.html.",
+    "library": "Emoji library",
+    "all": "All categories",
+    "category": "Category",
+    "search": "Search English, Chinese, emoji or U+1F680",
+    "loading": "Loading the emoji library…",
+    "failed": "The library could not load. Try again.",
+    "retry": "Retry",
+    "empty": "No matches. Try another name or paste an emoji.",
+    "variants": "Variants",
+    "previous": "Previous page",
+    "next": "Next page",
+    "random": "Random",
+    "style": "Customize",
+    "preview": "Live preview",
+    "tab": "My website",
+    "scale": "Emoji size",
+    "radius": "Corner radius",
+    "color": "Background color",
+    "transparent": "Transparent",
+    "reset": "Reset",
+    "copy": "Copy HTML",
+    "copied": "HTML copied. Paste it inside <head>.",
+    "denied": "Clipboard unavailable. Copy the HTML below.",
+    "kit": "Download ZIP",
+    "contents": "Includes 16, 32, 48, 180, 192 and 512 px PNGs, ICO, a web manifest and HTML tags.",
+    "size": "PNG size",
+    "error": "Unable to create this icon. Try another browser.",
+    "note": "Unicode 18 · 3,963 emoji and 9 components, including skin tones and flags.",
+    "guide": "Select a person or gesture to see available skin tones.",
+    "clear": "Clear search",
+    "custom": "Custom color",
+    "keywords": [
+      "emoji favicon generator",
+      "emoji to ico",
+      "emoji to png",
+      "website icon"
+    ]
   },
   "websiteCarbonCalculator": {
     "title": "Website Carbon Calculator",

@@ -114,6 +114,10 @@
       "summary": "换算长度、重量、温度等常用单位。",
       "title": "单位换算器"
     },
+    "emojiFaviconGenerator": {
+      "title": "Emoji 网站图标生成器",
+      "summary": "搜索表情，预览标签页，一键下载网站图标套装。"
+    },
     "websiteCarbonCalculator": {
       "title": "网站碳排放计算器",
       "summary": "估算网页碳排放，对比页面减重前后的效果。"
@@ -1358,6 +1362,50 @@
     "howItWorksTitle": "运作原理",
     "howItWorksBody": "每个类别都通过单一基准单位与精确系数换算；温度使用摄氏仿射公式，确保 °C、°F、K 一致。资料单位将十进位 (1000) 与二进位 (1024) 系统分开。所有运算都在本页面完成。",
     "privacyNote": "不上传、不保存、不传送到服务器。"
+  },
+  "emojiFaviconGenerator": {
+    "title": "Emoji 网站图标生成器",
+    "seoTitle": "Emoji 网站图标生成器 - 在线制作 PNG、ICO 和 Favicon",
+    "description": "搜索 Unicode 18 全套表情、肤色变体、旗帜和组合图标。自定义网站图标并导出 PNG、ICO、HTML 或 ZIP。",
+    "intro": "挑选喜欢的表情，调整图标样式，预览浏览器中的实际大小。",
+    "howTo": "搜索名称或粘贴表情，选择变体并调整背景。复制 HTML 到网页的 <head> 中，或下载 ZIP，把图标与清单放在网站根目录并使用 head.html 中的标签。",
+    "library": "表情库",
+    "all": "全部分类",
+    "category": "分类",
+    "search": "搜索中文、英文、表情或 U+1F680",
+    "loading": "正在加载表情库…",
+    "failed": "表情库加载失败，请重试。",
+    "retry": "重试",
+    "empty": "未找到匹配项，请换个关键词或粘贴表情。",
+    "variants": "变体",
+    "previous": "上一页",
+    "next": "下一页",
+    "random": "随机",
+    "style": "自定义样式",
+    "preview": "实时预览",
+    "tab": "我的网站",
+    "scale": "表情大小",
+    "radius": "圆角",
+    "color": "背景颜色",
+    "transparent": "透明",
+    "reset": "重置",
+    "copy": "复制 HTML",
+    "copied": "已复制 HTML，请粘贴到 <head> 内。",
+    "denied": "无法使用剪贴板，请手动复制下方 HTML。",
+    "kit": "下载图标套装",
+    "contents": "包含 16、32、48、180、192、512 像素 PNG、ICO、网站清单和 HTML 标签。",
+    "size": "PNG 尺寸",
+    "error": "无法生成图标，请尝试其他浏览器。",
+    "note": "Unicode 18 · 3,963 个表情及 9 个组件，包含肤色变体和旗帜。",
+    "guide": "选择人物或手势可查看可用的肤色变体。",
+    "clear": "清空搜索",
+    "custom": "自选颜色",
+    "keywords": [
+      "Emoji 网站图标生成器",
+      "表情图标",
+      "Favicon 制作",
+      "ICO 图标"
+    ]
   },
   "websiteCarbonCalculator": {
     "title": "网站碳排放计算器",

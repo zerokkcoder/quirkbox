@@ -1,5 +1,8 @@
 StarRudder third-party notices
 
+Noto Color Emoji, Copyright 2021 Google Inc. SIL Open Font License 1.1.
+https://github.com/googlefonts/noto-emoji | @fontsource/noto-color-emoji 6.0.0 | /emoji-data/OFL.txt
+
 This page lists selected resources and their upstream notices. Individual licenses apply to the listed materials only.
 
 ----------------------------------------

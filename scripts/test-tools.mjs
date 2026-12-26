@@ -83,6 +83,7 @@ try {
         expression: `location.pathname === "${path}" && document.readyState === "complete" &&
           document.documentElement.lang === "zh" &&
           (location.pathname !== "/zh/tools/system-information" || !!document.querySelector("[data-testid=si-refresh]")) &&
+          (location.pathname !== "/zh/tools/emoji-favicon-generator" || !!document.querySelector("[data-testid=ef-search]")) &&
           (() => {
             document.querySelector('[data-testid=tool-how-to] summary')?.focus();
             return document.activeElement.tagName === "SUMMARY";
@@ -256,6 +257,33 @@ async function smoke(slug) {
       check(button("Download PNG").disabled, "Stale avatar available for export");
       await until(() => !button("Download PNG").disabled);
       await image(button("Download PNG"), 512, 512);
+      break;
+    }
+    case "emoji-favicon-generator": {
+      await until(() => by("ef-search"));
+      const preview = by("ef-preview");
+      const first = preview.toDataURL();
+      await fill("ef-search", "🤝");
+      await click(q('[data-emoji="🤝"]'));
+      check(by("ef-variants").children.length === 26, "Missing mixed skin tones");
+      await click(q('[data-emoji="🫱🏼‍🫲🏻"]'));
+      check(preview.toDataURL() !== first, "Unchanged icon");
+      await click(button("Transparent"));
+      for (const emoji of ["🇨🇳", "🫫", "👩🏽‍🚀"]) {
+        await fill("ef-search", emoji);
+        await click(q('[data-emoji="' + emoji + '"]'));
+        const pixels = preview.getContext("2d").getImageData(0, 0, 512, 512).data;
+        check(pixels[3] === 0 && pixels.some((v, i) => i % 4 === 0 && v > 50), "Missing color glyph " + emoji);
+      }
+      await click("ef-copy");
+      check(copied.includes("data:image/png;base64,"), "Invalid HTML");
+      await image("ef-png", 512, 512);
+      const ico = new Uint8Array(await (await exportFile("ef-ico")).arrayBuffer());
+      check(ico[2] === 1 && ico[6] === 48 && ico[22] === 137, "Invalid ICO");
+      const zip = await (await exportFile("ef-zip")).text();
+      check(zip.startsWith("PK") && ["favicon.ico", "head.html", "apple-touch-icon.png", "site.webmanifest",
+        "favicon-16.png", "favicon-32.png", "favicon-48.png", "favicon-192.png", "favicon-512.png"]
+        .every(name => zip.includes(name)), "Incomplete kit");
       break;
     }
     case "emoji-wallpaper":

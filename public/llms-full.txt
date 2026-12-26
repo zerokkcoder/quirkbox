@@ -317,6 +317,27 @@ FAQ:
 - Q: Why use transferred bytes?
   A: Decoded resources may be larger than the network transfer. We prefer transfer bytes and fall back to response body size plus known header bytes.
 
+## Emoji Favicon Generator
+
+URL: https://starrudder.cc/tools/emoji-favicon-generator
+
+Search the Unicode 18 emoji library with skin tones, flags and combinations. Customize your favicon and export PNG, ICO, inline HTML or a ZIP kit.
+
+Who it is for: Bloggers and makers creating an icon for a website or prototype.
+
+Who it is not for: Original vector trademarks or multi-resolution ICO containers.
+
+Example: Search for rocket, pick a dark rounded background, check the 16 px preview and download the kit.
+
+FAQ:
+
+- Q: How do I choose skin tones and combinations?
+  A: Select an emoji with variants or paste a complete sequence into search. Mixed skin tone handshakes are individually selectable.
+- Q: Will the design change on another device?
+  A: The tool renders local Noto Color Emoji into pixels. The exported icons and inline HTML do not depend on your visitors’ fonts.
+- Q: What if my site blocks data: images?
+  A: Host the kit files at the site root and use the file links in head.html. Merge the icons into an existing manifest if needed.
+
 ## LLM Price Compare
 
 URL: https://starrudder.cc/tools/token-cost-calculator
