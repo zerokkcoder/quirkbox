@@ -1,4 +1,3 @@
-import { SupportCreator } from "@/components/shared/support-creator";
 import type { Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
@@ -37,7 +36,6 @@ export function ToolPageIntro({
   intro,
   howTo,
   howToLabel,
-  supportLabels,
   geoLabels,
 }: {
   locale: Locale;
@@ -46,7 +44,6 @@ export function ToolPageIntro({
   intro: string;
   howTo: string;
   howToLabel: string;
-  supportLabels: Messages["support"];
   geoLabels: Messages["tools"]["geo"];
 }) {
   const url = absoluteUrl(localizePath(locale, pathname));
@@ -97,9 +94,6 @@ export function ToolPageIntro({
         </summary>
         <div className="border-t px-5 py-4">
           <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{howTo}</p>
-          <div className="mt-3 flex justify-end">
-            <SupportCreator locale={locale} labels={supportLabels} variant="tool" />
-          </div>
         </div>
 
         {geo ? (

@@ -1,51 +1,57 @@
 import { randomUUID, createHash } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { db } from "../../../lib/db.ts";
 
 export const trialLimit = 3;
-const identifier = (token: string) => createHash("sha256").update(token).digest("hex");
+export const guestToken = (token: string) => createHash("sha256").update(token).digest("hex");
+type Owner = { userId: string } | { token: string };
 
-// shortcut: SQLite on one persistent host, migrate to the account database before multi-host deployment.
-export function openQuota(path: string) {
-  if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
-  const db = new DatabaseSync(path);
-  db.exec(`PRAGMA busy_timeout=3000;
-    CREATE TABLE IF NOT EXISTS seo_trials (
-      token TEXT PRIMARY KEY, reference TEXT UNIQUE NOT NULL, used INTEGER NOT NULL DEFAULT 0,
-      expires INTEGER NOT NULL, pro_until INTEGER NOT NULL DEFAULT 0
-    );
-    CREATE INDEX IF NOT EXISTS trial_expiry ON seo_trials(expires);`);
-  const read = db.prepare("SELECT reference, used, pro_until FROM seo_trials WHERE token=? AND expires>?");
-  const spend = db.prepare(`UPDATE seo_trials SET used=used+1
-    WHERE token=? AND expires>? AND used<? AND pro_until<=? RETURNING used`);
-  function status(token: string) {
-    const now = Date.now();
-    const row = read.get(identifier(token), now);
-    if (!row) return null;
-    return { reference: String(row.reference), remaining: trialLimit - Number(row.used), pro: Number(row.pro_until) > now };
-  }
-  function issue() {
-    const token = randomUUID();
-    db.prepare("DELETE FROM seo_trials WHERE expires<=?").run(Date.now());
-    db.prepare("INSERT INTO seo_trials(token,reference,expires) VALUES(?,?,?)")
-      .run(identifier(token), randomUUID(), Date.now() + 365 * 86400000);
-    return token;
-  }
-  function consume(token: string) {
-    const now = Date.now();
-    const changed = spend.get(identifier(token), now, trialLimit, now);
-    const current = status(token);
-    return changed || current?.pro ? current : null;
-  }
-  function setExpiry(reference: string, until: number) {
-    return db.prepare("UPDATE seo_trials SET pro_until=? WHERE reference=? AND expires>?")
-      .run(until, reference, Date.now()).changes === 1;
-  }
-  return { issue, status, consume, setExpiry, close: () => db.close() };
+export async function createGuest() {
+  const token = randomUUID();
+  await db.seoQuota.create({ data: { token: guestToken(token), expiresAt: new Date(Date.now() + 365 * 86400000) } });
+  return token;
 }
 
-let ledger: ReturnType<typeof openQuota> | undefined;
-export function quota() {
-  return ledger ??= openQuota(process.env.SEO_SCAN_DB || resolve("data", "seo-trials.sqlite"));
+export async function accessFor(owner: Owner) {
+  const row = await db.seoQuota.findUnique({ where: owner });
+  if (!row || (row.expiresAt && row.expiresAt <= new Date())) return null;
+  return {
+    reference: row.reference,
+    remaining: Math.max(0, trialLimit - row.used),
+    pro: Boolean(row.proUntil && row.proUntil > new Date()),
+    proUntil: row.proUntil,
+  };
+}
+
+export async function consume(owner: Owner) {
+  const now = new Date();
+  const result = await db.seoQuota.updateMany({
+    where: {
+      ...owner, used: { lt: trialLimit },
+      AND: [{ OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+            { OR: [{ proUntil: null }, { proUntil: { lte: now } }] }],
+    },
+    data: { used: { increment: 1 } },
+  });
+  const access = await accessFor(owner);
+  return result.count || access?.pro ? access : null;
+}
+
+export async function claimGuest(userId: string, token: string) {
+  const now = new Date();
+  const key = guestToken(token);
+  await db.$transaction(async tx => {
+    const claim = await tx.seoQuota.updateMany({
+      where: { token: key, claimedAt: null, expiresAt: { gt: now } },
+      data: { claimedAt: now },
+    });
+    if (!claim.count) return;
+    const guest = await tx.seoQuota.findUniqueOrThrow({ where: { token: key } });
+    // An already claimed browser must never expose the account's paid access after logout.
+    await tx.seoQuota.update({ where: { token: key }, data: { used: trialLimit, proUntil: null } });
+    const account = await tx.seoQuota.update({ where: { userId }, data: { used: { increment: guest.used } } });
+    await tx.seoQuota.update({ where: { userId }, data: {
+      used: Math.min(trialLimit, account.used),
+      proUntil: guest.proUntil && (!account.proUntil || guest.proUntil > account.proUntil) ? guest.proUntil : account.proUntil,
+    } });
+  });
 }

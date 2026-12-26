@@ -1,5 +1,7 @@
 # SEO Scan 的 Pro 定位与试用验收
 
+> 实施更新：匿名额度已迁移至 MySQL 8.0 和 Prisma。下文 SQLite 为原型方案，当前部署与授权命令见 [README](README.md)。
+
 2026-12-26 · 结论为建议纳入 StarRudder Pro，保留免费 HTML 模式和报告导出。用户指定免费试用 3 次，按生成成功的联网单页报告计次。
 
 ## 公开依据

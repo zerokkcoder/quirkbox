@@ -30,7 +30,6 @@ export function TokenCostCalculatorPage({
           intro={messages.tokenCostCalculator.intro}
           howTo={messages.tokenCostCalculator.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <TokenCostCalculatorTool

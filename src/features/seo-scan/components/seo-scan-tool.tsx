@@ -40,7 +40,7 @@ type Filter = "all" | "issues" | "fail" | "warn" | "pass";
 type Mode = "url" | "html";
 
 const maxHtmlChars = 2_000_000;
-const historyKey = "starrudder.seo-scan.history.v1";
+const guestHistoryKey = "starrudder.seo-scan.history.v1";
 const control = "h-12 w-full min-w-0 rounded-xl border border-input bg-card px-3 text-base font-medium";
 const rank: Record<CheckStatus, number> = { fail: 0, warn: 1, pass: 2, na: -1 };
 const errorCodes: Record<string, ErrorKey> = {
@@ -72,6 +72,7 @@ function fmt(template: string, values: Record<string, string | number>) {
 }
 
 const emptyHistory: StoredScan[] = [];
+let historyKey = "";
 let historyLoaded = false;
 let historySnapshot: StoredScan[] = emptyHistory;
 const historyListeners = new Set<() => void>();
@@ -90,6 +91,7 @@ function parseHistory(text: string | null): StoredScan[] {
 }
 
 function getHistorySnapshot(): StoredScan[] {
+  if (!historyKey) return emptyHistory;
   if (!historyLoaded) {
     historyLoaded = true;
     try {
@@ -119,7 +121,7 @@ function saveHistory(next: StoredScan[]) {
   historyLoaded = true;
   historySnapshot = next;
   try {
-    localStorage.setItem(historyKey, JSON.stringify(next));
+    if (historyKey) localStorage.setItem(historyKey, JSON.stringify(next));
   } catch {
     // Storage can be full or blocked; in-memory history still works for this visit.
   }
@@ -185,11 +187,19 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (controller.signal.aborted) return;
-        if (data) setAccess(data);
+        if (data) {
+          historyKey = data.signedIn ? guestHistoryKey + "." + data.reference : guestHistoryKey;
+          historyLoaded = false;
+          setAccess(data);
+        }
         else setErrorKey("server");
       })
       .catch(() => { if (!controller.signal.aborted) setErrorKey("network"); });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      historyKey = "";
+      historyLoaded = false;
+    };
   }, []);
   const [report, setReport] = useState<ScanReport | null>(null);
   const [loading, setLoading] = useState(false);
@@ -360,7 +370,7 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
     saveHistory([]);
     setCompareTs(null);
     try {
-      localStorage.removeItem(historyKey);
+      if (historyKey) localStorage.removeItem(historyKey);
     } catch {
       // Ignore blocked storage; the in-memory list is already cleared.
     }

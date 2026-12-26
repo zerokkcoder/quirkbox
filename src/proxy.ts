@@ -3,6 +3,8 @@ import { siteConfig, type Locale } from "@/config/site";
 
 // These are real first-level routes that must never be treated as a bad locale.
 const publicRoots = new Set([
+  "login",
+  "dashboard",
   "about",
   "privacy",
   "terms",
@@ -24,9 +26,6 @@ const publicRoots = new Set([
 // Root-level files served from /public that must reach the asset handler.
 const publicFiles = new Set([
   "NOTICE.txt",
-  "wechat-pay.jpg",
-  "allipay.jpg",
-  "ko-fi-logo.png",
   "llms.txt",
   "llms-full.txt",
   "llms-zh.txt",
@@ -134,7 +133,8 @@ function isKnownPrefixedPath(segments: string[]) {
   if (segments.length === 1) return true;
 
   const [, second, third] = segments;
-  if (second === "about" || second === "privacy" || second === "terms") return segments.length === 2;
+  if (second === "dashboard") return segments.length === 2 || (segments.length === 3 && ["security", "billing"].includes(third));
+  if (second === "login" || second === "about" || second === "privacy" || second === "terms") return segments.length === 2;
   if (second === "tools") {
     if (segments.length === 2) return true;
     return segments.length === 3 && toolSlugs.has(third);

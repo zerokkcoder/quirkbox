@@ -6,6 +6,12 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:import-trials": "node --env-file-if-exists=.env --experimental-strip-types scripts/import-seo-trials.mjs",
+    "seo:pro": "node --env-file-if-exists=.env --experimental-strip-types scripts/seo-pro.mjs",
+    "auth:cleanup": "node --env-file-if-exists=.env --experimental-strip-types scripts/clean-auth.mjs",
+    "test:auth": "node --env-file-if-exists=.env --experimental-strip-types --test --test-isolation=none scripts/test-account.mjs",
     "dev": "next dev -p 4000",
     "build": "next build",
     "start": "next start -p 4000",
@@ -24,6 +30,7 @@
     "@dicebear/core": "^10.7.0",
     "@dicebear/styles": "^10.6.0",
     "@faker-js/faker": "^10.6.0",
+    "@prisma/client": "^6.19.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "emojibase-data": "^18.0.0",
@@ -32,6 +39,7 @@
     "lucide-react": "^1.71.0",
     "maplibre-gl": "^6.17.0",
     "next": "16.4.6",
+    "nodemailer": "^11.4.0",
     "onnxruntime-web": "^1.22.0",
     "qrcode-generator": "^2.0.4",
     "react": "19.3.0",
@@ -43,11 +51,13 @@
     "@tailwindcss/turbopack": "4.3.3",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.6",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "pdfmarkdown-ppocrv5-models": "^1.0.0",
+    "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

@@ -1,17 +1,17 @@
-import { existsSync } from "node:fs";
-import { openQuota } from "../src/features/seo-scan/lib/quota.ts";
+import { db } from "../src/lib/db.ts";
 
 const [reference, expiry] = process.argv.slice(2);
-const file = process.env.SEO_SCAN_DB || "data/seo-trials.sqlite";
 const until = expiry === "revoke" ? 0 : Date.parse(expiry);
-if (!existsSync(file)) throw Error("Check SEO_SCAN_DB. Existing quota database required.");
 if (!reference || (expiry !== "revoke" && (!expiry?.endsWith("Z") || !(until > Date.now())))) {
-  throw Error("Usage: node scripts/seo-pro.mjs REFERENCE YYYY-MM-DDTHH:mm:ssZ|revoke");
+  throw Error("Usage: npm run seo:pro -- REFERENCE YYYY-MM-DDTHH:mm:ssZ|revoke");
 }
-const ledger = openQuota(file);
 try {
-  if (!ledger.setExpiry(reference, until)) throw Error("Unknown or expired reference");
+  const result = await db.seoQuota.updateMany({
+    where: { reference, claimedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+    data: { proUntil: until ? new Date(until) : null },
+  });
+  if (!result.count) throw Error("Unknown or expired reference. Request the current account reference.");
   console.log(until ? "SEO Pro enabled until " + new Date(until).toISOString() : "SEO Pro revoked");
 } finally {
-  ledger.close();
+  await db.$disconnect();
 }

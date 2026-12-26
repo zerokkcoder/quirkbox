@@ -2,10 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { once } from "node:events";
-import { readFileSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { openQuota } from "../src/features/seo-scan/lib/quota.ts";
+import { readFileSync } from "node:fs";
 import { siteTypeNames, weightsFor } from "../src/features/seo-scan/lib/profiles.ts";
 import { analyze } from "../src/features/seo-scan/lib/analyze.ts";
 import { renderMarkdown } from "../src/features/seo-scan/lib/render.ts";
@@ -14,30 +11,6 @@ import { parseHtml } from "../src/features/seo-scan/lib/parse.ts";
 import { crawlers, parseRobots, resolveRobots } from "../src/features/seo-scan/lib/robots.ts";
 import { extractSchema } from "../src/features/seo-scan/lib/schema.ts";
 import { isPrivateIp, normalizeTargetUrl, urlBlockedReason } from "../src/features/seo-scan/lib/url.ts";
-
-test("three successful scans persist across restarts and Pro expiry preserves usage", t => {
-  const dir = mkdtempSync(join(tmpdir(), "sr-seo-"));
-  const file = join(dir, "trial.sqlite");
-  let ledger = openQuota(file);
-  t.after(() => { ledger.close(); rmSync(dir, { recursive: true, force: true }); });
-  const id = ledger.issue();
-  const other = ledger.issue();
-  assert.equal(ledger.status(id).remaining, 3);
-  assert.equal(ledger.consume(id).remaining, 2);
-  ledger.close();
-  ledger = openQuota(file);
-  assert.equal(ledger.consume(id).remaining, 1);
-  assert.equal(ledger.consume(id).remaining, 0);
-  assert.equal(ledger.consume(id), null);
-  assert.equal(ledger.consume("forged"), null);
-  assert.equal(ledger.status(other).remaining, 3);
-  const ref = ledger.status(id).reference;
-  assert.equal(ledger.consume(ref), null);
-  assert.ok(ledger.setExpiry(ref, Date.now() + 60000));
-  assert.equal(ledger.consume(id).pro, true);
-  assert.ok(ledger.setExpiry(ref, 0));
-  assert.equal(ledger.consume(id), null);
-});
 
 test("auto-detect page templates, apply profile weights and respect manual override", () => {
   for (const locale of ["zh", "en"]) {

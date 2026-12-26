@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Char(36)
+  email        String    @unique @db.VarChar(254)
+  createdAt    DateTime  @default(now())
+  termsVersion String    @db.VarChar(32)
+  sessions     Session[]
+  quota        SeoQuota?
+}
+
+model Session {
+  digest    String   @id @db.Char(64)
+  userId    String   @db.Char(36)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model EmailCode {
+  email     String   @id @db.VarChar(254)
+  digest    String   @db.Char(64)
+  purpose   String   @db.VarChar(16)
+  attempts  Int      @default(0)
+  sentAt    DateTime
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model AuthLimit {
+  key       String   @id @db.Char(64)
+  count     Int      @default(1)
+  resetAt   DateTime
+  @@index([resetAt])
+}
+
+model SeoQuota {
+  reference String    @id @default(uuid()) @db.Char(36)
+  userId    String?   @unique @db.Char(36)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String?   @unique @db.Char(64)
+  used      Int       @default(0)
+  expiresAt DateTime?
+  proUntil  DateTime?
+  claimedAt DateTime?
+  @@index([expiresAt])
+}

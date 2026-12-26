@@ -32,7 +32,6 @@ export function UnixTimestampConverterPage({
           intro={messages.unixTimestampConverter.intro}
           howTo={messages.unixTimestampConverter.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <UnixTimestampConverterTool

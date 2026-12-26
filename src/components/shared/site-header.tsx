@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MenuIcon, XIcon } from "lucide-react";
+import { MenuIcon, UserRoundIcon, XIcon } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/shared/language-switcher";
-import { SupportCreator } from "@/components/shared/support-creator";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +21,17 @@ export function SiteHeader({
   pathname: string;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/me", { cache: "no-store", signal: controller.signal })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => setSignedIn(Boolean(data?.user)))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const next = pathname.includes("/tools/") ? "?next=" + encodeURIComponent(pathname) : "";
+  const accountLabel = signedIn ? messages.account.dashboard : messages.account.login;
   const links = [
     { href: "/tools", label: messages.nav.tools },
     { href: "/about", label: messages.nav.about },
@@ -82,7 +92,6 @@ export function SiteHeader({
             })}
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <SupportCreator locale={locale} labels={messages.support} variant="header" />
             <ThemeToggle
               labels={{
                 label: messages.nav.theme,
@@ -102,6 +111,16 @@ export function SiteHeader({
             >
               {menuOpen ? <XIcon aria-hidden className="size-4" /> : <MenuIcon aria-hidden className="size-4" />}
             </button>
+            <Link
+              href={localizePath(locale, signedIn ? "/dashboard" : "/login" + next)}
+              prefetch={false}
+              aria-label={accountLabel}
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full bg-primary px-2 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:px-4"
+            >
+              <UserRoundIcon aria-hidden className="size-4 min-[380px]:hidden sm:block" />
+              <span className="hidden min-[380px]:inline">{accountLabel}</span>
+            </Link>
           </div>
         </div>
         {menuOpen ? (

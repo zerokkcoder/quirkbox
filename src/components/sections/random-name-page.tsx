@@ -33,7 +33,6 @@ export function RandomNamePage({
           intro={messages.randomName.intro}
           howTo={messages.randomName.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <RandomNameTool

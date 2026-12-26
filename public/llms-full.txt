@@ -563,7 +563,7 @@ Example: Scan your landing page, review the top fixes and the AI crawler matrix,
 FAQ:
 
 - Q: How many free scans do I get?
-  A: Each browser gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free.
+  A: Each account (or browser for guests) gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free.
 - Q: What is the difference between SEO, GEO and AEO here?
   A: SEO checks cover crawl, meta and content basics. GEO checks how well search and AI systems can find, understand and cite the page. AEO checks how directly the page answers questions.
 - Q: Which robots.txt AI crawlers are checked?

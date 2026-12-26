@@ -37,7 +37,6 @@ export function JsonToolkitPage({
           intro={messages.jsonToolkit.intro}
           howTo={messages.jsonToolkit.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <JsonToolkitTool

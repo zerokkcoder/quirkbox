@@ -22,7 +22,6 @@ export function PercentageCalculatorPage({ locale, messages }: { locale: Locale;
           intro={messages.percentageCalculator.intro}
           howTo={messages.percentageCalculator.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <PercentageCalculatorTool

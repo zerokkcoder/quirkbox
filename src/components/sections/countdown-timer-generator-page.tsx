@@ -22,7 +22,6 @@ export function CountdownTimerGeneratorPage({ locale, messages }: { locale: Loca
           intro={messages.countdownTimerGenerator.intro}
           howTo={messages.countdownTimerGenerator.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <CountdownTimerGeneratorTool locale={locale} labels={messages.countdownTimerGenerator} />

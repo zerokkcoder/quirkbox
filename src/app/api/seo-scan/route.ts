@@ -3,7 +3,8 @@ import { errorCode, fetchScanInput, type ScanErrorCode } from "@/features/seo-sc
 import { cookies } from "next/headers";
 import type { ScanLocale } from "@/features/seo-scan/lib/types";
 import { siteTypeNames, type Selection } from "@/features/seo-scan/lib/profiles";
-import { quota } from "@/features/seo-scan/lib/quota";
+import { session } from "@/features/account/server/auth";
+import { accessFor, claimGuest, consume, createGuest, guestToken } from "@/features/seo-scan/lib/quota";
 import { normalizeTargetUrl } from "@/features/seo-scan/lib/url";
 
 // shortcut: in-memory per-instance rate limit; use a shared store if the site runs multiple instances.
@@ -36,17 +37,31 @@ function rateLimited(key: string): boolean {
 
 const cookieName = "sr-seo-trial";
 
-export async function GET() {
+async function ownerForRequest(issue: boolean) {
   const jar = await cookies();
-  const ledger = quota();
-  const existing = ledger.status(jar.get(cookieName)?.value ?? "");
-  if (existing) return noStore(200, existing);
-  const token = ledger.issue();
-  jar.set(cookieName, token, {
-    path: "/api/seo-scan", httpOnly: true, sameSite: "strict",
-    secure: process.env.NODE_ENV === "production", maxAge: 365 * 86400,
-  });
-  return noStore(200, ledger.status(token));
+  const active = await session(jar.get("sr-session")?.value);
+  let token = jar.get(cookieName)?.value;
+  if (issue && (!token || !await accessFor({ token: guestToken(token) }))) {
+    token = await createGuest();
+    jar.set(cookieName, token, {
+      path: "/api/seo-scan", httpOnly: true, sameSite: "strict",
+      secure: process.env.NODE_ENV === "production", maxAge: 365 * 86400,
+    });
+  }
+  if (active) {
+    if (token) await claimGuest(active.userId, token);
+    return { userId: active.userId };
+  }
+  return { token: guestToken(token ?? "") };
+}
+
+export async function GET() {
+  try {
+    const owner = await ownerForRequest(true);
+    return noStore(200, { ...await accessFor(owner), signedIn: "userId" in owner });
+  } catch {
+    return fail("server", 503);
+  }
 }
 
 const failureStatus: Record<ScanErrorCode, number> = {
@@ -86,15 +101,14 @@ export async function POST(request: Request) {
   const locale: ScanLocale = body.locale === "zh" ? "zh" : "en";
 
   try {
-    const token = (await cookies()).get(cookieName)?.value ?? "";
-    const ledger = quota();
-    const access = ledger.status(token);
+    const owner = await ownerForRequest(false);
+    const access = await accessFor(owner);
     if (!access) return noStore(401, { error: "session" });
     if (!access.pro && !access.remaining) return noStore(403, { error: "exhausted", access });
     const input = await fetchScanInput(target);
     const report = analyze(input, { locale, siteType });
-    const updated = ledger.consume(token);
-    if (!updated) return noStore(403, { error: "exhausted", access: ledger.status(token) });
+    const updated = await consume(owner);
+    if (!updated) return noStore(403, { error: "exhausted", access: await accessFor(owner) });
     return noStore(200, { report, access: updated });
   } catch (error) {
     if (error instanceof Error && "upstreamStatus" in error) {

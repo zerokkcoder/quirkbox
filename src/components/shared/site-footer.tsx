@@ -1,7 +1,6 @@
 import { SiteConsent } from "@/components/shared/site-consent";
 import Link from "next/link";
 import { BrandMark } from "@/components/shared/brand-mark";
-import { SupportCreator } from "@/components/shared/support-creator";
 import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
@@ -45,7 +44,6 @@ export function SiteFooter({
               {messages.nav.sitemap}
             </a>
             <SiteConsent labels={messages.siteConsent} />
-            <SupportCreator locale={locale} labels={messages.support} />
           </nav>
         </div>
       </div>

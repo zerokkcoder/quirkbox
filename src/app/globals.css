@@ -347,32 +347,10 @@
   }
 }
 
-/* Support dialog: scrim fades, card rises from 0.95 (never from zero). */
-.support-dialog-backdrop {
-  transition: opacity 180ms var(--ease-out);
-}
-.support-dialog-card {
-  transform-origin: center;
-  transition: transform 220ms var(--ease-out), opacity 180ms var(--ease-out);
-}
-@starting-style {
-  .support-dialog-backdrop {
-    opacity: 0;
-  }
-  .support-dialog-card {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stagger > *,
   .reveal,
   .header-scroll {
     animation: none !important;
-  }
-  .support-dialog-backdrop,
-  .support-dialog-card {
-    transition: none !important;
   }
 }

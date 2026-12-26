@@ -35,7 +35,6 @@ export function UpscalerPage({
           intro={messages.upscaler.intro}
           howTo={messages.upscaler.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <UpscalerTool labels={messages.upscaler} initialState={initialState} />

@@ -16,14 +16,6 @@
     "menu": "Menu",
     "skipToContent": "Skip to content"
   },
-  "support": {
-    "action": "Buy me a coffee",
-    "qrTitle": "Scan to support",
-    "wechat": "WeChat Pay",
-    "alipay": "Alipay",
-    "close": "Close",
-    "hint": "Your support helps keep these tools free."
-  },
   "share": {
     "action": "Share to X",
     "opened": "Opened X — finish your post there.",
@@ -270,7 +262,7 @@
     },
     "sharing": {
       "title": "Links and external services",
-      "body": "Check links before sharing. They may include settings, avatar seeds or timestamp inputs. Old QR, ASCII and ROI links may send inputs on the first request. Opening X or Ko-fi or scanning a payment code connects you to that provider."
+      "body": "Review settings, avatar seeds and timestamp inputs in shared links. Opening an X sharing link connects to an external service."
     },
     "credits": "Third-party credits and licenses (English)"
   },
@@ -1904,7 +1896,7 @@
     },
     "estimate": "Scores estimate page signals. Actual rankings and AI citations may differ.",
     "upstream": "The site returned HTTP {status}. We skipped scoring the error page. Paste the original HTML to analyze it.",
-    "howTo": "Enter a public page URL, choose the site type and select Scan page. To audit HTML before publishing, switch to Paste HTML. Review the top fixes, filter checks, inspect robots and structured data details, then copy or download the report. Live URL scans run on this site's server; pasted HTML is analyzed in your browser. Each browser gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free.",
+    "howTo": "Enter a public page URL, choose the site type and select Scan page. To audit HTML before publishing, switch to Paste HTML. Review the top fixes, filter checks, inspect robots and structured data details, then copy or download the report. Live URL scans run on this site's server; pasted HTML is analyzed in your browser. Each account (or browser for guests) gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free.",
     "keywords": [
       "seo checker",
       "geo audit",
@@ -2074,7 +2066,7 @@
     "print": "Print report",
     "reportTitle": "SEO scan report",
     "trial": "{n} of 3 free live scans left",
-    "trialInfo": "Only successful scans count per browser. Pasted HTML stays free.",
+    "trialInfo": "Successful scans count. Signing in includes guest usage. Pasted HTML is free.",
     "exhausted": "No free live scans left. Paste HTML for free or contact us for Pro access.",
     "proContact": "Request Pro",
     "active": "Pro live scans active",
@@ -2098,7 +2090,7 @@
         },
         "storage": {
           "title": "Data on this device",
-          "body": "This browser can retain your theme, travel places, route settings and public price and exchange rate snapshots. Export your map before using Clear all or clearing site data in your browser. Clearing site data also removes preferences and caches. SEO trials use a necessary anonymous cookie. Scan summaries stay in your browser. Manage preferences in the footer or clear scan history in the report. Deleting cookies removes browser access grants."
+          "body": "This browser can retain your theme, travel places, route settings and public price and exchange rate snapshots. Export your map before using Clear all or clearing site data in your browser. Clearing site data also removes preferences and caches. SEO trials use a necessary anonymous cookie. Scan summaries stay in your browser. Manage preferences in the footer or clear scan history in the report. Deleting cookies signs you out and removes unclaimed browser grants."
         },
         "analytics": {
           "title": "Usage analytics are off",
@@ -2106,7 +2098,11 @@
         },
         "sharing": {
           "title": "Links and external services",
-          "body": "Check links before sharing. They may include settings, avatar seeds or timestamp inputs. Old QR, ASCII and ROI links may send inputs on the first request. Opening X or Ko-fi or scanning a payment code connects you to that provider."
+          "body": "Review settings, avatar seeds and timestamp inputs in shared links. Opening an X sharing link connects to an external service."
+        },
+        "account": {
+          "title": "Email and accounts",
+          "body": "Our email provider receives your address to deliver a code. We store your email, terms version, session digests and rate limits. Codes expire after 10 minutes and sessions after 30 days. Signing in claims any unclaimed browser usage and access. Sign out everywhere or delete your account in Security."
         }
       }
     },
@@ -2120,7 +2116,7 @@
         },
         "trial": {
           "title": "Trial and Pro",
-          "body": "Each browser gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free. Pro access runs for the confirmed term. Trials never convert to automatic charges."
+          "body": "Each account (or browser for guests) gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free. Pro access runs for the confirmed term. Trials never convert to automatic charges."
         },
         "results": {
           "title": "Results",
@@ -2132,5 +2128,55 @@
         }
       }
     }
+  },
+  "account": {
+    "login": "Sign in",
+    "dashboard": "My account",
+    "security": "Security",
+    "billing": "Plan & usage",
+    "headline": "Sign in with email",
+    "intro": "New here? Verify your email to create an account and keep your SEO balance across devices.",
+    "email": "Email address",
+    "newEmail": "New email address",
+    "send": "Send code",
+    "verify": "Verify and sign in",
+    "code": "6-digit verification code",
+    "sent": "Code sent to",
+    "valid": "Valid for 10 minutes in this browser.",
+    "resend": "Resend code",
+    "edit": "Back",
+    "agree": "I agree to the",
+    "and": "and",
+    "logout": "Sign out",
+    "all": "Sign out everywhere",
+    "devices": "Active sessions",
+    "joined": "Member since",
+    "remaining": "Free live scans left",
+    "trial": "Free",
+    "active": "SEO Pro until",
+    "access": "SEO Scan",
+    "open": "Open scanner",
+    "limits": "Three free live reports per account, including scans used before signing in. Pasted HTML is always free.",
+    "change": "Change email",
+    "changeInfo": "Sign in again if your session is over 10 minutes old. Verify the new address to sign out other sessions.",
+    "remove": "Delete account",
+    "danger": "Verify your current email to permanently remove this account, sessions and SEO access. Local files and browser history are unaffected.",
+    "confirm": "Confirm change",
+    "deleteConfirm": "Verify and permanently delete",
+    "reauth": "Sign in again",
+    "plan": "Your plan",
+    "orders": "Orders & downloads",
+    "empty": "No orders or downloads. Online checkout is not yet available.",
+    "contact": "Ask about Pro",
+    "busy": "Working…",
+    "expired": "Session expired. Sign in again.",
+    "wrong": "Invalid, expired or already used code. Check your email and try again.",
+    "limited": "Too many attempts. Wait before trying again.",
+    "invalid": "Check your email and accept the terms.",
+    "delivery": "We could not send the email. Please try again later.",
+    "unavailable": "Service unavailable. Please retry.",
+    "recent": "Please sign in again before changing your email.",
+    "cancel": "Cancel",
+    "merge": "Your trial balance could not be synced. Open SEO Scan to retry."
   }
 }

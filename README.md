@@ -72,9 +72,15 @@ without it, `notFound()` after streaming starts would keep a 200 status.
 
 SEO Scan connects directly by default. If the server requires an outbound HTTP proxy, set `SEO_SCAN_PROXY` to its trusted HTTP origin in the server environment. For local development use `.env.development.local`. The proxy must support CONNECT to public IP addresses. Keep TLS verification enabled. Set `SEO_SCAN_LIVE=1` to include the public StarRudder smoke test in the SEO test suite.
 
-Set `NEXT_PUBLIC_SITE_URL` before production deploys so metadata and sitemap URLs are correct. SEO trials use Node 24's built-in SQLite. Set `SEO_SCAN_DB` to a writable, persistent absolute path outside the public and release directories. The local default is `data/seo-trials.sqlite`. Use one host and back up the database. No separate cache service is required.
+### Accounts and SEO trials
 
-The live scanner grants three successful scans per anonymous browser cookie. HTML mode stays free. For an approved manual pilot, run `node scripts/seo-pro.mjs REFERENCE YYYY-MM-DDTHH:mm:ssZ` on the host with the same exported `SEO_SCAN_DB`. Use the reference from the contact email and a UTC expiry within the browser's one-year cookie lifetime. Use `revoke` instead of the date to stop the grant. Reload the scanner to refresh access. This temporary flow cannot restore a deleted cookie and does not process payments.
+Use Node 24, MySQL 8.0 (InnoDB) and a private `.env` based on `.env.example`. URL-encode credentials in DATABASE_URL. Set NEXT_PUBLIC_SITE_URL to the exact public origin before building. Terminate HTTPS at a trusted proxy that replaces X-Real-IP and X-Forwarded-For. Configure SMTP with implicit TLS on 465 or STARTTLS on other ports. SEND_REAL_EMAIL=true enables delivery. No OTPs are printed.
+
+1. Run `npm ci` to generate Prisma Client, then `npm run db:migrate` to apply migrations.
+2. For an existing SQLite installation, stop the old writer, back up the file and run `npm run db:import-trials` with SEO_SCAN_DB pointing to the old database (default data/seo-trials.sqlite). Keep the backup. Skip this step on fresh installations.
+3. Run `npm run test:auth` on a development database. It creates and removes temporary records and simulates delivery. Build and start the app. Schedule `npm run auth:cleanup` daily.
+
+Email login merges the browser's trial usage into the account once. Three successful network scans are free. Pasted HTML stays free. To grant manual SEO Pro, use the latest reference from the contact email and run `npm run seo:pro -- REFERENCE YYYY-MM-DDTHH:mm:ssZ`. Replace the timestamp with `revoke` to revoke. A guest grant still depends on its one-year cookie until sign-in. Online payments are disabled.
 
 Use Node 24 for release checks. Prepare a separate directory for each revision and keep the previous working release available. Record the commit, environment configuration reference and `.next/BUILD_ID` for each release. Builds need access to Google Fonts.
 

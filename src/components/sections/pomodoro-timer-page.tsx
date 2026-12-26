@@ -22,7 +22,6 @@ export function PomodoroTimerPage({ locale, messages }: { locale: Locale; messag
           intro={messages.pomodoroTimer.intro}
           howTo={messages.pomodoroTimer.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <PomodoroTimerTool labels={messages.pomodoroTimer} />

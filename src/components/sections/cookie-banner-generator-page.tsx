@@ -22,7 +22,6 @@ export function CookieBannerGeneratorPage({ locale, messages }: { locale: Locale
           intro={messages.cookieBannerGenerator.intro}
           howTo={messages.cookieBannerGenerator.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <CookieBannerGeneratorTool locale={locale} labels={messages.cookieBannerGenerator} />

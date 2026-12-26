@@ -24,7 +24,6 @@ export function ImageToTextPage({ locale, messages }: { locale: Locale; messages
           intro={messages.imageToText.intro}
           howTo={messages.imageToText.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <ImageToTextTool

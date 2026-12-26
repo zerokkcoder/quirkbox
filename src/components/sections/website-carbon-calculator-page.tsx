@@ -22,7 +22,6 @@ export function WebsiteCarbonCalculatorPage({ locale, messages }: { locale: Loca
           intro={messages.websiteCarbonCalculator.intro}
           howTo={messages.websiteCarbonCalculator.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <WebsiteCarbonCalculatorTool locale={locale} labels={messages.websiteCarbonCalculator} />

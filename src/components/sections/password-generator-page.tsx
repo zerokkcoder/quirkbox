@@ -35,7 +35,6 @@ export function PasswordGeneratorPage({
           intro={messages.passwordGenerator.intro}
           howTo={messages.passwordGenerator.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <PasswordGeneratorTool

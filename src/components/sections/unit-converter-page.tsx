@@ -22,7 +22,6 @@ export function UnitConverterPage({ locale, messages }: { locale: Locale; messag
           intro={messages.unitConverter.intro}
           howTo={messages.unitConverter.howTo}
           howToLabel={messages.tools.howToTitle}
-          supportLabels={messages.support}
           geoLabels={messages.tools.geo}
         />
         <UnitConverterTool
