@@ -1953,6 +1953,7 @@
       "htmlTooLarge": "Pasted HTML is larger than 2,000,000 characters. Scan a live URL instead.",
       "network": "Network request failed. Check your connection and try again.",
       "session": "Live scans require a first-party cookie. Enable cookies and reload.",
+      "duplicate": "This scan already completed. No additional credit was used. Start a new scan to generate another report.",
       "exhausted": "No free live scans left. Paste HTML for free or contact us for Pro access."
     },
     "score": "Score",
@@ -2086,7 +2087,7 @@
         },
         "scans": {
           "title": "SEO scans and usage limits",
-          "body": "Live scans send the URL to our server. Avoid private links. A necessary cookie lasts one year. The quota table stores a token digest, reference, usage count and expiry dates, without URLs or reports. We also record the time and plan for successful scans. These records merge into your account on sign-in and are deleted with the account or when expired guest balances are cleared. Pasted HTML is analyzed locally."
+          "body": "Live scans send the URL to our server. Avoid private links. A necessary cookie lasts one year. The quota table stores a token digest, reference, usage count and expiry dates, without URLs or reports. We record the time, plan and a request digest for successful scans to prevent duplicate charges, as well as the source and validity of Pro grants. These records merge into your account on sign-in and are deleted with the account or when expired guest balances are cleared. Pasted HTML is analyzed locally."
         },
         "storage": {
           "title": "Data on this device",

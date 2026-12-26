@@ -50,17 +50,41 @@ model SeoQuota {
   token     String?   @unique @db.Char(64)
   used      Int       @default(0)
   expiresAt DateTime?
+  /// Legacy snapshot only. Active access comes from grants.
   proUntil  DateTime?
   usage     SeoUsage[]
+  grants    SeoGrant[]
   claimedAt DateTime?
   @@index([expiresAt])
 }
 
 model SeoUsage {
-  id        BigInt   @id @default(autoincrement())
-  reference String   @db.Char(36)
-  quota     SeoQuota @relation(fields: [reference], references: [reference], onDelete: Cascade)
-  pro       Boolean
-  createdAt DateTime @default(now())
+  id         BigInt   @id @default(autoincrement())
+  reference  String   @db.Char(36)
+  quota      SeoQuota @relation(fields: [reference], references: [reference], onDelete: Cascade)
+  requestKey String?  @unique @db.Char(64)
+  grantId    Int?
+  grant      SeoGrant? @relation(fields: [grantId], references: [id], onDelete: SetNull)
+  pro        Boolean
+  createdAt  DateTime @default(now())
   @@index([reference, id])
+  @@index([grantId])
+}
+
+enum SeoGrantSource {
+  LEGACY
+  MANUAL
+}
+
+model SeoGrant {
+  id        Int            @id @default(autoincrement())
+  reference String         @db.Char(36)
+  quota     SeoQuota       @relation(fields: [reference], references: [reference], onDelete: Cascade)
+  origin    String         @db.Char(36)
+  source    SeoGrantSource
+  createdAt DateTime       @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  usage     SeoUsage[]
+  @@index([reference, revokedAt, expiresAt])
 }

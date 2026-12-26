@@ -8,7 +8,6 @@
   "scripts": {
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "db:import-trials": "node --env-file-if-exists=.env --experimental-strip-types scripts/import-seo-trials.mjs",
     "seo:pro": "node --env-file-if-exists=.env --experimental-strip-types scripts/seo-pro.mjs",
     "auth:cleanup": "node --env-file-if-exists=.env --experimental-strip-types scripts/clean-auth.mjs",
     "test:auth": "node --env-file-if-exists=.env --experimental-strip-types --test --test-isolation=none scripts/test-account.mjs",

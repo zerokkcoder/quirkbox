@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   AlertTriangleIcon,
   CheckCircle2Icon,
@@ -51,6 +51,7 @@ const errorCodes: Record<string, ErrorKey> = {
   notHtml: "notHtml",
   session: "session",
   exhausted: "exhausted",
+  duplicate: "duplicate",
   connection: "connection",
   tls: "tls",
   dns: "dns",
@@ -202,6 +203,7 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
     };
   }, []);
   const [report, setReport] = useState<ScanReport | null>(null);
+  const retry = useRef<{ body: string; id: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<Tab>("overview");
   const [upstream, setUpstream] = useState(0);
@@ -268,12 +270,15 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
     setErrorKey(null);
     setCopied("");
     try {
+      const body = JSON.stringify({ url: target.toString(), locale, siteType });
+      if (retry.current?.body !== body) retry.current = { body, id: crypto.randomUUID() };
       const response = await fetch("/api/seo-scan", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url: target.toString(), locale, siteType }),
+        headers: { "content-type": "application/json", "Idempotency-Key": retry.current.id },
+        body,
       });
       const data = (await response.json().catch(() => null)) as { report?: ScanReport; access?: Access; error?: string; status?: number } | null;
+      if (data?.report || data?.error === "duplicate") retry.current = null;
       if (data?.access) setAccess(data.access);
       if (!response.ok || !data?.report) {
         setReport(null);
@@ -338,6 +343,7 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
 
   function reset() {
     if (loading) return;
+    retry.current = null;
     setUrlInput("");
     setHtmlInput("");
     setReport(null);

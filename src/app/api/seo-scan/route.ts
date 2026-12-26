@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import type { ScanLocale } from "@/features/seo-scan/lib/types";
 import { siteTypeNames, type Selection } from "@/features/seo-scan/lib/profiles";
 import { session } from "@/features/account/server/auth";
-import { accessFor, claimGuest, consume, createGuest, guestToken } from "@/features/seo-scan/lib/quota";
+import { accessFor, alreadyUsed, claimGuest, consume, createGuest, guestToken } from "@/features/seo-scan/lib/quota";
 import { normalizeTargetUrl } from "@/features/seo-scan/lib/url";
 
 // shortcut: in-memory per-instance rate limit; use a shared store if the site runs multiple instances.
@@ -92,6 +92,8 @@ export async function POST(request: Request) {
     return fail("badRequest", 400);
   }
   if (!payload || typeof payload !== "object") return fail("badRequest", 400);
+  const requestId = request.headers.get("Idempotency-Key")?.toLowerCase() ?? crypto.randomUUID();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(requestId)) return fail("badRequest", 400);
   const body = payload as { url?: unknown; siteType?: unknown; locale?: unknown };
   if (typeof body.url !== "string" || body.url.length > 2048) return fail("invalidUrl", 400);
   const target = normalizeTargetUrl(body.url);
@@ -104,10 +106,12 @@ export async function POST(request: Request) {
     const owner = await ownerForRequest(false);
     const access = await accessFor(owner);
     if (!access) return noStore(401, { error: "session" });
+    if (await alreadyUsed(access.reference, requestId)) return noStore(409, { error: "duplicate", access });
     if (!access.pro && !access.remaining) return noStore(403, { error: "exhausted", access });
     const input = await fetchScanInput(target);
     const report = analyze(input, { locale, siteType });
-    const updated = await consume(owner);
+    const updated = await consume(owner, requestId);
+    if (updated === "duplicate") return noStore(409, { error: "duplicate", access: await accessFor(owner) });
     if (!updated) return noStore(403, { error: "exhausted", access: await accessFor(owner) });
     return noStore(200, { report, access: updated });
   } catch (error) {

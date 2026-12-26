@@ -76,11 +76,15 @@ SEO Scan connects directly by default. If the server requires an outbound HTTP p
 
 Use Node 24, MySQL 8.0 (InnoDB) and a private `.env` based on `.env.example`. URL-encode credentials in DATABASE_URL. Set NEXT_PUBLIC_SITE_URL to the exact public origin before building. Terminate HTTPS at a trusted proxy that replaces X-Real-IP and X-Forwarded-For. Configure SMTP with implicit TLS on 465 or STARTTLS on other ports. SEND_REAL_EMAIL=true enables delivery. No OTPs are printed.
 
-1. Run `npm ci` to generate Prisma Client, then `npm run db:migrate` to apply migrations.
-2. For an existing SQLite installation, stop the old writer, back up the file and run `npm run db:import-trials` with SEO_SCAN_DB pointing to the old database (default data/seo-trials.sqlite). Keep the backup. Skip this step on fresh installations.
+1. Run `npm ci` to generate Prisma Client. Stop old app and CLI writers before running `npm run db:migrate`.
+2. The grants migration copies active grants once and retains SeoQuota.proUntil for reconciliation. The app reads grants from SeoGrant only.
 3. Run `npm run test:auth` on a development database. It creates and removes temporary records and simulates delivery. Build and start the app. Schedule `npm run auth:cleanup` daily.
 
 Email login merges the browser's trial usage into the account once. Three successful network scans are free. Pasted HTML stays free. To grant manual SEO Pro, use the latest reference from the contact email and run `npm run seo:pro -- REFERENCE YYYY-MM-DDTHH:mm:ssZ`. Replace the timestamp with `revoke` to revoke. A guest grant still depends on its one-year cookie until sign-in. Online payments are disabled.
+
+Setting an expiry replaces the current manual and legacy grants. Revocation marks those grants as revoked and keeps their history until deletion of the owning quota. Use the current account reference after sign-in. Do not roll back to a build that reads proUntil without reconciling grants and revocations first.
+
+Live scans send a UUID v4 in the Idempotency-Key header. Within the same quota, retries of a completed operation return HTTP 409 with the current balance and do not consume another credit. Reports and URLs are not persisted for replay. A new scan gets a new key. Older clients without a key cannot deduplicate retries.
 
 Use Node 24 for release checks. Prepare a separate directory for each revision and keep the previous working release available. Record the commit, environment configuration reference and `.next/BUILD_ID` for each release. Builds need access to Google Fonts.
 

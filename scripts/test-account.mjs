@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { db } from "../src/lib/db.ts";
 import { digest, emailAddress, issueCode, session, verifyCode } from "../src/features/account/server/auth.ts";
-import { createGuest, guestToken, claimGuest, consume, accessFor } from "../src/features/seo-scan/lib/quota.ts";
+import { createGuest, guestToken, claimGuest, consume, accessFor, alreadyUsed, setManualPro } from "../src/features/seo-scan/lib/quota.ts";
 
 test("email challenges, sessions and one-time trial transfer", async t => {
   const ip = randomUUID();
@@ -47,28 +47,57 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   const guest = await createGuest();
   tokens.push(guest);
   const visitor = { token: guestToken(guest) };
-  await consume(visitor);
-  await consume(visitor);
+  const firstId = randomUUID();
+  const concurrent = await Promise.all([consume(visitor, firstId), consume(visitor, firstId)]);
+  assert.equal(concurrent.filter(result => result === "duplicate").length, 1);
+  assert.equal((await accessFor(visitor)).remaining, 2);
+  assert.ok(await alreadyUsed((await accessFor(visitor)).reference, firstId));
+  await consume(visitor, randomUUID());
   await Promise.all([claimGuest(owner.userId, guest), claimGuest(owner.userId, guest)]);
   assert.equal((await accessFor(owner)).remaining, 1);
-  assert.equal(await consume(visitor), null);
-  const last = await Promise.all([consume(owner), consume(owner)]);
+  assert.equal(await consume(visitor, randomUUID()), null);
+  const ids = [randomUUID(), randomUUID()];
+  const last = await Promise.all(ids.map(id => consume(owner, id)));
+  assert.equal(await consume(owner, ids[last.findIndex(Boolean)]), "duplicate");
   assert.equal(last.filter(Boolean).length, 1);
-  assert.equal(await consume(owner), null);
+  assert.equal(await consume(owner, randomUUID()), null);
   const paid = await createGuest();
   tokens.push(paid);
   const proUntil = new Date(Date.now() + 3600000);
-  await db.seoQuota.update({ where: { token: guestToken(paid) }, data: { proUntil } });
+  const paidRef = (await accessFor({ token: guestToken(paid) })).reference;
+  await db.seoGrant.create({ data: { reference: paidRef, origin: paidRef, expiresAt: proUntil, source: "LEGACY" } });
   await claimGuest(owner.userId, paid);
   await claimGuest(second.userId, paid);
-  assert.deepEqual((await consume(owner)).proUntil, proUntil);
+  await assert.rejects(setManualPro(paidRef, proUntil), /Unknown or expired/);
+  const proId = randomUUID();
+  assert.deepEqual((await consume(owner, proId)).proUntil, proUntil);
+  assert.equal(await consume(owner, proId), "duplicate");
   assert.equal((await accessFor({ userId: second.userId })).pro, false);
-  assert.equal(await consume({ token: guestToken(paid) }), null);
+  assert.equal(await consume({ token: guestToken(paid) }, randomUUID()), null);
 
   const { reference } = await accessFor(owner);
   const usage = await db.seoUsage.findMany({ where: { reference }, orderBy: { id: "asc" } });
   assert.deepEqual(usage.map(row => row.pro), [false, false, false, true]);
   assert.equal(await db.seoUsage.count({ where: { quota: { userId: second.userId } } }), 0);
+
+  const original = await db.seoGrant.findUniqueOrThrow({ where: { id: usage[3].grantId } });
+  assert.equal(original.origin, paidRef);
+  assert.equal(original.reference, reference);
+  assert.equal(original.source, "LEGACY");
+  const renewed = new Date(proUntil.getTime() + 3600000);
+  await setManualPro(reference, renewed);
+  assert.deepEqual((await accessFor(owner)).proUntil, renewed);
+  assert.equal((await consume(owner, randomUUID())).remaining, 0);
+  await setManualPro(reference, null);
+  assert.equal(await consume(owner, randomUUID()), null);
+  assert.equal(await db.seoGrant.count({ where: { reference, revokedAt: { not: null } } }), 2);
+
+  const otherOwner = { userId: second.userId };
+  const otherRef = (await accessFor(otherOwner)).reference;
+  await setManualPro(otherRef, proUntil);
+  assert.equal((await consume(otherOwner, proId)).remaining, 3);
+  await setManualPro(otherRef, null);
+  assert.equal((await consume(otherOwner, randomUUID())).remaining, 2);
 
   const change = await challenge(changed, "change", active.digest);
   assert.equal(await verifyCode({ ...change[0], binding: second.digest }, change[1], change[2]), null);
@@ -82,4 +111,5 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   assert.equal(await session(updated.token), null);
   assert.equal(await accessFor(owner), null);
   assert.equal(await db.seoUsage.count({ where: { reference } }), 0);
+  assert.equal(await db.seoGrant.count({ where: { reference } }), 0);
 });
