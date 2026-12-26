@@ -11,29 +11,33 @@ export async function createGuest() {
   return token;
 }
 
-export async function accessFor(owner: Owner) {
-  const row = await db.seoQuota.findUnique({ where: owner });
-  if (!row || (row.expiresAt && row.expiresAt <= new Date())) return null;
+export async function accessFor(owner: Owner, client: Pick<typeof db, "seoQuota"> = db, now = new Date()) {
+  const row = await client.seoQuota.findUnique({ where: owner });
+  if (!row || (row.expiresAt && row.expiresAt <= now)) return null;
   return {
     reference: row.reference,
     remaining: Math.max(0, trialLimit - row.used),
-    pro: Boolean(row.proUntil && row.proUntil > new Date()),
+    pro: Boolean(row.proUntil && row.proUntil > now),
     proUntil: row.proUntil,
   };
 }
 
 export async function consume(owner: Owner) {
-  const now = new Date();
-  const result = await db.seoQuota.updateMany({
-    where: {
-      ...owner, used: { lt: trialLimit },
-      AND: [{ OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
-            { OR: [{ proUntil: null }, { proUntil: { lte: now } }] }],
-    },
-    data: { used: { increment: 1 } },
+  return db.$transaction(async tx => {
+    const now = new Date();
+    const result = await tx.seoQuota.updateMany({
+      where: {
+        ...owner, used: { lt: trialLimit },
+        AND: [{ OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+              { OR: [{ proUntil: null }, { proUntil: { lte: now } }] }],
+      },
+      data: { used: { increment: 1 } },
+    });
+    const access = await accessFor(owner, tx, now);
+    if (!access || (!result.count && !access.pro)) return null;
+    await tx.seoUsage.create({ data: { reference: access.reference, pro: access.pro } });
+    return access;
   });
-  const access = await accessFor(owner);
-  return result.count || access?.pro ? access : null;
 }
 
 export async function claimGuest(userId: string, token: string) {
@@ -49,6 +53,7 @@ export async function claimGuest(userId: string, token: string) {
     // An already claimed browser must never expose the account's paid access after logout.
     await tx.seoQuota.update({ where: { token: key }, data: { used: trialLimit, proUntil: null } });
     const account = await tx.seoQuota.update({ where: { userId }, data: { used: { increment: guest.used } } });
+    await tx.seoUsage.updateMany({ where: { reference: guest.reference }, data: { reference: account.reference } });
     await tx.seoQuota.update({ where: { userId }, data: {
       used: Math.min(trialLimit, account.used),
       proUntil: guest.proUntil && (!account.proUntil || guest.proUntil > account.proUntil) ? guest.proUntil : account.proUntil,

@@ -250,7 +250,7 @@
     "body": "Photos, OCR, JSON and resume comparisons are processed on your device. Some tools download models, dictionaries or public rates from this site.",
     "analytics": {
       "title": "Usage analytics are off",
-      "body": "Behaviour analytics are off. Servers may log requests. Live SEO scans record anonymous usage counts for trial limits."
+      "body": "Behaviour analytics are off. Servers may log requests. We record the time and plan for successful live SEO scans to track usage."
     },
     "network": {
       "title": "Network requests",
@@ -2086,7 +2086,7 @@
         },
         "scans": {
           "title": "SEO scans and usage limits",
-          "body": "Live scans send the URL to our server. Avoid private links. A necessary cookie lasts one year. The quota table stores a token digest, reference, usage count and expiry dates, without URLs or reports. Expired records are cleared when issuing new identifiers. Pasted HTML is analyzed locally."
+          "body": "Live scans send the URL to our server. Avoid private links. A necessary cookie lasts one year. The quota table stores a token digest, reference, usage count and expiry dates, without URLs or reports. We also record the time and plan for successful scans. These records merge into your account on sign-in and are deleted with the account or when expired guest balances are cleared. Pasted HTML is analyzed locally."
         },
         "storage": {
           "title": "Data on this device",
@@ -2094,7 +2094,7 @@
         },
         "analytics": {
           "title": "Usage analytics are off",
-          "body": "Behaviour analytics are off. Servers may log requests. Live SEO scans record anonymous usage counts for trial limits."
+          "body": "Behaviour analytics are off. Servers may log requests. We record the time and plan for successful live SEO scans to track usage."
         },
         "sharing": {
           "title": "Links and external services",
@@ -2130,6 +2130,18 @@
     }
   },
   "account": {
+    "overview": "Overview",
+    "checkInbox": "Check your inbox",
+    "freeInfo": "Free tools and SEO trial",
+    "proInfo": "Live scans use no free credits while SEO Pro is active. Pasted HTML is always free.",
+    "history": "Live scan activity",
+    "historyInfo": "Up to 10 recent successful scans since logging began, including guest scans merged at sign-in.",
+    "noUsage": "No live scans recorded yet.",
+    "freeScan": "Free trial · −1",
+    "current": "This device",
+    "other": "Other session",
+    "signedAt": "Signed in",
+    "expires": "Expires",
     "login": "Sign in",
     "dashboard": "My account",
     "security": "Security",

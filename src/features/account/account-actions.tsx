@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { useLinkStatus } from "next/link";
+import { ArrowRight, LoaderCircle, LogOut, MailCheck, MailIcon, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/config/site";
@@ -13,27 +15,46 @@ type Props = {
   locale: Locale;
   legal?: { terms: string; privacy: string };
   email?: string;
-  security?: boolean;
-  sessions?: number;
+  sessions?: boolean;
 };
 
-export function AccountActions({ labels: l, locale, legal, email, security, sessions }: Props) {
+export function AccountLinkStatus({ label }: { label: string }) {
+  const { pending } = useLinkStatus();
+  return pending && <span role="status" className="absolute inset-x-0 bottom-0 h-0.5 bg-primary motion-safe:animate-pulse">
+    <span className="sr-only">{label}</span>
+  </span>;
+}
+
+export function AccountActions({ labels: l, locale, legal, email, sessions }: Props) {
+  const errorId = useId();
   const [purpose, setPurpose] = useState<Purpose | null>(legal ? "login" : null);
   const [address, setAddress] = useState("");
   const [accept, setAccept] = useState(false);
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
   const [seconds, setSeconds] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [resendAt, setResendAt] = useState(0);
+  const [pending, setPending] = useState("");
+  const busy = Boolean(pending);
   const [error, setError] = useState("");
   const path = (url: string) => localizePath(locale, url);
+  const HeadingIcon = sent ? MailCheck : MailIcon;
   const removing = purpose === "delete";
 
   useEffect(() => {
-    if (!seconds) return;
-    const timer = setTimeout(() => setSeconds(seconds - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [seconds]);
+    if (!sent || !resendAt) return;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+      setSeconds(left);
+      if (!left) clearInterval(timer);
+    };
+    const timer = setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [sent, resendAt]);
 
   function reset(next: Purpose | null) {
     setPurpose(next);
@@ -43,7 +64,7 @@ export function AccountActions({ labels: l, locale, legal, email, security, sess
   }
 
   async function submit(action: "request-code" | "verify" | "logout", all = false) {
-    setBusy(true);
+    setPending(all ? "logout-all" : action);
     setError("");
     try {
       const response = await fetch("/api/auth/" + action, {
@@ -54,6 +75,7 @@ export function AccountActions({ labels: l, locale, legal, email, security, sess
       if (!response.ok) return setError(data.error || "unavailable");
       if (action === "request-code") {
         setSent(true);
+        setResendAt(Date.now() + 60000);
         setSeconds(60);
         setCode("");
         return;
@@ -67,53 +89,74 @@ export function AccountActions({ labels: l, locale, legal, email, security, sess
     } catch {
       setError("unavailable");
     } finally {
-      setBusy(false);
+      setPending("");
     }
   }
 
-  return <div className="grid min-w-0 gap-4 text-sm">
-    {!purpose && <>
-      {security && <p>{l.devices} · {sessions}</p>}
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" disabled={busy} onClick={() => submit("logout")}>{l.logout}</Button>
-        {security && <Button variant="outline" disabled={busy} onClick={() => submit("logout", true)}>{l.all}</Button>}
+  const feedback = error && <div role="alert" id={errorId} className="rounded-xl bg-destructive/10 p-3 leading-6 text-destructive">
+    {error === "reauth" ? l.recent : l[error as keyof typeof l] || l.unavailable}{" "}
+    {["reauth","expired"].includes(error) && <a className="underline" href={path("/login") + "?next=" + path("/dashboard/security")}>{l.reauth}</a>}
+    {error === "merge" && <a className="underline" href={path("/tools/seo-scan")}>{l.open}</a>}
+  </div>;
+  const submitLabel = !sent ? l.send : removing ? l.deleteConfirm : legal ? l.verify : l.confirm;
+  const spinner = <LoaderCircle aria-hidden className="motion-safe:animate-spin" />;
+
+  return <div className="grid min-w-0 gap-5 text-sm">
+    {legal && <div className="grid gap-3">
+      <HeadingIcon aria-hidden className="size-11 rounded-xl bg-primary/10 p-2.5 text-primary" />
+      <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">{sent ? l.checkInbox : l.headline}</h1>
+      {!sent && <p className="leading-6 text-muted-foreground">{l.intro}</p>}
+    </div>}
+    {!purpose && (email ? <>
+      <div className="grid justify-items-start gap-2">
+        <p className="font-semibold wrap-anywhere">{email}</p>
+        <p className="leading-6 text-muted-foreground">{l.changeInfo}</p>
+        <Button variant="outline" className="mt-1 min-h-11 w-full cursor-pointer sm:w-fit" onClick={() => reset("change")}>
+          <MailIcon aria-hidden />{l.change}
+        </Button>
       </div>
-      {security && <div className="flex flex-wrap gap-2 border-t pt-5">
-        <Button disabled={busy} onClick={() => reset("change")}>{l.change}</Button>
-        <Button disabled={busy} variant="destructive" onClick={() => reset("delete")}>{l.remove}</Button>
-      </div>}
-    </>}
-    {purpose && error !== "merge" && <form className="grid min-w-0 gap-4" onSubmit={event => {
+      <div className="grid justify-items-start gap-3 border-t pt-4">
+        <p className="leading-6 text-muted-foreground">{l.danger}</p>
+        <Button className="min-h-11 w-full cursor-pointer sm:w-fit" variant="destructive" onClick={() => reset("delete")}>
+          <Trash2 aria-hidden />{l.remove}
+        </Button>
+      </div>
+    </> : <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+      <Button className="min-h-11 cursor-pointer" variant={sessions ? "outline" : "ghost"} disabled={busy} onClick={() => submit("logout")}>
+        {pending === "logout" ? spinner : <LogOut aria-hidden />}{l.logout}
+      </Button>
+      {sessions && <Button className="min-h-11 cursor-pointer" variant="outline" disabled={busy} onClick={() => submit("logout", true)}>{pending === "logout-all" && spinner}{l.all}</Button>}
+    </div>)}
+    {purpose && error !== "merge" && <form aria-busy={busy} className="grid min-w-0 gap-4" onSubmit={event => {
       event.preventDefault();
       void submit(sent ? "verify" : "request-code");
     }}>
+      {!legal && <h3 className="font-semibold">{removing ? l.remove : l.change}</h3>}
       {!legal && <p className={removing ? "text-destructive" : "text-muted-foreground"}>{removing ? l.danger : l.changeInfo}</p>}
       {sent ? <>
-        <p role="status" className="wrap-anywhere">{l.sent} <strong>{removing ? email : address}</strong> · {l.valid}</p>
+        <p role="status" className="wrap-anywhere rounded-xl bg-primary/5 p-3 leading-6 text-muted-foreground">{l.sent} <strong className="text-foreground">{removing ? email : address}</strong><br />{l.valid}</p>
         <label className="grid gap-2 font-medium">{l.code}
-          <Input autoFocus required readOnly={busy} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
-            value={code} onChange={e => setCode(e.target.value)} className="h-12 text-center font-mono text-xl tracking-[.4em] md:text-xl" />
+          <Input key={resendAt} autoFocus required aria-describedby={error ? errorId : undefined} aria-invalid={error === "wrong"} readOnly={busy} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
+            value={code} onChange={e => { setCode(e.target.value); setError(""); }} className="h-12 text-center font-mono text-xl tracking-[.4em] md:text-xl" />
         </label>
       </> : !removing && <label className="grid gap-2 font-medium">{legal ? l.email : l.newEmail}
-        <Input type="email" required readOnly={busy} maxLength={254} autoComplete="email" className="h-11"
-          value={address} onChange={e => setAddress(e.target.value)} />
+        <Input autoFocus={!legal} aria-describedby={error ? errorId : undefined} type="email" required readOnly={busy} maxLength={254} autoComplete="email" placeholder="name@example.com" className="h-12 rounded-xl bg-background/60 px-3"
+          value={address} onChange={e => { setAddress(e.target.value); setError(""); }} />
       </label>}
-      {legal && !sent && <label className="flex items-start gap-2 leading-6">
-        <input type="checkbox" required disabled={busy} className="mt-1 size-4 shrink-0 accent-primary" checked={accept} onChange={e => setAccept(e.target.checked)} />
-        <span>{l.agree} <a className="text-primary underline" href={path("/terms")} target="_blank" rel="noopener">{legal.terms}</a> {l.and} <a className="text-primary underline" href={path("/privacy")} target="_blank" rel="noopener">{legal.privacy}</a></span>
+      {legal && !sent && <label className="flex cursor-pointer items-start gap-2.5 leading-6">
+        <input type="checkbox" required disabled={busy} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary" checked={accept} onChange={e => setAccept(e.target.checked)} />
+        <span>{l.agree} <a className="text-primary underline underline-offset-4" href={path("/terms")} target="_blank" rel="noopener">{legal.terms}</a> {l.and} <a className="text-primary underline underline-offset-4" href={path("/privacy")} target="_blank" rel="noopener">{legal.privacy}</a></span>
       </label>}
-      <Button type="submit" className="h-11" variant={removing ? "destructive" : "default"} disabled={busy}>
-        {busy ? l.busy : !sent ? l.send : removing ? l.deleteConfirm : legal ? l.verify : l.confirm}
+      {feedback}
+      <Button type="submit" className="h-12 cursor-pointer rounded-xl text-base font-semibold" variant={removing ? "destructive" : "default"} disabled={busy}>
+        {busy && (!sent || pending === "verify") ? <>{spinner}{l.busy}</> : submitLabel}
+        {!busy && !removing && <ArrowRight aria-hidden />}
       </Button>
-      <div className="flex flex-wrap justify-between gap-2">
-        {sent && <Button type="button" variant="ghost" disabled={busy || seconds > 0} onClick={() => submit("request-code")}>{l.resend} {seconds || ""}</Button>}
-        {(sent || !legal) && <Button type="button" variant="ghost" disabled={busy} onClick={() => reset(legal ? "login" : null)}>{legal ? l.edit : l.cancel}</Button>}
-      </div>
+      {(sent || !legal) && <div className="flex flex-wrap justify-between gap-2">
+        {sent && <Button type="button" className="min-h-11 cursor-pointer px-1 text-primary" variant="ghost" disabled={busy || seconds > 0} onClick={() => submit("request-code")}>{pending === "request-code" && spinner}{l.resend}{seconds > 0 && <span className="tabular-nums">({seconds}s)</span>}</Button>}
+        <Button type="button" className="min-h-11 cursor-pointer px-1 text-primary" variant="ghost" disabled={busy} onClick={() => reset(legal ? "login" : null)}>{legal ? l.edit : l.cancel}</Button>
+      </div>}
     </form>}
-    {error && <div role="alert" className="text-destructive">
-      {error === "reauth" ? l.recent : l[error as keyof typeof l] || l.unavailable}{" "}
-      {["reauth","expired"].includes(error) && <a className="underline" href={path("/login") + "?next=" + path("/dashboard/security")}>{l.reauth}</a>}
-      {error === "merge" && <a className="underline" href={path("/tools/seo-scan")}>{l.open}</a>}
-    </div>}
+    {(!purpose || error === "merge") && feedback}
   </div>;
 }

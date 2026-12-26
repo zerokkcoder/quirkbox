@@ -51,6 +51,16 @@ model SeoQuota {
   used      Int       @default(0)
   expiresAt DateTime?
   proUntil  DateTime?
+  usage     SeoUsage[]
   claimedAt DateTime?
   @@index([expiresAt])
+}
+
+model SeoUsage {
+  id        BigInt   @id @default(autoincrement())
+  reference String   @db.Char(36)
+  quota     SeoQuota @relation(fields: [reference], references: [reference], onDelete: Cascade)
+  pro       Boolean
+  createdAt DateTime @default(now())
+  @@index([reference, id])
 }

@@ -65,6 +65,11 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   assert.equal((await accessFor({ userId: second.userId })).pro, false);
   assert.equal(await consume({ token: guestToken(paid) }), null);
 
+  const { reference } = await accessFor(owner);
+  const usage = await db.seoUsage.findMany({ where: { reference }, orderBy: { id: "asc" } });
+  assert.deepEqual(usage.map(row => row.pro), [false, false, false, true]);
+  assert.equal(await db.seoUsage.count({ where: { quota: { userId: second.userId } } }), 0);
+
   const change = await challenge(changed, "change", active.digest);
   assert.equal(await verifyCode({ ...change[0], binding: second.digest }, change[1], change[2]), null);
   const updated = await verifyCode(...change);
@@ -76,4 +81,5 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   await verifyCode(...await challenge(changed, "delete", fresh.digest));
   assert.equal(await session(updated.token), null);
   assert.equal(await accessFor(owner), null);
+  assert.equal(await db.seoUsage.count({ where: { reference } }), 0);
 });

@@ -205,6 +205,31 @@
   }
 }
 
+@media (width >= 48rem) {
+  .account-login::before {
+    left: 48%;
+    background-position: 61% center;
+    mask-image: none;
+  }
+  .account-hero::before {
+    left: max(42%, 100% - 36rem);
+  }
+}
+
+@media (width < 48rem) {
+  .account-login, .account-hero {
+    --scene-height: clamp(6rem, 30vw, 10rem);
+    padding-bottom: var(--scene-height);
+  }
+  .account-login::before, .account-hero::before {
+    height: var(--scene-height);
+    background-position: center 70%;
+  }
+  .account-login::before {
+    mask-image: none;
+  }
+}
+
 @media print {
   body:has(.seo-results) :is(header, footer, button, [data-testid="tool-how-to"], [data-testid="site-notice"]) {
     display: none !important;
