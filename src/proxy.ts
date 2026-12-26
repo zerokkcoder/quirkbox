@@ -4,6 +4,9 @@ import { siteConfig, type Locale } from "@/config/site";
 // These are real first-level routes that must never be treated as a bad locale.
 const publicRoots = new Set([
   "about",
+  "privacy",
+  "terms",
+  "brand.svg",
   "api",
   "data",
   "emoji-data",
@@ -57,6 +60,7 @@ const toolSlugs = new Set([
   "countdown-timer-generator",
   "landed-cost-calculator",
   "resume-ats-checker",
+  "seo-scan",
 ]);
 
 type NotFoundCopy = {
@@ -130,7 +134,7 @@ function isKnownPrefixedPath(segments: string[]) {
   if (segments.length === 1) return true;
 
   const [, second, third] = segments;
-  if (second === "about") return segments.length === 2;
+  if (second === "about" || second === "privacy" || second === "terms") return segments.length === 2;
   if (second === "tools") {
     if (segments.length === 2) return true;
     return segments.length === 3 && toolSlugs.has(third);

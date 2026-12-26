@@ -35,6 +35,7 @@ const tools = [
   ["ai-roi-calculator", "aiRoiCalculator"],
   ["image-to-text", "imageToText"],
   ["resume-ats-checker", "resumeAtsChecker"],
+  ["seo-scan", "seoScan"],
 ];
 
 function lines(arr) {

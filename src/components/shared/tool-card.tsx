@@ -16,10 +16,10 @@ export function ToolCard({ locale, tool }: { locale: Locale; tool: CatalogTool }
       <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl bg-current/10 text-[var(--tile)] [&_svg]:size-[23px]">
         {tool.icon}
       </span>
-      <span className="flex-1">
-        <span className="block font-bold tracking-tight [&:lang(zh)]:font-semibold [&:lang(zh)]:tracking-normal group-hover:text-primary">{tool.title}</span>
+      <div className="flex-1">
+        <h2 className="block font-bold tracking-tight [&:lang(zh)]:font-semibold [&:lang(zh)]:tracking-normal group-hover:text-primary">{tool.title}</h2>
         <span className="mt-1.5 block text-sm leading-[1.55] text-muted-foreground">{tool.summary}</span>
-      </span>
+      </div>
       <ArrowUpRightIcon aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground/65 group-hover:text-primary" />
     </Link>
   );

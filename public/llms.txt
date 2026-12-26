@@ -30,5 +30,6 @@
 - [AI ROI Calculator](https://starrudder.cc/tools/ai-roi-calculator): Estimate AI payback, ROI, NPV and break-even. Choose a sample scenario and replace the assumptions with your own figures.
 - [Image to Text](https://starrudder.cc/tools/image-to-text): Turn screenshots and photos into editable text with local OCR. English, Simplified and Traditional Chinese, no uploads and no signup.
 - [Resume ATS Checker](https://starrudder.cc/tools/resume-ats-checker): Paste your resume and a job description to see which keywords are missing and what overlaps. Purely local keyword analysis — your resume is never uploaded or stored.
+- [SEO, GEO & AEO Scanner](https://starrudder.cc/tools/seo-scan): Detect 15 page types and check search and AI visibility. Get 3 free live scans, unlimited local HTML analysis, exports and comparisons.
 
 - [About](https://starrudder.cc/about)

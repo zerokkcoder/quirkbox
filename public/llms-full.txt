@@ -548,3 +548,24 @@ FAQ:
 - Q: Is my resume uploaded?
   A: No. The comparison runs locally in your browser.
 
+## SEO, GEO & AEO Scanner
+
+URL: https://starrudder.cc/tools/seo-scan
+
+Detect 15 page types and check search and AI visibility. Get 3 free live scans, unlimited local HTML analysis, exports and comparisons.
+
+Who it is for: Site owners, marketers and developers who want a free SEO, GEO and AEO check without an email gate.
+
+Who it is not for: Anyone expecting a guaranteed ranking score or a full crawl of an entire site.
+
+Example: Scan your landing page, review the top fixes and the AI crawler matrix, then export the Markdown report before publishing changes.
+
+FAQ:
+
+- Q: How many free scans do I get?
+  A: Each browser gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free.
+- Q: What is the difference between SEO, GEO and AEO here?
+  A: SEO checks cover crawl, meta and content basics. GEO checks how well search and AI systems can find, understand and cite the page. AEO checks how directly the page answers questions.
+- Q: Which robots.txt AI crawlers are checked?
+  A: Search and answer crawlers such as Googlebot, OAI-SearchBot, PerplexityBot and Claude-SearchBot, plus training crawlers like GPTBot, CCBot and Google-Extended, using the longest matching Allow or Disallow rule.
+

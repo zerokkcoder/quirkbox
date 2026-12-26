@@ -53,7 +53,11 @@ const structuredData = {
   url: siteConfig.url,
   description: siteConfig.description,
   inLanguage: [...siteConfig.locales],
-  publisher: { "@type": "Organization", name: siteConfig.name },
+  publisher: {
+    "@type": "Organization", name: siteConfig.name, alternateName: siteConfig.nameZh,
+    url: siteConfig.url, logo: new URL("/brand.svg", siteConfig.url).href,
+    contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: siteConfig.contact },
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

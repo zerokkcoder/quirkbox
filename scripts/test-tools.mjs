@@ -662,6 +662,48 @@ async function smoke(slug) {
       await fill("ats-resume", "   ");
       await until(() => by("ats-empty") && !by("ats-coverage"));
       break;
+    case "seo-scan": {
+      await click("seo-mode-html");
+      const sample = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme Widgets - Built for Modern Teams</title>
+<meta name="description" content="Acme Widgets helps operations teams track orders, cut delays and keep every warehouse moving with clear real-time dashboards.">
+<link rel="canonical" href="https://example.com/widgets">
+<meta property="og:title" content="Acme Widgets"><meta property="og:description" content="Widgets for ops teams."><meta property="og:image" content="https://example.com/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Acme","url":"https://example.com","logo":"https://example.com/logo.png","sameAs":["https://github.com/acme"]},{"@type":"WebSite","name":"Acme","url":"https://example.com","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://example.com/search?q={q}"},"query-input":"required name=q"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do widgets work?","acceptedAnswer":{"@type":"Answer","text":"Widgets sync orders to your dashboard."}}]}]}</script>
+</head><body><header><nav><a href="/">Home</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></nav></header>
+<main><article><h1>Acme Widgets for operations teams</h1><p>Acme Widgets gives operations teams live order tracking, fewer delays and clear dashboards that show every warehouse at a glance.</p>
+<h2>How do widgets work?</h2><p>Widgets connect to your order system and display live status updates on one shared dashboard for every team.</p>
+<h2>Why choose Acme?</h2><p>Teams switch because setup takes minutes and the dashboards are easy to read without training.</p>
+<img src="/shot.png" alt="Dashboard screenshot" width="1200" height="630"><p><a href="https://example.com/pricing">Pricing</a> and <a href="https://example.com/docs">Documentation</a>.</p></article></main>
+<footer><p><a href="mailto:hello@example.com">hello@example.com</a></p></footer></body></html>`;
+      await fill("seo-html", sample);
+      await click("seo-scan");
+      await until(() => by("seo-score") && by("seo-grade"));
+      check(!by("seo-error") && Number(by("seo-score").textContent) >= 0, "Missing score");
+      check(by("seo-check-title")?.dataset.status === "pass", "Title check should pass");
+      await click("seo-tab-preview");
+      check(text("seo-search-title") === "Acme Widgets - Built for Modern Teams", "Search preview used social metadata");
+      await click("seo-tab-checks");
+      await click("seo-filter-issues");
+      check(!by("seo-check-title"), "Issue filter included passing checks");
+      await click("seo-copy");
+      await until(() => copied?.includes("Acme Widgets"));
+      check(copied.includes("# SEO, GEO & AEO scan report"), "Missing report heading");
+      check(await (await exportFile("seo-md")).text() === copied, "Markdown differs from copied report");
+      const json = JSON.parse(await (await exportFile("seo-json")).text());
+      check(json.version === 1 && json.checks.find(item => item.id === "http-status")?.status === "na", "Unexpected JSON report");
+      await fill("seo-html", sample.replace(/<meta name="description"[^>]*>/, ""));
+      await click("seo-scan");
+      await until(() => q("[data-testid^=seo-history-compare-]"));
+      await click("seo-tab-history");
+      await click(q("[data-testid^=seo-history-compare-]"));
+      await until(() => text("seo-compare")?.includes("Regressed"));
+      await fill("seo-html", " ");
+      await click("seo-scan");
+      await until(() => by("seo-error") && !by("seo-score"));
+      break;
+    }
     default:
       throw new Error("Missing test for " + slug);
   }

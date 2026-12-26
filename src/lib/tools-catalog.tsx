@@ -17,6 +17,7 @@ import {
   LeafIcon,
   MapPinnedIcon,
   MonitorIcon,
+  SearchCheckIcon,
   PaletteIcon,
   PenLineIcon,
   QrCodeIcon,
@@ -61,6 +62,7 @@ export function toolGroups(messages: Messages): CatalogGroup[] {
       id: "engineering",
       icon: <Code2Icon />,
       tools: [
+        { ...messages.tools.seoScan, href: "/tools/seo-scan", icon: <SearchCheckIcon /> },
         { ...messages.tools.countdownTimerGenerator, href: "/tools/countdown-timer-generator", icon: <TimerIcon /> },
         { ...messages.tools.cookieBannerGenerator, href: "/tools/cookie-banner-generator", icon: <CookieIcon /> },
         { ...messages.tools.websiteCarbonCalculator, href: "/tools/website-carbon-calculator", icon: <LeafIcon /> },

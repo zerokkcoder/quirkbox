@@ -32,7 +32,10 @@ const routes = [
   "/tools/countdown-timer-generator",
   "/tools/landed-cost-calculator",
   "/tools/resume-ats-checker",
+  "/tools/seo-scan",
   "/about",
+  "/privacy",
+  "/terms",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

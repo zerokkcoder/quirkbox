@@ -32,6 +32,7 @@ The launch version includes:
 - `Countdown Timer Generator`: create multilingual event and per-visitor countdowns with a live preview and standalone HTML.
 - `Landed Cost Calculator`: estimate purchase costs including tax and shipping.
 - `Resume ATS Checker`: check keyword coverage against a job description.
+- `SEO, GEO & AEO Scanner`: audit a live URL or pasted HTML for SEO, GEO and AEO checks, including robots.txt AI crawlers, sitemap, llms.txt, structured data and prioritized fixes.
 - **English and Simplified Chinese** use `/` and `/zh` respectively. Run `npm run llms:update` after editing tool descriptions.
 
 ## Scripts
@@ -69,7 +70,11 @@ without it, `notFound()` after streaming starts would keep a 200 status.
 
 ## Deployment
 
-Set `NEXT_PUBLIC_SITE_URL` before production deploys so metadata and sitemap URLs are correct. The site has no database or cache service.
+SEO Scan connects directly by default. If the server requires an outbound HTTP proxy, set `SEO_SCAN_PROXY` to its trusted HTTP origin in the server environment. For local development use `.env.development.local`. The proxy must support CONNECT to public IP addresses. Keep TLS verification enabled. Set `SEO_SCAN_LIVE=1` to include the public StarRudder smoke test in the SEO test suite.
+
+Set `NEXT_PUBLIC_SITE_URL` before production deploys so metadata and sitemap URLs are correct. SEO trials use Node 24's built-in SQLite. Set `SEO_SCAN_DB` to a writable, persistent absolute path outside the public and release directories. The local default is `data/seo-trials.sqlite`. Use one host and back up the database. No separate cache service is required.
+
+The live scanner grants three successful scans per anonymous browser cookie. HTML mode stays free. For an approved manual pilot, run `node scripts/seo-pro.mjs REFERENCE YYYY-MM-DDTHH:mm:ssZ` on the host with the same exported `SEO_SCAN_DB`. Use the reference from the contact email and a UTC expiry within the browser's one-year cookie lifetime. Use `revoke` instead of the date to stop the grant. Reload the scanner to refresh access. This temporary flow cannot restore a deleted cookie and does not process payments.
 
 Use Node 24 for release checks. Prepare a separate directory for each revision and keep the previous working release available. Record the commit, environment configuration reference and `.next/BUILD_ID` for each release. Builds need access to Google Fonts.
 

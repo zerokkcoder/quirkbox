@@ -150,6 +150,10 @@
       "summary": "对照职位要求，检查简历关键词。",
       "title": "简历 ATS 关键词检测"
     },
+    "seoScan": {
+      "summary": "按页面类型检查搜索与 AI 可见性，联网试用 3 次，HTML 免费。",
+      "title": "SEO、GEO 与 AEO 扫描"
+    },
     "groups": {
       "creative": {
         "title": "视觉创意"
@@ -254,15 +258,15 @@
     "body": "图片处理、文字识别、JSON 转换和简历比对在设备上完成。部分工具会从本站下载模型、字典或公开费率。",
     "analytics": {
       "title": "使用统计已关闭",
-      "body": "应用不会发送或保存工具使用事件和错误报告。你可以直接使用全部工具，无需同意统计，也无需手动退出。服务器可能另行记录访问请求，日志保留期限尚未核实。"
+      "body": "本站未开启行为分析。服务器可能记录访问请求。SEO 联网扫描另行记录匿名试用次数，用于控制额度。"
     },
     "network": {
       "title": "哪些操作会联网",
-      "body": "姓名由本站服务器生成。地图从 CARTO 加载底图，请求可能反映你正在浏览的区域。提交地点搜索时，搜索词会发送给 Photon。定位需要浏览器授权。联网服务会收到 IP 地址，也可能记录请求。"
+      "body": "姓名由本站服务器生成。地图从 CARTO 加载底图，请求可能反映你正在浏览的区域。提交地点搜索时，搜索词会发送给 Photon。定位需要浏览器授权。SEO 扫描器会通过本站服务器抓取你填写的网址及其 robots.txt、站点地图和 llms.txt。联网服务会收到 IP 地址，也可能记录请求。"
     },
     "storage": {
       "title": "浏览器保存了什么",
-      "body": "浏览器可能保留主题、旅行地点和路线设置，以及公开报价与汇率快照。请在清空足迹或清除浏览器站点数据前导出地图。清除站点数据也会移除偏好设置和缓存。"
+      "body": "浏览器可能保留主题、旅行地点和路线设置，以及公开报价与汇率快照。请在清空足迹或清除浏览器站点数据前导出地图。清除站点数据也会移除偏好设置和缓存。 SEO 联网试用使用必要的匿名 Cookie，历史摘要保存在本机。"
     },
     "sharing": {
       "title": "分享和外部服务",
@@ -1870,5 +1874,264 @@
     "howItWorksTitle": "运作原理",
     "howItWorksBody": "职位描述会被拆成有意义的词（英文单字与中文双字词），依出现频率排序后与简历词汇比对，并过滤常见停用词。这是关键词重叠提示，并非任何特定 ATS 的评分逻辑——请依实际职位调整用语。",
     "privacyNote": "全部在本页面完成。你的简历永不上传、不保存、不传送。"
+  },
+  "seoScan": {
+    "title": "SEO、GEO 与 AEO 扫描",
+    "seoTitle": "SEO、GEO 与 AEO 扫描 | 3 次免费联网检测",
+    "description": "自动识别 15 种页面类型，检测搜索与 AI 可见性。可免费联网扫描 3 次，粘贴 HTML 免费分析，支持导出与复扫对比。",
+    "intro": "检查搜索引擎和 AI 如何读取你的网页，找出最值得先修复的问题。",
+    "example": "填入本站网址",
+    "scope": "检查范围",
+    "guide": {
+      "seo": [
+        "搜索可见性",
+        "检查索引规则、标题、规范网址和页面响应。"
+      ],
+      "geo": [
+        "生成式搜索",
+        "核对 AI 爬虫规则、实体信息和可信来源。"
+      ],
+      "aeo": [
+        "答案可读性",
+        "检查问题、直接回答、内容层级与结构化数据。"
+      ]
+    },
+    "tabs": {
+      "overview": "修复建议",
+      "checks": "全部检查",
+      "preview": "页面预览",
+      "technical": "技术详情",
+      "history": "历史对比"
+    },
+    "estimate": "分数基于页面信号估算，无法预测实际排名或 AI 引用。",
+    "upstream": "目标网站返回 HTTP {status}，没有对错误页面评分。可切换到粘贴 HTML 分析原页面。",
+    "howTo": "输入公开页面网址，选择站点类型后点击“扫描页面”。发布前自检可切换到“粘贴 HTML”。查看优先修复、筛选检测项、检查 robots 与结构化数据详情，然后复制或下载报告。实时 URL 扫描通过本站服务器完成，粘贴的 HTML 仅在浏览器本地分析。 每个浏览器可免费完成 3 次联网扫描，失败不扣次数。粘贴 HTML、查看本地历史和导出报告免费。",
+    "keywords": [
+      "seo 检测",
+      "geo 检测",
+      "aeo 检测",
+      "robots.txt ai 爬虫检测",
+      "结构化数据检测",
+      "免费 seo 扫描"
+    ],
+    "urlMode": "实时 URL",
+    "htmlMode": "粘贴 HTML",
+    "urlLabel": "页面网址",
+    "urlPlaceholder": "example.com/page",
+    "htmlLabel": "HTML 源码",
+    "htmlPlaceholder": "<!doctype html>… 粘贴完整页面源码",
+    "siteTypeLabel": "页面类型",
+    "siteTypes": {
+      "auto": "自动识别",
+      "general": "通用页面",
+      "directory": "目录 / 导航",
+      "tool": "在线工具",
+      "saas": "SaaS 产品",
+      "business": "企业",
+      "local": "本地商家",
+      "ecommerce": "商品详情",
+      "content": "文章 / 博客",
+      "docs": "技术文档",
+      "landing": "营销落地页",
+      "news": "新闻",
+      "profile": "个人 / 作品集",
+      "forum": "论坛 / 问答",
+      "course": "课程",
+      "video": "视频"
+    },
+    "scan": "扫描页面",
+    "rescan": "重新扫描",
+    "scanning": "扫描中…",
+    "reset": "重置",
+    "privacyNote": "服务器仅读取公开页面、robots.txt、站点地图和 llms.txt。历史仅保存在本机，含查询参数的网址不记录。请勿提交私密链接。",
+    "htmlModeNote": "粘贴 HTML 模式会跳过网络类检测（状态码、HTTPS、响应头、robots.txt、站点地图、llms.txt），这些检测不计入评分。",
+    "errors": {
+      "invalidUrl": "请输入有效的 http:// 或 https:// 页面地址。",
+      "blockedUrl": "该地址指向本地或内网网络，无法扫描。",
+      "timeout": "网站响应超时，请检查地址后重试。",
+      "tooLarge": "页面超过 2 MB 的扫描上限。",
+      "notHtml": "该网址返回的不是 HTML 页面。",
+      "connection": "扫描服务器与目标网站的连接中断或被拒绝。可稍后重试，或粘贴 HTML 在本地分析。",
+      "dns": "扫描服务器无法解析域名，请核对域名或稍后重试。",
+      "tls": "无法建立可信的 HTTPS 连接，请检查网站证书。",
+      "fetchFailed": "服务器未能完整读取网页，可改用粘贴 HTML。",
+      "rateLimited": "此连接扫描次数过多，请等待几分钟后再试。",
+      "badRequest": "扫描请求无效。",
+      "server": "扫描意外失败，请重试。",
+      "htmlRequired": "请先粘贴一些 HTML。",
+      "htmlTooLarge": "粘贴的 HTML 超过 2,000,000 个字符，请改为扫描在线网址。",
+      "network": "网络请求失败，请检查连接后重试。",
+      "session": "联网试用需要本站 Cookie，请允许后刷新重试。",
+      "exhausted": "免费联网扫描已用完。仍可免费粘贴 HTML，或联系获取 Pro 访问权限。"
+    },
+    "score": "评分",
+    "grade": "等级",
+    "categories": {
+      "technical": "技术",
+      "crawl": "抓取与索引",
+      "meta": "元信息与社交",
+      "content": "内容与结构",
+      "schema": "结构化数据",
+      "trust": "信任与 E-E-A-T"
+    },
+    "disciplines": {
+      "seo": "SEO",
+      "geo": "GEO",
+      "aeo": "AEO"
+    },
+    "statuses": {
+      "pass": "通过",
+      "warn": "警告",
+      "fail": "失败",
+      "na": "不适用"
+    },
+    "summary": "概览",
+    "topFixes": "优先修复",
+    "topFixesHint": "按对评分的加权影响排序。",
+    "allGood": "没有优先修复项——所有适用检测均已通过或无需处理。",
+    "fix": "建议",
+    "evidence": "证据",
+    "checksTitle": "全部检测项",
+    "filterLabel": "筛选检测项",
+    "filters": {
+      "all": "全部",
+      "issues": "问题项",
+      "fail": "失败",
+      "warn": "警告",
+      "pass": "通过"
+    },
+    "noChecks": "没有符合该筛选条件的检测项。",
+    "serpTitle": "搜索结果预览",
+    "serpDesktop": "桌面端",
+    "serpMobile": "移动端",
+    "serpEmpty": "添加标题后即可查看搜索预览。",
+    "socialTitle": "社交分享预览",
+    "socialNote": "图片 URL 仅以文本显示，不会加载，因此被扫描的网站看不到你。",
+    "socialNoImage": "未找到社交分享图片",
+    "headingsTitle": "标题大纲",
+    "headingsEmpty": "未找到 H1–H6 标题。",
+    "schemaTitle": "结构化数据",
+    "schemaBlocks": "JSON-LD 块",
+    "schemaBlockValid": "有效 JSON",
+    "schemaBlockInvalid": "无效 JSON",
+    "schemaEntities": "实体",
+    "schemaNoEntities": "未检测到结构化数据实体。",
+    "schemaMicrodata": "Microdata",
+    "schemaMissingCore": "缺少核心字段",
+    "schemaRecommended": "建议补充",
+    "schemaIssues": "无效字段",
+    "robotsTitle": "Robots 与 AI 爬虫",
+    "robotsStatus": "robots.txt",
+    "robotsUnavailable": "粘贴 HTML 模式不抓取 robots.txt。",
+    "robotsSitemaps": "声明的站点地图",
+    "robotsCrawler": "爬虫",
+    "robotsVendor": "厂商",
+    "robotsPurpose": "用途",
+    "robotsAccess": "访问",
+    "robotsRule": "匹配规则",
+    "robotsAllowed": "允许",
+    "robotsBlocked": "屏蔽",
+    "purposes": {
+      "search": "搜索索引",
+      "user": "用户触发",
+      "training": "模型训练"
+    },
+    "filesTitle": "服务器与抓取文件",
+    "filesStatus": "HTTP 状态",
+    "filesTtfb": "首字节时间（TTFB）",
+    "filesSize": "HTML 传输大小",
+    "filesRedirects": "重定向",
+    "filesSitemap": "站点地图",
+    "filesLlms": "llms.txt",
+    "filesFound": "已找到",
+    "filesNotFound": "未找到",
+    "filesUrls": "{count} 个 URL",
+    "filesListed": "此 URL 已列入",
+    "filesNotListed": "此 URL 未列入",
+    "filesListedUnknown": "未检查收录情况",
+    "filesBytes": "{count} 个字符",
+    "filesHeaders": "响应头",
+    "questionsTitle": "问句标题",
+    "questionsAnswered": "{total} 个问句标题中有 {answered} 个下方带直接回答。",
+    "questionsEmpty": "未找到问句形式的 H2/H3 标题。",
+    "historyTitle": "扫描历史",
+    "historyHint": "仅保存在本机。相同页面和类型的历史报告可以对比。",
+    "historyEmpty": "暂无历史扫描。",
+    "historyCompare": "对比",
+    "historyHide": "收起",
+    "historyClear": "清空历史",
+    "historyDelta": "评分变化",
+    "historyImproved": "改善",
+    "historyRegressed": "退步",
+    "historyChanged": "变化",
+    "historyNoChanges": "共同检测项没有状态变化。",
+    "historyCurrent": "当前",
+    "historyPrevious": "上次",
+    "copy": "复制 Markdown",
+    "copied": "报告已复制",
+    "copyFailed": "复制被阻止，请改为下载 Markdown 或 JSON。",
+    "downloadMd": "下载 .md",
+    "downloadJson": "下载 .json",
+    "print": "打印报告",
+    "reportTitle": "SEO 扫描报告",
+    "trial": "免费联网扫描剩余 {n} / 3 次",
+    "trialInfo": "仅成功扣次，按浏览器累计。粘贴 HTML 免费。",
+    "exhausted": "免费联网扫描已用完。仍可免费粘贴 HTML，或联系获取 Pro 访问权限。",
+    "proContact": "咨询 Pro",
+    "active": "Pro 联网扫描已开通",
+    "detected": "自动识别为",
+    "method": "查看评分规则",
+    "methodText": "通过得满分，警告得一半，失败不得分。不适用项不计入分母。各类内部按检查项权重计算，再按下方比例合成总分。SEO、GEO 和 AEO 单独计算。"
+  },
+  "legal": {
+    "contact": "联系我们",
+    "privacy": {
+      "title": "隐私政策",
+      "description": "了解星舵工坊何时联网、存储哪些信息，以及如何管理本机数据。",
+      "sections": {
+        "network": {
+          "title": "哪些操作会联网",
+          "body": "姓名由本站服务器生成。地图从 CARTO 加载底图，请求可能反映你正在浏览的区域。提交地点搜索时，搜索词会发送给 Photon。定位需要浏览器授权。SEO 扫描器会通过本站服务器抓取你填写的网址及其 robots.txt、站点地图和 llms.txt。联网服务会收到 IP 地址，也可能记录请求。"
+        },
+        "scans": {
+          "title": "SEO 扫描与额度",
+          "body": "联网扫描会将网址发送到服务器。请勿提交带有私密参数的链接。试用使用有效期一年的必要 Cookie，服务器仅在额度表保存标识摘要、联系编号、次数及有效期，不在该表存储网址或报告。到期记录在发放新标识时清理。粘贴的 HTML 在本机分析。"
+        },
+        "storage": {
+          "title": "浏览器保存了什么",
+          "body": "浏览器可能保留主题、旅行地点和路线设置，以及公开报价与汇率快照。请在清空足迹或清除浏览器站点数据前导出地图。清除站点数据也会移除偏好设置和缓存。 SEO 联网试用使用必要的匿名 Cookie，历史摘要保存在本机。 可通过页脚的 Cookie 设置调整偏好，也可在扫描报告中清空历史。清除 Cookie 将丢失当前浏览器的授权。"
+        },
+        "analytics": {
+          "title": "使用统计已关闭",
+          "body": "本站未开启行为分析。服务器可能记录访问请求。SEO 联网扫描另行记录匿名试用次数，用于控制额度。"
+        },
+        "sharing": {
+          "title": "分享和外部服务",
+          "body": "分享前请检查网址中的设置、头像种子和时间戳输入。旧版二维码、字符画和 AI ROI 链接可能在首次请求中携带原输入。打开 X、Ko-fi 或扫描赞助码时，会连接对应的第三方服务。"
+        }
+      }
+    },
+    "terms": {
+      "title": "使用条款",
+      "description": "使用星舵工坊前，请了解工具适用范围、使用限制和反馈渠道。",
+      "sections": {
+        "use": {
+          "title": "合理使用",
+          "body": "仅处理你有权使用的内容，扫描允许公开访问的网页。请勿尝试访问内网、绕过限额或干扰服务。"
+        },
+        "trial": {
+          "title": "免费试用与 Pro",
+          "body": "每个浏览器可免费完成 3 次联网扫描，失败不扣次数。粘贴 HTML、查看本地历史和导出报告免费。 Pro 联网权限以确认的开通期限为准。试用结束不会自动扣费。"
+        },
+        "results": {
+          "title": "结果与责任",
+          "body": "检测基于抓取时的静态页面和启发式规则，不能保证排名或引用。请自行核实重要结果，导出前检查是否包含敏感信息。"
+        },
+        "services": {
+          "title": "第三方服务",
+          "body": "访问外部链接或使用第三方服务时，相关服务商的条款可能适用。如需帮助，请通过下方邮箱联系。"
+        }
+      }
+    }
   }
 }

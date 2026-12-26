@@ -205,6 +205,15 @@
   }
 }
 
+@media print {
+  body:has(.seo-results) :is(header, footer, button, [data-testid="tool-how-to"], [data-testid="site-notice"]) {
+    display: none !important;
+  }
+  .seo-results, .seo-results > .print\:grid {
+    display: block;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .harbor::before {
     background-image: var(--harbor-still);

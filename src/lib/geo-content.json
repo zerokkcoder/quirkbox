@@ -678,5 +678,27 @@
         { "q": "我的简历会上传吗？", "a": "不会。比对在浏览器本机执行。" }
       ]
     }
+  },
+  "seo-scan": {
+    "en": {
+      "audience": "Site owners, marketers and developers who want a free SEO, GEO and AEO check without an email gate.",
+      "notFor": "Anyone expecting a guaranteed ranking score or a full crawl of an entire site.",
+      "example": "Scan your landing page, review the top fixes and the AI crawler matrix, then export the Markdown report before publishing changes.",
+      "faq": [
+        { "q": "How many free scans do I get?", "a": "Each browser gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free." },
+        { "q": "What is the difference between SEO, GEO and AEO here?", "a": "SEO checks cover crawl, meta and content basics. GEO checks how well search and AI systems can find, understand and cite the page. AEO checks how directly the page answers questions." },
+        { "q": "Which robots.txt AI crawlers are checked?", "a": "Search and answer crawlers such as Googlebot, OAI-SearchBot, PerplexityBot and Claude-SearchBot, plus training crawlers like GPTBot, CCBot and Google-Extended, using the longest matching Allow or Disallow rule." }
+      ]
+    },
+    "zh": {
+      "audience": "希望免费检测 SEO、GEO 与 AEO，且不想留下邮箱的站长、营销人员和开发者。",
+      "notFor": "期待保证排名得分或整站完整爬取的人。",
+      "example": "扫描落地页，查看优先修复与 AI 爬虫矩阵，发布前导出 Markdown 报告。",
+      "faq": [
+        { "q": "免费试用有几次？", "a": "每个浏览器可免费完成 3 次联网扫描，失败不扣次数。粘贴 HTML、查看本地历史和导出报告免费。" },
+        { "q": "这里的 SEO、GEO 与 AEO 有什么区别？", "a": "SEO 检测覆盖抓取、元信息和内容基础；GEO 检测搜索与 AI 系统能否发现、理解并引用页面；AEO 检测页面能否直接回答用户问题。" },
+        { "q": "会检测哪些 robots.txt 中的 AI 爬虫？", "a": "会检查 Googlebot、OAI-SearchBot、PerplexityBot、Claude-SearchBot 等搜索与回答类爬虫，以及 GPTBot、CCBot、Google-Extended 等训练类爬虫，并按最长匹配的 Allow 或 Disallow 规则判断。" }
+      ]
+    }
   }
 }

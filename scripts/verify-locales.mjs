@@ -5,7 +5,7 @@ const base = process.argv[2] ?? "http://127.0.0.1:4000";
 const slugs = readdirSync("src/app/tools", { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && existsSync(`src/app/tools/${entry.name}/page.tsx`))
   .map((entry) => entry.name);
-const routes = ["/", "/about", "/tools", ...slugs.map((slug) => "/tools/" + slug)];
+const routes = ["/", "/about", "/privacy", "/terms", "/tools", ...slugs.map((slug) => "/tools/" + slug)];
 assert(slugs.length >= 20, "Expected at least the 20 published tools");
 
 async function get(path) {
@@ -34,6 +34,8 @@ for (const locale of ["en", "zh"]) {
     if (path === "/" || path === "/tools") {
       const cards = [...html.matchAll(/<a\b[^>]* id="tool-([^"]+)"/g)].map(match => match[1]);
       assert.deepEqual(cards.sort(), [...slugs].sort(), current + " tool directory");
+      assert.equal(html.match(/<h2\b/g)?.length, cards.length, current + " tool headings");
+      assert(html.includes('href="mailto:') && html.includes('href="' + (locale === "zh" ? "/zh" : "") + '/privacy"'));
       const groups = [...html.matchAll(/id="category-([^"]+)"/g)].map(match => match[1]);
       assert.deepEqual(groups, ["creative", "engineering", "business", "workplace", "life"], current);
     }

@@ -30,5 +30,6 @@
 - [AI 投资报酬率计算器](https://starrudder.cc/zh/tools/ai-roi-calculator): 估算 AI 项目的回本期、投资回报率、净现值和盈亏平衡点。选择示例场景，再换成自己的数据。
 - [图片转文字](https://starrudder.cc/zh/tools/image-to-text): 在浏览器里把截图与照片转成可编辑文字，支持英文、简中与繁中。图片不上传、不需注册，完全本地识别。
 - [简历 ATS 关键词检测](https://starrudder.cc/zh/tools/resume-ats-checker): 粘贴简历与职位描述，查看哪些关键词缺失、哪些重复。纯本地关键词分析——简历永不上传或保存。
+- [SEO、GEO 与 AEO 扫描](https://starrudder.cc/zh/tools/seo-scan): 自动识别 15 种页面类型，检测搜索与 AI 可见性。可免费联网扫描 3 次，粘贴 HTML 免费分析，支持导出与复扫对比。
 
 - [关于](https://starrudder.cc/zh/about)

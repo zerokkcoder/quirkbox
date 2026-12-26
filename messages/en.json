@@ -150,6 +150,10 @@
       "summary": "Match resume keywords to a job description.",
       "title": "Resume ATS Checker"
     },
+    "seoScan": {
+      "summary": "Check search and AI visibility by page type. 3 live scans, free HTML analysis.",
+      "title": "SEO, GEO & AEO Scanner"
+    },
     "groups": {
       "creative": {
         "title": "Creative"
@@ -254,15 +258,15 @@
     "body": "Photos, OCR, JSON and resume comparisons are processed on your device. Some tools download models, dictionaries or public rates from this site.",
     "analytics": {
       "title": "Usage analytics are off",
-      "body": "The app does not send or store tool usage events or error reports. You can use every tool without opting in. No action is needed to opt out. Servers may keep separate request logs. Their retention periods have not been verified."
+      "body": "Behaviour analytics are off. Servers may log requests. Live SEO scans record anonymous usage counts for trial limits."
     },
     "network": {
       "title": "Network requests",
-      "body": "Name generation uses our server. Maps load CARTO tiles that can reveal the area in view. Submitting a place search sends the query to Photon. Location uses browser permission. Services receive your IP address and may log requests."
+      "body": "Name generation uses our server. Maps load CARTO tiles that can reveal the area in view. Submitting a place search sends the query to Photon. Location uses browser permission. The SEO scanner fetches the page URL you enter and its robots.txt, sitemap and llms.txt through our server. Services receive your IP address and may log requests."
     },
     "storage": {
       "title": "Data on this device",
-      "body": "This browser can retain your theme, travel places, route settings and public price and exchange rate snapshots. Export your map before using Clear all or clearing site data in your browser. Clearing site data also removes preferences and caches."
+      "body": "This browser can retain your theme, travel places, route settings and public price and exchange rate snapshots. Export your map before using Clear all or clearing site data in your browser. Clearing site data also removes preferences and caches. SEO trials use a necessary anonymous cookie. Scan summaries stay in your browser."
     },
     "sharing": {
       "title": "Links and external services",
@@ -1869,5 +1873,264 @@
     "howItWorksTitle": "How it works",
     "howItWorksBody": "The job description is tokenised into meaningful words (English terms and Chinese 2-grams), ranked by frequency, then compared against the resume's tokens. Common stop words are removed. This is a keyword-overlap hint, not the scoring logic of any specific ATS — tie your wording to the actual posting.",
     "privacyNote": "Everything runs in this tab. Your resume is never uploaded, saved, or sent anywhere."
+  },
+  "seoScan": {
+    "title": "SEO, GEO & AEO Scanner",
+    "seoTitle": "SEO, GEO & AEO Scanner — 3 Free Live Audits",
+    "description": "Detect 15 page types and check search and AI visibility. Get 3 free live scans, unlimited local HTML analysis, exports and comparisons.",
+    "intro": "See how search engines and AI read your page and which issues to fix first.",
+    "example": "Use this URL",
+    "scope": "What we check",
+    "guide": {
+      "seo": [
+        "Search visibility",
+        "Check indexing rules, titles, canonical URLs and server response."
+      ],
+      "geo": [
+        "Generative search",
+        "Review AI crawler rules, entity data and sources of trust."
+      ],
+      "aeo": [
+        "Answer clarity",
+        "Find questions, direct answers, heading structure and schema."
+      ]
+    },
+    "tabs": {
+      "overview": "Top fixes",
+      "checks": "All checks",
+      "preview": "Page preview",
+      "technical": "Technical details",
+      "history": "Compare scans"
+    },
+    "estimate": "Scores estimate page signals. Actual rankings and AI citations may differ.",
+    "upstream": "The site returned HTTP {status}. We skipped scoring the error page. Paste the original HTML to analyze it.",
+    "howTo": "Enter a public page URL, choose the site type and select Scan page. To audit HTML before publishing, switch to Paste HTML. Review the top fixes, filter checks, inspect robots and structured data details, then copy or download the report. Live URL scans run on this site's server; pasted HTML is analyzed in your browser. Each browser gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free.",
+    "keywords": [
+      "seo checker",
+      "geo audit",
+      "aeo checker",
+      "robots.txt ai crawler checker",
+      "structured data checker",
+      "free seo scan"
+    ],
+    "urlMode": "Live URL",
+    "htmlMode": "Paste HTML",
+    "urlLabel": "Page URL",
+    "urlPlaceholder": "example.com/landing-page",
+    "htmlLabel": "HTML source",
+    "htmlPlaceholder": "<!doctype html>… paste the full page source",
+    "siteTypeLabel": "Page type",
+    "siteTypes": {
+      "auto": "Auto-detect",
+      "general": "General page",
+      "directory": "Directory",
+      "tool": "Online tool",
+      "saas": "SaaS",
+      "business": "Business",
+      "local": "Local business",
+      "ecommerce": "Product",
+      "content": "Article / blog",
+      "docs": "Documentation",
+      "landing": "Landing page",
+      "news": "News",
+      "profile": "Profile / portfolio",
+      "forum": "Forum / Q&A",
+      "course": "Course",
+      "video": "Video"
+    },
+    "scan": "Scan page",
+    "rescan": "Scan again",
+    "scanning": "Scanning…",
+    "reset": "Reset",
+    "privacyNote": "Our server reads the public page, robots.txt, sitemap and llms.txt. Local history skips URLs with queries. Avoid private links.",
+    "htmlModeNote": "Network checks (status, HTTPS, headers, robots.txt, sitemap, llms.txt) are skipped for pasted HTML and do not affect the score.",
+    "errors": {
+      "invalidUrl": "Enter a valid http:// or https:// page address.",
+      "blockedUrl": "This address points to a local or private network and cannot be scanned.",
+      "timeout": "The site took too long to respond. Check the address or try again.",
+      "tooLarge": "The page is larger than the 2 MB scan limit.",
+      "notHtml": "The URL did not return an HTML page.",
+      "connection": "The connection was reset or refused. Retry later or paste HTML to analyze locally.",
+      "dns": "The scanner could not resolve this domain. Check the hostname or retry later.",
+      "tls": "Could not establish a trusted HTTPS connection. Check the site certificate.",
+      "fetchFailed": "The scanner could not read the full page. Try pasting HTML.",
+      "rateLimited": "Too many scans from this connection. Wait a few minutes and try again.",
+      "badRequest": "The scan request was invalid.",
+      "server": "The scan failed unexpectedly. Try again.",
+      "htmlRequired": "Paste some HTML first.",
+      "htmlTooLarge": "Pasted HTML is larger than 2,000,000 characters. Scan a live URL instead.",
+      "network": "Network request failed. Check your connection and try again.",
+      "session": "Live scans require a first-party cookie. Enable cookies and reload.",
+      "exhausted": "No free live scans left. Paste HTML for free or contact us for Pro access."
+    },
+    "score": "Score",
+    "grade": "Grade",
+    "categories": {
+      "technical": "Technical",
+      "crawl": "Crawl & indexing",
+      "meta": "Meta & social",
+      "content": "Content & structure",
+      "schema": "Structured data",
+      "trust": "Trust & E-E-A-T"
+    },
+    "disciplines": {
+      "seo": "SEO",
+      "geo": "GEO",
+      "aeo": "AEO"
+    },
+    "statuses": {
+      "pass": "Pass",
+      "warn": "Warn",
+      "fail": "Fail",
+      "na": "N/A"
+    },
+    "summary": "Summary",
+    "topFixes": "Top fixes",
+    "topFixesHint": "Ordered by weighted impact on the score.",
+    "allGood": "No priority fixes — every applicable check passed or needs no action.",
+    "fix": "Fix",
+    "evidence": "Evidence",
+    "checksTitle": "All checks",
+    "filterLabel": "Filter checks",
+    "filters": {
+      "all": "All",
+      "issues": "Issues",
+      "fail": "Fail",
+      "warn": "Warn",
+      "pass": "Pass"
+    },
+    "noChecks": "No checks match this filter.",
+    "serpTitle": "Search result preview",
+    "serpDesktop": "Desktop",
+    "serpMobile": "Mobile",
+    "serpEmpty": "Add a title to see the search preview.",
+    "socialTitle": "Social share preview",
+    "socialNote": "Image URLs are shown as text and not loaded, so the scanned site does not see you.",
+    "socialNoImage": "No social image found",
+    "headingsTitle": "Heading outline",
+    "headingsEmpty": "No H1–H6 headings found.",
+    "schemaTitle": "Structured data",
+    "schemaBlocks": "JSON-LD blocks",
+    "schemaBlockValid": "Valid JSON",
+    "schemaBlockInvalid": "Invalid JSON",
+    "schemaEntities": "Entities",
+    "schemaNoEntities": "No schema entities detected.",
+    "schemaMicrodata": "Microdata",
+    "schemaMissingCore": "Missing core",
+    "schemaRecommended": "Recommended",
+    "schemaIssues": "Invalid fields",
+    "robotsTitle": "Robots & AI crawlers",
+    "robotsStatus": "robots.txt",
+    "robotsUnavailable": "robots.txt is not fetched in pasted HTML mode.",
+    "robotsSitemaps": "Sitemaps declared",
+    "robotsCrawler": "Crawler",
+    "robotsVendor": "Vendor",
+    "robotsPurpose": "Purpose",
+    "robotsAccess": "Access",
+    "robotsRule": "Matched rule",
+    "robotsAllowed": "Allowed",
+    "robotsBlocked": "Blocked",
+    "purposes": {
+      "search": "Search index",
+      "user": "User-triggered",
+      "training": "Model training"
+    },
+    "filesTitle": "Server & crawl files",
+    "filesStatus": "HTTP status",
+    "filesTtfb": "TTFB",
+    "filesSize": "HTML transfer",
+    "filesRedirects": "Redirects",
+    "filesSitemap": "Sitemap",
+    "filesLlms": "llms.txt",
+    "filesFound": "Found",
+    "filesNotFound": "Not found",
+    "filesUrls": "{count} URLs",
+    "filesListed": "This URL is listed",
+    "filesNotListed": "This URL is not listed",
+    "filesListedUnknown": "Listing not checked",
+    "filesBytes": "{count} characters",
+    "filesHeaders": "Response headers",
+    "questionsTitle": "Question headings",
+    "questionsAnswered": "{answered} of {total} have a direct answer below.",
+    "questionsEmpty": "No question-style H2/H3 headings found.",
+    "historyTitle": "Scan history",
+    "historyHint": "Saved locally. Compare the same page and page type.",
+    "historyEmpty": "No earlier scans yet.",
+    "historyCompare": "Compare",
+    "historyHide": "Hide",
+    "historyClear": "Clear history",
+    "historyDelta": "Score change",
+    "historyImproved": "Improved",
+    "historyRegressed": "Regressed",
+    "historyChanged": "Changed",
+    "historyNoChanges": "No status changes in shared checks.",
+    "historyCurrent": "Current",
+    "historyPrevious": "Previous",
+    "copy": "Copy Markdown",
+    "copied": "Report copied",
+    "copyFailed": "Copy blocked. Download the Markdown or JSON instead.",
+    "downloadMd": "Download .md",
+    "downloadJson": "Download .json",
+    "print": "Print report",
+    "reportTitle": "SEO scan report",
+    "trial": "{n} of 3 free live scans left",
+    "trialInfo": "Only successful scans count per browser. Pasted HTML stays free.",
+    "exhausted": "No free live scans left. Paste HTML for free or contact us for Pro access.",
+    "proContact": "Request Pro",
+    "active": "Pro live scans active",
+    "detected": "Detected",
+    "method": "How scoring works",
+    "methodText": "Passed checks earn full credit, warnings half, failures zero. Inapplicable checks are excluded. Weighted category scores form the total using the percentages below. SEO, GEO and AEO are scored separately."
+  },
+  "legal": {
+    "contact": "Contact us",
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "Learn how StarRudder handles network requests, browser storage and your data choices.",
+      "sections": {
+        "network": {
+          "title": "Network requests",
+          "body": "Name generation uses our server. Maps load CARTO tiles that can reveal the area in view. Submitting a place search sends the query to Photon. Location uses browser permission. The SEO scanner fetches the page URL you enter and its robots.txt, sitemap and llms.txt through our server. Services receive your IP address and may log requests."
+        },
+        "scans": {
+          "title": "SEO scans and usage limits",
+          "body": "Live scans send the URL to our server. Avoid private links. A necessary cookie lasts one year. The quota table stores a token digest, reference, usage count and expiry dates, without URLs or reports. Expired records are cleared when issuing new identifiers. Pasted HTML is analyzed locally."
+        },
+        "storage": {
+          "title": "Data on this device",
+          "body": "This browser can retain your theme, travel places, route settings and public price and exchange rate snapshots. Export your map before using Clear all or clearing site data in your browser. Clearing site data also removes preferences and caches. SEO trials use a necessary anonymous cookie. Scan summaries stay in your browser. Manage preferences in the footer or clear scan history in the report. Deleting cookies removes browser access grants."
+        },
+        "analytics": {
+          "title": "Usage analytics are off",
+          "body": "Behaviour analytics are off. Servers may log requests. Live SEO scans record anonymous usage counts for trial limits."
+        },
+        "sharing": {
+          "title": "Links and external services",
+          "body": "Check links before sharing. They may include settings, avatar seeds or timestamp inputs. Old QR, ASCII and ROI links may send inputs on the first request. Opening X or Ko-fi or scanning a payment code connects you to that provider."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "Review the scope and limits of StarRudder tools and how to contact us.",
+      "sections": {
+        "use": {
+          "title": "Acceptable use",
+          "body": "Only process material you may use and scan public pages you are permitted to access. Do not target private networks, evade limits or disrupt the service."
+        },
+        "trial": {
+          "title": "Trial and Pro",
+          "body": "Each browser gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free. Pro access runs for the confirmed term. Trials never convert to automatic charges."
+        },
+        "results": {
+          "title": "Results",
+          "body": "Reports use static page data and heuristics. Rankings and citations are not guaranteed. Verify important results and review exports for sensitive data."
+        },
+        "services": {
+          "title": "Third parties",
+          "body": "External services may apply their own terms. Contact us below for support."
+        }
+      }
+    }
   }
 }
