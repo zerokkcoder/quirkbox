@@ -231,6 +231,36 @@ async function smoke(slug) {
   }
 
   switch (slug) {
+    case "countdown-timer-generator": {
+      await until(() => by("cd-copy"));
+      await fill("cd-url", "javascript:void(0)");
+      check(by("cd-copy").disabled, "Unsafe URL accepted");
+      await fill("cd-url", "/event");
+      await click("cd-personal");
+      const key = "countdown:v1:" + by("cd-id").value;
+      const code = by("cd-code").value;
+      await click("cd-test");
+      await click("cd-copy");
+      check(copied === code && !localStorage.getItem(key), "Preview changed campaign");
+      const frame = document.createElement("iframe");
+      frame.srcdoc = await (await exportFile("cd-download")).text();
+      document.body.append(frame);
+      const root = () => frame.contentDocument.querySelector("main > div")?.shadowRoot;
+      await until(() => root()?.querySelector(".clock"));
+      check(root().querySelectorAll("b").length === 4 && localStorage.getItem(key), "Missing timer");
+      const earlier = String(Date.now() - 10 * 60000);
+      localStorage.setItem(key, earlier);
+      const previous = root();
+      frame.srcdoc = frame.srcdoc;
+      await until(() => root() !== previous && root()?.querySelector(".clock"));
+      check(localStorage.getItem(key) === earlier && Number(root().querySelectorAll("b")[2].firstChild.nodeValue) <= 20, "Visit reset");
+      frame.contentWindow.Date.now = () => Date.now() + 3600000;
+      frame.contentDocument.dispatchEvent(new Event("visibilitychange"));
+      check(!root().querySelector(".clock") && root().querySelector("h2").textContent === by("cd-message").value, "Expiry failed");
+      frame.remove();
+      localStorage.removeItem(key);
+      break;
+    }
     case "cookie-banner-generator": {
       const key = "starrudder:consent:v1";
       check(by("site-notice") && !localStorage.getItem(key), "Expected first visit notice");

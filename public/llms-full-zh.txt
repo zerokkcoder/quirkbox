@@ -359,6 +359,27 @@ URL: https://starrudder.cc/zh/tools/cookie-banner-generator
 - Q: Consent Mode v2 有什么作用？
   A: 先设置默认拒绝，再按选择更新信号。不安装 Google 标签，也不提供认证 CMP。
 
+## 倒计时生成器
+
+URL: https://starrudder.cc/zh/tools/countdown-timer-generator
+
+免费制作指定日期、访客本地时间或首次访问倒计时，支持 13 种语言、时区、翻页动画、烟花和彩带特效，导出独立 HTML。
+
+适合谁：为活动、直播、促销或节日网页设置截止时间的站长。
+
+不适合谁：需要服务器强制控制交易截止时间的场景。
+
+范例：为跨国直播选择 Asia/Shanghai，确认统一的 UTC 时间，再预演最后五秒。
+
+常见问题：
+
+- Q: 各地会同时结束吗？
+  A: 选择固定时区时会同时结束。选择访客本地时间时，每位访客会在自己的当地时间结束。
+- Q: 访客计时如何保存？
+  A: 使用访客浏览器同源 localStorage 保存起始时间。清理数据或更换设备后会重新计时。请按站点隐私要求启用。
+- Q: 生成的代码需要第三方服务吗？
+  A: 将代码粘贴到网页 body 内。正文模式默认显示在代码所在位置，也可指定目标元素 ID。无需加载外部脚本。
+
 ## 模型价格比较器
 
 URL: https://starrudder.cc/zh/tools/token-cost-calculator

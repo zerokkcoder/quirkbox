@@ -54,6 +54,7 @@ const toolSlugs = new Set([
   "website-carbon-calculator",
   "emoji-favicon-generator",
   "cookie-banner-generator",
+  "countdown-timer-generator",
   "landed-cost-calculator",
   "resume-ats-checker",
 ]);

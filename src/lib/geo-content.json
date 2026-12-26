@@ -197,6 +197,46 @@
       ]
     }
   },
+  "countdown-timer-generator": {
+    "zh": {
+      "audience": "为活动、直播、促销或节日网页设置截止时间的站长。",
+      "notFor": "需要服务器强制控制交易截止时间的场景。",
+      "example": "为跨国直播选择 Asia/Shanghai，确认统一的 UTC 时间，再预演最后五秒。",
+      "faq": [
+        {
+          "q": "各地会同时结束吗？",
+          "a": "选择固定时区时会同时结束。选择访客本地时间时，每位访客会在自己的当地时间结束。"
+        },
+        {
+          "q": "访客计时如何保存？",
+          "a": "使用访客浏览器同源 localStorage 保存起始时间。清理数据或更换设备后会重新计时。请按站点隐私要求启用。"
+        },
+        {
+          "q": "生成的代码需要第三方服务吗？",
+          "a": "将代码粘贴到网页 body 内。正文模式默认显示在代码所在位置，也可指定目标元素 ID。无需加载外部脚本。"
+        }
+      ]
+    },
+    "en": {
+      "audience": "People adding event, holiday or promotional countdowns to a site.",
+      "notFor": "Server-side enforcement of transaction deadlines.",
+      "example": "For a global stream choose Asia/Shanghai, verify the UTC time and preview the last five seconds.",
+      "faq": [
+        {
+          "q": "Does the timer end simultaneously worldwide?",
+          "a": "Yes for a fixed time zone. Visitor-local timers end at the chosen wall time on each device."
+        },
+        {
+          "q": "How are personal timers saved?",
+          "a": "The start time is kept in localStorage for the origin. Clearing data or changing devices starts a new timer. Follow your privacy requirements."
+        },
+        {
+          "q": "Do I need a third-party service?",
+          "a": "Paste the script once inside the page body. Inline timers appear at the script location unless a target ID is set. No external scripts are loaded."
+        }
+      ]
+    }
+  },
   "cookie-banner-generator": {
     "zh": {
       "audience": "需要为网站配置可选脚本和偏好设置的开发者。",

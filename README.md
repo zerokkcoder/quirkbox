@@ -29,6 +29,7 @@ The launch version includes:
 - `Website Carbon Calculator`: estimate page emissions from transferred bytes or a local HAR and compare a lighter page.
 - `Emoji Favicon Generator`: search Unicode emoji, preview browser tabs and export PNG, ICO or a site icon kit.
 - `Cookie Banner Generator`: configure, preview and export self-contained consent code without a CDN.
+- `Countdown Timer Generator`: create multilingual event and per-visitor countdowns with a live preview and standalone HTML.
 - `Landed Cost Calculator`: estimate purchase costs including tax and shipping.
 - `Resume ATS Checker`: check keyword coverage against a job description.
 - **English and Simplified Chinese** use `/` and `/zh` respectively. Run `npm run llms:update` after editing tool descriptions.

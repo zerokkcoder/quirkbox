@@ -359,6 +359,27 @@ FAQ:
 - Q: What does Consent Mode v2 do?
   A: Sets denied defaults before tags, then updates consent signals. Does not install Google tags or supply a certified CMP.
 
+## Countdown Timer Generator
+
+URL: https://starrudder.cc/tools/countdown-timer-generator
+
+Create an embeddable countdown for a fixed date or each visitor. Pick a time zone, customize the design and export standalone HTML in 13 languages.
+
+Who it is for: People adding event, holiday or promotional countdowns to a site.
+
+Who it is not for: Server-side enforcement of transaction deadlines.
+
+Example: For a global stream choose Asia/Shanghai, verify the UTC time and preview the last five seconds.
+
+FAQ:
+
+- Q: Does the timer end simultaneously worldwide?
+  A: Yes for a fixed time zone. Visitor-local timers end at the chosen wall time on each device.
+- Q: How are personal timers saved?
+  A: The start time is kept in localStorage for the origin. Clearing data or changing devices starts a new timer. Follow your privacy requirements.
+- Q: Do I need a third-party service?
+  A: Paste the script once inside the page body. Inline timers appear at the script location unless a target ID is set. No external scripts are loaded.
+
 ## LLM Price Compare
 
 URL: https://starrudder.cc/tools/token-cost-calculator
