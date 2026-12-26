@@ -1,6 +1,6 @@
+import { fxCacheKey, readChoice } from "../../../lib/site-consent.ts";
 import type { Currency } from "./landed";
 
-const CACHE_KEY = "starrudder:fx-cache";
 const FALLBACK_RATES: Record<Currency, number> = {
   CNY: 1, USD: 7.1, EUR: 7.75, GBP: 9.05, JPY: 0.047, KRW: 0.0052, HKD: 0.91,
 };
@@ -27,9 +27,9 @@ function parseRates(value: unknown): Record<Currency, number> | null {
 }
 
 export function readFxCache(today: string): FxResult | null {
-  if (typeof window === "undefined") return null;
+  if (!readChoice()?.cache) return null;
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(CACHE_KEY) ?? "null") as {
+    const parsed = JSON.parse(window.localStorage.getItem(fxCacheKey) ?? "null") as {
       date?: unknown;
       updatedAt?: unknown;
       rates?: unknown;
@@ -48,10 +48,10 @@ export function readFxCache(today: string): FxResult | null {
 }
 
 function writeFxCache(rates: Record<Currency, number>, updatedAt: string, today: string): void {
-  if (typeof window === "undefined") return;
+  if (!readChoice()?.cache) return;
   try {
     window.localStorage.setItem(
-      CACHE_KEY,
+      fxCacheKey,
       JSON.stringify({ date: today, updatedAt, rates })
     );
   } catch {

@@ -1,8 +1,6 @@
+import { ratesCacheKey, readChoice } from "../../../lib/site-consent.ts";
 import { parseRates } from "./rates.ts";
 import type { RatesData } from "./types";
-
-// Cache public rates and the fetch date only.
-const CACHE_KEY = "starrudder:rates-cache";
 
 /** Bundled safety net: used only when the fetch AND any cached copy both fail. */
 const FALLBACK_RATES: RatesData = {
@@ -33,9 +31,9 @@ export type LoadRatesResult = {
 };
 
 export function readRatesCache(today: string): RatesData | null {
-  if (typeof window === "undefined") return null;
+  if (!readChoice()?.cache) return null;
   try {
-    const raw = window.localStorage.getItem(CACHE_KEY);
+    const raw = window.localStorage.getItem(ratesCacheKey);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { date?: unknown; data?: unknown };
     if (parsed.date !== today) return null;
@@ -46,9 +44,9 @@ export function readRatesCache(today: string): RatesData | null {
 }
 
 export function writeRatesCache(data: RatesData, today: string): void {
-  if (typeof window === "undefined") return;
+  if (!readChoice()?.cache) return;
   try {
-    window.localStorage.setItem(CACHE_KEY, JSON.stringify({ date: today, data }));
+    window.localStorage.setItem(ratesCacheKey, JSON.stringify({ date: today, data }));
   } catch {
     // Quota or privacy mode: caching is best-effort, never a failure.
   }
@@ -57,7 +55,7 @@ export function writeRatesCache(data: RatesData, today: string): void {
 export function clearRatesCache(): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(CACHE_KEY);
+    window.localStorage.removeItem(ratesCacheKey);
   } catch {
     // Best-effort.
   }
@@ -79,9 +77,9 @@ export async function loadRates({
   if (fresh) return { data: fresh, source: "cache" };
 
   let stale: RatesData | null = null;
-  if (typeof window !== "undefined") {
+  if (readChoice()?.cache) {
     try {
-      const raw = window.localStorage.getItem(CACHE_KEY);
+      const raw = window.localStorage.getItem(ratesCacheKey);
       if (raw) {
         const parsed = JSON.parse(raw) as { data?: unknown };
         stale = parseRates(parsed.data);

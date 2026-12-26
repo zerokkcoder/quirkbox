@@ -114,6 +114,10 @@
       "summary": "换算长度、重量、温度等常用单位。",
       "title": "单位换算器"
     },
+    "cookieBannerGenerator": {
+      "title": "Cookie 同意横幅生成器",
+      "summary": "在线设计多语言 Cookie 横幅，导出独立运行代码。"
+    },
     "emojiFaviconGenerator": {
       "title": "Emoji 网站图标生成器",
       "summary": "搜索表情，预览标签页，一键下载网站图标套装。"
@@ -1362,6 +1366,64 @@
     "howItWorksTitle": "运作原理",
     "howItWorksBody": "每个类别都通过单一基准单位与精确系数换算；温度使用摄氏仿射公式，确保 °C、°F、K 一致。资料单位将十进位 (1000) 与二进位 (1024) 系统分开。所有运算都在本页面完成。",
     "privacyNote": "不上传、不保存、不传送到服务器。"
+  },
+  "siteConsent": {
+    "heading": "Cookie 与本地存储",
+    "message": "我们想在此设备记住你的主题，并缓存公开汇率和模型价格。拒绝后仍可使用工具。本站未启用广告或访问统计。",
+    "details": "选择记录保留 180 天。撤回会清除相应偏好或缓存，不删除番茄钟进度和旅行足迹。这些工具会在本机保存你使用时生成的数据。",
+    "theme": "记住网站主题",
+    "cache": "缓存公开汇率和模型价格",
+    "settings": "Cookie 设置",
+    "manage": "管理偏好",
+    "accept": "全部接受",
+    "reject": "全部拒绝",
+    "save": "保存选择",
+    "close": "关闭，暂不更改选择",
+    "warning": "本地存储受限，选择可能仅在本页有效。"
+  },
+  "cookieBannerGenerator": {
+    "title": "Cookie 同意横幅生成器",
+    "seoTitle": "免费 Cookie 横幅生成器 - 实时预览与 Consent Mode v2",
+    "description": "支持 13 种语言、分类授权、可撤回偏好、实时预览及 Google Consent Mode v2，代码无需外部依赖。",
+    "intro": "选择网站实际用途，模拟访客授权流程，导出无需 CDN 的独立代码。",
+    "howTo": "设置文案与用途，在预览中测试接受、拒绝和重新设置。将代码放在网页 head 内、其他标签之前，再按下方说明标记可选脚本。",
+    "content": "横幅内容",
+    "language": "横幅语言",
+    "heading": "标题",
+    "message": "提示内容",
+    "url": "隐私政策地址（可选）",
+    "accept": "接受按钮",
+    "reject": "拒绝按钮",
+    "purposes": "可选用途",
+    "days": "保存天数",
+    "style": "外观",
+    "left": "左下卡片",
+    "right": "右下卡片",
+    "bar": "底部通栏",
+    "center": "居中窗口",
+    "dark": "深色模式",
+    "color": "强调色",
+    "preview": "实时预览",
+    "desktop": "桌面",
+    "mobile": "手机",
+    "again": "重新显示",
+    "isolated": "预览可交互，选择不会影响本站。",
+    "code": "安装代码",
+    "copy": "复制代码",
+    "download": "下载 HTML",
+    "copied": "代码已复制",
+    "failed": "剪贴板受限，请手动选中下方代码。",
+    "invalid": "请填写标题、提示和不同的接受与拒绝按钮文字，至少选择一种用途，保存天数为 1–365。政策链接可留空，或使用 HTTP(S) 地址或以 / 开头的站内路径。",
+    "install": "将代码放在 <head> 开头一次，位于 Google 等标签之前。按示例标记每个可选脚本并替换路径，未标记的脚本仍会正常执行。",
+    "limits": "选择保存在 localStorage。撤回授权会刷新页面。已有 Cookie 的清理和第三方服务停用需按服务商接口处理。发布前请核对隐私政策和适用法规。",
+    "google": "先设置默认拒绝，再按选择更新信号。不安装 Google 标签，也不提供认证 CMP。",
+    "reset": "重置",
+    "keywords": [
+      "Cookie 横幅生成器",
+      "隐私同意",
+      "Cookie 设置",
+      "Consent Mode v2"
+    ]
   },
   "emojiFaviconGenerator": {
     "title": "Emoji 网站图标生成器",

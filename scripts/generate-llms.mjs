@@ -25,6 +25,7 @@ const tools = [
   ["system-information", "systemInformation"],
   ["website-carbon-calculator", "websiteCarbonCalculator"],
   ["emoji-favicon-generator", "emojiFaviconGenerator"],
+  ["cookie-banner-generator", "cookieBannerGenerator"],
   ["token-cost-calculator", "tokenCostCalculator"],
   ["landed-cost-calculator", "landedCostCalculator"],
   ["qr-code-generator", "qrCodeGenerator"],

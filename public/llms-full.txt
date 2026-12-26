@@ -338,6 +338,27 @@ FAQ:
 - Q: What if my site blocks data: images?
   A: Host the kit files at the site root and use the file links in head.html. Merge the icons into an existing manifest if needed.
 
+## Cookie Banner Generator
+
+URL: https://starrudder.cc/tools/cookie-banner-generator
+
+Build a customizable cookie banner in 13 languages with opt-in categories, local preferences and optional Google Consent Mode v2. No CDN needed.
+
+Who it is for: Developers configuring optional scripts and visitor preferences.
+
+Who it is not for: Sites requiring a certified consent platform or legal audit.
+
+Example: Enable analytics only, mark the analytics script, then check Network for analytics requests after rejecting.
+
+FAQ:
+
+- Q: Does this block every cookie?
+  A: Place the snippet once at the start of <head>, before Google or other tags. Mark each optional script in your HTML as shown, replacing the example path. Unmarked scripts run normally.
+- Q: How can visitors change their minds?
+  A: Use the remaining cookie settings button. Choices are kept in localStorage. Revoking a purpose reloads the page. Remove existing cookies and stop vendor processing using the vendor’s APIs. Check your policy and regional requirements before publishing.
+- Q: What does Consent Mode v2 do?
+  A: Sets denied defaults before tags, then updates consent signals. Does not install Google tags or supply a certified CMP.
+
 ## LLM Price Compare
 
 URL: https://starrudder.cc/tools/token-cost-calculator

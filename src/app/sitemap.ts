@@ -28,6 +28,7 @@ const routes = [
   "/tools/system-information",
   "/tools/website-carbon-calculator",
   "/tools/emoji-favicon-generator",
+  "/tools/cookie-banner-generator",
   "/tools/landed-cost-calculator",
   "/tools/resume-ats-checker",
   "/about",

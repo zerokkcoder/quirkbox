@@ -8,6 +8,7 @@ import {
   ClockIcon,
   CoinsIcon,
   Code2Icon,
+  CookieIcon,
   DicesIcon,
   ExpandIcon,
   Grid2x2Icon,
@@ -59,6 +60,7 @@ export function toolGroups(messages: Messages): CatalogGroup[] {
       id: "engineering",
       icon: <Code2Icon />,
       tools: [
+        { ...messages.tools.cookieBannerGenerator, href: "/tools/cookie-banner-generator", icon: <CookieIcon /> },
         { ...messages.tools.websiteCarbonCalculator, href: "/tools/website-carbon-calculator", icon: <LeafIcon /> },
         { ...messages.tools.systemInformation, href: "/tools/system-information", icon: <MonitorIcon /> },
         { ...messages.tools.unixTimestampConverter, href: "/tools/unix-timestamp-converter", icon: <ClockIcon /> },

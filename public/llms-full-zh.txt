@@ -338,6 +338,27 @@ URL: https://starrudder.cc/zh/tools/emoji-favicon-generator
 - Q: 网站禁止 data: 图片怎么办？
   A: 将 ZIP 中的资源放到网站根目录，使用 head.html 的文件链接，按需合并已有网站清单。
 
+## Cookie 同意横幅生成器
+
+URL: https://starrudder.cc/zh/tools/cookie-banner-generator
+
+支持 13 种语言、分类授权、可撤回偏好、实时预览及 Google Consent Mode v2，代码无需外部依赖。
+
+适合谁：需要为网站配置可选脚本和偏好设置的开发者。
+
+不适合谁：需要认证同意管理平台或法律合规审计的业务。
+
+范例：仅选择统计用途，标记统计脚本，再用浏览器网络面板验证拒绝时没有统计请求。
+
+常见问题：
+
+- Q: 会自动阻止所有 Cookie 吗？
+  A: 将代码放在 <head> 开头一次，位于 Google 等标签之前。按示例标记每个可选脚本并替换路径，未标记的脚本仍会正常执行。
+- Q: 如何修改选择？
+  A: 点击横幅收起后保留的 Cookie 设置按钮。选择保存在 localStorage。撤回授权会刷新页面。已有 Cookie 的清理和第三方服务停用需按服务商接口处理。发布前请核对隐私政策和适用法规。
+- Q: Consent Mode v2 有什么作用？
+  A: 先设置默认拒绝，再按选择更新信号。不安装 Google 标签，也不提供认证 CMP。
+
 ## 模型价格比较器
 
 URL: https://starrudder.cc/zh/tools/token-cost-calculator

@@ -231,6 +231,46 @@ async function smoke(slug) {
   }
 
   switch (slug) {
+    case "cookie-banner-generator": {
+      const key = "starrudder:consent:v1";
+      check(by("site-notice") && !localStorage.getItem(key), "Expected first visit notice");
+      await click("site-manage");
+      check(!by("site-theme").checked && !by("site-cache").checked, "Optional settings enabled by default");
+      await click("site-theme");
+      await click("site-save");
+      const saved = JSON.parse(localStorage.getItem(key));
+      check(saved.theme && !saved.cache && localStorage.getItem("starrudder-theme"), "Granular consent failed");
+      await click("site-settings");
+      await click("site-reject");
+      check(!localStorage.getItem("starrudder-theme") && !by("site-notice"), "Theme not revoked");
+      const decision = localStorage.getItem(key);
+      await fill("cb-url", "javascript:void(0)");
+      check(by("cb-invalid") && by("cb-copy").disabled, "Unsafe policy address accepted");
+      await fill("cb-url", "/privacy");
+      await fill("cb-heading", "A </script> & B");
+      await click("cb-google");
+      await click("cb-copy");
+      check(copied === by("cb-code").value && !copied.includes("A </script>"), "Invalid script serialization");
+      check((await (await exportFile("cb-download")).text()).includes(copied), "Export mismatch");
+      const frame = document.createElement("iframe");
+      frame.srcdoc = copied + '<script type="text/plain" data-consent="analytics">window.testActivated=true</script>';
+      document.body.append(frame);
+      const root = () => frame.contentDocument.querySelector("body > div")?.shadowRoot;
+      await until(() => root()?.querySelector("section"));
+      const signals = () => frame.contentWindow.dataLayer.at(-1)[2];
+      check(!frame.contentWindow.testActivated && signals().analytics_storage === "denied", "Tracking before consent");
+      const actions = root().querySelectorAll("section div button");
+      await click(actions[0]);
+      check(!frame.contentWindow.testActivated && signals().ad_storage === "denied", "Tracking after rejection");
+      await click(root().querySelector(".reopen"));
+      await click(actions[1]);
+      check(frame.contentWindow.testActivated && signals().analytics_storage === "granted" &&
+        signals().ad_personalization === "denied", "Wrong category grants");
+      check(localStorage.getItem(key) === decision, "Example affected site consent");
+      frame.remove();
+      localStorage.removeItem("cookie-choice:v1");
+      break;
+    }
     case "random-name": {
       const name = () => q("main p.text-4xl")?.textContent;
       const before = name();

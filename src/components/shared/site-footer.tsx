@@ -1,3 +1,4 @@
+import { SiteConsent } from "@/components/shared/site-consent";
 import Link from "next/link";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { SupportCreator } from "@/components/shared/support-creator";
@@ -37,6 +38,7 @@ export function SiteFooter({
             >
               {messages.nav.sitemap}
             </a>
+            <SiteConsent labels={messages.siteConsent} />
             <SupportCreator locale={locale} labels={messages.support} />
           </nav>
         </div>

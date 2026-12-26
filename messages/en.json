@@ -114,6 +114,10 @@
       "summary": "Convert length, weight, temperature and more.",
       "title": "Unit Converter"
     },
+    "cookieBannerGenerator": {
+      "title": "Cookie Banner Generator",
+      "summary": "Design a multilingual consent banner and export standalone code."
+    },
     "emojiFaviconGenerator": {
       "title": "Emoji Favicon Generator",
       "summary": "Turn any emoji into a browser tab icon and download a complete favicon kit."
@@ -1362,6 +1366,63 @@
     "howItWorksTitle": "How it works",
     "howItWorksBody": "Every category converts through one base unit with exact factors; temperature uses the affine Celsius formula so °C, °F and K stay consistent. Data units keep the decimal (1000) and binary (1024) systems separate. All arithmetic runs in this tab.",
     "privacyNote": "Nothing is uploaded, saved, or sent to a server."
+  },
+  "siteConsent": {
+    "heading": "Cookies & local storage",
+    "message": "May we remember your theme and cache public exchange rates and model prices on this device? Tools work without these options. Ads and usage analytics are off.",
+    "details": "We remember this decision for 180 days. Withdrawing clears the corresponding option. Pomodoro progress and travel footprints stay on this device when you use those tools.",
+    "theme": "Remember my theme",
+    "cache": "Cache public rates and model prices",
+    "settings": "Cookie settings",
+    "manage": "Manage preferences",
+    "accept": "Accept all",
+    "reject": "Reject all",
+    "save": "Save choices",
+    "close": "Close without changing choices",
+    "warning": "Storage is restricted. This choice may apply only to this page."
+  },
+  "cookieBannerGenerator": {
+    "title": "Cookie Banner Generator",
+    "seoTitle": "Free Cookie Banner Generator – Live Preview and Consent Mode v2",
+    "description": "Build a customizable cookie banner in 13 languages with opt-in categories, local preferences and optional Google Consent Mode v2. No CDN needed.",
+    "intro": "Choose the purposes you use, test the visitor experience and export standalone HTML.",
+    "howTo": "Edit the text and purposes. Test accepting, rejecting and reopening settings in the preview. Put the generated snippet in the head before tags and mark each optional script as shown below.",
+    "content": "Banner content",
+    "language": "Banner language",
+    "heading": "Heading",
+    "message": "Message",
+    "url": "Policy URL (optional)",
+    "accept": "Accept label",
+    "reject": "Reject label",
+    "purposes": "Optional purposes",
+    "days": "Remember for (days)",
+    "style": "Appearance",
+    "left": "Bottom left",
+    "right": "Bottom right",
+    "bar": "Bottom bar",
+    "center": "Centered",
+    "dark": "Dark theme",
+    "color": "Accent",
+    "preview": "Live preview",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "again": "Show again",
+    "isolated": "Interactive preview only. Choices here do not affect this site.",
+    "code": "Installation code",
+    "copy": "Copy code",
+    "download": "Download HTML",
+    "copied": "Code copied",
+    "failed": "Copy blocked. Select the code below.",
+    "invalid": "Enter the text, two distinct button labels, one or more purposes, 1–365 days and a valid HTTP(S) or root-relative policy URL if supplied.",
+    "install": "Place the snippet once at the start of <head>, before Google or other tags. Mark each optional script in your HTML as shown, replacing the example path. Unmarked scripts run normally.",
+    "limits": "Choices are kept in localStorage. Revoking a purpose reloads the page. Remove existing cookies and stop vendor processing using the vendor’s APIs. Check your policy and regional requirements before publishing.",
+    "google": "Sets denied defaults before tags, then updates consent signals. Does not install Google tags or supply a certified CMP.",
+    "reset": "Reset",
+    "keywords": [
+      "cookie banner generator",
+      "cookie consent",
+      "Google Consent Mode v2"
+    ]
   },
   "emojiFaviconGenerator": {
     "title": "Emoji Favicon Generator",

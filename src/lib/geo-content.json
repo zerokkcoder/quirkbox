@@ -197,6 +197,46 @@
       ]
     }
   },
+  "cookie-banner-generator": {
+    "zh": {
+      "audience": "需要为网站配置可选脚本和偏好设置的开发者。",
+      "notFor": "需要认证同意管理平台或法律合规审计的业务。",
+      "example": "仅选择统计用途，标记统计脚本，再用浏览器网络面板验证拒绝时没有统计请求。",
+      "faq": [
+        {
+          "q": "会自动阻止所有 Cookie 吗？",
+          "a": "将代码放在 <head> 开头一次，位于 Google 等标签之前。按示例标记每个可选脚本并替换路径，未标记的脚本仍会正常执行。"
+        },
+        {
+          "q": "如何修改选择？",
+          "a": "点击横幅收起后保留的 Cookie 设置按钮。选择保存在 localStorage。撤回授权会刷新页面。已有 Cookie 的清理和第三方服务停用需按服务商接口处理。发布前请核对隐私政策和适用法规。"
+        },
+        {
+          "q": "Consent Mode v2 有什么作用？",
+          "a": "先设置默认拒绝，再按选择更新信号。不安装 Google 标签，也不提供认证 CMP。"
+        }
+      ]
+    },
+    "en": {
+      "audience": "Developers configuring optional scripts and visitor preferences.",
+      "notFor": "Sites requiring a certified consent platform or legal audit.",
+      "example": "Enable analytics only, mark the analytics script, then check Network for analytics requests after rejecting.",
+      "faq": [
+        {
+          "q": "Does this block every cookie?",
+          "a": "Place the snippet once at the start of <head>, before Google or other tags. Mark each optional script in your HTML as shown, replacing the example path. Unmarked scripts run normally."
+        },
+        {
+          "q": "How can visitors change their minds?",
+          "a": "Use the remaining cookie settings button. Choices are kept in localStorage. Revoking a purpose reloads the page. Remove existing cookies and stop vendor processing using the vendor’s APIs. Check your policy and regional requirements before publishing."
+        },
+        {
+          "q": "What does Consent Mode v2 do?",
+          "a": "Sets denied defaults before tags, then updates consent signals. Does not install Google tags or supply a certified CMP."
+        }
+      ]
+    }
+  },
   "emoji-favicon-generator": {
     "zh": {
       "audience": "为个人网站、博客或原型快速制作图标的用户。",

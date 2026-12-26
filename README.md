@@ -28,6 +28,7 @@ The launch version includes:
 - `System Information`: inspect browser-visible hardware and export TXT, JSON or PNG locally.
 - `Website Carbon Calculator`: estimate page emissions from transferred bytes or a local HAR and compare a lighter page.
 - `Emoji Favicon Generator`: search Unicode emoji, preview browser tabs and export PNG, ICO or a site icon kit.
+- `Cookie Banner Generator`: configure, preview and export self-contained consent code without a CDN.
 - `Landed Cost Calculator`: estimate purchase costs including tax and shipping.
 - `Resume ATS Checker`: check keyword coverage against a job description.
 - **English and Simplified Chinese** use `/` and `/zh` respectively. Run `npm run llms:update` after editing tool descriptions.
