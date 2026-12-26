@@ -18,6 +18,7 @@
 - [Percentage Calculator](https://starrudder.cc/tools/percentage-calculator): Five percentage calculators in one: what percent, percent change, reverse percentage, stacked discounts and tips. Instant results, all in your browser.
 - [Pomodoro Timer](https://starrudder.cc/tools/pomodoro-timer): Use a free online Pomodoro timer with adjustable focus sessions, short and long breaks, sound alerts and daily totals. No signup required.
 - [System Information](https://starrudder.cc/tools/system-information): Inspect browser-reported CPU, graphics, memory, screen and software details. Save a local TXT, JSON or PNG report without installing software.
+- [Website Carbon Calculator](https://starrudder.cc/tools/website-carbon-calculator): Calculate estimated CO₂e per page view, month and year. Analyze a HAR locally, identify heavy resources and test reduction targets.
 - [LLM Price Compare](https://starrudder.cc/tools/token-cost-calculator): Compare input and output prices per million tokens, set a USD/CNY rate and rank models using a fixed 3:1 input/output mix.
 - [Landed Cost Calculator](https://starrudder.cc/tools/landed-cost-calculator): Estimate the total and per-item cost in CNY using unit price, quantity, discount, shipping, a tax rate and an exchange rate snapshot.
 - [QR Code Generator](https://starrudder.cc/tools/qr-code-generator): Create scannable QR codes in your browser. Customize colors, dot styles and a center logo, then export PNG or SVG. Nothing uploaded, no watermark.

@@ -197,6 +197,46 @@
       ]
     }
   },
+  "website-carbon-calculator": {
+    "zh": {
+      "audience": "想量化页面减重效果的网站维护者、设计师和开发者。",
+      "notFor": "需要企业碳盘查或经审计排放数据的团队。",
+      "example": "2.5 MB 的页面每月浏览 10,000 次，按 148.2 g/GB 计算，减重一半年约减少 22.23 kg CO₂e。",
+      "faq": [
+        {
+          "q": "结果是实测排放吗？",
+          "a": "结果为情景估算，实际排放受设备、电力来源和网络环境影响。"
+        },
+        {
+          "q": "HAR 是否上传？",
+          "a": "文件仅在本地解析。请优先导出已清理的 HAR，避免分享含凭据的原始文件。"
+        },
+        {
+          "q": "为什么要用已传输大小？",
+          "a": "解压后的资源大小可能高于网络流量。优先使用传输字节数，缺失时估算响应体和可用的响应头大小。"
+        }
+      ]
+    },
+    "en": {
+      "audience": "Site owners, designers and developers comparing page weight improvements.",
+      "notFor": "Teams preparing audited emissions inventories.",
+      "example": "Halving a 2.5 MB page with 10,000 monthly views saves an estimated 22.23 kg CO₂e per year at 148.2 g/GB.",
+      "faq": [
+        {
+          "q": "Are emissions measured directly?",
+          "a": "Scenario estimate only. Actual emissions depend on devices, electricity and network conditions."
+        },
+        {
+          "q": "Is my HAR uploaded?",
+          "a": "The file is parsed locally. Export a sanitized HAR and avoid sharing raw files that may contain credentials."
+        },
+        {
+          "q": "Why use transferred bytes?",
+          "a": "Decoded resources may be larger than the network transfer. We prefer transfer bytes and fall back to response body size plus known header bytes."
+        }
+      ]
+    }
+  },
   "system-information": {
     "zh": {
       "audience": "需要核对浏览器环境、显示参数或向技术支持提供配置的用户。",

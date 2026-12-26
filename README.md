@@ -26,6 +26,7 @@ The launch version includes:
 - `Percentage Calculator`: calculate ratios, percentage change and discounts.
 - `Pomodoro Timer`: time focus sessions and breaks, with daily totals stored locally.
 - `System Information`: inspect browser-visible hardware and export TXT, JSON or PNG locally.
+- `Website Carbon Calculator`: estimate page emissions from transferred bytes or a local HAR and compare a lighter page.
 - `Landed Cost Calculator`: estimate purchase costs including tax and shipping.
 - `Resume ATS Checker`: check keyword coverage against a job description.
 - **English and Simplified Chinese** use `/` and `/zh` respectively. Run `npm run llms:update` after editing tool descriptions.

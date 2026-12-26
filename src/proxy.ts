@@ -51,6 +51,7 @@ const toolSlugs = new Set([
   "percentage-calculator",
   "pomodoro-timer",
   "system-information",
+  "website-carbon-calculator",
   "landed-cost-calculator",
   "resume-ats-checker",
 ]);

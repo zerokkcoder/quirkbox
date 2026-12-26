@@ -440,6 +440,28 @@ async function smoke(slug) {
       await fill("uc-input", "1/0");
       check(text("uc-error"), "Division by zero accepted");
       break;
+    case "website-carbon-calculator": {
+      check(text("wc-annual") === "44.46 kg", "Unexpected SWD annual footprint");
+      await fill("wc-model", "baseline");
+      check(text("wc-saved") === "53.7 kg CO₂e", "Unexpected comparison");
+      await fill("wc-unit", "KB");
+      check(by("wc-size").value === "2500", "Unit conversion changed page weight");
+      await fill("wc-views", "-1");
+      check(by("wc-error") && !by("wc-annual"), "Bad input accepted");
+      await click("wc-reset");
+      const data = new DataTransfer();
+      const json = JSON.stringify({ log: { entries: [{ request: { url: "secret" },
+        response: { _transferSize: 1000000, content: { mimeType: "image/png" } } }] } });
+      data.items.add(new File([json], "private.har"));
+      by("wc-file").files = data.files;
+      by("wc-file").dispatchEvent(new Event("change", { bubbles: true }));
+      await until(() => text("wc-breakdown")?.includes("Images"));
+      check(text("wc-annual") === "17.784 kg", "HAR weight not applied");
+      await click("wc-copy");
+      check(copied.includes("17.784 kg") && !copied.includes("secret"), "Invalid report");
+      check(await (await exportFile("wc-download")).text() === copied, "Report mismatch");
+      break;
+    }
     case "system-information": {
       await until(() => by("si-copy"));
       await click("si-expand");

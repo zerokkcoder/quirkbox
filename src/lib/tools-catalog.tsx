@@ -12,6 +12,7 @@ import {
   Grid2x2Icon,
   ImageIcon,
   KeyRoundIcon,
+  LeafIcon,
   MapPinnedIcon,
   MonitorIcon,
   PaletteIcon,
@@ -56,6 +57,7 @@ export function toolGroups(messages: Messages): CatalogGroup[] {
       id: "engineering",
       icon: <Code2Icon />,
       tools: [
+        { ...messages.tools.websiteCarbonCalculator, href: "/tools/website-carbon-calculator", icon: <LeafIcon /> },
         { ...messages.tools.systemInformation, href: "/tools/system-information", icon: <MonitorIcon /> },
         { ...messages.tools.unixTimestampConverter, href: "/tools/unix-timestamp-converter", icon: <ClockIcon /> },
         { ...messages.tools.tokenCostCalculator, href: "/tools/token-cost-calculator", icon: <CoinsIcon /> },

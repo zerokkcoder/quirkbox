@@ -296,6 +296,27 @@ FAQ:
 - Q: Are permissions required?
   A: Only the optional display check requests permission. Peripheral counts include only devices already visible to the browser. Cameras and microphones stay off.
 
+## Website Carbon Calculator
+
+URL: https://starrudder.cc/tools/website-carbon-calculator
+
+Calculate estimated CO₂e per page view, month and year. Analyze a HAR locally, identify heavy resources and test reduction targets.
+
+Who it is for: Site owners, designers and developers comparing page weight improvements.
+
+Who it is not for: Teams preparing audited emissions inventories.
+
+Example: Halving a 2.5 MB page with 10,000 monthly views saves an estimated 22.23 kg CO₂e per year at 148.2 g/GB.
+
+FAQ:
+
+- Q: Are emissions measured directly?
+  A: Scenario estimate only. Actual emissions depend on devices, electricity and network conditions.
+- Q: Is my HAR uploaded?
+  A: The file is parsed locally. Export a sanitized HAR and avoid sharing raw files that may contain credentials.
+- Q: Why use transferred bytes?
+  A: Decoded resources may be larger than the network transfer. We prefer transfer bytes and fall back to response body size plus known header bytes.
+
 ## LLM Price Compare
 
 URL: https://starrudder.cc/tools/token-cost-calculator
