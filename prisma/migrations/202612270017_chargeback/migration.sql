@@ -1,0 +1,3 @@
+ALTER TABLE Dispute
+  ADD reportedAt DATETIME(3) NULL,
+  ADD amountMinor INT UNSIGNED NULL;

@@ -280,6 +280,9 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   await db.paymentEvent.create({ data: { ...event, environment: "LIVE", paymentRequestId: null } });
   const refund = { ...scope, paymentRequestId, amountMinor: 1, operatorId: randomUUID(), reason: "test", refundRequestId: randomUUID() };
   await db.refund.create({ data: refund });
+  const caseId = "CHB_" + randomUUID().replaceAll("-", "");
+  await db.dispute.create({ data: { ...scope, paymentRequestId, providerId: caseId, amountMinor: 1234, status: "OPEN", respondBy: expiresAt } });
+  await db.refund.create({ data: { ...refund, refundRequestId: randomUUID(), status: "FAILED" } });
   await assert.rejects(db.refund.create({ data: refund }), duplicate);
   const originalMerchant = process.env.WAFFO_MERCHANT_ID;
   process.env.WAFFO_MERCHANT_ID = merchantId;
@@ -327,7 +330,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   await db.paymentEvent.create({ data: { ...event, eventId: randomUUID(), eventType: "reconcile.review", providerStatus: "payment" } });
   await db.paymentEvent.create({ data: { ...event, eventId: randomUUID(), providerStatus: "review" } });
   await db.order.update({ where: { id: orderId }, data: { subscriptionStatus: "past_due" } });
-  for (const query of [email, payment.providerId, orderId, "对账差异", "异常通知", "续费待付款"]) {
+  for (const query of [email, payment.providerId, orderId, "对账差异", "异常通知", "续费待付款", caseId, "拒付记录", "退款处理中", "退款失败"]) {
     const response = await fetch(origin + "/api/admin", {
       method: "POST", headers: { origin, "content-type": "application/json", cookie: "sr-admin=" + adminToken },
       body: JSON.stringify({ action: "list", view: "orders", query, page: 0 }),
@@ -335,6 +338,10 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
     assert.equal(response.status, 200);
     const row = (await response.json()).rows.find(item => item.id === orderId);
     assert.equal(row.payments.length, 3);
+    const disputed = row.payments.find(p => p.paymentRequestId === paymentRequestId);
+    assert.equal(disputed.disputes[0].providerId, caseId);
+    assert.equal(disputed.disputes[0].respondBy, expiresAt.toISOString());
+    assert.equal(disputed.canReplay, false);
     assert.equal(row.statusLabel, "已付款");
   }
   await db.order.update({ where: { id: orderId }, data: { sku: '=fixture,"test"' } });

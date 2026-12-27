@@ -24,7 +24,7 @@ const panel = "rounded-2xl border bg-card shadow-xs";
 const rowClass = "flex flex-wrap items-center gap-x-5 gap-y-2 p-4 text-sm sm:px-6";
 const small = "text-xs leading-5 text-muted-foreground break-all";
 const control = "h-11 rounded-xl";
-const orderFilters = ["对账差异", "异常通知", "续费待付款"];
+const orderFilters = ["对账差异", "异常通知", "续费待付款", "退款处理中", "退款失败", "拒付记录"];
 const deliveryStates: Record<string, string> = { queued: "待处理", sending: "投递中", preview: "仅预览",
   sent: "已提交邮件服务器", unconfirmed: "投递结果待核实", skipped: "已跳过" };
 
@@ -75,7 +75,7 @@ export function AdminConsole() {
           downloadBlob(new Blob(["\uFEFF", result.csv], { type: "text/csv;charset=utf-8" }), "对账差异-" + result.reference + ".csv");
           setNotice("exportReady");
         }
-        else if (action === "RECONCILE" || action === "REFUND" || action === "RESEND_RECEIPT") setNotice(result.notice);
+        else if (action === "RECONCILE" || action === "REFUND" || action === "RESEND_RECEIPT" || action === "REPLAY_GRANTS") setNotice(result.notice);
         else if (action === "CHECK_PLAN") setNotice("checked");
         else if (action === "PUBLISH_PLAN") setNotice("PLAN_PUBLISHED");
         else if (action !== "login") setNotice("created");
@@ -303,10 +303,21 @@ export function AdminConsole() {
                   {p.periodNumber && <>第 {p.periodNumber} 期 · {p.periodStart && p.periodEnd && <>{date(p.periodStart)} 至 {date(p.periodEnd)} · </>}</>}
                   {{ SUCCEEDED: "收款成功", PENDING: "待确认", FAILED: "失败", CANCELLED: "已取消" }[p.status]} · {p.providerId ?? p.paymentRequestId}
                   {p.refundedMinor > 0 && <> · 已退 {price({ currency: item.currency, amountMinor: p.refundedMinor }, "zh")}</>}
-                  {p.events.some(e => e.providerStatus === "review") && <strong className="text-destructive"> · 通知待核对</strong>}
+                  {p.events.some(e => e.providerStatus === "review" && !e.processedAt) && <strong className="text-destructive"> · 通知待核对</strong>}
                   {p.events.some(e => e.eventType === "reconcile.review" && !e.processedAt) &&
                     <strong className="text-destructive"> · 对账差异待核对</strong>}
-                  {p._count.disputes > 0 && <> · 争议 {p._count.disputes}</>}
+                  {p.disputes.map(d => <details key={d.providerId} className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3">
+                    <summary className="cursor-pointer font-medium text-foreground">拒付 · {d.amountMinor == null ? "金额待核对" :
+                      price({ currency: item.currency, amountMinor: d.amountMinor }, "zh")} · {d.respondBy ? "申诉截止 " + date(d.respondBy) : "截止时间待核对"}</summary>
+                    <p className="mt-2">案件号 · {d.providerId}</p>
+                    <p>渠道状态 · {d.status === "UNKNOWN" ? "待核对" : d.status}</p>
+                    {d.reportedAt && <p>平台更新 · {date(d.reportedAt)}</p>}
+                    <p>请到 Waffo 核对案件并处理申诉。本笔收款已停用退款与权益重放。</p>
+                  </details>)}
+                  {p.periodNumber && <details className="mt-1">
+                    <summary className="cursor-pointer text-primary">本期权益（{p.grants.length}）</summary>
+                    {p.grants.map(g => <p key={g.resource}>{g.resource} · {g.state}</p>)}
+                  </details>}
                   {p.notices.map(n => <details key={n.id} className="mt-2">
                     <summary className="cursor-pointer font-medium text-primary">订阅提醒 · {date(n.at)} · {
                       deliveryStates[n.status]
@@ -325,8 +336,11 @@ export function AdminConsole() {
                   {p.events.length > 0 && <details className="mt-1">
                     <summary className="cursor-pointer text-primary">对账、订阅与退款记录（{p.events.length}）</summary>
                     {p.events.map(e => <p key={e.id} className="mt-1 border-l-2 pl-2">
-                      {date(e.receivedAt)} · {e.providerStatus === "review" ? "异常通知" :
+                      {date(e.receivedAt)} · {e.eventType.startsWith("chargeback.") ?
+                        (e.eventType === "chargeback.filed" ? "拒付立案" : "拒付更新") + " · " + e.providerStatus :
+                        e.providerStatus === "review" ? "异常通知" :
                         e.eventType === "reconcile.review" ? (e.processedAt ? "复核通过 · " : "待复核 · ") + differences[e.providerStatus] :
+                        e.eventType === "subscription.payment_succeeded" ? "订阅扣款成功" :
                         e.eventType === "subscription.past_due" ? "续费扣款失败" :
                         e.eventType === "reconcile.past_due" ? "查单确认下期扣款失败" :
                         e.eventType === "subscription.recovered" ? "平台通知订阅恢复" :
@@ -338,6 +352,10 @@ export function AdminConsole() {
                         ? <> · {e.eventId.includes(":checkout:") ? "重新结账" :
                           e.eventId.includes(":scheduler:") ? "自动对账" : e.eventId.includes(":sandbox-validation:") ? "沙箱验收" : "操作员 " + e.eventId.split(":")[1]}</>
                         : <> · {e.eventId.split(":").at(-1)}</>}
+                      {root && p.canReplay && e.eventType === "subscription.payment_succeeded" && e.processedAt && e.providerStatus === "succeeded" &&
+                        <Button variant="outline" disabled={pending} className="mt-2 flex h-10" aria-haspopup="dialog"
+                          onClick={() => open({ action: "REPLAY_GRANTS", reference: item.id, eventId: e.id, requestId: crypto.randomUUID(),
+                            label: "第 " + p.periodNumber + " 期 · 事件 #" + e.id + " · " + p.providerId })}>{l.REPLAY_GRANTS}</Button>}
                     </p>)}
                   </details>}
                 </div>)}
@@ -345,7 +363,7 @@ export function AdminConsole() {
               <span>{price(item, "zh")} · {item.statusLabel}</span><time>{date(item.createdAt)}</time>
               {root && item.canReconcile && actionButton("RECONCILE", item.id, item.sku + " · " + price(item, "zh"))}
               {root && item.canReconcile && item.status === "PAID" && item.payments.slice(0, 1).map(p =>
-                p.status === "SUCCEEDED" && p.providerId && p.periodNumber && !p.refundedMinor &&
+                p.status === "SUCCEEDED" && p.providerId && p.periodNumber && !p.refundedMinor && !p.disputes.length &&
                 !p.refunds.some(r => r.status === "PENDING" || r.status === "SUCCEEDED") &&
                 <Button key={p.paymentRequestId} variant="outline" size="sm" className="h-9 text-destructive"
                   aria-haspopup="dialog" disabled={pending} onClick={() => open({ action: "REFUND", reference: p.paymentRequestId,
@@ -361,7 +379,9 @@ export function AdminConsole() {
               <div className="min-w-0 flex-1 basis-60"><strong>{l[item.action]}{item.revision && " · 版本 " + item.revision}</strong>
                 <p className={small}>{l.actor} · {item.actorId}</p><p className={small}>{l.target} · {item.reference}</p>
                   {item.reason && <p className={small}>原因 · {item.reason}</p>}
-                  {item.result && <p className={small}>结果 · {item.action === "EXPORT_REVIEWS" ? "生成 " + item.result + " 条记录" : deliveryStates[item.result]}</p>}
+                  {item.result && <p className={small}>结果 · {item.action === "REPLAY_GRANTS" ? "事件 #" + item.paymentEventId + " · " +
+                    (item.result === "blocked" ? "未通过核验" : "补发 " + item.result + " 项权益") :
+                    item.action === "EXPORT_REVIEWS" ? "生成 " + item.result + " 条记录" : deliveryStates[item.result]}</p>}
               </div>
               {item.expiresAt && <span>{l.expires} · {date(item.expiresAt)}</span>}
               <time>{date(item.createdAt)}</time>

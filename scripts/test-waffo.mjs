@@ -5,6 +5,7 @@ import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
 import { cents, checkStore, sandboxClient, sandboxOffer, storeId } from "../src/features/billing/pancake.ts";
 import { requestRefund } from "../src/features/billing/refund.ts";
+import { replayGrants } from "../src/features/billing/subscription.ts";
 import { reconcile } from "../src/features/billing/reconcile.ts";
 import { setRenewal } from "../src/features/billing/renewal.ts";
 import { checkout } from "../src/features/billing/checkout.ts";
@@ -49,6 +50,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
     await db.paymentEvent.deleteMany({ where: merchant });
     await db.entitlement.deleteMany({ where: { order: merchant } });
     await db.refund.deleteMany({ where: merchant });
+    await db.dispute.deleteMany({ where: merchant });
     await db.payment.deleteMany({ where: merchant });
     await db.order.deleteMany({ where: merchant });
     await db.user.delete({ where: { id: user.id } });
@@ -192,6 +194,20 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.deepEqual(await Promise.all([notify(renewal), notify(renewal)]), [200, 200]);
   const grants = await db.entitlement.findMany({ where: { orderId: a.orderId } });
   assert.equal(grants.length, 14);
+  const paymentEvent = async providerId => db.paymentEvent.findFirstOrThrow({ where: {
+    ...merchant, eventType: "subscription.payment_succeeded", eventId: { endsWith: ":" + providerId },
+  } });
+  const successful = await paymentEvent("PAY_sub2");
+  const replay = (id = successful.id, request = randomUUID()) => replayGrants(a.orderId, id, actorId, request, "补齐权益");
+  assert.equal(await replay((await paymentEvent("PAY_low")).id), "replayBlocked");
+  assert.equal(await replay((await paymentEvent("PAY_sub1")).id), "replayBlocked");
+  const missingGrant = grants.find(g => g.period === "2" && g.resource === "seo-unlimited");
+  await db.entitlement.delete({ where: { id: missingGrant.id } });
+  assert.equal((await accessFor(owner)).pro, false);
+  assert.deepEqual((await Promise.all([replay(), replay()])).sort(), ["replayRestored", "replayUnchanged"]);
+  const restored = await db.adminAudit.findFirstOrThrow({ where: { actorId, paymentEventId: successful.id, result: "1" } });
+  await assert.rejects(replay(successful.id, restored.requestId), { code: "P2002" });
+  assert.equal(await db.entitlement.count({ where: { orderId: a.orderId } }), 14);
   assert.ok(grants.every(g => g.expiresAt && g.period !== "once"));
   assert.equal((await consume(owner, randomUUID())).remaining, 3);
   assert.deepEqual((await accessFor(owner)).proUntil, new Date(day(29)));
@@ -221,6 +237,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await notify(refund(2, "11.00", 3)), 409);
   assert.equal((await accessFor(owner)).pro, true);
   assert.equal(await notify(refund(2, "10.00", 4)), 200);
+  assert.equal(await replay(), "replayBlocked");
   assert.equal((await accessFor(owner)).pro, false);
   assert.equal(await notify(renewal), 200);
   assert.deepEqual(await status(), { status: "REFUNDED" });
@@ -385,6 +402,12 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   await deliverReceipts();
   assert.equal(await receiptState(preview.id), "preview");
   assert.equal(mail.length, 2);
+  const previewEvent = await paymentEvent("PAY_preview");
+  assert.equal(await replay(previewEvent.id), "replayBlocked");
+  const revoked = { orderId: preview.id, resource: "snow", period: "1" };
+  await db.entitlement.updateMany({ where: revoked, data: { revokedAt: new Date() } });
+  assert.equal(await replayGrants(preview.id, previewEvent.id, actorId, randomUUID(), "撤销检查"), "replayUnchanged");
+  assert.equal(await db.entitlement.count({ where: { ...revoked, revokedAt: { not: null } } }), 1);
   const resend = (id = randomUUID()) => resendReceipt(preview.id, actorId, id, "测试补发");
   assert.deepEqual((await Promise.all([resend(), resend()])).sort(), [null, "preview"]);
   const audit = await db.adminAudit.findFirstOrThrow({ where: { actorId, reference: preview.id, reason: "测试补发" } });
@@ -445,6 +468,33 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await retrySync(), "orderChecked");
   assert.equal((await db.order.findUniqueOrThrow({ where: { id: retry.id } })).subscriptionStatus, "active");
   assert.equal(await db.entitlement.count({ where: { orderId: retry.id, period: "2" } }), 7);
+  const paymentId = "PAY_8888888888888888888888";
+  const chargeback = { chargebackId: "CHB_case1", status: "OPEN", disputedAmount: "12.34", currency: "USD", deadline: day(4) };
+  const filed = { ...base, eventType: "chargeback.filed", eventId: chargeback.chargebackId,
+    data: { paymentId, orderId: subscriptionId, orderMerchantExternalId: retry.id, currency: "USD", chargeback } };
+  const update = { ...filed, eventType: "chargeback.updated", eventId: "CHB_case1-2", timestamp: day(1),
+    data: { ...filed.data, chargeback: { ...chargeback, status: "UNDER_REVIEW", deadline: day(6) } } };
+  assert.equal(await notify(filed, Date.now(), " "), 401);
+  assert.equal(await notify({ ...filed, data: { ...filed.data, orderMerchantExternalId: a.orderId } }), 409);
+  assert.equal(await notify({ ...filed, data: { ...filed.data, chargeback: { ...chargeback, disputedAmount: "99" } } }), 409);
+  assert.deepEqual(await Promise.all([notify(filed), notify(filed)]), [200, 200]);
+  assert.equal(await notify(update), 200);
+  assert.equal(await notify({ ...filed, eventType: update.eventType, eventId: "CHB_case1-1" }), 200);
+  assert.equal(await db.dispute.count({ where: merchant }), 1);
+  const dispute = await db.dispute.findFirstOrThrow({ where: merchant });
+  assert.equal(dispute.status, "UNDER_REVIEW");
+  assert.equal(dispute.amountMinor, 1234);
+  assert.deepEqual(dispute.respondBy, new Date(day(6)));
+  assert.equal(await db.paymentEvent.count({ where: { ...merchant, eventType: { startsWith: "chargeback." } } }), 3);
+  const second = { ...filed, eventId: "CHB_case2", data: { ...filed.data, chargeback: {
+    chargebackId: "CHB_case2", lifeCycle: "SECOND_CYCLE", disputedAmount: null, currency: null, deadline: null, status: null,
+  } } };
+  assert.equal(await notify(second), 200);
+  assert.equal(await db.dispute.count({ where: { ...merchant, paymentRequestId: dispute.paymentRequestId } }), 2);
+  assert.equal(await notify({ ...second, eventId: "CHB_case3", data: { ...second.data,
+    paymentId: "PAY_preview", orderId: previewOrder.orderId, orderMerchantExternalId: preview.id } }), 409);
+  assert.equal(await requestRefund(dispute.paymentRequestId, actorId, "12.34", "争议中"), "refundInvalid");
+  assert.equal(await db.entitlement.count({ where: { orderId: retry.id, period: "2", revokedAt: null } }), 7);
   const legacy = await db.order.create({ data: { ...merchant, environment: "SANDBOX", userId: user.id,
     status: "PENDING", sku: "pro-v1", priceVersion: productId, termsVersion: "test", amountMinor: 1234, currency: "USD",
     payments: { create: {} } }, include: { payments: true } });

@@ -1,7 +1,7 @@
 import type { Order, Payment, Prisma } from "@prisma/client";
 import type { WebhookEvent } from "@waffo/pancake-ts";
 import { db } from "../../lib/db.ts";
-import { cents, proBundle } from "./pancake.ts";
+import { cents, proBundle, sandboxMerchant, storeId } from "./pancake.ts";
 
 const statuses = new Map([
   ["subscription.activated", "active"], ["subscription.renewed", "active"],
@@ -16,8 +16,53 @@ function date(value?: string) {
   return Number.isFinite(+parsed) && parsed.toISOString().startsWith(value.slice(0, 10)) ? parsed : null;
 }
 
+async function chargeback(event: WebhookEvent, merchantId: string) {
+  const { data, eventType } = event;
+  const item = data?.chargeback;
+  const reportedAt = date(event.timestamp);
+  const respondBy = date(item?.deadline ?? undefined);
+  const amountMinor = cents(item?.disputedAmount);
+  const paymentId = data?.paymentId;
+  const eventId = [event.storeId, eventType, event.eventId].join(":");
+  if (!reportedAt || !item || typeof item.chargebackId !== "string" || !/^CHB_[a-zA-Z0-9]{1,64}$/.test(item.chargebackId) ||
+    typeof event.eventId !== "string" || !/^[a-zA-Z0-9_.:-]+$/.test(event.eventId) || eventId.length > 128 ||
+    typeof paymentId !== "string" || !/^PAY_[a-zA-Z0-9]{1,64}$/.test(paymentId) ||
+    (item.deadline != null && !respondBy) || (item.disputedAmount != null && (!amountMinor || item.currency !== "USD")) ||
+    (item.status != null && (typeof item.status !== "string" || !item.status.trim() || item.status.length > 64))) return 422;
+  const scope = { merchantId, environment: "SANDBOX" as const };
+  const providerId = item.chargebackId;
+  const source = await db.payment.findFirst({ where: { ...scope, providerId: paymentId }, select: { orderId: true } });
+  if (!source) return 409;
+  return db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${source.orderId} FOR UPDATE`;
+    const payment = await tx.payment.findFirst({ where: { ...scope, orderId: source.orderId, providerId: paymentId, status: "SUCCEEDED" },
+      include: { order: true } });
+    if (!payment || !payment.order.subscriptionId || payment.order.subscriptionId !== data.orderId ||
+      payment.order.currency !== "USD" || data.currency !== "USD" || (amountMinor && amountMinor > payment.order.amountMinor) ||
+      (data.orderMerchantExternalId != null && data.orderMerchantExternalId !== source.orderId) ||
+      (data.periodNumber != null && data.periodNumber !== payment.periodNumber) ||
+      (payment.order.userId && data.merchantProvidedBuyerIdentity != null && data.merchantProvidedBuyerIdentity !== payment.order.userId)) return 409;
+    const { paymentRequestId } = payment;
+    const prior = await tx.dispute.findFirst({ where: { ...scope, providerId } });
+    if (prior && prior.paymentRequestId !== paymentRequestId) return 409;
+    const seen = await tx.paymentEvent.findFirst({ where: { ...scope, eventId } });
+    if (seen) return prior && seen.paymentRequestId === paymentRequestId && seen.processedAt ? 200 : 409;
+    const status = item.status ?? "UNKNOWN";
+    if (!prior) {
+      await tx.dispute.create({ data: { ...scope, providerId, paymentRequestId, status, reportedAt, respondBy, amountMinor } });
+    } else if (!prior.reportedAt || reportedAt > prior.reportedAt) {
+      await tx.dispute.update({ where: { id: prior.id }, data: { reportedAt, status: item.status ?? prior.status,
+        respondBy: respondBy ?? prior.respondBy, amountMinor: amountMinor ?? prior.amountMinor } });
+    }
+    await tx.paymentEvent.create({ data: { ...scope, eventType, eventId, paymentRequestId, amountMinor,
+      providerStatus: status, processedAt: new Date() } });
+    return 200;
+  });
+}
+
 export async function subscriptionEvent(event: WebhookEvent, merchantId: string) {
   const { eventType, data, storeId } = event;
+  if (eventType === "chargeback.filed" || eventType === "chargeback.updated") return chargeback(event, merchantId);
   const charge = eventType === "subscription.payment_succeeded";
   const failed = eventType === "refund.failed";
   const refund = failed || eventType === "refund.succeeded";
@@ -108,6 +153,41 @@ export async function subscriptionEvent(event: WebhookEvent, merchantId: string)
   });
 }
 
+function issueGrants(tx: Prisma.TransactionClient, orderId: string, period: string, startsAt: Date, expiresAt: Date) {
+  return tx.entitlement.createMany({ skipDuplicates: true, data: [...proBundle.resources, "seo-unlimited"].map(resource => ({
+    orderId, resource, period, version: proBundle.version, startsAt, expiresAt,
+  })) });
+}
+
+export async function replayGrants(orderId: string, paymentEventId: number, actorId: string, requestId: string, reason: string) {
+  const merchantId = sandboxMerchant();
+  if (!merchantId) return "replayBlocked";
+  return db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${orderId} FOR UPDATE`;
+    const now = new Date();
+    const event = await tx.paymentEvent.findFirst({
+      where: { id: paymentEventId, merchantId, environment: "SANDBOX", eventType: "subscription.payment_succeeded",
+        providerStatus: "succeeded", processedAt: { not: null },
+        payment: { orderId, status: "SUCCEEDED", periodNumber: { gt: 0 }, periodStart: { lte: now }, periodEnd: { gt: now },
+          disputes: { none: {} }, refunds: { none: { status: "PENDING" } },
+          order: { status: "PAID", userId: { not: null }, subscriptionId: { not: null }, currency: "USD",
+            OR: [{ sku: proBundle.sku, billingPeriod: "monthly" }, { sku: "business-v1", billingPeriod: "yearly" }],
+            payments: { none: { events: { some: { eventType: "reconcile.review", processedAt: null } } } } } } },
+      include: { payment: { include: { order: true } } },
+    });
+    const payment = event?.payment;
+    let result = "blocked";
+    if (event && payment?.periodStart && payment.periodEnd && payment.providerId &&
+      event.eventId === [storeId, event.eventType, payment.providerId].join(":") &&
+      event.amountMinor === payment.order.amountMinor && payment.refundedMinor < event.amountMinor) {
+      const issued = await issueGrants(tx, orderId, String(payment.periodNumber), payment.periodStart, payment.periodEnd);
+      result = String(issued.count);
+    }
+    await tx.adminAudit.create({ data: { actorId, reference: orderId, action: "REPLAY_GRANTS", requestId, paymentEventId, reason, result } });
+    return result === "blocked" ? "replayBlocked" : result === "0" ? "replayUnchanged" : "replayRestored";
+  });
+}
+
 export async function applyPeriod(tx: Prisma.TransactionClient, order: Order, payment: Payment, grant: boolean, now: Date) {
   const orderId = order.id;
   const period = String(payment.periodNumber);
@@ -117,9 +197,7 @@ export async function applyPeriod(tx: Prisma.TransactionClient, order: Order, pa
     await tx.entitlement.updateMany({ where: { orderId, period, revokedAt: null }, data: { revokedAt: now } });
     if (!await tx.entitlement.count({ where: { orderId, revokedAt: null, expiresAt: { gt: now } } })) next = "REFUNDED";
   } else if (grant && payment.status === "SUCCEEDED" && periodStart && periodEnd) {
-    await tx.entitlement.createMany({ skipDuplicates: true, data: [...proBundle.resources, "seo-unlimited"].map(resource => ({
-      orderId, resource, period, version: proBundle.version, startsAt: periodStart, expiresAt: periodEnd,
-    })) });
+    await issueGrants(tx, orderId, period, periodStart, periodEnd);
     if (next === "PENDING" && order.checkoutLocale && !order.receiptStatus && periodEnd > now) {
       await tx.order.update({ where: { id: orderId }, data: { receiptStatus: "queued" } });
     }

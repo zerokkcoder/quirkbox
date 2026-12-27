@@ -104,6 +104,7 @@ enum AdminAction {
   PUBLISH_UNVERIFIED
   RESEND_RECEIPT
   EXPORT_REVIEWS
+  REPLAY_GRANTS
 }
 
 model AdminAudit {
@@ -112,6 +113,7 @@ model AdminAudit {
   reference String      @db.Char(36)
   action    AdminAction
   requestId String?     @unique @db.Char(36)
+  paymentEventId Int?
   reason    String?     @db.VarChar(255)
   result    String?     @db.VarChar(64)
   revision  Int?
@@ -289,6 +291,8 @@ model Dispute {
   providerId       String             @db.VarChar(128)
   status           String             @db.VarChar(64)
   respondBy        DateTime?
+  reportedAt       DateTime?
+  amountMinor      Int?               @db.UnsignedInt
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
 

@@ -65,12 +65,18 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           ...paging, orderBy: [{ createdAt: "desc" }, newest],
           where: query === "对账差异" ? { payments: { some: { events: { some: { eventType: "reconcile.review", processedAt: null } } } } } :
             query === "异常通知" ? { payments: { some: { events: { some: { providerStatus: "review", processedAt: null } } } } } :
+            query === "拒付记录" ? { payments: { some: { disputes: { some: {} } } } } :
+            query === "退款处理中" || query === "退款失败" ? { payments: { some: { refunds: { some: {
+              status: query === "退款处理中" ? "PENDING" : "FAILED",
+            } } } } } :
             query === "续费待付款" ? { subscriptionStatus: "past_due" } : query ? { OR: [
             { id: query }, { sites: { some: { domain: query } } }, { subscriptionId: query }, { userId: query }, { user: { email: query } }, ...(status ? [{ status }] : []),
             { payments: { some: { OR: [{ providerId: query }, { paymentRequestId: query },
+              { disputes: { some: { providerId: query } } },
               { refunds: { some: { OR: [{ refundRequestId: query }, { providerId: query }] } } }] } } },
           ] } : {},
           select: {
+            entitlements: { select: { period: true, resource: true, revokedAt: true, startsAt: true, expiresAt: true } },
             sites: { select: { domain: true, verifiedAt: true, revision: true, paused: true, connectedAt: true }, orderBy: { slot: "asc" } },
             receiptStatus: true, receiptAt: true, checkoutLocale: true, nextCheckAt: true,
             merchantId: true, billingPeriod: true, id: true, createdAt: true, environment: true, sku: true, subscriptionId: true, subscriptionStatus: true, status: true, currency: true, amountMinor: true,
@@ -81,18 +87,29 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
               refunds: { orderBy: { createdAt: "desc" }, select: { refundRequestId: true, operatorId: true,
                 reason: true, amountMinor: true, status: true, createdAt: true, providerId: true } },
               events: { where: { OR: [{ providerStatus: "review" }, { eventType: { startsWith: "reconcile." } }, { eventType: { startsWith: "notice." } },
-                { eventType: { in: ["refund.succeeded", "refund.failed", "subscription.past_due", "subscription.recovered"] } }] }, orderBy: newest,
+                { eventType: { in: ["chargeback.filed", "chargeback.updated", "refund.succeeded", "refund.failed", "subscription.past_due", "subscription.recovered", "subscription.payment_succeeded"] } }] }, orderBy: newest,
                 select: { id: true, eventType: true, eventId: true, amountMinor: true, receivedAt: true, processedAt: true, providerStatus: true } },
-              _count: { select: { disputes: true } },
+              disputes: { orderBy: { reportedAt: "desc" }, select: {
+                providerId: true, amountMinor: true, status: true, respondBy: true, reportedAt: true,
+              } },
             } },
           },
-        })).map(({ merchantId, billingPeriod, ...item }) => ({ kind: "order" as const, ...item,
+        })).map(({ merchantId, billingPeriod, entitlements, ...item }) => ({ kind: "order" as const, ...item,
           previewOnly: !process.env.WAFFO_TEST_RECEIPT_TO?.trim(),
           canResend: item.status === "PAID" && !!item.user && ["en", "zh"].includes(item.checkoutLocale ?? "") &&
             [proBundle.sku, "business-v1"].includes(item.sku) &&
             ["preview", "sent", "unconfirmed"].includes(item.receiptStatus ?? "") &&
             item.payments.some(p => p.periodNumber === 1 && p.status === "SUCCEEDED" && p.refundedMinor < item.amountMinor),
           payments: item.payments.map(p => ({ ...p,
+            grants: entitlements.filter(g => g.period === String(p.periodNumber ?? "once")).map(g => ({
+              resource: g.resource === "seo-unlimited" ? "SEO 不限次数" : effects.find(effect => effect.slug === g.resource)?.name.zh ?? g.resource,
+              state: g.revokedAt ? "已撤销" : g.expiresAt && g.expiresAt <= now ? "已到期" : g.startsAt > now ? "未生效" : "有效",
+            })),
+            canReplay: item.environment === "SANDBOX" && merchantId === sandboxMerchant() && !!item.user && !!item.subscriptionId &&
+              item.status === "PAID" && p.status === "SUCCEEDED" && p.refundedMinor < item.amountMinor &&
+              !!p.periodStart && p.periodStart <= now && !!p.periodEnd && p.periodEnd > now && !p.disputes.length &&
+              !p.refunds.some(r => r.status === "PENDING") &&
+              !item.payments.some(other => other.events.some(e => e.eventType === "reconcile.review" && !e.processedAt)),
             events: p.events.filter(e => !e.eventType.startsWith("notice.")),
             notices: p.events.flatMap(e => e.eventType.startsWith("notice.") && p.periodEnd && item.environment === "SANDBOX"
               ? [{ id: e.id, at: e.receivedAt, status: e.providerStatus, ...subscriptionNotice(item, p.periodEnd, e.eventType) }] : []),

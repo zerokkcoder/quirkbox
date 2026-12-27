@@ -9,6 +9,7 @@ import type { PaidPlan } from "@prisma/client";
 import { PlanFields } from "./plan-fields";
 
 export type Operation =
+  | { action: "REPLAY_GRANTS"; reference: string; label: string; requestId: string; eventId: number }
   | { action: "RESEND_RECEIPT"; reference: string; label: string; requestId: string; previewOnly: boolean }
   | { action: "EXPORT_REVIEWS" }
   | { action: "PUBLISH_PLAN"; plan: PaidPlan; billing: string }
@@ -80,7 +81,14 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
             <label className="flex items-start gap-2"><input type="checkbox" name="confirm" value="yes" required className="mt-1" />
               已核对原投递记录和补发原因，确认继续。</label>
           </>}
-          {(action === "RESEND_RECEIPT" || action === "EXPORT_REVIEWS") && <label className="grid gap-2">
+          {operation.action === "REPLAY_GRANTS" && <>
+            <input type="hidden" name="requestId" value={operation.requestId} />
+            <input type="hidden" name="eventId" value={operation.eventId} />
+            <p>仅补齐该账期缺失的权益。不会再次扣款、延长有效期、恢复已撤销的权益或发送邮件。</p>
+            <label className="flex items-start gap-2"><input type="checkbox" name="confirm" value="yes" required className="mt-1" />
+              已核对收款记录及账期，确认补发缺失权益。</label>
+          </>}
+          {(action === "REPLAY_GRANTS" || action === "RESEND_RECEIPT" || action === "EXPORT_REVIEWS") && <label className="grid gap-2">
             操作原因（写入审计记录）
             <Input name="reason" required maxLength={255} autoComplete="off" placeholder="请勿填写密码、验证码或个人隐私信息" />
           </label>}
@@ -111,7 +119,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
           <Button type="button" className="h-10" variant="outline" disabled={pending} onClick={close}>取消</Button>
           <Button type="submit" className="h-10" variant={destructive ? "destructive" : "default"} disabled={pending}>
             {pending ? l.loading : action === "EXPORT_REVIEWS" ? "导出 CSV" : operation.action === "RESEND_RECEIPT" ? (operation.previewOnly ? "生成预览" : "确认补发") :
-              action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
+              action === "REPLAY_GRANTS" ? "确认重放" : action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
           </Button>
         </footer>
       </form>

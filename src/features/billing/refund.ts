@@ -10,7 +10,7 @@ export async function requestRefund(paymentRequestId: string, operatorId: string
   const reason = typeof input === "string" ? input.trim() : "";
   if (!merchantId || !key || !amountMinor || !reason || reason.length > 255) return "refundInvalid";
   const scope = { merchantId, environment: "SANDBOX" as const };
-  const where = { ...scope, paymentRequestId, status: "SUCCEEDED" as const };
+  const where = { ...scope, paymentRequestId, status: "SUCCEEDED" as const, disputes: { none: {} } };
   const payment = await db.payment.findFirst({ where });
   if (!payment?.providerId || !payment.periodNumber || !/^PAY_[a-zA-Z0-9]{22}$/.test(payment.providerId)) return "refundInvalid";
   const periodNumber = payment.periodNumber;
