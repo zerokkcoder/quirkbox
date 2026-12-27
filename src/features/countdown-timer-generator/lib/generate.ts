@@ -56,11 +56,16 @@ export function generate(timer: Timer, preview: "live" | "test" | null = null) {
   }
   if (c.preview === "test") end = now + 5000;
   function mount(){
+    const target = c.mount && document.getElementById(c.mount);
+    const parent = target || (c.layout==="inline" && document.body.contains(script) && script.parentElement) || document.body;
+    const marker = Symbol.for("starrudder.countdown.v1");
+    const key = JSON.stringify(c);
+    if(Array.from(parent.children).some(el=>el[marker]===key)) return;
     const host = document.createElement("div");
+    host[marker] = key;
     host.lang = c.lang;
     const bar = c.layout === "top" || c.layout === "bottom";
     if (c.layout === "inline") {
-      const target = c.mount && document.getElementById(c.mount);
       if (target) target.append(host);
       else if (script && document.body.contains(script)) script.before(host);
       else document.body.append(host);
@@ -98,26 +103,47 @@ export function generate(timer: Timer, preview: "live" | "test" | null = null) {
       const link=add(panel,"a",c.button);
       if(!c.preview) link.href=c.url;
     }
-    const motion=()=>!!panel.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+    const motion=()=>!!panel.animate && !reduced.matches;
     function celebrate(){
       if(!motion() || c.effect==="none") return;
       const burst=c.effect==="fireworks";
-      for(let j=0;j<54;j++){
-        const dot=add(panel,"span");
-        const angle=j*2.4, reach=32+Math.random()*84;
-        Object.assign(dot.style,{position:"absolute",pointerEvents:"none",width:"5px",
-          height:burst?"5px":"10px",borderRadius:burst?"50%":"1px",
-          background:[c.colors.accent,"#f57497","#ffcf60","#64baff"][j%4],
-          top:burst?"50%":"-12px",left:(burst?(j%2?20:80):Math.random()*100)+"%"});
-        const x=burst?Math.cos(angle)*reach:Math.random()*70-35;
-        const y=burst?Math.sin(angle)*reach:panel.offsetHeight+30;
-        const anim=dot.animate([{transform:"translate(0,0)",opacity:1},
-          {transform:"translate("+x+"px,"+y+"px) rotate(360deg)",opacity:0}],
-          {duration:burst?980:1600,delay:Math.random()*430,easing:burst?"ease-out":"ease-in"});
-        anim.onfinish=()=>dot.remove();
+      const layer=add(panel,"div");
+      layer.setAttribute("aria-hidden","true");
+      Object.assign(layer.style,{position:"absolute",inset:"0",pointerEvents:"none",zIndex:"-1"});
+      const w=panel.clientWidth,h=panel.clientHeight;
+      const palette=[c.colors.accent,"#ff82a4","#ffd470","#72d6ff"];
+      const animations=[];
+      for(let j=0;j<48;j++){
+        const dot=add(layer,"span");
+        const side=j%2,angle=j*2.4,depth=0.5+Math.random()*0.5;
+        const reach=Math.min(w*0.23,h*0.74)*depth;
+        Object.assign(dot.style,{position:"absolute",opacity:"0",width:burst?"15px":"5px",
+          height:burst?"2px":"9px",borderRadius:burst?"100%":"1px",
+          color:palette[j%4],background:burst?"linear-gradient(90deg,transparent,currentColor 80%,white)":"currentColor",
+          transformOrigin:burst?"right center":"center",marginLeft:burst?"-15px":"0",
+          boxShadow:burst?"3px 0 7px -1px currentColor":"none",
+          top:burst?"45%":"100%",left:burst?(side?"83%":"17%"):(side?"100%":"0")});
+        const frames=Array.from({length:13},(_,k)=>{
+          const t=k/12,drag=1-Math.exp(-4*t);
+          const x=burst?Math.cos(angle)*reach*drag:(side?-1:1)*w*0.55*depth*drag;
+          const y=burst?Math.sin(angle)*reach*drag+h*0.48*t*t:
+            h*depth*(t-drag)*1.75+Math.sin(angle+t*11)*5;
+          const spin=burst?" rotate("+angle+"rad) scaleX("+(0.12+Math.exp(-3*t))+")":
+            " rotate("+((j%3?1:-1)*t*560)+"deg) scaleX("+Math.cos(angle+t*13)+")";
+          return {transform:"translate("+x+"px,"+y+"px)"+spin,opacity:(1-t*t)*0.9};
+        });
+        animations.push(dot.animate(frames,{duration:(burst?900:1400)*depth+320,
+          delay:(burst?side*220:Math.random()*270)}));
       }
+      function clear(){
+        reduced.removeEventListener("change",clear);
+        layer.remove();
+      }
+      reduced.addEventListener("change",clear);
+      Promise.all(animations.map(anim=>anim.finished)).then(clear,clear);
     }
-    let timeout, started=false;
+    let timeout, finished=false;
     function stop(){
       clearTimeout(timeout);
       document.removeEventListener("visibilitychange",tick);
@@ -125,14 +151,16 @@ export function generate(timer: Timer, preview: "live" | "test" | null = null) {
     }
     function tick(){
       clearTimeout(timeout);
-      if(!host.isConnected){stop();return;}
+      if(finished || !host.isConnected){stop();return;}
+      if(document.hidden) return;
       const ms=end-Date.now();
       if(!(ms>0)){
+        finished=true;
         stop();
         if(c.effect==="hide"){host.remove();return;}
         clock.remove();
         title.textContent=c.message;
-        if(started) celebrate();
+        if(end>now) celebrate();
         return;
       }
       const s=Math.ceil(ms/1000);
@@ -152,7 +180,6 @@ export function generate(timer: Timer, preview: "live" | "test" | null = null) {
           anim.onfinish=()=>flap.remove();
         }
       });
-      started=true;
       timeout=setTimeout(tick,(ms-1)%1000+1);
     }
     document.addEventListener("visibilitychange",tick);

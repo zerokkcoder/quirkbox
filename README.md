@@ -114,6 +114,14 @@ Run `npm run build:effects` to compile each Pro renderer as standalone browser E
 
 These are private staging builds. Public demo code is visible in the browser. Keep staging files outside the public web root. Commercial license scope, release packaging, checkout and authenticated downloads remain pending.
 
+### Effect performance checks
+
+Start a local production server and run `npm run bench:effects -- http://127.0.0.1:4000`. This rebuilds the private staging modules and runs a disposable Chrome profile against an empty page and the Chinese pricing page. Close other heavy applications before comparing runs. The two viewports run on the same computer.
+
+The script reports the sum of individually gzipped JavaScript modules, animation frame callbacks per second, total renderer main-thread task time in milliseconds per second, and change in live JavaScript heap in KiB after garbage collection. Each row uses a fresh navigation. The baseline row measures the same page without an effect. The heap measurement excludes GPU and canvas buffers and can include unrelated page initialization. Compare repeated runs before drawing conclusions about small differences.
+
+The countdown generator keeps its own short, offline celebration inside the exported script. An active countdown finishing in a hidden tab waits for visibility. Opening an already expired export shows the final state immediately. Identical snippets in the same container share one countdown. Use distinct mount elements for separate copies.
+
 ### Administration
 
 Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard](/admin/dashboard) shows the four summary counts. Other views fetch only the selected list. Use the left sidebar or the mobile menu to browse accounts, SEO usage, effect drafts and plan benefits. The catalog is read-only. The public account and the administrator account use separate tables, credentials, cookies and sessions. The public login switch does not control administrator access.
