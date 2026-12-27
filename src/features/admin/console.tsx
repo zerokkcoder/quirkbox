@@ -1,11 +1,12 @@
 "use client";
 
 import { useLayoutEffect, useEffectEvent, useRef, useState, type FormEvent } from "react";
-import { ChevronDown, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import { ChevronDown, Plus, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trialLimit } from "@/config/plans";
 import l from "./labels.json";
+import { ActionDialog, type Operation } from "./action-dialog";
 import { Dashboard } from "./dashboard";
 import { CatalogRow } from "./catalog-row";
 import { brand, Navigation, theme } from "./navigation";
@@ -27,7 +28,7 @@ export function AdminConsole() {
   const [data, setData] = useState<Data>();
   const [filter, setFilter] = useState(initial);
   const [pending, setPending] = useState(true);
-  const [change, setChange] = useState(false);
+  const [operation, setOperation] = useState<Operation>();
   const [error, setError] = useState<keyof Labels>();
   const [notice, setNotice] = useState<keyof Labels>();
   const current = useRef<AbortController | null>(null);
@@ -57,6 +58,7 @@ export function AdminConsole() {
       if (controller.signal.aborted) return;
       if (result.signedOut || (action === "login" && result.ok)) channel.current?.postMessage("changed");
       if (result.ok) {
+        setOperation(undefined);
         if (action !== "login") setNotice("created");
         result = await post({ action: "list", ...next });
       }
@@ -67,7 +69,7 @@ export function AdminConsole() {
         setSummary(undefined);
         if (location.pathname !== "/admin") history.replaceState(null, "", "/admin");
         setData(undefined);
-        setChange(false);
+        setOperation(undefined);
         setFilter(initial);
         if (action === "password" && result.signedOut) setNotice("changed");
       } else if (result.error) {
@@ -81,6 +83,7 @@ export function AdminConsole() {
         expiry.current = window.setTimeout(() => location.reload(), result.identity.remainingMs);
         setIdentity(result.identity);
         if (filter !== next) scroll.current?.scrollTo(0, 0);
+        if (next !== filter) setOperation(undefined);
         setFilter(next);
         setData(result.rows ? result : undefined);
         setSummary(result.stats ? result : undefined);
@@ -150,13 +153,12 @@ export function AdminConsole() {
     if (action === "GRANT") {
       const date = new Date(String(fields.expiresAt));
       if (!(date.getTime() > Date.now())) return setError("future");
+      if (date.toTimeString().slice(0, 5) !== String(fields.expiresAt).split("T")[1]) return setError("invalidTime");
       fields.expiresAt = date.toISOString();
     }
     if (fields.grantId !== undefined) Object.assign(fields, { grantId: fields.grantId ? Number(fields.grantId) : null });
-    if (action !== "login" && action !== "password" &&
-        !window.confirm([l.confirm, l[action as keyof Labels], fields.username || fields.reference, fields.expiresAt].filter(Boolean).join("\n"))) return;
     void run(action, fields);
-    form.reset();
+    if (!operation) form.reset();
   }
   const feedback = <>
     {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{l[error]}</p>}
@@ -171,7 +173,7 @@ export function AdminConsole() {
     <Input name="username" className={control} autoComplete="username" pattern="[a-zA-Z0-9_\-]{3,40}" required />
   </label>;
   const logout = <Button type="button" variant="outline" disabled={pending} onClick={() => run("logout")}>{l.logout}</Button>;
-  const changing = identity && (identity.mustChange || change);
+  const changing = identity?.mustChange;
 
   if (!identity || changing) return (
     <main lang="zh" className="mesh-surface flex min-h-dvh flex-col p-4 sm:p-8">
@@ -180,12 +182,12 @@ export function AdminConsole() {
         className={panel + " mx-auto my-auto grid w-full max-w-md gap-5 p-6 sm:p-9"}>
         <ShieldCheck aria-hidden className="size-12 rounded-2xl bg-primary/10 p-3 text-primary" />
         <h1 className="text-2xl font-bold">{changing ? l.change : l.login}</h1>
-        <p className="text-sm leading-6 text-muted-foreground">{changing ? (identity.mustChange ? l.first + " " : "") + l.passwordRule : l.intro}</p>
+        <p className="text-sm leading-6 text-muted-foreground">{changing ? l.first + " " + l.passwordRule : l.intro}</p>
         {changing ? password("current", l.current) : username}
         {password("password", changing ? l.next : l.password, !!changing)}
         {feedback}
         <Button className={control} type="submit" disabled={pending}>{pending ? l.loading : changing ? l.save : l.enter}</Button>
-        {changing && (identity.mustChange ? logout : <Button type="button" variant="ghost" onClick={() => setChange(false)}>{l.back}</Button>)}
+        {changing && logout}
       </form>
     </main>
   );
@@ -197,37 +199,38 @@ export function AdminConsole() {
     const next = { view, query, page };
     void run("list", next, next);
   }
-  function actionButton(action: "SIGN_OUT" | "ENABLE_ADMIN" | "DISABLE_ADMIN" | "REVOKE", reference: string, grantId?: number) {
-    return <form name={action} onSubmit={submit}>
-      <input type="hidden" name="reference" value={reference} />
-      {grantId && <input type="hidden" name="grantId" value={grantId} />}
-      <Button type="submit" disabled={pending} size="sm" variant="outline">{l[action]}</Button>
-    </form>;
+  function open(value: Operation) {
+    setError(undefined);
+    setNotice(undefined);
+    setOperation(value);
+  }
+
+  function actionButton(action: "SIGN_OUT" | "ENABLE_ADMIN" | "DISABLE_ADMIN" | "REVOKE" | "GRANT", reference: string, label: string, grantId?: number) {
+    return <Button disabled={pending} size="sm" className="h-9" variant={action === "GRANT" ? "default" : "outline"}
+      aria-haspopup="dialog" onClick={() => open({ action, reference, label, grantId })}>{l[action]}</Button>;
   }
   return (
-    <div lang="zh" ref={area} className="grid h-dvh w-full grid-cols-[minmax(0,1fr)] grid-rows-[4rem_minmax(0,1fr)] overflow-hidden md:grid-cols-[13.5rem_minmax(0,1fr)] md:grid-rows-[4.5rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]">
+    <div lang="zh" ref={area} className="grid h-dvh w-full grid-cols-[minmax(0,1fr)] grid-rows-[4rem_minmax(0,1fr)] overflow-hidden md:grid-cols-[auto_minmax(0,1fr)] md:grid-rows-[4.5rem_minmax(0,1fr)]">
       <Navigation username={identity.username} root={root} active={filter.view} pending={pending}
-        select={go} change={() => setChange(true)} logout={() => run("logout")} />
+        select={go} change={() => open({ action: "password" })} logout={() => run("logout")} />
       <main ref={scroll} className="flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto p-3 sm:gap-5 sm:p-6 lg:p-8">
-        {feedback}
+        {!operation && feedback}
         {filter.view === "dashboard" && <Dashboard summary={summary} pending={pending} refresh={refresh} select={go} />}
-        {filter.view === "admins" && root && <details className={panel + " p-5"}>
-          <summary className="cursor-pointer font-semibold">{l.ADD_ADMIN}</summary>
-          <form name="ADD_ADMIN" className="mt-4 grid items-end gap-3 md:grid-cols-3" onSubmit={submit}>
-            {username}{password("password", l.initial, true)}
-            <Button type="submit" disabled={pending} className={control}>{l.ADD_ADMIN}</Button>
-            <p className={small + " md:col-span-3"}>{l.passwordRule}</p>
-          </form>
-        </details>}
         {filter.view !== "dashboard" && <section className={panel + " flex min-w-0 flex-1 flex-col divide-y"} aria-busy={pending}>
-          <form key={filter.view + filter.query} name="search" onSubmit={submit} className="flex flex-wrap items-center gap-2 p-3 sm:px-5 sm:py-4">
-            <Input type="search" name="query" defaultValue={filter.query} autoComplete="off" maxLength={254} aria-label={l.search}
-              className="h-10 min-w-0 flex-1 sm:max-w-md" placeholder={placeholders[filter.view] ?? l.placeholder} />
-            <Button type="submit" className="h-10" aria-label={l.search} disabled={pending}><Search aria-hidden /><span className="hidden sm:inline">{l.search}</span></Button>
+          <div className="flex flex-wrap items-center gap-2 p-3 sm:px-5 sm:py-4">
+            <Button variant="outline" className="h-10" aria-haspopup="dialog" disabled={pending} onClick={() => open({ action: "search" })}>
+              <Search aria-hidden />{l.search}
+            </Button>
+            {filter.query && <Button variant="secondary" className="max-w-full" disabled={pending} onClick={() => go(filter.view)} aria-label="清除查询">
+              <span className="truncate">{filter.query}</span><X aria-hidden />
+            </Button>}
+            {filter.view === "admins" && root && <Button className="h-10" disabled={pending} aria-haspopup="dialog" onClick={() => open({ action: "ADD_ADMIN" })}>
+              <Plus aria-hidden />{l.ADD_ADMIN}
+            </Button>}
             <Button type="button" variant="outline" className="ml-auto h-10" aria-label={l.refresh} disabled={pending} onClick={refresh}>
               <RefreshCw aria-hidden className={pending ? "motion-safe:animate-spin" : ""} />
             </Button>
-          </form>
+          </div>
           {data?.rows.length === 0 && <p className="grid flex-1 place-items-center p-8 text-sm text-muted-foreground">{l.empty}</p>}
           {data?.rows.map((item, i) => {
             if (item.kind === "plan" || item.kind === "effect") return <CatalogRow key={i} item={item} />;
@@ -235,7 +238,7 @@ export function AdminConsole() {
               <div className="min-w-0 flex-1 basis-52"><strong className="break-all">{item.username}</strong><p className={small}>{item.id}</p></div>
               <span>{item.superAdmin ? l.root : l.staff}</span>
               <span>{item.disabled ? l.disabled : item.mustChange ? l.pending : l.active}</span>
-              {!item.superAdmin && actionButton(item.disabled ? "ENABLE_ADMIN" : "DISABLE_ADMIN", item.id)}
+              {!item.superAdmin && actionButton(item.disabled ? "ENABLE_ADMIN" : "DISABLE_ADMIN", item.id, item.username)}
             </div>;
             if (item.kind === "audit") return <div key={item.id} className={rowClass}>
               <div className="min-w-0 flex-1 basis-60"><strong>{l[item.action]}</strong>
@@ -270,17 +273,10 @@ export function AdminConsole() {
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" disabled={pending} onClick={() => go("usage", item.reference)}>{l.usage}</Button>
                   <Button size="sm" variant="outline" disabled={pending} onClick={() => go("grants", item.reference)}>{l.grants}</Button>
-                  {root && grant && actionButton("REVOKE", item.reference, grant.id)}
-                  {root && !!item.user?._count.sessions && actionButton("SIGN_OUT", item.reference)}
+                  {root && actionButton("GRANT", item.reference, item.user?.email ?? l.guest, grant?.id)}
+                  {root && grant && actionButton("REVOKE", item.reference, item.user?.email ?? l.guest, grant.id)}
+                  {root && !!item.user?._count.sessions && actionButton("SIGN_OUT", item.reference, item.user.email)}
                 </div>
-                {root && <form className="flex flex-wrap items-end gap-2" name="GRANT" onSubmit={submit}>
-                  <input type="hidden" name="reference" value={item.reference} />
-                  <input type="hidden" name="grantId" value={grant?.id ?? ""} />
-                  <label className="grid min-w-0 gap-1">{l.GRANT}
-                    <Input type="datetime-local" name="expiresAt" required className="h-10" />
-                  </label>
-                  <Button type="submit" disabled={pending}>{l.save}</Button>
-                </form>}
               </div>
             </details>;
           })}
@@ -291,6 +287,23 @@ export function AdminConsole() {
           </div>
         </section>}
       </main>
+      {operation && <ActionDialog operation={operation} pending={pending} submit={submit}
+        close={() => { setOperation(undefined); setError(undefined); }}>
+        {operation.action === "search" && <label className="grid gap-2 font-medium">
+          {l[filter.view]}
+          <Input type="search" name="query" className={control} autoComplete="off" maxLength={254}
+            defaultValue={filter.query} placeholder={placeholders[filter.view] ?? l.placeholder} />
+        </label>}
+        {operation.action === "ADD_ADMIN" && <>
+          {username}{password("password", l.initial, true)}
+          <p className={small}>{l.passwordRule}</p>
+        </>}
+        {operation.action === "password" && <>
+          {password("current", l.current)}{password("password", l.next, true)}
+          <p className={small}>{l.passwordRule} 修改后需要重新登录。</p>
+        </>}
+        {feedback}
+      </ActionDialog>}
     </div>
   );
 }

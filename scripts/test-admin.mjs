@@ -4,6 +4,21 @@ import { randomUUID } from "node:crypto";
 import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
 import { hashPassword } from "../src/features/admin/auth.ts";
+import { timeZoneLabel } from "../src/features/admin/time.ts";
+
+test("admin expiry labels follow the device time zone and the selected date", () => {
+  const original = process.env.TZ;
+  try {
+    process.env.TZ = "Asia/Shanghai";
+    assert.match(timeZoneLabel(new Date("2032-01-10")), /UTC\+08:00/);
+    process.env.TZ = "America/New_York";
+    assert.match(timeZoneLabel(new Date("2032-01-10")), /UTC-05:00/);
+    assert.match(timeZoneLabel(new Date("2032-07-10")), /UTC-04:00/);
+  } finally {
+    if (original === undefined) delete process.env.TZ;
+    else process.env.TZ = original;
+  }
+});
 
 test("independent admin sessions, permission boundaries and audited account operations", async t => {
   const origin = "http://127.0.0.1:4000";
