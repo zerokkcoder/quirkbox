@@ -1,3 +1,4 @@
+import { adminView, views } from "../src/features/admin/views.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -5,6 +6,11 @@ import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
 import { hashPassword } from "../src/features/admin/auth.ts";
 import { timeZoneLabel } from "../src/features/admin/time.ts";
+
+test("admin reload restores only known views", () => {
+  for (const view of views) assert.equal(adminView("?view=" + view), view);
+  for (const query of ["", "?view=unknown", "?view=__proto__"]) assert.equal(adminView(query), "dashboard");
+});
 
 test("admin expiry labels follow the device time zone and the selected date", () => {
   const original = process.env.TZ;
@@ -91,6 +97,7 @@ test("independent admin sessions, permission boundaries and audited account oper
   assert.equal((await catalog("effects", "飘雪"))[0].slug, "snow");
   await send(viewer, "GRANT", grant, 403);
   await send(viewer, "list", { ...filter, view: "admins" }, 403);
+  await send(viewer, "list", { ...filter, view: "orders" }, 403);
   const target = await db.adminUser.findUniqueOrThrow({ where: { username: staff } });
   await send(root, "DISABLE_ADMIN", { reference: target.id });
   await send(viewer, "list", filter, 401);

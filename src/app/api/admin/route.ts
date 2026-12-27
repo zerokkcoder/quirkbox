@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { allow, digest } from "@/features/account/server/auth";
 import { adminLogin, adminSeconds, adminSession, hashPassword, matches, validPassword } from "@/features/admin/auth";
-import { overview, records, views } from "@/features/admin/records";
+import { views } from "@/features/admin/views";
+import { overview, records } from "@/features/admin/records";
 import { setManualPro } from "@/features/seo-scan/lib/quota";
 
 const cookie = "sr-admin";
@@ -77,7 +78,7 @@ export async function POST(req: NextRequest) {
       const { view, page, query } = body;
       if (!views.includes(view) || !Number.isSafeInteger(page) || page < 0 || page > 100000 ||
         typeof query !== "string" || query.length > 254) return fail("invalid");
-      if (!actor.superAdmin && (view === "admins" || view === "audit")) return fail("denied", 403);
+      if (!actor.superAdmin && (view === "admins" || view === "audit" || view === "orders")) return fail("denied", 403);
       if (view === "dashboard") return reply({ identity, stats: await overview(), updatedAt: Date.now() });
       return reply({ identity, ...await records(view, query.trim(), page) });
     }

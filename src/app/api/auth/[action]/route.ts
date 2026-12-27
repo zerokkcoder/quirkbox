@@ -57,6 +57,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ action: st
     else jar.delete("sr-session");
     return respond(200);
   } catch (e) {
+    if (e instanceof Error && e.message === "unsettled") return respond(409, "unsettled");
     return respond(503, e instanceof Error && e.message === "delivery" ? "delivery" : "unavailable");
   }
 }

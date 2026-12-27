@@ -19,6 +19,27 @@
     "menu": "Menu",
     "skipToContent": "Skip to content"
   },
+  "commerce": {
+    "orders": "Orders",
+    "downloads": "Downloads",
+    "result": "Order status",
+    "missing": "Order unavailable. Check the reference in your orders.",
+    "ref": "Order ID",
+    "support": "Contact support",
+    "empty": "No orders yet",
+    "none": "No active download licenses",
+    "browse": "Browse effects",
+    "hold": "The release package is not yet available.",
+    "prev": "Previous",
+    "next": "Next",
+    "PENDING": "Pending",
+    "PAID": "Paid",
+    "FAILED": "Payment failed",
+    "CANCELLED": "Cancelled",
+    "REFUNDING": "Refund pending",
+    "REFUNDED": "Refunded",
+    "DISPUTED": "Under review"
+  },
   "effects": {
     "title": "Website effects",
     "description": "Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.",
@@ -2208,7 +2229,7 @@
         },
         "controls": {
           "title": "Managing and deleting your account",
-          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately. We retain a separate audit log of administrative actions with the action, administrator and target IDs, time and grant expiry. It excludes email addresses, scanned URLs and reports."
+          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Deletion disconnects orders from your account and ends download access. Transaction records remain for reconciliation and disputes. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately. We retain a separate audit log of administrative actions with the action, administrator and target IDs, time and grant expiry. It excludes email addresses, scanned URLs and reports."
         },
         "storage": {
           "title": "Data on this device",
@@ -2308,7 +2329,7 @@
     "reauth": "Sign in again",
     "plan": "Your plan",
     "orders": "Orders & downloads",
-    "empty": "No orders or downloads. Online checkout is not yet available.",
+    "unsettled": "Contact support to resolve open transactions or subscriptions before deleting your account.",
     "contact": "Ask about Pro",
     "busy": "Working…",
     "expired": "Session expired. Sign in again.",

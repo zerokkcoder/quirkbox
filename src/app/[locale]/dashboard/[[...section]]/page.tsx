@@ -5,8 +5,8 @@ import { assertPrefixedLocale } from "@/lib/i18n";
 export const instant = false;
 export const metadata = accountMetadata("zh", "dashboard");
 
-export default async function Page({ params }: { params: Promise<{ locale: string; section?: string[]  }> }) {
+export default async function Page({ params, searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>>; params: Promise<{ locale: string; section?: string[]  }> }) {
   const locale = assertPrefixedLocale((await params).locale);
   if (!locale) notFound();
-  return <AccountPage locale={locale} section={(await params).section} />;
+  return <AccountPage locale={locale} search={searchParams} section={(await params).section} />;
 }

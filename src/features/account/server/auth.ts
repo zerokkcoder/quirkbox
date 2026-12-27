@@ -78,6 +78,13 @@ export async function verifyCode(input: Challenge, token: string, code: string, 
       userId = active.userId;
       if (purpose === "delete") {
         if (active.user.email !== email) return null;
+        await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
+        const open = await tx.order.findFirst({ where: { userId, OR: [
+          { status: { in: ["PENDING", "REFUNDING", "DISPUTED"] } },
+          { status: "PAID", entitlements: { some: { period: { not: "once" }, revokedAt: null,
+            OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] } } },
+        ] }, select: { id: true } });
+        if (open) throw Error("unsettled");
         await tx.user.delete({ where: { id: userId } });
         return { token: null };
       }

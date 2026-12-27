@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, ChartNoAxesColumn, CircleUserRound, History, Mail, Monitor, PackageOpen, ScanSearch, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, ChartNoAxesColumn, CircleUserRound, History, Download, Mail, Monitor, PackageOpen, ScanSearch, ShieldCheck } from "lucide-react";
 import { siteConfig, type Locale } from "@/config/site";
 import { SiteShell } from "@/components/shared/site-shell";
 import { Harbor } from "@/components/shared/harbor";
@@ -14,15 +14,18 @@ import { localizePath } from "@/i18n/navigation";
 import { loginEnabled, session } from "@/features/account/server/auth";
 import { trialLimit } from "@/config/plans";
 import { accessFor } from "@/features/seo-scan/lib/quota";
+import { Purchases, type Search } from "@/features/billing/purchases";
 import { AccountActions, AccountLinkStatus } from "@/features/account/account-actions";
 
 export function accountMetadata(locale: Locale, key: "login" | "dashboard") {
   return { title: getMessages(locale).account[key] + " | StarRudder", robots: { index: false, follow: false } };
 }
 
-export async function AccountPage({ locale, login, section = [] }: { locale: Locale; login?: boolean; section?: string[] }) {
+type Props = { locale: Locale; section?: string[]; search?: Search; result?: boolean };
+
+export async function AccountPage({ locale, login, ...props }: Props & { login?: boolean }) {
   if (login) return <Suspense fallback={null}><Login locale={locale} /></Suspense>;
-  return <Suspense fallback={null}><Dashboard locale={locale} section={section} /></Suspense>;
+  return <Suspense fallback={null}><Dashboard locale={locale} {...props} /></Suspense>;
 }
 
 async function Login({ locale }: { locale: Locale }) {
@@ -45,19 +48,20 @@ async function Login({ locale }: { locale: Locale }) {
 }
 
 const panel = "flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4 sm:gap-4 shadow-[0_2px_5px_#10265405] sm:p-6";
-const tabs = { dashboard: CircleUserRound, billing: ChartNoAxesColumn, security: ShieldCheck };
+const tabs = { dashboard: CircleUserRound, billing: ChartNoAxesColumn, orders: PackageOpen, downloads: Download, security: ShieldCheck };
 
-async function Dashboard({ locale, section }: { locale: Locale; section: string[] }) {
+async function Dashboard({ locale, section = [], search, result = false }: Props) {
   const messages = getMessages(locale);
   const l = messages.account;
   const path = (value: string) => localizePath(locale, value);
   const tab = section[0] || "dashboard";
   if (section.length > 1 || !Object.hasOwn(tabs, tab) || section[0] === "dashboard") notFound();
-  const url = path("/dashboard" + (section.length ? "/" + tab : ""));
+  const url = path(result ? "/checkout/result" : "/dashboard" + (section.length ? "/" + tab : ""));
   const active = await session((await cookies()).get("sr-session")?.value);
-  if (!active) redirect(path("/login") + "?next=" + encodeURIComponent(url));
+  if (!active) redirect(path("/login") + "?next=" + encodeURIComponent(result ? path("/dashboard/orders") : url));
   const { user, userId } = active;
-  const access = await accessFor({ userId });
+  const commerce = tab === "orders" || tab === "downloads";
+  const access = commerce ? null : await accessFor({ userId });
   const usage = tab === "billing" && access ? await db.seoUsage.findMany({
     where: { reference: access.reference }, orderBy: { id: "desc" }, take: 10,
   }) : [];
@@ -83,19 +87,22 @@ async function Dashboard({ locale, section }: { locale: Locale; section: string[
           </div>
         </div>
       </Harbor>
-      <nav aria-label={l.dashboard} className="mt-4 mb-5 flex items-center gap-1 border-b sm:mt-7 sm:gap-7">
-        {(["dashboard", "billing", "security"] as const).map(k => {
+      <nav aria-label={l.dashboard} className="mt-4 mb-5 flex flex-wrap items-center gap-1 border-b sm:mt-7 md:gap-6">
+        {(["dashboard", "billing", "orders", "downloads", "security"] as const).map(k => {
           const Icon = tabs[k];
           return <Link key={k} prefetch={false} href={path(k === "dashboard" ? "/dashboard" : "/dashboard/" + k)}
             aria-current={tab === k ? "page" : undefined}
-            className="relative flex min-h-12 flex-1 items-center justify-center gap-1 border-b-2 border-transparent px-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:border-primary aria-[current=page]:text-primary sm:flex-none sm:gap-2 sm:text-sm">
-            <Icon aria-hidden className="hidden size-4 min-[385px]:block" />{k === "dashboard" ? l.overview : l[k]}
+            className="relative flex min-h-12 flex-auto items-center justify-center gap-1 border-b-2 border-transparent px-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:border-primary aria-[current=page]:text-primary sm:flex-none sm:gap-2 sm:text-sm">
+            <Icon aria-hidden className="hidden size-4 md:block" />{k === "dashboard" ? l.overview : k === "orders" || k === "downloads" ? messages.commerce[k] : l[k]}
             <AccountLinkStatus label={l.busy} />
           </Link>;
         })}
       </nav>
       <div className="grid min-w-0 gap-4 md:grid-cols-2">
-        {tab !== "security" && (access ? <>
+        {commerce && <section className={panel + " md:col-span-2"}>
+          <Purchases userId={userId} locale={locale} downloads={tab === "downloads"} result={result} search={search} />
+        </section>}
+        {!commerce && tab !== "security" && (access ? <>
           <section className={panel}>
             <h2 className="flex items-center gap-3 font-semibold">
               <ScanSearch aria-hidden className="size-10 rounded-xl bg-teal-500/10 p-2.5 text-teal-700 dark:text-teal-300" />{l.remaining}
@@ -131,7 +138,9 @@ async function Dashboard({ locale, section }: { locale: Locale; section: string[
           </section>}
           <section className={panel + " self-start"}>
             <h2 className="flex items-center gap-3 font-semibold"><PackageOpen aria-hidden className="size-5 text-primary" />{l.orders}</h2>
-            <p className="text-sm leading-6 text-muted-foreground">{l.empty}</p>
+            <div className="flex flex-wrap gap-3">
+              {(["orders", "downloads"] as const).map(key => <Link key={key} prefetch={false} className={buttonVariants({ variant: "outline", className: "h-11" })} href={path("/dashboard/" + key)}>{messages.commerce[key]}<ArrowUpRight /></Link>)}
+            </div>
           </section>
         </>}
         {tab === "security" && <section className={panel}>

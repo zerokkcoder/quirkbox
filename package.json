@@ -11,6 +11,7 @@
     "seo:pro": "node --env-file-if-exists=.env --experimental-strip-types scripts/seo-pro.mjs",
     "admin:init": "node --env-file=.env --experimental-strip-types scripts/init-admin.mjs",
     "auth:cleanup": "node --env-file-if-exists=.env --experimental-strip-types scripts/clean-auth.mjs",
+    "test:commerce": "node --env-file=.env --experimental-strip-types --test --test-isolation=none scripts/test-commerce.mjs",
     "test:admin": "node --env-file=.env --experimental-strip-types --test --test-isolation=none scripts/test-admin.mjs",
     "test:auth": "node --env-file-if-exists=.env --experimental-strip-types --test --test-isolation=none scripts/test-account.mjs",
     "predev": "node --experimental-strip-types scripts/build-free.mjs",

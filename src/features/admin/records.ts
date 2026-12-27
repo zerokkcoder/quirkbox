@@ -3,8 +3,9 @@ import { effects } from "../effects/catalog.ts";
 import { getMessages } from "@/lib/i18n";
 import { db } from "../../lib/db.ts";
 
-export const views = ["dashboard", "users", "guests", "grants", "usage", "audit", "admins", "effects", "plans"] as const;
-export type View = typeof views[number];
+import { OrderStatus } from "@prisma/client";
+import type { View } from "./views";
+export type { View } from "./views";
 
 export async function overview() {
   const now = new Date();
@@ -27,6 +28,25 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
   const newest = { id: "desc" } as const;
   async function fetchRows() {
     switch (view) {
+      case "orders": {
+        const labels = getMessages("zh").commerce;
+        const status = Object.values(OrderStatus).find(s => labels[s] === query || s === query.toUpperCase());
+        return (await db.order.findMany({
+          ...paging, orderBy: [{ createdAt: "desc" }, newest],
+          where: query ? { OR: [
+            { id: query }, { userId: query }, { user: { email: query } }, ...(status ? [{ status }] : []),
+            { payments: { some: { OR: [{ providerId: query }, { paymentRequestId: query }] } } },
+          ] } : {},
+          select: {
+            id: true, createdAt: true, environment: true, sku: true, status: true, currency: true, amountMinor: true,
+            user: { select: { email: true } },
+            payments: { orderBy: { createdAt: "desc" }, select: {
+              providerId: true, paymentRequestId: true, status: true,
+              _count: { select: { events: true, refunds: true, disputes: true } },
+            } },
+          },
+        })).map(item => ({ kind: "order" as const, ...item, statusLabel: labels[item.status] }));
+      }
       case "effects":
         return effects.filter(item => item.name.zh.includes(query) || item.slug.includes(query))
           .slice(paging.skip, paging.skip + paging.take).map(item => ({ kind: "effect" as const, ...item }));

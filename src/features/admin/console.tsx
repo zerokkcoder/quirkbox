@@ -4,12 +4,14 @@ import { useLayoutEffect, useEffectEvent, useRef, useState, type FormEvent } fro
 import { ChevronDown, Plus, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { price } from "../billing/money";
 import { trialLimit } from "@/config/plans";
 import l from "./labels.json";
 import { ActionDialog, type Operation } from "./action-dialog";
 import { Dashboard } from "./dashboard";
 import { CatalogRow } from "./catalog-row";
 import { brand, Navigation, theme } from "./navigation";
+import { adminView } from "./views";
 import type { overview, records, View } from "./records";
 
 type Labels = typeof l;
@@ -56,6 +58,11 @@ export function AdminConsole() {
     try {
       let result = await post({ action, ...args });
       if (controller.signal.aborted) return;
+      if (action === "list" && result.error === "denied" && next.view !== "dashboard") {
+        next = initial;
+        result = await post({ action: "list", ...next });
+        if (controller.signal.aborted) return;
+      }
       if (result.signedOut || (action === "login" && result.ok)) channel.current?.postMessage("changed");
       if (result.ok) {
         setOperation(undefined);
@@ -67,7 +74,7 @@ export function AdminConsole() {
         clearTimeout(expiry.current);
         setIdentity(null);
         setSummary(undefined);
-        if (location.pathname !== "/admin") history.replaceState(null, "", "/admin");
+        if (location.pathname !== "/admin" || location.search) history.replaceState(null, "", "/admin");
         setData(undefined);
         setOperation(undefined);
         setFilter(initial);
@@ -87,8 +94,8 @@ export function AdminConsole() {
         setFilter(next);
         setData(result.rows ? result : undefined);
         setSummary(result.stats ? result : undefined);
-        const path = next.view === "dashboard" && !result.identity.mustChange ? "/admin/dashboard" : "/admin";
-        if (location.pathname !== path) history.replaceState(null, "", path);
+        const path = result.identity.mustChange ? "/admin" : next.view === "dashboard" ? "/admin/dashboard" : "/admin?view=" + next.view;
+        if (location.pathname + location.search !== path) history.replaceState(null, "", path);
       }
     } catch {
       if (!controller.signal.aborted) {
@@ -111,7 +118,11 @@ export function AdminConsole() {
   }
 
   const refresh = () => run("list", filter);
-  const restoreList = useEffectEvent(refresh);
+  const restoreList = useEffectEvent(() => {
+    const view = adminView(location.search);
+    const next = view === filter.view ? filter : { ...initial, view };
+    return run("list", next, next);
+  });
   useLayoutEffect(() => {
     document.documentElement.lang = "zh";
     const content = area.current;
@@ -202,7 +213,7 @@ export function AdminConsole() {
   );
   const root = identity.superAdmin;
   const placeholders: Partial<Record<View, string>> = {
-    admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
+    orders: "订单号、平台单号、邮箱或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
   };
   function go(view: View, query = "", page = 0) {
     const next = { view, query, page };
@@ -243,6 +254,16 @@ export function AdminConsole() {
           {data?.rows.length === 0 && <p className="grid flex-1 place-items-center p-8 text-sm text-muted-foreground">{l.empty}</p>}
           {data?.rows.map((item, i) => {
             if (item.kind === "plan" || item.kind === "effect") return <CatalogRow key={i} item={item} />;
+            if (item.kind === "order") return <div key={item.id} className={rowClass}>
+              <div className="min-w-0 flex-1 basis-60"><strong className="break-all">{item.sku} · {item.environment === "LIVE" ? "正式" : "沙箱"}</strong>
+                <p className={small}>{item.id}</p><p className={small}>{item.user?.email ?? "已注销"}</p>
+                {item.payments.map(p => <p key={p.paymentRequestId} className={small}>
+                  {{ SUCCEEDED: "收款成功", PENDING: "待确认", FAILED: "失败", CANCELLED: "已取消" }[p.status]} · {p.providerId ?? p.paymentRequestId}
+                  {" · 通知 "}{p._count.events} · 退款 {p._count.refunds} · 争议 {p._count.disputes}
+                </p>)}
+              </div>
+              <span>{price(item, "zh")} · {item.statusLabel}</span><time>{date(item.createdAt)}</time>
+            </div>;
             if (item.kind === "admin") return <div className={rowClass} key={item.id}>
               <div className="min-w-0 flex-1 basis-52"><strong className="break-all">{item.username}</strong><p className={small}>{item.id}</p></div>
               <span>{item.superAdmin ? l.root : l.staff}</span>

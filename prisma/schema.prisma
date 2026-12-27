@@ -14,6 +14,7 @@ model User {
   termsVersion String    @db.VarChar(32)
   sessions     Session[]
   quota        SeoQuota?
+  orders       Order[]
 }
 
 model Session {
@@ -129,4 +130,127 @@ model AdminSession {
 
   @@index([adminId])
   @@index([expiresAt])
+}
+
+enum BillingEnvironment {
+  SANDBOX
+  LIVE
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDING
+  REFUNDED
+  DISPUTED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+model Order {
+  id             String             @id @default(uuid()) @db.Char(36)
+  userId         String?            @db.Char(36)
+  user           User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sku            String             @db.VarChar(80)
+  termsVersion   String             @db.VarChar(32)
+  priceVersion   String             @db.VarChar(32)
+  amountMinor    Int                @db.UnsignedInt
+  currency       String             @db.Char(3)
+  status         OrderStatus        @default(PENDING)
+  environment    BillingEnvironment
+  merchantId     String             @db.VarChar(96)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  payments       Payment[]
+  entitlements   Entitlement[]
+
+  @@unique([id, environment, merchantId])
+  @@index([userId, createdAt])
+}
+
+model Payment {
+  paymentRequestId String             @id @default(uuid()) @db.Char(36)
+  orderId          String             @db.Char(36)
+  environment      BillingEnvironment
+  merchantId       String             @db.VarChar(96)
+  order            Order              @relation(fields: [orderId, environment, merchantId], references: [id, environment, merchantId])
+  providerId       String?            @db.VarChar(128)
+  status           PaymentStatus      @default(PENDING)
+  providerStatus   String?            @db.VarChar(64)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  events           PaymentEvent[]
+  refunds          Refund[]
+  disputes         Dispute[]
+
+  @@unique([paymentRequestId, environment, merchantId])
+  @@unique([environment, merchantId, providerId])
+}
+
+model PaymentEvent {
+  id               Int                @id @default(autoincrement())
+  environment      BillingEnvironment
+  merchantId       String             @db.VarChar(96)
+  eventId          String             @db.VarChar(128)
+  paymentRequestId String?            @db.Char(36)
+  payment          Payment?           @relation(fields: [paymentRequestId, environment, merchantId], references: [paymentRequestId, environment, merchantId], onDelete: Restrict)
+  eventType        String             @db.VarChar(64)
+  providerStatus   String             @db.VarChar(64)
+  receivedAt       DateTime           @default(now())
+  processedAt      DateTime?
+
+  @@unique([environment, merchantId, eventId])
+}
+
+model Refund {
+  refundRequestId  String             @id @default(uuid()) @db.Char(36)
+  environment      BillingEnvironment
+  merchantId       String             @db.VarChar(96)
+  paymentRequestId String             @db.Char(36)
+  payment          Payment            @relation(fields: [paymentRequestId, environment, merchantId], references: [paymentRequestId, environment, merchantId])
+  providerId       String?            @db.VarChar(128)
+  amountMinor      Int                @db.UnsignedInt
+  reason           String             @db.VarChar(255)
+  operatorId       String             @db.Char(36)
+  status           PaymentStatus      @default(PENDING)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@unique([environment, merchantId, providerId])
+}
+
+model Dispute {
+  id               Int                @id @default(autoincrement())
+  environment      BillingEnvironment
+  merchantId       String             @db.VarChar(96)
+  paymentRequestId String             @db.Char(36)
+  payment          Payment            @relation(fields: [paymentRequestId, environment, merchantId], references: [paymentRequestId, environment, merchantId])
+  providerId       String             @db.VarChar(128)
+  status           String             @db.VarChar(64)
+  respondBy        DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@unique([environment, merchantId, providerId])
+}
+
+model Entitlement {
+  id          Int       @id @default(autoincrement())
+  orderId     String    @db.Char(36)
+  order       Order     @relation(fields: [orderId], references: [id])
+  resource    String    @db.VarChar(80)
+  version     String    @db.VarChar(32)
+  period      String    @default("once") @db.VarChar(128)
+  startsAt    DateTime  @default(now())
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+
+  @@unique([orderId, resource, period])
 }

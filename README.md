@@ -104,6 +104,14 @@ The release command stops on the first failing test, translation key, model or O
 2. On a failed release, switch the local proxy back to the previous known-good process or restart from its intact directory. Keep the same browser origin. Never overwrite a running build. Verify the served revision, rerun the route checks and retest the failing flow. Keep releases with known privacy regressions isolated from public traffic.
 3. In the disposable profile, clear the sample map, reload, import the backup and reload again. Export and compare the complete `state` object with the backup, ignoring the export timestamp. Repeat after returning to the candidate. Stop the rollout on any mismatch. If real records are unreadable, download the original data before attempting recovery and keep it private.
 
+### Orders and entitlements
+
+Signed-in users can open `/dashboard/orders`, `/dashboard/downloads` and `/checkout/result?order=<uuid>` in both languages. The result page reads the current user's order from MySQL. URL parameters cannot confirm payment. Development reads sandbox orders and production reads live orders. Checkout and private downloads remain disabled.
+
+The migration adds six tables. Roll back to the previous application build while keeping these tables and migration history intact. Account deletion detaches orders. Resolve unfinished transactions, disputes and active subscriptions before deletion.
+
+Run `npm run test:commerce` with the development server on port 4000 and the local database in `.env`. The test creates and removes temporary accounts and transaction records without contacting a provider.
+
 ### Website effect previews and private builds
 
 Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter six effects and open an editor. The pricing page and admin catalog use the same renderer. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
@@ -128,7 +136,7 @@ The countdown generator keeps its own short, offline celebration inside the expo
 
 ### Administration
 
-Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard](/admin/dashboard) shows the four summary counts. Other views fetch only the selected list. Use the left sidebar or the mobile menu to browse accounts, SEO usage, effect drafts and plan benefits. The catalog is read-only. The public account and the administrator account use separate tables, credentials, cookies and sessions. The public login switch does not control administrator access.
+Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard](/admin/dashboard) shows the four summary counts. Other views fetch only the selected list. Use the left sidebar or the mobile menu to browse accounts, SEO usage, effect drafts and plan benefits. The catalog is read-only. Super administrators can inspect payment attempts under 订单与收款. The console restores the selected menu from the view query parameter. Run `node --experimental-strip-types scripts/test-admin-menu.mjs` against the local dev server to test menu reloads with simulated admin responses. The public account and the administrator account use separate tables, credentials, cookies and sessions. The public login switch does not control administrator access.
 
 After deploying migrations, run `npm run admin:init` once from the project root with a private writable `.env`. On an empty administrator table this creates the super administrator `admin` and appends a random temporary password under `ADMIN_INITIAL_PASSWORD`. Sign in, change the password, then remove that line. The initial value no longer works after the change. Rerunning setup never resets an existing account. Never reuse a development password in production. Use HTTPS and configure NEXT_PUBLIC_SITE_URL before building for production.
 
