@@ -15,21 +15,14 @@ export function SiteHeader({
   locale,
   messages,
   pathname,
+  signedIn,
 }: {
   locale: Locale;
   messages: Messages;
   pathname: string;
+  signedIn: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/me", { cache: "no-store", signal: controller.signal })
-      .then(r => r.ok ? r.json() : null)
-      .then(data => setSignedIn(Boolean(data?.user)))
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
   const next = pathname.includes("/tools/") ? "?next=" + encodeURIComponent(pathname) : "";
   const accountLabel = signedIn ? messages.account.dashboard : messages.account.login;
   const links = [

@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { guestHistoryKey, sessionChannel } from "@/features/account/session-sync";
 import { siteConfig, type Locale } from "@/config/site";
 import type { Messages } from "@/lib/i18n";
 import { downloadBlob } from "@/features/image-studio/lib/output";
@@ -40,7 +41,6 @@ type Filter = "all" | "issues" | "fail" | "warn" | "pass";
 type Mode = "url" | "html";
 
 const maxHtmlChars = 2_000_000;
-const guestHistoryKey = "starrudder.seo-scan.history.v1";
 const control = "h-12 w-full min-w-0 rounded-xl border border-input bg-card px-3 text-base font-medium";
 const rank: Record<CheckStatus, number> = { fail: 0, warn: 1, pass: 2, na: -1 };
 const errorCodes: Record<string, ErrorKey> = {
@@ -181,9 +181,13 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
   const [siteType, setSiteType] = useState<Selection>("auto");
   const [access, setAccess] = useState<Access | null>(null);
   const [errorKey, setErrorKey] = useState<ErrorKey | null>(null);
+  const scan = useRef<AbortController | null>(null);
   const exhausted = access && !access.pro && access.remaining === 0;
   useEffect(() => {
     const controller = new AbortController();
+    const channel = sessionChannel();
+    const cancelScan = () => scan.current?.abort();
+    channel?.addEventListener("message", cancelScan);
     fetch("/api/seo-scan", { signal: controller.signal, cache: "no-store" })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
@@ -198,6 +202,9 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
       .catch(() => { if (!controller.signal.aborted) setErrorKey("network"); });
     return () => {
       controller.abort();
+      channel?.removeEventListener("message", cancelScan);
+      cancelScan();
+      historySnapshot = emptyHistory;
       historyKey = "";
       historyLoaded = false;
     };
@@ -258,7 +265,7 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
     setCopied("");
   }
 
-  async function scanUrl() {
+  async function scanUrl(access: Access) {
     const target = normalizeTargetUrl(urlInput);
     if (!target) {
       setErrorKey("invalidUrl");
@@ -272,12 +279,20 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
     try {
       const body = JSON.stringify({ url: target.toString(), locale, siteType });
       if (retry.current?.body !== body) retry.current = { body, id: crypto.randomUUID() };
+      const controller = new AbortController();
+      scan.current = controller;
       const response = await fetch("/api/seo-scan", {
+        signal: controller.signal,
         method: "POST",
-        headers: { "content-type": "application/json", "Idempotency-Key": retry.current.id },
+        headers: { "content-type": "application/json", "Idempotency-Key": retry.current.id, "X-SEO-Reference": access.reference },
         body,
       });
       const data = (await response.json().catch(() => null)) as { report?: ScanReport; access?: Access; error?: string; status?: number } | null;
+      if (controller.signal.aborted) return;
+      if (data?.error === "session" || (data?.access && data.access.reference !== access.reference)) {
+        location.replace(location.pathname);
+        return;
+      }
       if (data?.report || data?.error === "duplicate") retry.current = null;
       if (data?.access) setAccess(data.access);
       if (!response.ok || !data?.report) {
@@ -293,7 +308,7 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
       commit(data.report);
     } catch {
       setReport(null);
-      setErrorKey("network");
+      if (!scan.current?.signal.aborted) setErrorKey("network");
     } finally {
       setLoading(false);
     }
@@ -318,9 +333,9 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (loading) return;
-    if (mode === "url" && (!access || exhausted)) return;
-    if (mode === "url") void scanUrl();
-    else scanHtml();
+    if (mode === "url") {
+      if (access && !exhausted) void scanUrl(access);
+    } else scanHtml();
   }
 
   function switchMode(next: Mode) {
@@ -427,7 +442,7 @@ export function SeoScanTool({ labels: l, locale }: { labels: Labels; locale: Loc
                 onChange={e => { setUrlInput(e.target.value); setErrorKey(null); }} />
             </label> :
             <label className="grid min-w-0 gap-2 text-sm font-semibold md:col-span-3">{l.htmlLabel}
-              <textarea id="seo-html" data-testid="seo-html" className="min-h-44 w-full min-w-0 resize-y rounded-xl border border-input bg-muted/30 p-4 font-mono text-xs leading-5"
+              <textarea id="seo-html" autoComplete="off" data-testid="seo-html" className="min-h-44 w-full min-w-0 resize-y rounded-xl border border-input bg-muted/30 p-4 font-mono text-xs leading-5"
                 spellCheck={false} placeholder={l.htmlPlaceholder} value={htmlInput} onChange={e => setHtmlInput(e.target.value)} />
             </label>}
           <label className={"grid min-w-0 gap-2 text-sm font-semibold " + (mode === "html" ? "md:col-span-2" : "")}>{l.siteTypeLabel}

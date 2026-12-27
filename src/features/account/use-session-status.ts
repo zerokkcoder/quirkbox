@@ -1,0 +1,93 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState } from "react";
+import { clearAccountHistory, sessionChannel } from "./session-sync";
+
+export function useSessionStatus(pathname: string, accountEmail?: string) {
+  const main = useRef<HTMLElement>(null);
+  const previous = useRef<{ email: string | null; reference?: string } | undefined>(undefined);
+  const [signedIn, setSignedIn] = useState(Boolean(accountEmail));
+  const [unavailable, setUnavailable] = useState(false);
+  const sensitive = Boolean(accountEmail) || pathname.endsWith("/tools/seo-scan") || pathname.endsWith("/login");
+
+  useLayoutEffect(() => {
+    const content = main.current!;
+    const channel = sessionChannel();
+    let request: AbortController | undefined;
+
+    function conceal() {
+      if (sensitive) content.style.visibility = "hidden";
+    }
+
+    async function check() {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch("/api/me", {
+          cache: "no-store", signal: controller.signal,
+        });
+        if (!response.ok) throw Error();
+        const { user } = await response.json();
+        if (controller.signal.aborted) return;
+        const email = user?.email ?? null;
+        const reference = user?.access?.reference;
+        const old = previous.current;
+        if (old?.reference && old.reference !== reference) clearAccountHistory(old.reference);
+        if ((accountEmail && accountEmail !== email) ||
+            (sensitive && old && (old.email !== email || old.reference !== reference))) {
+          conceal();
+          location.replace(pathname);
+          return;
+        }
+        previous.current = { email, reference };
+        setSignedIn(Boolean(user));
+        setUnavailable(false);
+        content.style.visibility = "";
+      } catch {
+        if (request !== controller) return;
+        if (accountEmail || (sensitive && previous.current?.email)) {
+          conceal();
+          setUnavailable(true);
+        } else content.style.visibility = "";
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function onVisibility() {
+      if (document.hidden) {
+        request?.abort();
+        request = undefined;
+        conceal();
+      } else void check();
+    }
+    function onRestore(event: PageTransitionEvent) {
+      if (event.persisted) void check();
+    }
+    function onChange() {
+      conceal();
+      if (sensitive && !previous.current) return location.replace(pathname);
+      void check();
+    }
+
+    if (accountEmail) conceal();
+    void check();
+    channel?.addEventListener("message", onChange);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pageshow", onRestore);
+    window.addEventListener("pagehide", conceal);
+    return () => {
+      request?.abort();
+      request = undefined;
+      conceal();
+      channel?.removeEventListener("message", onChange);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pageshow", onRestore);
+      window.removeEventListener("pagehide", conceal);
+    };
+  }, [accountEmail, pathname, sensitive]);
+
+  return { main, signedIn, unavailable };
+}

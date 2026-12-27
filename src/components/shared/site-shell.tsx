@@ -1,3 +1,6 @@
+"use client";
+
+import { useSessionStatus } from "@/features/account/use-session-status";
 import type { ReactNode } from "react";
 import type { Locale } from "@/config/site";
 import type { Messages } from "@/lib/i18n";
@@ -11,13 +14,16 @@ export function SiteShell({
   pathname,
   children,
   flush = false,
+  accountEmail,
 }: {
   locale: Locale;
   messages: Messages;
   pathname: string;
   children: ReactNode;
   flush?: boolean;
+  accountEmail?: string;
 }) {
+  const { main, signedIn, unavailable } = useSessionStatus(pathname, accountEmail);
   return (
     <LocaleProvider locale={locale} messages={messages}>
       <div lang={locale} className="mesh-surface flex min-h-screen flex-col">
@@ -27,9 +33,13 @@ export function SiteShell({
         >
           {messages.nav.skipToContent}
         </a>
-        <SiteHeader locale={locale} messages={messages} pathname={pathname} />
+        <SiteHeader locale={locale} messages={messages} pathname={pathname} signedIn={signedIn} />
+        {unavailable && <p role="alert" className="mx-auto mt-8 text-sm">
+          {messages.account.unavailable} <button className="cursor-pointer text-primary underline" onClick={() => location.reload()}>{messages.account.retry}</button>
+        </p>}
         {/* The sticky header is 4rem tall, so sticky tool previews dock just below it. */}
         <main
+          ref={main}
           id="main"
           tabIndex={-1}
           className={

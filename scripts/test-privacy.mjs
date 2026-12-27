@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { clearAccountHistory, guestHistoryKey, loginDestination } from "../src/features/account/session-sync.ts";
 import { trackEvent } from "../src/lib/analytics.ts";
 import { findVoice } from "../src/features/random-name/lib/speech.ts";
 import { loadFx } from "../src/features/landed-cost-calculator/lib/fx-cache.ts";
@@ -62,4 +63,26 @@ test("denied localStorage still allows same-origin price and FX snapshots", asyn
     assert.equal(result.source, "network");
   }
   assert.deepEqual(requests, ["/data/rates.json", "/data/fx-rates.json"]);
+});
+
+test("sign-out clears only the current account's scan history", t => {
+  const previous = globalThis.window;
+  t.after(() => { globalThis.window = previous; });
+  const keys = new Set([guestHistoryKey, guestHistoryKey + ".a", guestHistoryKey + ".b", "pomodoro:timer"]);
+  globalThis.window = { localStorage: { removeItem: key => keys.delete(key) } };
+  clearAccountHistory();
+  clearAccountHistory("a");
+  assert.deepEqual([...keys], [guestHistoryKey, guestHistoryKey + ".b", "pomodoro:timer"]);
+  globalThis.window = { get localStorage() { throw new Error("blocked"); } };
+  assert.doesNotThrow(() => clearAccountHistory("b"));
+});
+
+test("login returns only to local tool and account paths without user input", () => {
+  const fallback = "/zh/dashboard";
+  for (const path of ["/zh/tools/seo-scan", "/tools/json-toolkit", "/dashboard/security", "/zh/dashboard/billing"]) {
+    assert.equal(loginDestination(path, fallback), path);
+  }
+  for (const path of [null, "//example.org", "https://example.org", "/tools/../login", "/tools/a?url=b", "/tools/a#html", "/tools/%2f"]) {
+    assert.equal(loginDestination(path, fallback), fallback);
+  }
 });

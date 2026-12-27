@@ -106,6 +106,8 @@ export async function POST(request: Request) {
     const owner = await ownerForRequest(false);
     const access = await accessFor(owner);
     if (!access) return noStore(401, { error: "session" });
+    const expected = request.headers.get("X-SEO-Reference");
+    if (expected !== null && expected !== access.reference) return noStore(409, { error: "session" });
     if (await alreadyUsed(access.reference, requestId)) return noStore(409, { error: "duplicate", access });
     if (!access.pro && !access.remaining) return noStore(403, { error: "exhausted", access });
     const input = await fetchScanInput(target);

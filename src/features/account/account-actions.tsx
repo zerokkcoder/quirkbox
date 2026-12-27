@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import type { Locale } from "@/config/site";
 import type { Messages } from "@/lib/i18n";
 import { localizePath } from "@/i18n/navigation";
+import { clearAccountHistory, loginDestination, sessionChannel } from "./session-sync";
 import type { Purpose } from "./server/auth";
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
   locale: Locale;
   legal?: { terms: string; privacy: string };
   email?: string;
+  reference?: string;
   sessions?: number;
 };
 
@@ -26,7 +28,7 @@ export function AccountLinkStatus({ label }: { label: string }) {
   </span>;
 }
 
-export function AccountActions({ labels: l, locale, legal, email, sessions }: Props) {
+export function AccountActions({ labels: l, locale, legal, email, reference, sessions }: Props) {
   const router = useRouter();
   const errorId = useId();
   const [signedOutOthers, setSignedOutOthers] = useState(false);
@@ -89,12 +91,16 @@ export function AccountActions({ labels: l, locale, legal, email, sessions }: Pr
         router.refresh();
         return;
       }
-      if (action === "logout" || removing) return location.replace(path("/"));
-      // The legacy trial cookie is restricted to the scan endpoint.
+      if (action === "logout" || removing) {
+        clearAccountHistory(reference);
+        sessionChannel()?.postMessage("changed");
+        return location.replace(path("/"));
+      }
+      // The trial cookie is restricted to the scan endpoint.
       const quota = await fetch("/api/seo-scan", { cache: "no-store" }).catch(() => null);
+      sessionChannel()?.postMessage("changed");
       if (!quota?.ok || !(await quota.json())?.signedIn) return setError("merge");
-      const next = new URLSearchParams(location.search).get("next") || "";
-      location.replace(/^\/(zh\/)?(dashboard(\/(billing|security))?|tools\/[a-z0-9-]+)$/.test(next) ? next : path("/dashboard"));
+      location.replace(loginDestination(new URLSearchParams(location.search).get("next"), path("/dashboard")));
     } catch {
       setError("unavailable");
     } finally {

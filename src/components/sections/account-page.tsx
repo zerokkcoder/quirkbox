@@ -56,7 +56,7 @@ async function Dashboard({ locale, section }: { locale: Locale; section: string[
   const time = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
   return (
-    <SiteShell locale={locale} messages={messages} pathname={url}>
+    <SiteShell locale={locale} messages={messages} pathname={url} accountEmail={user.email}>
       <Harbor className="account-hero flex min-h-40 items-center px-5 py-5 sm:px-9 md:min-h-56 lg:min-h-64 lg:px-12">
         <div className="min-w-0 md:w-1/2">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem]">{l.dashboard}</h1>
@@ -130,14 +130,14 @@ async function Dashboard({ locale, section }: { locale: Locale; section: string[
               <span>{l.expires} · {time.format(item.expiresAt)} UTC</span>
             </p>
           </li>)}</ul>
-          <AccountActions locale={locale} labels={l} sessions={sessions.length} />
+          <AccountActions locale={locale} labels={l} reference={access?.reference} sessions={sessions.length} />
         </section>}
         {tab === "security" && <section className={panel}>
           <h2 className="flex items-center gap-3 font-semibold"><ShieldCheck aria-hidden className="size-10 rounded-xl bg-teal-500/10 p-2.5 text-teal-700 dark:text-teal-300" />{l.security}</h2>
-          <AccountActions locale={locale} labels={l} email={user.email} />
+          <AccountActions locale={locale} labels={l} reference={access?.reference} email={user.email} />
         </section>}
       </div>
-      {tab === "dashboard" && <div className="mt-4 self-start"><AccountActions locale={locale} labels={l} /></div>}
+      {tab === "dashboard" && <div className="mt-4 self-start"><AccountActions locale={locale} labels={l} reference={access?.reference} /></div>}
     </SiteShell>
   );
 }
