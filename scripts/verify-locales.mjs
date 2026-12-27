@@ -41,6 +41,26 @@ for (const path of [...effectPaths, "/pricing"]) {
   assert.equal(new URL(res.headers.get("location"), base).pathname, path);
 }
 for (const prefix of ["", "/zh"]) {
+  const login = prefix + "/login";
+  assert(!urls.includes(origin + login));
+  assert.match(await get(login), /name="robots" content="noindex, nofollow"/);
+  for (const path of ["/dashboard", "/dashboard/orders", "/dashboard/licenses", "/dashboard/sites",
+    "/dashboard/analytics", "/dashboard/security", "/dashboard/billing", "/checkout/result"]) {
+    const current = prefix + path;
+    assert(!urls.includes(origin + current), current);
+    const next = prefix + (path === "/checkout/result" ? "/dashboard/orders" : path);
+    const target = login + "?next=" + encodeURIComponent(next);
+    const response = await fetch(new URL(current, base), { redirect: "manual", signal: AbortSignal.timeout(30000) });
+    if (response.status === 307) {
+      assert.equal(response.headers.get("location"), target, current);
+    } else {
+      // Next.js can stream the page shell before it sends the login redirect.
+      assert.equal(response.status, 200, current);
+      const html = await response.text();
+      assert.match(html, /name="robots" content="noindex, nofollow"/, current);
+      assert(html.includes(target), current + " login destination");
+    }
+  }
   for (const path of ["/effects/missing", "/effects/snow/extra", "/docs/extra", "/pricing/extra"]) {
     const res = await fetch(new URL(prefix + path, base), { redirect: "manual" });
     assert.equal(res.status, 404, prefix + path);
@@ -90,6 +110,10 @@ for (const locale of ["en", "zh"]) {
       const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
       assert(main?.includes('href="' + (locale === "zh" ? "/zh" : "") + '/tools"'));
       for (const name of ["Free", "Pro", "Business"]) assert(main.includes(">" + name + "</h2>"), name);
+      for (const [name, usd] of [["Pro", 19], ["Business", 49]]) {
+        const plan = main.split(">" + name + "</h2>")[1].split("</section>")[0];
+        assert(plan.includes("USD " + usd + " · "), current + " " + name + " price");
+      }
       for (const effect of effects) {
         assert(main.includes(effect.name[locale]), current + " " + effect.slug);
         assert(main.includes("/data/scenes/" + effect.slug + "-preview.webp"));

@@ -301,10 +301,12 @@ Pro 与 Business 在付费期内不限次联网扫描，保留短周期防滥用
 
 ## H · 测试、灰度和发布
 
-- [ ] H01 补充 scripts/test-effects.mjs、scripts/test-billing.mjs 并接入 npm test。以脱敏夹具覆盖参数、价格精度、权限、退款、状态流转和账期。沙箱测试单独运行，默认 CI 不访真实支付接口。
-- [ ] H02 在 scripts/verify-locales.mjs 更新公开路由和 sitemap 预期。跑 npm run verify:release，启动生产构建后执行 npm run verify:routes 与 npm run test:tools，保留中英文结果及回归日志。
+- [x] H01 [账务测试](scripts/test-billing.mjs)与特效测试已接入 npm test。内存夹具覆盖美元精度、生产环境关闭 Test 结账、闰日账期、部分与全额退款、暂停和撤销。默认测试不调用支付平台。
+  - 2026-12-27 本机 Node 24.12.0，默认测试 51 项通过，跳过需开启 SEO_SCAN_LIVE 的线上扫描 1 项。另跑账号 3 项、后台与订单 6 项、商品同步与模拟支付 2 项，全部通过。
+- [x] H02 [路由检查](scripts/verify-locales.mjs)覆盖公开 sitemap、套餐价格、登录页及双语工作台和结账结果页的登录跳转。2026-12-27 本地 verify:release 通过，生成 170 页，1985 个双语键。生产预览构建 EFX1AiBxUpKI5M8IY_bPn，英文与中文各 41 条公开路由通过。Chrome 159.0.8154.113 英文工具 27/27、离线试用表、中文 390px FAQ 键盘 27/27 和 6 款特效回归通过。
 - [ ] H03 增加特效和结账浏览器测试。覆盖桌面、390px 手机、键盘、读屏、深色主题、减少动效、禁用存储和无第三方 Cookie。Safari、Chrome、Firefox 记录实际版本及未测项。
-  - [Chrome 159 特效回归](scripts/test-effect-pages.mjs)覆盖筛选、Esc、手机视图、深色预览、模拟登录回跳、剪贴板失败、断网演示和 Pro 导出限制。特效库、樱花和玻璃雨滴在 320、390、640、768、860、1366px 无横向溢出。读屏、禁用存储、第三方 Cookie 限制、Safari、Firefox 和结账仍待测。
+  - [x] [结账浏览器测试](scripts/test-checkout.mjs)在 localhost 及 127.0.0.1 开发服务通过。Chrome 159 英文 1366px Pro、中文 390px Business，模拟深色与减少动效偏好，覆盖键盘、等待时防重复提交、503 后重试及结果页跳转。拦截支付请求，数据库无新增订单。
+  - [Chrome 159 特效回归](scripts/test-effect-pages.mjs)覆盖筛选、Esc、手机视图、深色预览、模拟登录回跳、剪贴板失败、断网演示和 Pro 导出限制。特效库、樱花和玻璃雨滴在 320、390、640、768、860、1366px 无横向溢出。读屏、禁用存储、第三方 Cookie 限制、Safari 和 Firefox 仍待测。
 - [x] H04 公网 HTTPS 首付与订阅状态验收。2026-12-27 停用 CLI 转发，经用户配置的 cpolar 地址直达 POST /api/waffo/webhook。无效签名返回 401。已有 Pro 恢复、取消及新 Pro 首付、激活、取消共 5 条真实 Test 通知均返回 200。新订单实付 USD 19，MySQL 仅 1 笔成功支付，已付期至 2027-01-27 UTC。取消续费后 6 份 ZIP 校验通过，连续 4 次 SEO 额度检查后免费余额仍为 3。两笔均已关闭续费。
   - Test 回调验收时勾选了 21 个事件，多于当前处理范围。建议仅订阅 README 列出的 10 个订阅和退款事件。临时域名停用或更换前应移除或更新该回调。
 - [ ] H04 继续按下表验证异常、续期、退款失败及争议场景。已通过 [本地专项](scripts/test-waffo.mjs)，使用 SDK 模拟网络、临时签名样本和本机 MySQL 覆盖并发、幂等、金额不符、错账号、无效签名、跨环境及退款后重放。已完成真实 Test Pro 月付 USD 19 与 Business 年付 USD 49。首期分别为 2026-12-27 至 2027-01-27、2026-12-27 至 2027-12-27（UTC），两档各 7 项权益，6 个下载包均通过校验。官方 CLI 转发首付、激活、取消和恢复通知均返回 200，MySQL 确认已支付、六项下载权益及不限次 SEO，最终已关闭续费。前次 5 笔中断订单（2 笔 Pro、3 笔 Business）已在超过 30 分钟后通过 E03 核对并关闭。复查 Waffo 均为 canceled、MySQL 订单与付款尝试均为 CANCELLED，权益数为零。共 8 笔专用 Test 订单均已核实平台订阅号。

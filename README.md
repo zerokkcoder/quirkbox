@@ -43,7 +43,7 @@ Turbopack's development disk cache is disabled after repeated HMR restart messag
 
 ```bash
 npm run dev
-npm test                       # JSON, sharing and travel storage regressions
+npm test                       # includes offline billing and effects regression tests
 npm run typecheck
 npm run lint
 npm run build
@@ -99,6 +99,10 @@ npm run start -- -H 127.0.0.1
 ```
 
 The release command stops on the first failing test, translation key, model or OCR asset check, type check, lint or production build. Run `npm run verify:routes -- http://127.0.0.1:4000` in a second terminal against the newly started build. Use a free port if 4000 is occupied. Check the configured canonical origin separately. Switch traffic only after the checks pass.
+
+To keep the development server on port 4000, set `$env:NEXT_DIST_DIR=".next-build"` in PowerShell before running `npm run verify:release`. Start the resulting build in the same shell with `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4100`. Pass `http://127.0.0.1:4100` to both `verify:routes` and `test:tools` in another terminal. The route check covers public sitemap entries, pricing, login and private dashboard and checkout redirects in both languages.
+
+Run `npm run test:checkout` against the development server on port 4000 with the local Test merchant and both synced Test subscriptions active. It uses a disposable MySQL account and Chrome profile. The browser blocks checkout traffic and simulates a failed request and a retry. It checks keyboard activation, pending buttons, request contents and localized result pages, then verifies that no order was created. Run the separate `test:waffo` and `test:commerce` suites for payment and entitlement handling.
 
 ### Rollback and recovery drill
 

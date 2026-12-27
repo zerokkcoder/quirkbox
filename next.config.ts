@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1"],
   // Keep the pre-commit SEO build out of `.next`, which `next dev` fills with a
   // large dev cache. Sharing the directory forces every commit to delete that
   // cache before rebuilding.

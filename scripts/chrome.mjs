@@ -43,7 +43,8 @@ export async function withChrome(run) {
     }
     console.log((await send("Browser.getVersion")).product);
     await run(send);
-    await send("Browser.close");
+    // Chrome can close the CDP socket before acknowledging Browser.close. Await process exit below.
+    socket.send(JSON.stringify({ id: ++id, method: "Browser.close" }));
     socket.close();
   } finally {
     if (browser.pid && browser.exitCode === null) {
