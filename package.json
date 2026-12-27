@@ -26,6 +26,8 @@
     "dev": "next dev -p 4000",
     "prebuild": "node --experimental-strip-types scripts/build-free.mjs",
     "build": "next build",
+    "check:production": "node --env-file=.env --experimental-strip-types scripts/check-production.mjs",
+    "build:production": "npm run check:production && npm run build",
     "build:effects": "node --experimental-strip-types scripts/build-effects.mjs",
     "bench:effects": "npm run build:effects && node --experimental-strip-types scripts/bench-effects.mjs",
     "start": "next start -p 4000",

@@ -1,18 +1,23 @@
 import nodemailer from "nodemailer";
 
-export async function sendMail(email: string, subject: string, text: string) {
+export function mailTransport() {
   const env = process.env;
   if (env.SEND_REAL_EMAIL !== "true" || !env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS || !env.SMTP_FROM) {
     throw Error("Email delivery unavailable");
   }
   const port = Number(env.SMTP_PORT);
-  const transport = nodemailer.createTransport({
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error("Invalid SMTP port");
+  return nodemailer.createTransport({
     host: env.SMTP_HOST, port, secure: port === 465, requireTLS: true,
     auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
     connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
     disableFileAccess: true, disableUrlAccess: true,
   });
-  await transport.sendMail({
+}
+
+export async function sendMail(email: string, subject: string, text: string) {
+  const env = process.env;
+  await mailTransport().sendMail({
     from: { name: env.SMTP_FROM_NAME || "StarRudder", address: env.SMTP_FROM },
     to: email, subject, text,
   });

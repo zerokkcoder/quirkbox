@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { db } from "../src/lib/db.ts";
+import { plans } from "../src/config/plans.ts";
+import { loginEnabled } from "../src/features/account/server/auth.ts";
+import { mailTransport } from "../src/features/account/server/mail.ts";
+
+async function check(name, run) {
+  try {
+    await run();
+    console.log("通过", name);
+  } catch {
+    process.exitCode = 1;
+    console.error("未通过", name);
+  }
+}
+
+const env = process.env;
+await check("正式站点 NEXT_PUBLIC_SITE_URL=https://starrudder.cc", () => {
+  assert.equal(env.NEXT_PUBLIC_SITE_URL, "https://starrudder.cc");
+});
+await check("首版关闭新结账，停用 Waffo Test 和测试收件人", () => {
+  assert.equal(env.SUBSCRIPTION_CHECKOUT_ENABLED, "false");
+  assert.ok(!env.WAFFO_ENV && !env.WAFFO_TEST_RECEIPT_TO);
+});
+await check("MySQL 已应用当前源码全部迁移，无未完成迁移", async () => {
+  const expected = readdirSync("prisma/migrations", { withFileTypes: true })
+    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+  const rows = await db.$queryRaw`SELECT migration_name, finished_at FROM _prisma_migrations WHERE rolled_back_at IS NULL`;
+  assert.ok(expected.length && rows.every(row => row.finished_at));
+  assert.deepEqual(rows.map(row => row.migration_name).sort(), expected);
+});
+await check("Free、Pro、Business 套餐价格及周期与定价页一致", async () => {
+  const catalog = await db.paidPlan.findMany({ select: { name: true, period: true, amountMinor: true } });
+  for (const { name, billing, usd } of plans) {
+    const period = billing === "annual" ? "yearly" : billing;
+    assert.ok(catalog.some(p => p.name === name && p.period === period && p.amountMinor === usd * 100));
+  }
+});
+await check("存在可用超级管理员，首次登录后移除临时密码", async () => {
+  const admin = await db.adminUser.findFirst({ where: { superAdmin: true, disabled: false }, select: { mustChange: true },
+    orderBy: { mustChange: "asc" } });
+  assert.ok(admin && (admin.mustChange || !env.ADMIN_INITIAL_PASSWORD));
+  if (admin.mustChange) console.warn("首次启动后请立即修改管理员密码并清除 ADMIN_INITIAL_PASSWORD。");
+});
+await db.$disconnect();
+if (loginEnabled()) {
+  await check("SMTP 连接和认证，不发送邮件", async () => {
+    const transport = mailTransport();
+    try { await transport.verify(); } finally { transport.close(); }
+  });
+} else {
+  console.warn("LOGIN_ENABLED=false，登录已暂停，跳过 SMTP 验证。");
+}

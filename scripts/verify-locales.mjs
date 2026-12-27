@@ -20,6 +20,15 @@ const sitemap = await get("/sitemap.xml");
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
 assert.equal(urls.length, routes.length * 2);
 const origin = new URL(urls[0]).origin;
+if (process.argv.includes("--production")) {
+  assert.equal(origin, "https://starrudder.cc", "Rebuild with the production NEXT_PUBLIC_SITE_URL");
+  const me = await fetch(new URL("/api/me", base), { redirect: "manual", signal: AbortSignal.timeout(10000) });
+  assert.equal(me.status, 200);
+  assert.match(me.headers.get("cache-control") ?? "", /no-store/);
+  const account = await me.json();
+  assert.ok(account.user === null && typeof account.loginEnabled === "boolean", "Unexpected guest session");
+  console.log("Production origin verified. Sign-in", account.loginEnabled ? "enabled" : "paused");
+}
 const robots = await get("/robots.txt");
 assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), "robots.txt sitemap");
 const titles = new Set();
