@@ -97,6 +97,13 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         return [["starrudder=", site.key]];
       } }), true);
       for (const prefix of ["/zh", ""]) {
+        const overview = await fetch(base + prefix + "/dashboard", { headers: { cookie: "sr-session=" + token } });
+        assert.match(overview.headers.get("cache-control"), /no-store/);
+        const home = await overview.text();
+        assert.ok(home.includes('data-testid="account-quota"'));
+        assert.ok(home.includes(prefix ? "测试订阅" : "Test subscription"));
+        assert.ok(home.includes(prefix + "/dashboard/sites"));
+        assert.ok(!home.includes(site.key));
         const page = await fetch(base + prefix + "/dashboard/sites", { headers: { cookie: "sr-session=" + token } });
         assert.match(page.headers.get("cache-control"), /no-store/);
         assert.ok((await page.text()).includes(site.key));

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, ChartNoAxesColumn, CircleUserRound, History, PanelsTopLeft, Globe, Mail, Monitor, PackageOpen, ScanSearch, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Globe, History, Monitor, ScanSearch, ShieldCheck } from "lucide-react";
 import { siteConfig, type Locale } from "@/config/site";
 import { SiteShell } from "@/components/shared/site-shell";
 import { Harbor } from "@/components/shared/harbor";
@@ -17,7 +17,9 @@ import { accessFor } from "@/features/seo-scan/lib/quota";
 import { SiteManager } from "@/features/billing/site-manager";
 import { sitePlans } from "@/features/billing/sites";
 import { Purchases, type Search } from "@/features/billing/purchases";
-import { AccountActions, AccountLinkStatus } from "@/features/account/account-actions";
+import { WorkspaceNav } from "@/features/account/workspace-nav";
+import { paidSeoOrder } from "@/features/billing/orders";
+import { AccountActions } from "@/features/account/account-actions";
 
 export function accountMetadata(locale: Locale, key: "login" | "dashboard") {
   return { title: getMessages(locale).account[key] + " | StarRudder", robots: { index: false, follow: false } };
@@ -50,7 +52,7 @@ async function Login({ locale }: { locale: Locale }) {
 }
 
 const panel = "flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4 sm:gap-4 shadow-[0_2px_5px_#10265405] sm:p-6";
-const tabs = { dashboard: CircleUserRound, sites: PanelsTopLeft, billing: ChartNoAxesColumn, orders: PackageOpen, licenses: Globe, security: ShieldCheck };
+const tabs = ["dashboard", "sites", "billing", "orders", "licenses", "security"];
 
 async function Dashboard({ locale, section = [], search, result = false }: Props) {
   const messages = getMessages(locale);
@@ -58,15 +60,15 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
   const path = (value: string) => localizePath(locale, value);
   if (section.length === 1 && section[0] === "downloads") redirect(path("/dashboard/licenses"));
   const tab = section[0] || "dashboard";
-  if (section.length > 1 || !Object.hasOwn(tabs, tab) || section[0] === "dashboard") notFound();
+  if (section.length > 1 || !tabs.includes(tab) || section[0] === "dashboard") notFound();
   const url = path(result ? "/checkout/result" : "/dashboard" + (section.length ? "/" + tab : ""));
   const active = await session((await cookies()).get("sr-session")?.value);
   if (!active) redirect(path("/login") + "?next=" + encodeURIComponent(result ? path("/dashboard/orders") : url));
   const { user, userId } = active;
   const commerce = tab === "orders" || tab === "licenses";
   const access = commerce || tab === "sites" ? null : await accessFor({ userId });
-  const usage = tab === "billing" && access ? await db.seoUsage.findMany({
-    where: { reference: access.reference }, orderBy: { id: "desc" }, take: 10,
+  const usage = (tab === "billing" || tab === "dashboard") && access ? await db.seoUsage.findMany({
+    where: { reference: access.reference }, orderBy: { id: "desc" }, take: tab === "dashboard" ? 3 : 10,
   }) : [];
   const sessions = tab === "security" ? await db.session.findMany({
     where: { userId, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" },
@@ -74,98 +76,133 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const time = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
+  const overview = tab === "dashboard";
+  const w = messages.workspace;
+  const labels = { dashboard: l.overview, sites: l.sites, effects: w.library, billing: l.billing,
+    licenses: messages.commerce.licenses, orders: messages.commerce.orders, security: l.security };
+  const showUsage = overview || tab === "billing";
+  const plans = showUsage || tab === "sites" ? await sitePlans(userId) : [];
+  const sites = plans.flatMap(plan => plan.sites);
+  const limit = plans.reduce((total, plan) => total + plan.limit, 0);
+  const verified = sites.filter(site => site.verifiedAt).length;
+  const expired = showUsage && !plans.length && await db.entitlement.findFirst({
+    where: { order: { ...paidSeoOrder(), userId }, resource: { not: "seo-unlimited" }, revokedAt: null, expiresAt: { lte: new Date() } },
+    select: { id: true },
+  });
+  const planName = plans.length ? [...new Set(plans.map(plan => plan.name))].join(" + ") : expired ? w.inactive : l.trial;
+  const link = "inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline";
+  const nextStep = !plans.length ? w.start : !sites.length ? w.add : verified < sites.length ? w.check : w.ready;
+  const steps = [messages.sites.add, messages.sites.verify, w.choose, w.install];
+  const stage = !sites.length ? 0 : verified < sites.length ? 1 : 2;
+  const query = await search;
+  const suffix = result && typeof query?.order === "string" && /^[a-f0-9-]{36}$/.test(query.order)
+    ? "?order=" + query.order : tab === "orders" && typeof query?.page === "string" && /^[1-9]\d{0,4}$/.test(query.page)
+      ? "?page=" + query.page : "";
+
   return (
-    <SiteShell locale={locale} messages={messages} pathname={url} accountEmail={user.email}>
-      <Harbor className="account-hero flex min-h-40 items-center px-5 py-5 sm:px-9 md:min-h-56 lg:min-h-64 lg:px-12">
-        <div className="min-w-0 md:w-1/2">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem]">{l.dashboard}</h1>
-          <div className="mt-3 mb-3 flex min-w-0 items-center gap-2 sm:gap-3 md:mt-6 md:mb-0">
-            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary font-bold text-primary-foreground sm:size-12 sm:text-xl">
-              {user.email[0].toUpperCase()}
-            </span>
-            <div className="min-w-0">
-              <p className="break-all text-sm font-semibold sm:text-base">{user.email}</p>
-              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{l.joined} · {date.format(user.createdAt)}</p>
+    <SiteShell locale={locale} messages={messages} pathname={url + suffix} accountEmail={user.email} flush>
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:gap-6 lg:px-8 lg:py-7">
+        <WorkspaceNav locale={locale} tab={tab} email={user.email} joined={l.joined + " · " + date.format(user.createdAt)}
+          labels={labels} copy={w} busy={l.busy} />
+        <div className="min-w-0 flex-1 space-y-5">
+          {overview ? <Harbor className="account-hero px-5 py-5 sm:px-7 md:py-7">
+            <div className="md:w-1/2">
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{w.overview}</h1>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{w.intro}</p>
+              <Link href={path(plans.length ? "/dashboard/sites" : "/effects")} className={buttonVariants({ className: "mt-4 h-10 rounded-xl" })}>
+                {plans.length ? w.manage : messages.commerce.browse}<ArrowUpRight aria-hidden />
+              </Link>
             </div>
+          </Harbor> : <h1 className="text-2xl font-bold tracking-tight">{commerce ? l.orders : tab === "sites" ? w.workspace : labels[tab as keyof typeof labels]}</h1>}
+          <div className="grid min-w-0 gap-4 md:grid-cols-2">
+            {commerce && <section className={panel + " md:col-span-2"}>
+              <Purchases userId={userId} locale={locale} licenses={tab === "licenses"} result={result} search={search} />
+            </section>}
+            {tab === "sites" && <section className={panel + " md:col-span-2"}>
+              <SiteManager plans={plans} locale={locale} labels={messages.sites} />
+            </section>}
+            {showUsage && <>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:col-span-2">
+                <Link prefetch={false} href={path("/dashboard/licenses")} className={panel + " col-span-2 hover:border-primary/40 max-sm:gap-1 sm:col-span-1"}>
+                  <h2 className="flex items-center gap-2 text-sm font-semibold"><BadgeCheck className="size-5 text-primary" aria-hidden />{w.hosting}</h2>
+                  <p className="text-xl font-bold">{planName}</p>
+                  {plans.length ? plans.map(plan => <p key={plan.id} className="text-xs leading-5 text-muted-foreground">
+                    {process.env.NODE_ENV !== "production" && <span className="block font-semibold text-amber-700 dark:text-amber-300">{w.test}</span>}
+                    {plans.length > 1 && plan.name + " · "}{messages.sites.until} {date.format(plan.expiresAt)} UTC
+                  </p>) : <p className="text-xs leading-5 text-muted-foreground">{w.empty}</p>}
+                </Link>
+                <Link prefetch={false} href={path("/dashboard/sites")} className={panel + " hover:border-primary/40 max-sm:gap-2 max-sm:p-3"}>
+                  <h2 className="flex items-center gap-2 text-sm font-semibold"><Globe className="size-5 text-teal-600 dark:text-teal-300" aria-hidden />{messages.sites.limit}</h2>
+                  <p className="text-xl font-bold tabular-nums">{sites.length} <span className="text-base text-muted-foreground">/ {limit}</span></p>
+                  <p className="text-xs leading-5 text-muted-foreground">{messages.sites.verified} {verified} · {messages.sites.pending} {sites.length - verified}</p>
+                </Link>
+                <Link href={path("/tools/seo-scan")} className={panel + " hover:border-primary/40 max-sm:gap-2 max-sm:p-3"}>
+                  <h2 className="flex items-center gap-2 text-sm font-semibold"><ScanSearch className="size-5 text-violet-600 dark:text-violet-300" aria-hidden />{w.quota}</h2>
+                  {access ? <>
+                    <p className="text-xl font-bold tabular-nums" data-testid="account-quota">{access.pro ? w.unlimited : access.remaining + " / " + trialLimit}</p>
+                    <p className="text-xs leading-5 text-muted-foreground">{access.proUntil ? l.active + " " + date.format(access.proUntil) + " UTC" : w.balance}</p>
+                  </> : <p role="alert">{l.unavailable}</p>}
+                </Link>
+              </div>
+              {overview && <section className={panel}>
+                <h2 className="font-semibold">{w.setup}</h2>
+                <p className="text-sm leading-6 text-muted-foreground">{nextStep}</p>
+                <ol className="grid gap-3 text-sm">
+                  {steps.map((step, i) => <li key={step} className="flex items-center gap-3">
+                    <span className={"grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold " +
+                      (i === stage ? "bg-primary text-primary-foreground" : i < stage ? "bg-teal-500/15 text-teal-700 dark:text-teal-300" : "bg-muted")}>
+                      {i < stage ? "✓" : i + 1}
+                    </span>
+                    <span>{step}{i === 3 && <span className="block text-xs text-muted-foreground">{w.later}</span>}</span>
+                  </li>)}
+                </ol>
+                <Link className={link + " mt-auto"} href={path(!plans.length ? "/pricing" : stage === 2 ? "/effects" : "/dashboard/sites")}>
+                  {!plans.length ? messages.sites.plans : steps[stage]}<ArrowUpRight aria-hidden className="size-4" />
+                </Link>
+              </section>}
+              {access && <section className={panel}>
+                <h2 className="flex items-center gap-2 font-semibold"><History aria-hidden className="size-5 text-primary" />{overview ? w.recent : l.history}</h2>
+                {!overview && <p className="text-sm leading-6 text-muted-foreground">{l.historyInfo}</p>}
+                {usage.length ? <ul className="scrollbar-slim max-h-72 divide-y overflow-auto text-sm">{usage.map(row => <li key={String(row.id)} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <time dateTime={row.createdAt.toISOString()}>{time.format(row.createdAt)} UTC</time>
+                  <span className="rounded-lg bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">{row.pro ? "SEO Pro" : l.freeScan}</span>
+                </li>)}</ul> : <p className="rounded-xl bg-muted/50 p-5 text-center text-sm text-muted-foreground">{l.noUsage}</p>}
+                <div className="mt-auto flex flex-wrap justify-between gap-2">
+                  <Link className={link} href={path("/tools/seo-scan")}>{l.open}<ArrowUpRight aria-hidden className="size-4" /></Link>
+                  {overview && <Link className={link} href={path("/dashboard/billing")}>{w.all}</Link>}
+                </div>
+              </section>}
+              {!overview && <section className={panel}>
+                <h2 className="font-semibold">{l.orders}</h2>
+                {access && <p className="text-sm leading-6 text-muted-foreground">{access.pro ? l.proInfo : l.limits}</p>}
+                <div className="flex flex-wrap gap-2">
+                  {(["orders", "licenses"] as const).map(key => <Link key={key} prefetch={false} className={buttonVariants({ variant: "outline", className: "h-11" })} href={path("/dashboard/" + key)}>{messages.commerce[key]}<ArrowUpRight /></Link>)}
+                </div>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <Link className={link} href={path("/pricing")}>{messages.sites.plans}</Link>
+                  <a className={link} href={"mailto:" + siteConfig.contact}>{messages.commerce.support}</a>
+                </div>
+              </section>}
+            </>}
+            {tab === "security" && <section className={panel}>
+              <h2 className="flex items-center gap-3 font-semibold"><Monitor aria-hidden className="size-10 rounded-xl bg-primary/10 p-2.5 text-primary" />{l.devices} · {sessions.length}</h2>
+              <ul className="scrollbar-slim max-h-72 divide-y overflow-auto">{sessions.map((item, index) => <li key={index} className="py-3 text-sm">
+                <p className="flex items-center gap-2 font-semibold">{item.digest === active.digest && <span aria-hidden className="size-2 rounded-full bg-teal-500" />}{item.digest === active.digest ? l.current : l.other}</p>
+                <p className="mt-2 grid gap-1 text-xs leading-5 text-muted-foreground sm:text-sm">
+                  <span>{l.signedAt} · {time.format(item.createdAt)} UTC</span>
+                  <span>{l.expires} · {time.format(item.expiresAt)} UTC</span>
+                </p>
+              </li>)}</ul>
+              <AccountActions locale={locale} labels={l} reference={access?.reference} sessions={sessions.length} />
+            </section>}
+            {tab === "security" && <section className={panel}>
+              <h2 className="flex items-center gap-3 font-semibold"><ShieldCheck aria-hidden className="size-10 rounded-xl bg-teal-500/10 p-2.5 text-teal-700 dark:text-teal-300" />{l.security}</h2>
+              <AccountActions locale={locale} labels={l} reference={access?.reference} email={user.email} />
+            </section>}
           </div>
+          {tab === "dashboard" && <div className="flex justify-end"><AccountActions locale={locale} labels={l} reference={access?.reference} /></div>}
         </div>
-      </Harbor>
-      <nav aria-label={l.dashboard} className="mt-4 mb-5 flex flex-wrap items-center gap-1 border-b sm:mt-7 md:gap-6">
-        {(["dashboard", "sites", "billing", "orders", "licenses", "security"] as const).map(k => {
-          const Icon = tabs[k];
-          return <Link key={k} prefetch={false} href={path(k === "dashboard" ? "/dashboard" : "/dashboard/" + k)}
-            aria-current={tab === k ? "page" : undefined}
-            className="relative flex min-h-12 flex-auto items-center justify-center gap-1 border-b-2 border-transparent px-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:border-primary aria-[current=page]:text-primary sm:flex-none sm:gap-2 sm:text-sm">
-            <Icon aria-hidden className="hidden size-4 md:block" />{k === "dashboard" ? l.overview : k === "orders" || k === "licenses" ? messages.commerce[k] : l[k]}
-            <AccountLinkStatus label={l.busy} />
-          </Link>;
-        })}
-      </nav>
-      <div className="grid min-w-0 gap-4 md:grid-cols-2">
-        {commerce && <section className={panel + " md:col-span-2"}>
-          <Purchases userId={userId} locale={locale} licenses={tab === "licenses"} result={result} search={search} />
-        </section>}
-        {tab === "sites" && <section className={panel + " md:col-span-2"}>
-          <SiteManager plans={await sitePlans(userId)} locale={locale} labels={messages.sites} />
-        </section>}
-        {!commerce && tab !== "sites" && tab !== "security" && (access ? <>
-          <section className={panel}>
-            <h2 className="flex items-center gap-3 font-semibold">
-              <ScanSearch aria-hidden className="size-10 rounded-xl bg-teal-500/10 p-2.5 text-teal-700 dark:text-teal-300" />{l.remaining}
-            </h2>
-            <div className="flex items-center gap-5">
-              <p className="shrink-0 text-2xl font-bold tabular-nums" data-testid="account-quota">{access.remaining} <span className="text-base text-muted-foreground">/ {trialLimit}</span></p>
-              <div aria-hidden className="flex max-w-64 flex-1 gap-1.5">{Array.from({ length: trialLimit }, (_, i) =>
-                <span key={i} className={"h-2 flex-1 rounded-full " + (i < access.remaining ? "bg-primary" : "bg-border")} />)}</div>
-            </div>
-            <p className="text-sm leading-6 text-muted-foreground">{access.pro ? l.proInfo : l.limits}</p>
-            <Link className={buttonVariants({ className: "mt-auto h-11 px-4 sm:w-fit" })} href={path("/tools/seo-scan")}>{l.open}<ArrowUpRight aria-hidden /></Link>
-          </section>
-          <section className={panel}>
-            <h2 className="flex items-center gap-3 font-semibold">
-              <BadgeCheck aria-hidden className="size-10 rounded-xl bg-primary/10 p-2.5 text-primary" />{l.plan}
-            </h2>
-            <p className="text-2xl font-bold tracking-tight">{access.pro ? "SEO Pro" : l.trial}</p>
-            <p className="text-sm leading-6 text-muted-foreground">{access.pro && access.proUntil ? l.active + " " + time.format(access.proUntil) + " UTC" : l.freeInfo}</p>
-            <Link className="w-fit text-sm font-semibold text-primary hover:underline" href={path("/pricing")}>{messages.pricing.title} <ArrowUpRight aria-hidden className="inline size-4" /></Link>
-            <a className={buttonVariants({ variant: "outline", className: "mt-auto h-11 cursor-pointer sm:w-fit" })} href={"mailto:" + siteConfig.contact + "?subject=SEO%20Pro%20" + access.reference}>
-              <Mail aria-hidden />{l.contact}
-            </a>
-          </section>
-        </> : <p role="alert">{l.unavailable}</p>)}
-        {tab === "billing" && <>
-          {access && <section className={panel}>
-            <h2 className="flex items-center gap-3 font-semibold"><History aria-hidden className="size-5 text-primary" />{l.history}</h2>
-            <p className="text-sm leading-6 text-muted-foreground">{l.historyInfo}</p>
-            {usage.length ? <ul className="scrollbar-slim max-h-72 divide-y overflow-auto text-sm">{usage.map(row => <li key={String(row.id)} className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <time dateTime={row.createdAt.toISOString()}>{time.format(row.createdAt)} UTC</time>
-              <span className="rounded-lg bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">{row.pro ? "SEO Pro" : l.freeScan}</span>
-            </li>)}</ul> : <p className="text-sm text-muted-foreground">{l.noUsage}</p>}
-          </section>}
-          <section className={panel + " self-start"}>
-            <h2 className="flex items-center gap-3 font-semibold"><PackageOpen aria-hidden className="size-5 text-primary" />{l.orders}</h2>
-            <div className="flex flex-wrap gap-3">
-              {(["orders", "licenses"] as const).map(key => <Link key={key} prefetch={false} className={buttonVariants({ variant: "outline", className: "h-11" })} href={path("/dashboard/" + key)}>{messages.commerce[key]}<ArrowUpRight /></Link>)}
-            </div>
-          </section>
-        </>}
-        {tab === "security" && <section className={panel}>
-          <h2 className="flex items-center gap-3 font-semibold"><Monitor aria-hidden className="size-10 rounded-xl bg-primary/10 p-2.5 text-primary" />{l.devices} · {sessions.length}</h2>
-          <ul className="scrollbar-slim max-h-72 divide-y overflow-auto">{sessions.map((item, index) => <li key={index} className="py-3 text-sm">
-            <p className="flex items-center gap-2 font-semibold">{item.digest === active.digest && <span aria-hidden className="size-2 rounded-full bg-teal-500" />}{item.digest === active.digest ? l.current : l.other}</p>
-            <p className="mt-2 grid gap-1 text-xs leading-5 text-muted-foreground sm:text-sm">
-              <span>{l.signedAt} · {time.format(item.createdAt)} UTC</span>
-              <span>{l.expires} · {time.format(item.expiresAt)} UTC</span>
-            </p>
-          </li>)}</ul>
-          <AccountActions locale={locale} labels={l} reference={access?.reference} sessions={sessions.length} />
-        </section>}
-        {tab === "security" && <section className={panel}>
-          <h2 className="flex items-center gap-3 font-semibold"><ShieldCheck aria-hidden className="size-10 rounded-xl bg-teal-500/10 p-2.5 text-teal-700 dark:text-teal-300" />{l.security}</h2>
-          <AccountActions locale={locale} labels={l} reference={access?.reference} email={user.email} />
-        </section>}
       </div>
-      {tab === "dashboard" && <div className="mt-4 self-start"><AccountActions locale={locale} labels={l} reference={access?.reference} /></div>}
     </SiteShell>
   );
 }
