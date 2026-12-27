@@ -13,6 +13,8 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
 
   useLayoutEffect(() => {
     const content = main.current!;
+    // Order numbers and pagination belong to the previous account.
+    const afterSwitch = accountEmail ? pathname.split("?")[0].replace(/\/checkout\/result$/, "/dashboard/orders") : pathname;
     const channel = sessionChannel();
     let request: AbortController | undefined;
 
@@ -39,7 +41,7 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
         if ((accountEmail && accountEmail !== email) ||
             (sensitive && old && (old.email !== email || old.reference !== reference))) {
           conceal();
-          location.replace(pathname);
+          location.replace(afterSwitch);
           return;
         }
         previous.current = { email, reference };
@@ -70,7 +72,7 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
     }
     function onChange() {
       conceal();
-      if (sensitive && !previous.current) return location.replace(pathname);
+      if (sensitive && !previous.current) return location.replace(afterSwitch);
       void check();
     }
 

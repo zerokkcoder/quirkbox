@@ -66,6 +66,31 @@ try {
       await ready('location.pathname === "' + prefix + '/checkout/result" && document.querySelector("main h2")');
       console.log("PASS", locale, width, name, "keyboard, busy state, retry, result");
     }
+    assert.equal(await db.order.count({ where: { userId: user.id } }), 0);
+    const otherToken = randomUUID();
+    const orderId = randomUUID();
+    const other = await db.user.create({ data: {
+      email: randomUUID() + "@example.invalid", termsVersion: "test", quota: { create: {} },
+      sessions: { create: { digest: digest(otherToken), expiresAt: new Date(Date.now() + 600000) } },
+      orders: { create: { id: orderId, sku: "fixture", status: "CANCELLED", environment: "SANDBOX",
+        merchantId: randomUUID(), termsVersion: "test", priceVersion: "test", amountMinor: 1900, currency: "USD" } },
+    } });
+    try {
+      for (const prefix of ["/zh", ""]) {
+        await send("Network.setCookie", { url: base.origin, name: "sr-session", value: otherToken, httpOnly: true });
+        await send("Page.navigate", { url: base.origin + prefix + "/checkout/result?order=" + orderId });
+        await ready('document.querySelector("main")?.innerText.includes("' + orderId + '") && document.readyState === "complete"');
+        await send("Network.setCookie", { url: base.origin, name: "sr-session", value: token, httpOnly: true });
+        await evaluate('new BroadcastChannel("starrudder-session").postMessage("changed")');
+        await ready('location.pathname === "' + prefix + '/dashboard/orders" && !!window.plan?.("Pro")');
+        assert.equal(await evaluate("location.search"), "");
+        assert.ok(!await evaluate('document.body.innerText.includes("' + orderId + '")'));
+      }
+      console.log("PASS account switch clears the previous order and keeps the language");
+    } finally {
+      await db.order.delete({ where: { id: orderId } });
+      await db.user.delete({ where: { id: other.id } });
+    }
   });
   assert.equal(await db.order.count({ where: { userId: user.id } }), 0);
 } finally {

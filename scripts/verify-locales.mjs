@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
 import { effects } from "../src/features/effects/catalog.ts";
+import { siteConfig } from "../src/config/site.ts";
 
 const base = process.argv[2] ?? "http://127.0.0.1:4000";
 const slugs = readdirSync("src/app/tools", { withFileTypes: true })
@@ -32,6 +33,7 @@ if (process.argv.includes("--production")) {
 const robots = await get("/robots.txt");
 assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), "robots.txt sitemap");
 const titles = new Set();
+let protectedContact = false;
 
 for (const path of ["/admin", "/admin/dashboard"]) {
   const admin = await get(path);
@@ -89,7 +91,14 @@ for (const locale of ["en", "zh"]) {
       const cards = [...html.matchAll(/<a\b[^>]* id="tool-([^"]+)"/g)].map(match => match[1]);
       assert.deepEqual(cards.sort(), [...slugs].sort(), current + " tool directory");
       assert.equal(html.match(/<h2\b/g)?.length, cards.length, current + " tool headings");
-      assert(html.includes('href="mailto:') && html.includes('href="' + (locale === "zh" ? "/zh" : "") + '/privacy"'));
+      const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
+      assert(footer.includes('href="' + (locale === "zh" ? "/zh" : "") + '/privacy"'), current + " privacy link");
+      if (!footer.includes('href="mailto:' + siteConfig.contact + '"')) {
+        assert(new URL(base).origin === "https://starrudder.cc" &&
+          footer.includes('href="/cdn-cgi/l/email-protection') && html.includes("/email-decode.min.js"),
+        current + " missing contact link");
+        protectedContact = true;
+      }
       const groups = [...html.matchAll(/id="category-([^"]+)"/g)].map(match => match[1]);
       assert.deepEqual(groups, ["creative", "engineering", "business", "workplace", "life"], current);
     }
@@ -150,3 +159,4 @@ for (const locale of ["en", "zh"]) {
   }
   console.log(locale, routes.length, "routes verified");
 }
+if (protectedContact) console.warn("Cloudflare rewrote the contact link. Check the rendered mailto address in Chrome.");

@@ -62,6 +62,8 @@ npm run build:production
 npm run verify:routes -- http://127.0.0.1:4000 --production
 ```
 
+公网复验可执行 `npm run verify:routes -- https://starrudder.cc --production`。若提示 Cloudflare 改写了联系链接，在浏览器中检查页脚邮箱实际指向 huanggz0315@gmail.com。服务器本地直连验收仍要求原始邮件链接正确。
+
 通过后从 HTTPS 域名复核首页、/zh/login、/zh/dashboard、/zh/tools/seo-scan、/pricing 和 /admin。用自己的邮箱验证登录和退出，核对浏览器没有混用测试域名，付费套餐没有结账按钮。启用登录前在邮件服务商核实发件域名、SPF、DKIM 和 DMARC。
 
 预检或构建失败时保留维护页，修复报错后重试。需要回退时切回上一个与当前数据库兼容的提交，重新安装依赖并按该版构建说明启动，或切换至保留的上版目录。保留现有数据库和迁移记录，不在生产库运行专项测试、恢复演练或重置命令。
