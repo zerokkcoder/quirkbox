@@ -15,6 +15,7 @@
     "test:auth": "node --env-file-if-exists=.env --experimental-strip-types --test --test-isolation=none scripts/test-account.mjs",
     "dev": "next dev -p 4000",
     "build": "next build",
+    "build:effects": "node --experimental-strip-types scripts/build-effects.mjs",
     "start": "next start -p 4000",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test scripts/test-effects.mjs scripts/test-json-toolkit.mjs scripts/test-sharing-storage.mjs scripts/test-privacy.mjs scripts/test-image-zip.mjs scripts/test-pomodoro.mjs scripts/test-website-carbon.mjs scripts/test-emoji-favicon.mjs scripts/test-countdown.mjs scripts/test-seo-scan.mjs",

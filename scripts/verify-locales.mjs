@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
+import { effects } from "../src/features/effects/catalog.ts";
 
 const base = process.argv[2] ?? "http://127.0.0.1:4000";
 const slugs = readdirSync("src/app/tools", { withFileTypes: true })
@@ -72,6 +73,14 @@ for (const locale of ["en", "zh"]) {
       const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
       assert(main?.includes('href="' + (locale === "zh" ? "/zh" : "") + '/tools"'));
       for (const name of ["Free", "Pro", "Business"]) assert(main.includes(">" + name + "</h2>"), name);
+      for (const effect of effects) {
+        assert(main.includes(effect.name[locale]), current + " " + effect.slug);
+        assert(main.includes("/data/scenes/" + effect.slug + "-preview.webp"));
+        for (const suffix of ["", "-preview"]) {
+          assert(existsSync("public/data/scenes/" + effect.slug + suffix + ".webp"));
+        }
+      }
+      assert(!main.includes("build/effects/"));
       assert(!main.includes("/checkout"), current + " is a preview");
     }
     if (path.startsWith("/tools/")) {

@@ -3,11 +3,43 @@ import test from "node:test";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
 import { snowfall } from "../src/features/effects/snow.ts";
 import { mount } from "../src/features/effects/runtime.ts";
+import { cherryBlossoms, confetti, starTrail } from "../src/features/effects/free.ts";
+import { glassRain } from "../src/features/effects/glass-rain.ts";
+import { fireworks } from "../src/features/effects/fireworks.ts";
+
+for (const [slug, create] of Object.entries({ "cherry-blossoms": cherryBlossoms, confetti, "star-trail": starTrail })) {
+  test(slug + " respects seed, pause, size and particle limit", () => {
+    const defaults = effects.find(item => item.slug === slug).defaults;
+    const draw = create();
+    function frame(seconds, changes = {}) {
+      const positions = [];
+      draw({
+        save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {}, fillRect() {},
+        createLinearGradient: () => ({ addColorStop() {} }),
+        moveTo() {}, lineTo() {}, bezierCurveTo() {}, quadraticCurveTo() {}, rotate() {}, scale() {},
+        translate(x, y) { positions.push([x, y]); },
+      }, 400, 200, seconds, { ...defaults, ...changes });
+      return positions;
+    }
+    const start = frame(0);
+    assert.equal(start.length, defaults.density);
+    const next = frame(0.04);
+    assert.notDeepEqual(next, start);
+    assert.deepEqual(frame(0, { size: 32 }), next);
+    assert.notDeepEqual(frame(0, { seed: 0 }), start);
+    assert.deepEqual(frame(0), start);
+    assert.equal(frame(0, { density: 999 }).length, ranges.density[1]);
+    if (slug === "star-trail") {
+      draw.pointer(0.25, 0.75);
+      assert.deepEqual(frame(0, { seed: 77 })[0], [100, 150]);
+    }
+  });
+}
 
 test("mount replaces only its own layer, pauses and reduces load under 25 fps", t => {
   const frames = new Map();
   const layers = new Set();
-  const host = { clientWidth: 400, clientHeight: 200, append: canvas => layers.add(canvas) };
+  const host = { style: { position: "" }, clientWidth: 400, clientHeight: 200, append: canvas => layers.add(canvas) };
   let id = 0;
   const browser = {
     window: new EventTarget(),
@@ -19,7 +51,8 @@ test("mount replaces only its own layer, pauses and reduces load under 25 fps", 
     }),
     devicePixelRatio: 3,
     ResizeObserver: class { observe() {} disconnect() {} },
-    matchMedia: () => ({ matches: false }),
+    getComputedStyle: host => ({ position: host.style.position || "static" }),
+    matchMedia: () => Object.assign(new EventTarget(), { matches: false }),
     requestAnimationFrame: callback => { frames.set(++id, callback); return id; },
     cancelAnimationFrame: key => frames.delete(key),
   };
@@ -60,16 +93,68 @@ test("mount replaces only its own layer, pauses and reduces load under 25 fps", 
   document.dispatchEvent(new Event("visibilitychange"));
   assert.equal(frames.size, 1);
   current.destroy();
+  assert.equal(host.style.position, "");
   assert.equal(frames.size, 0);
   assert.equal(layers.size, 0);
 });
 
-test("snow is reproducible, moves over time and caps the particle count", () => {
+function canvasStub(t) {
+  let stamps = 0;
+  const ctx = {
+    save() {}, restore() {}, translate() {}, scale() {}, beginPath() {}, moveTo() {}, lineTo() {},
+    quadraticCurveTo() {}, bezierCurveTo() {}, fillRect() {}, fill() {}, stroke() {}, arc() {}, ellipse() {},
+    createRadialGradient: () => ({ addColorStop() {} }), createLinearGradient: () => ({ addColorStop() {} }),
+    stamps: () => stamps,
+  };
+  globalThis.document = { createElement() { stamps++; return { getContext: () => ctx }; } };
+  t.after(() => { delete globalThis.document; });
+  return ctx;
+}
+
+test("rain uses a single sprite per color and holds still when paused", t => {
+  const ctx = canvasStub(t);
+  const settings = effects.find(item => item.slug === "glass-rain").defaults;
+  const draw = glassRain();
+  function frame(dt, changes = {}) {
+    const drops = [];
+    draw({ ...ctx, drawImage(_stamp, ...coords) { drops.push(coords); } }, 500, 230, dt, { ...settings, ...changes });
+    return drops;
+  }
+  const first = frame(0);
+  assert.deepEqual(frame(0), first);
+  assert.notDeepEqual(frame(0.04), first);
+  for (let i = 0; i < 100; i++) frame(0.064, { speed: 100 });
+  assert.equal(ctx.stamps(), 1);
+  assert.ok(frame(0, { color: "#aeffaa" }).flat().every(Number.isFinite));
+  assert.equal(ctx.stamps(), 2);
+});
+
+test("fireworks cap overlapping bursts and release spent shells", t => {
+  const ctx = canvasStub(t);
+  const draw = fireworks();
+  const settings = effects.find(item => item.slug === "fireworks").defaults;
+  function frame(dt) {
+    const bursts = [];
+    draw({ ...ctx, createRadialGradient(x, y) { bursts.push([x, y]); return ctx.createRadialGradient(); } },
+      400, 200, dt, settings);
+    return bursts;
+  }
+  assert.equal(frame(0).length, 2);
+  for (let i = 0; i < 100; i++) draw.burst(0.2, 0.75);
+  assert.equal(frame(0.05).length, 5);
+  assert.deepEqual(frame(0)[2], [80, 150]);
+  for (let i = 0; i < 35; i++) frame(0.064);
+  assert.ok(frame(0).length < 5);
+});
+
+test("snow is reproducible, moves over time and caps the particle count", t => {
+  const brush = canvasStub(t);
   const settings = effects.find(item => item.slug === "snow").defaults;
   const draw = snowfall();
   function frame(seconds, changes = {}) {
     const dots = [];
-    const ctx = { beginPath() {}, fill() {}, arc(x, y, r) { dots.push([x, y, r, this.fillStyle, this.globalAlpha]); } };
+    const ctx = { ...brush, drawImage(_stamp, x, y, size) { dots.push([x, y, size, this.globalAlpha]); },
+      arc(x, y, r) { dots.push([x, y, r, this.globalAlpha]); } };
     draw(ctx, 360, 200, seconds, { ...settings, ...changes });
     return dots;
   }

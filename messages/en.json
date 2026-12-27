@@ -18,6 +18,8 @@
     "skipToContent": "Skip to content"
   },
   "pricing": {
+    "effects": "Website effect previews",
+    "tryEffects": "Choose an effect to adjust its color, speed and density. Try every demo without signing in.",
     "title": "Plans and pricing",
     "description": "Keep using the tools for free. Compare SEO scan limits and upcoming website effects for site owners and teams.",
     "live": "Available now",

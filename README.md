@@ -104,6 +104,16 @@ The release command stops on the first failing test, translation key, model or O
 2. On a failed release, switch the local proxy back to the previous known-good process or restart from its intact directory. Keep the same browser origin. Never overwrite a running build. Verify the served revision, rerun the route checks and retest the failing flow. Keep releases with known privacy regressions isolated from public traffic.
 3. In the disposable profile, clear the sample map, reload, import the backup and reload again. Export and compare the complete `state` object with the backup, ignoring the export timestamp. Repeat after returning to the candidate. Stop the rollout on any mismatch. If real records are unreadable, download the original data before attempting recovery and keep it private.
 
+### Website effect previews and private builds
+
+Open [/pricing#effects](/pricing#effects) or [/zh/pricing#effects](/zh/pricing#effects) to preview all six effects. The admin catalog opens the same renderer. Only the selected animation runs. The demo does not grant permission to download or redistribute a template.
+
+The project uses original Canvas 2D drawings and procedural WebP scenery in `public/data/scenes`. The backgrounds were generated locally from seeded noise, gradients and geometry with NumPy and Pillow. The thumbnails combine those backgrounds with the paused first frame. No external photos, fonts, textures, audio or third-party animation code are included in the effect modules. The page UI and its icons stay in the application.
+
+Run `npm run build:effects` to compile each Pro renderer as standalone browser ES modules under `build/effects/<slug>/<version>/`. Serve the entire version directory locally for testing. Import `mount` from `index.js`, pass an element with a nonzero size and optional settings, then call `update(partialSettings)`, `pause(true)`, `pause(false)` or `destroy()` on the returned instance. The glass overlay simulates highlights and water flow without capturing the page behind it. Use a dedicated decorative host behind text and controls when contrast matters.
+
+These are private staging builds. Public demo code is visible in the browser. Keep staging files outside the public web root. Commercial license scope, release packaging, checkout and authenticated downloads remain pending.
+
 ### Administration
 
 Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard](/admin/dashboard) shows the four summary counts. Other views fetch only the selected list. Use the left sidebar or the mobile menu to browse accounts, SEO usage, effect drafts and plan benefits. The catalog is read-only. The public account and the administrator account use separate tables, credentials, cookies and sessions. The public login switch does not control administrator access.

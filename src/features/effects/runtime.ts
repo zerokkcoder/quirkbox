@@ -1,7 +1,11 @@
 import type { ranges } from "./catalog.ts";
 
 export type Settings = { color: string } & Record<keyof typeof ranges, number>;
-export type Draw = (ctx: CanvasRenderingContext2D, width: number, height: number, seconds: number, settings: Settings) => void;
+export type Draw = {
+  (ctx: CanvasRenderingContext2D, width: number, height: number, seconds: number, settings: Settings): void;
+  pointer?: (x: number, y: number) => void;
+  burst?: (x: number, y: number) => void;
+};
 
 const mounted = new WeakMap<HTMLElement, () => void>();
 
@@ -11,6 +15,9 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings) {
   if (!context) throw new Error("Canvas 2D unavailable");
   const ctx = context;
   mounted.get(host)?.();
+  const position = host.style.position;
+  const staticHost = getComputedStyle(host).position === "static";
+  if (staticHost) host.style.position = "relative";
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
   host.append(canvas);
@@ -19,7 +26,15 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings) {
   let sampleStart = 0, frames = 0;
   let reduced = false;
   const lighter = (value: Settings) => ({ ...value, density: Math.ceil(value.density / 2) });
-  let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = motion.matches;
+  function reduceMotion() {
+    if (motion.matches) {
+      paused = true;
+      sync();
+    }
+  }
+  motion.addEventListener("change", reduceMotion);
   function paint(seconds: number) {
     if (!width || !height) return;
     ctx.clearRect(0, 0, width, height);
@@ -54,7 +69,7 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings) {
   function resize() {
     width = host.clientWidth;
     height = host.clientHeight;
-    const ratio = Math.min(devicePixelRatio, reduced ? 1 : 2);
+    const ratio = Math.min(devicePixelRatio, reduced ? 1 : 2, Math.sqrt(4_000_000 / (width * height)));
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.scale(ratio, ratio);
@@ -63,16 +78,30 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings) {
   }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
+  function point(event: PointerEvent) {
+    if (paused || !event.isPrimary || (event.type === "pointerdown" && event.button !== 0) ||
+      (event.pointerType === "touch" && event.type === "pointermove")) return;
+    const rect = host.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    if (x >= 0 && x <= 1 && y >= 0 && y <= 1) (draw.burst ?? draw.pointer)?.(x, y);
+  }
+  if (draw.pointer) host.addEventListener("pointermove", point, { passive: true });
+  if (draw.pointer || draw.burst) host.addEventListener("pointerdown", point, { passive: true });
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", sync);
   function destroy() {
     if (mounted.get(host) !== destroy) return;
     mounted.delete(host);
     observer.disconnect();
+    if (draw.pointer) host.removeEventListener("pointermove", point);
+    if (draw.pointer || draw.burst) host.removeEventListener("pointerdown", point);
+    motion.removeEventListener("change", reduceMotion);
     window.removeEventListener("resize", resize);
     document.removeEventListener("visibilitychange", sync);
     cancelAnimationFrame(frame);
     canvas.remove();
+    if (staticHost && host.style.position === "relative") host.style.position = position;
   }
   mounted.set(host, destroy);
   resize();
