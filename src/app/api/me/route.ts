@@ -1,13 +1,13 @@
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
-import { session } from "@/features/account/server/auth";
+import { loginEnabled, session } from "@/features/account/server/auth";
 import { accessFor } from "@/features/seo-scan/lib/quota";
 
 export async function GET() {
   const headers = { "Cache-Control": "private, no-store" };
   try {
     const active = await session((await cookies()).get("sr-session")?.value);
-    if (!active) return Response.json({ user: null }, { headers });
+    if (!active) return Response.json({ user: null, loginEnabled: loginEnabled() }, { headers });
     const { email, createdAt } = active.user;
     const sessions = await db.session.count({ where: { userId: active.userId, expiresAt: { gt: new Date() } } });
     const access = await accessFor({ userId: active.userId });

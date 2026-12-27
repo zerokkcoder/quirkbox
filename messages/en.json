@@ -2131,6 +2131,7 @@
     }
   },
   "account": {
+    "loginPaused": "Sign-in is temporarily paused. Please try again later.",
     "retry": "Reload",
     "overview": "Overview",
     "checkInbox": "Check your inbox",

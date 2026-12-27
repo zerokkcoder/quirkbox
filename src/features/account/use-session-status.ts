@@ -7,6 +7,7 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
   const main = useRef<HTMLElement>(null);
   const previous = useRef<{ email: string | null; reference?: string } | undefined>(undefined);
   const [signedIn, setSignedIn] = useState(Boolean(accountEmail));
+  const [loginEnabled, setLoginEnabled] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
   const sensitive = Boolean(accountEmail) || pathname.endsWith("/tools/seo-scan") || pathname.endsWith("/login");
 
@@ -29,7 +30,7 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
           cache: "no-store", signal: controller.signal,
         });
         if (!response.ok) throw Error();
-        const { user } = await response.json();
+        const { user, loginEnabled } = await response.json();
         if (controller.signal.aborted) return;
         const email = user?.email ?? null;
         const reference = user?.access?.reference;
@@ -43,6 +44,7 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
         }
         previous.current = { email, reference };
         setSignedIn(Boolean(user));
+        setLoginEnabled(loginEnabled !== false);
         setUnavailable(false);
         content.style.visibility = "";
       } catch {
@@ -89,5 +91,5 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
     };
   }, [accountEmail, pathname, sensitive]);
 
-  return { main, signedIn, unavailable };
+  return { main, signedIn, loginEnabled, unavailable };
 }

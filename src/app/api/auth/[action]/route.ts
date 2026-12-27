@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { allow, emailAddress, issueCode, session, sessionSeconds, signOutOthers, verifyCode } from "@/features/account/server/auth";
+import { allow, emailAddress, issueCode, loginEnabled, session, sessionSeconds, signOutOthers, verifyCode } from "@/features/account/server/auth";
 
 function respond(status: number, error?: string) {
   return NextResponse.json(error ? { error } : { ok: true }, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -33,6 +33,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ action: st
     }
     const purpose = body.purpose;
     if (purpose !== "login" && purpose !== "delete" && purpose !== "change") return respond(400, "invalid");
+    if (purpose === "login" && !loginEnabled()) return respond(503, "loginPaused");
     if (purpose !== "login" && !active) return respond(401, "expired");
     if (purpose === "change" && active && Date.now() - active.createdAt.getTime() > 600000) return respond(401, "reauth");
     const email = purpose === "delete" ? active?.user.email : emailAddress(body.email);

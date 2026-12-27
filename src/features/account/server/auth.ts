@@ -3,6 +3,7 @@ import { db } from "../../../lib/db.ts";
 import { sendCode } from "./mail.ts";
 
 export type Purpose = "login" | "delete" | "change";
+export const loginEnabled = () => process.env.LOGIN_ENABLED !== "false";
 export const sessionSeconds = 30 * 86400;
 export const secret = () => randomBytes(32).toString("hex");
 export const digest = (text: string) => createHash("sha256").update(text).digest("hex");

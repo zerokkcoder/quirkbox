@@ -23,7 +23,7 @@ export function SiteShell({
   flush?: boolean;
   accountEmail?: string;
 }) {
-  const { main, signedIn, unavailable } = useSessionStatus(pathname, accountEmail);
+  const { main, signedIn, loginEnabled, unavailable } = useSessionStatus(pathname, accountEmail);
   return (
     <LocaleProvider locale={locale} messages={messages}>
       <div lang={locale} className="mesh-surface flex min-h-screen flex-col">
@@ -33,7 +33,7 @@ export function SiteShell({
         >
           {messages.nav.skipToContent}
         </a>
-        <SiteHeader locale={locale} messages={messages} pathname={pathname} signedIn={signedIn} />
+        <SiteHeader locale={locale} messages={messages} pathname={pathname} signedIn={signedIn} loginEnabled={loginEnabled} />
         {unavailable && <p role="alert" className="mx-auto mt-8 text-sm">
           {messages.account.unavailable} <button className="cursor-pointer text-primary underline" onClick={() => location.reload()}>{messages.account.retry}</button>
         </p>}

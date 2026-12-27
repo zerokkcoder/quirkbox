@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { getMessages } from "@/lib/i18n";
 import { db } from "@/lib/db";
 import { localizePath } from "@/i18n/navigation";
-import { session } from "@/features/account/server/auth";
+import { loginEnabled, session } from "@/features/account/server/auth";
 import { accessFor, trialLimit } from "@/features/seo-scan/lib/quota";
 import { AccountActions, AccountLinkStatus } from "@/features/account/account-actions";
 
@@ -19,17 +20,27 @@ export function accountMetadata(locale: Locale, key: "login" | "dashboard") {
 }
 
 export async function AccountPage({ locale, login, section = [] }: { locale: Locale; login?: boolean; section?: string[] }) {
+  if (login) return <Suspense fallback={null}><Login locale={locale} /></Suspense>;
+  return <Suspense fallback={null}><Dashboard locale={locale} section={section} /></Suspense>;
+}
+
+async function Login({ locale }: { locale: Locale }) {
+  await connection();
   const messages = getMessages(locale);
-  if (login) return (
+  return (
     <SiteShell locale={locale} messages={messages} pathname={localizePath(locale, "/login")}>
       <Harbor className="account-login mx-auto my-auto w-full max-w-5xl shadow-sm">
         <div className="grid min-h-80 items-center bg-card p-5 sm:p-9 md:min-h-[28rem] md:w-[48%] lg:p-12">
-          <AccountActions locale={locale} labels={messages.account} legal={{ terms: messages.legal.terms.title, privacy: messages.legal.privacy.title }} />
+          {loginEnabled() ? <AccountActions locale={locale} labels={messages.account} legal={{ terms: messages.legal.terms.title, privacy: messages.legal.privacy.title }} /> : (
+            <div className="grid gap-4">
+              <h1 className="text-2xl font-bold">{messages.account.loginPaused}</h1>
+              <Link className={buttonVariants()} href={localizePath(locale, "/tools")}>{messages.nav.tools}</Link>
+            </div>
+          )}
         </div>
       </Harbor>
     </SiteShell>
   );
-  return <Suspense fallback={null}><Dashboard locale={locale} section={section} /></Suspense>;
 }
 
 const panel = "flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4 sm:gap-4 shadow-[0_2px_5px_#10265405] sm:p-6";

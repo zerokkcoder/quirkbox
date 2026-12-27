@@ -16,11 +16,13 @@ export function SiteHeader({
   messages,
   pathname,
   signedIn,
+  loginEnabled,
 }: {
   locale: Locale;
   messages: Messages;
   pathname: string;
   signedIn: boolean;
+  loginEnabled: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const next = pathname.includes("/tools/") ? "?next=" + encodeURIComponent(pathname) : "";
@@ -104,7 +106,7 @@ export function SiteHeader({
             >
               {menuOpen ? <XIcon aria-hidden className="size-4" /> : <MenuIcon aria-hidden className="size-4" />}
             </button>
-            <Link
+            {(signedIn || loginEnabled) && <Link
               href={localizePath(locale, signedIn ? "/dashboard" : "/login" + next)}
               prefetch={false}
               aria-label={accountLabel}
@@ -113,7 +115,7 @@ export function SiteHeader({
             >
               <UserRoundIcon aria-hidden className="size-4 min-[380px]:hidden sm:block" />
               <span className="hidden min-[380px]:inline">{accountLabel}</span>
-            </Link>
+            </Link>}
           </div>
         </div>
         {menuOpen ? (

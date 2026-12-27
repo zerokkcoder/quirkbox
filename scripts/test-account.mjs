@@ -3,8 +3,22 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { db } from "../src/lib/db.ts";
 import { cleanExpired } from "../src/features/account/server/cleanup.ts";
-import { digest, emailAddress, issueCode, session, signOutOthers, verifyCode } from "../src/features/account/server/auth.ts";
+import { digest, emailAddress, issueCode, loginEnabled, session, signOutOthers, verifyCode } from "../src/features/account/server/auth.ts";
 import { createGuest, guestToken, claimGuest, consume, accessFor, alreadyUsed, setManualPro } from "../src/features/seo-scan/lib/quota.ts";
+
+test("the server can pause and resume sign-in without rebuilding", t => {
+  const original = process.env.LOGIN_ENABLED;
+  t.after(() => {
+    if (original === undefined) delete process.env.LOGIN_ENABLED;
+    else process.env.LOGIN_ENABLED = original;
+  });
+  delete process.env.LOGIN_ENABLED;
+  assert.equal(loginEnabled(), true);
+  process.env.LOGIN_ENABLED = "false";
+  assert.equal(loginEnabled(), false);
+  process.env.LOGIN_ENABLED = "true";
+  assert.equal(loginEnabled(), true);
+});
 
 test("email challenges, sessions and one-time trial transfer", async t => {
   const ip = randomUUID();
@@ -34,7 +48,8 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   await db.emailCode.update({ where: { email: expired }, data: { expiresAt: new Date(0) } });
   assert.equal(await verifyCode(...old), null);
   const wrong = await challenge(locked);
-  for (let i = 0; i < 5; i++) assert.equal(await verifyCode(wrong[0], "invalid", wrong[2]), null);
+  const wrongCode = wrong[2] === "000000" ? "111111" : "000000";
+  for (let i = 0; i < 5; i++) assert.equal(await verifyCode(wrong[0], wrong[1], wrongCode), null);
   assert.equal(await verifyCode(...wrong), null);
 
   const first = await challenge(email);
@@ -45,12 +60,6 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   assert.equal(active.user.email, email);
   const owner = { userId: active.userId };
   const second = await session((await verifyCode(...await challenge(other))).token);
-  const extra = digest(randomUUID());
-  await db.session.create({ data: { ...owner, digest: extra, expiresAt: active.expiresAt } });
-  await signOutOthers(active);
-  assert.equal(await db.session.findUnique({ where: { digest: extra } }), null);
-  assert.ok(await session(logins[0].token));
-  assert.ok(await db.session.findUnique({ where: { digest: second.digest } }));
   const guest = await createGuest();
   tokens.push(guest);
   const visitor = { token: guestToken(guest) };
@@ -63,6 +72,18 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   await Promise.all([claimGuest(owner.userId, guest), claimGuest(owner.userId, guest)]);
   assert.equal((await accessFor(owner)).remaining, 1);
   assert.equal(await consume(visitor, randomUUID()), null);
+
+  // Simulate the resend cooldown elapsing for this test address.
+  await db.authLimit.delete({ where: { key: digest("send:" + email) } });
+  const anotherLogin = await verifyCode(...await challenge(email));
+  const device = await session(anotherLogin.token);
+  assert.equal(device.userId, owner.userId);
+  assert.equal((await accessFor({ userId: device.userId })).remaining, 1);
+  await signOutOthers(active);
+  assert.equal(await session(anotherLogin.token), null);
+  assert.ok(await session(logins[0].token));
+  assert.ok(await db.session.findUnique({ where: { digest: second.digest } }));
+
   const ids = [randomUUID(), randomUUID()];
   const last = await Promise.all(ids.map(id => consume(owner, id)));
   assert.equal(await consume(owner, ids[last.findIndex(Boolean)]), "duplicate");
