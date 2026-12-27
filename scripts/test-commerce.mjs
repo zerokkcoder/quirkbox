@@ -116,6 +116,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       });
       assert.equal(await postSite({ ...publish, effect: "fireworks" }), 400);
       assert.equal(await postSite(publish), 204);
+      assert.equal(await postSite({ action: "enableAnalytics", key: site.key, revision: 1 }), 403);
       assert.equal(await postSite(publish), 409);
       assert.equal((await fetch(endpoint)).status, 404);
       assert.equal((await fetch(endpoint, { headers: { origin: origin + ".example.org" } })).status, 404);
@@ -167,6 +168,41 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         assert.equal(await postSite({ domain }), 201);
       }
       assert.equal(await postSite({ domain: "four.example.com" }), 409);
+      const [business] = await sitePlans(userId, fixture.id);
+      const tracked = business.sites[0];
+      assert.equal(tracked.analytics, false);
+      await verifySite(tracked, { resolveTxt: async () => [["starrudder=" + tracked.key]] });
+      assert.equal(await postSite({ ...publish, key: tracked.key }), 204);
+      const analytics = action => postSite({ action, key: tracked.key, revision: 1 });
+      const tracking = base + "/api/embed/" + tracked.key;
+      const headers = { origin: "https://" + tracked.domain };
+      const view = (extra = {}) => fetch(tracking + "?revision=1&view=consented", {
+        method: "POST", headers: { ...headers, ...extra },
+      });
+      assert.equal((await view()).status, 404);
+      assert.equal(await analytics("enableAnalytics"), 204);
+      assert.equal((await (await fetch(tracking, { headers })).json()).analytics, true);
+      for (const extra of [{ dnt: "1" }, { "sec-gpc": "1" }, { origin: "https://other.example.com" }]) {
+        assert.equal((await view(extra)).status, 404);
+      }
+      assert.equal((await fetch(tracking + "?revision=1", { method: "POST", headers })).status, 204);
+      const totals = () => db.effectDailyView.findMany({ where: { siteKey: tracked.key } });
+      assert.deepEqual(await totals(), []);
+      const results = await Promise.all([view(), view()]);
+      assert.deepEqual(results.map(result => result.status), [204, 204]);
+      assert.deepEqual((await totals()).map(row => [row.effect, row.views]), [[publish.effect, 2]]);
+      for (const prefix of ["/zh", ""]) {
+        const response = await fetch(base + prefix + "/dashboard/analytics", { headers: { cookie: "sr-session=" + token } });
+        assert.equal(response.status, 200);
+        assert.match(response.headers.get("cache-control"), /no-store/);
+        const text = await response.text();
+        assert.ok(text.includes(tracked.domain) && text.includes(prefix ? "查看每日展示次数" : "View daily impressions"));
+      }
+      assert.equal(await analytics("disableAnalytics"), 204);
+      assert.equal((await view()).status, 404);
+      assert.equal((await totals())[0].views, 2);
+      assert.equal(await postSite({ action: "remove", key: tracked.key }), 204);
+      assert.deepEqual(await totals(), []);
       await db.payment.updateMany({ where, data: { periodNumber: 2 } });
       assert.deepEqual(await grantsFor(userId, fixture.id), []);
       await db.payment.updateMany({ where, data: { periodNumber: 1, refundedMinor: data.amountMinor } });

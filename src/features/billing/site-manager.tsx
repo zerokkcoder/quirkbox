@@ -29,7 +29,7 @@ function CopyValue({ value, l }: { value: string; l: Labels }) {
 }
 
 type Site = Plans[number]["sites"][number];
-type Action = "add" | "verify" | "remove" | "publish" | "pause" | "resume";
+type Action = "add" | "verify" | "remove" | "publish" | "pause" | "resume" | "enableAnalytics" | "disableAnalytics";
 
 function SiteStatus({ site, l }: { site: Site; l: Labels }) {
   const [now, setNow] = useState<Date>();
@@ -179,6 +179,21 @@ function PlanSites({ plan, locale, l }: { plan: Plans[number]; locale: Locale; l
         <CopyValue l={l} value={"_starrudder." + site.domain} />
         <CopyValue l={l} value={"starrudder=" + site.key} />
       </>}
+      {site.verifiedAt && plan.name === "Business" && <div className="grid min-w-0 gap-2 rounded-xl border bg-background p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Link href={localizePath(locale, "/dashboard/analytics")} className="font-medium hover:underline">{l.analytics}</Link>
+          <Button role="switch" aria-label={l.analytics} aria-checked={site.analytics} variant={site.analytics ? "default" : "outline"}
+            disabled={busy} onClick={() => change(site.analytics ? "disableAnalytics" : "enableAnalytics", site.key)}>
+            {site.analytics ? l.on : l.off}
+          </Button>
+        </div>
+        <p className="text-xs leading-5 text-muted-foreground">{l.consent}</p>
+        {site.analytics && <details className="min-w-0 text-xs">
+          <summary className="cursor-pointer font-medium">{l.connectConsent}</summary>
+          <p className="my-2 leading-5">{l.consentHelp}</p>
+          <CopyValue value={`document.querySelector('script[data-site="${site.key}"]')?.starRudderEffect?.setConsent(true)`} l={l} />
+        </details>}
+      </div>}
       <div className="flex flex-wrap justify-end gap-2">
         <Button disabled={busy} variant="ghost" onClick={() => change("remove", site.key)}>{l.remove}</Button>
         {!site.verifiedAt && <Button disabled={busy} onClick={() => change("verify", site.key)}>{l.verify}</Button>}

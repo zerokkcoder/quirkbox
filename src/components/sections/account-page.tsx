@@ -14,6 +14,7 @@ import { localizePath } from "@/i18n/navigation";
 import { loginEnabled, session } from "@/features/account/server/auth";
 import { trialLimit } from "@/config/plans";
 import { accessFor } from "@/features/seo-scan/lib/quota";
+import { SiteAnalytics } from "@/features/billing/site-analytics";
 import { SiteManager } from "@/features/billing/site-manager";
 import { sitePlans } from "@/features/billing/sites";
 import { Purchases, type Search } from "@/features/billing/purchases";
@@ -52,7 +53,7 @@ async function Login({ locale }: { locale: Locale }) {
 }
 
 const panel = "flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4 sm:gap-4 shadow-[0_2px_5px_#10265405] sm:p-6";
-const tabs = ["dashboard", "sites", "billing", "orders", "licenses", "security"];
+const tabs = ["dashboard", "sites", "analytics", "billing", "orders", "licenses", "security"];
 
 async function Dashboard({ locale, section = [], search, result = false }: Props) {
   const messages = getMessages(locale);
@@ -66,7 +67,7 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
   if (!active) redirect(path("/login") + "?next=" + encodeURIComponent(result ? path("/dashboard/orders") : url));
   const { user, userId } = active;
   const commerce = tab === "orders" || tab === "licenses";
-  const access = commerce || tab === "sites" ? null : await accessFor({ userId });
+  const access = commerce || tab === "analytics" || tab === "sites" ? null : await accessFor({ userId });
   const usage = (tab === "billing" || tab === "dashboard") && access ? await db.seoUsage.findMany({
     where: { reference: access.reference }, orderBy: { id: "desc" }, take: tab === "dashboard" ? 3 : 10,
   }) : [];
@@ -78,10 +79,10 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
 
   const overview = tab === "dashboard";
   const w = messages.workspace;
-  const labels = { dashboard: l.overview, sites: l.sites, billing: l.billing,
+  const labels = { dashboard: l.overview, sites: l.sites, analytics: w.analytics, billing: l.billing,
     licenses: messages.commerce.licenses, orders: messages.commerce.orders, security: l.security };
   const showUsage = overview || tab === "billing";
-  const plans = showUsage || tab === "sites" ? await sitePlans(userId) : [];
+  const plans = showUsage || tab === "analytics" || tab === "sites" ? await sitePlans(userId) : [];
   const sites = plans.flatMap(plan => plan.sites);
   const limit = plans.reduce((total, plan) => total + plan.limit, 0);
   const verified = sites.filter(site => site.verifiedAt).length;
@@ -120,6 +121,9 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
           <div className="grid min-w-0 gap-4 md:grid-cols-2">
             {commerce && <section className={panel + " md:col-span-2"}>
               <Purchases userId={userId} locale={locale} licenses={tab === "licenses"} result={result} search={search} />
+            </section>}
+            {tab === "analytics" && <section className={panel + " md:col-span-2"}>
+              <SiteAnalytics plans={plans} locale={locale} l={messages.siteStats} />
             </section>}
             {tab === "sites" && <section className={panel + " md:col-span-2"}>
               <SiteManager plans={plans} locale={locale} labels={messages.sites} />

@@ -25,9 +25,20 @@ async function deliver(request: Request, context: RouteContext<"/api/embed/[key]
     if (ttl <= 0 || (release.path && url.searchParams.get("rules") !== "1")) return fail();
     headers.set("Access-Control-Allow-Origin", origin);
     const revision = url.searchParams.get("revision");
+    const analytics = site.analytics && grant.order.sku === "business-v1" &&
+      request.headers.get("sec-gpc") !== "1" && request.headers.get("dnt") !== "1";
     if (revision !== null && revision !== String(site.revision)) return fail();
     if (request.method === "POST") {
       if (!revision) return fail();
+      if (url.searchParams.has("view")) {
+        if (!analytics || url.searchParams.get("view") !== "consented") return fail();
+        await db.$executeRaw`
+          INSERT INTO EffectDailyView (siteKey, day, effect)
+          SELECT s.key, UTC_DATE(), ${release.effect} FROM EffectSite s
+          WHERE s.key = ${key} AND s.analytics = TRUE AND s.paused = FALSE AND s.revision = ${site.revision}
+          ON DUPLICATE KEY UPDATE views = views + 1`;
+        return new Response(null, { status: 204, headers });
+      }
       if (!site.connectedAt) await db.effectSite.updateMany({
         where: { key, revision: site.revision, paused: false, connectedAt: null }, data: { connectedAt: new Date() },
       });
@@ -38,7 +49,8 @@ async function deliver(request: Request, context: RouteContext<"/api/embed/[key]
       headers.set("Content-Type", "text/javascript; charset=utf-8");
       return new Response(code, { headers });
     }
-    return Response.json({ revision: site.revision, confirm: !site.connectedAt, ttl, path: release.path ?? undefined }, { headers });
+    return Response.json({ revision: site.revision, confirm: !site.connectedAt, ttl, path: release.path ?? undefined,
+      analytics: analytics || undefined }, { headers });
   } catch {
     return fail(503);
   }

@@ -41,6 +41,11 @@ export async function POST(request: NextRequest) {
     if (body.action === "verify") return reply(await verifySite(site) ? 204 : 422);
     if (!site.verifiedAt || body.revision !== site.revision) return reply(409);
     const where = { key: site.key, orderId: plan.id, revision: site.revision, paused: site.paused };
+    if (body.action === "enableAnalytics" || body.action === "disableAnalytics") {
+      if (plan.name !== "Business") return reply(403);
+      await db.effectSite.update({ where, data: { analytics: body.action === "enableAnalytics" } });
+      return reply(204);
+    }
     if (body.action === "publish") {
       if (!plan.effects.includes(body.effect)) return reply(400);
       const live = site.releases[0];

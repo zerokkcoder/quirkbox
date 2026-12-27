@@ -116,7 +116,7 @@ Run `npm run test:commerce` with the development server on port 4000 and the loc
 
 ### Waffo Pancake
 
-The bilingual workspace at `/dashboard` and `/zh/dashboard` separates website subscriptions from SEO access. It shows domain verification, the three most recent scans and the next setup step. The usage page keeps ten scans. Desktop navigation collapses during client navigation. Mobile navigation opens in a dialog. Site analytics are pending. The effect picker is part of My websites.
+The bilingual workspace at `/dashboard` and `/zh/dashboard` separates website subscriptions from SEO access. It shows domain verification, the three most recent scans and the next setup step. The usage page keeps ten scans. Desktop navigation collapses during client navigation. Mobile navigation opens in a dialog. Business subscribers can view daily impressions at `/dashboard/analytics` or `/zh/dashboard/analytics`. The effect picker is part of My websites.
 
 The `202612270011_effect_sites` migration adds per-order website slots. Open `/dashboard/sites` or `/zh/dashboard/sites` with a paid test subscription. Each hostname uses one slot, including www. Publish the displayed TXT record at `_starrudder.<hostname>` and verify it after propagation. The site key is public and cannot authorize account changes. Unlinking frees the slot. DNS verification does not indicate the hosted script is installed.
 
@@ -126,7 +126,18 @@ Apply `202612270013_effect_rules`, regenerate Prisma Client and deploy the updat
 
 Publishing immediately replaces the current version, including when the new start is in the future. The server checks the start (inclusive), end (exclusive) and subscription expiry. Open pages normally pick up changes within one minute. Times use a fixed UTC offset without daylight saving changes. Restoring creates a new revision with the previous path and schedule. If its end has passed, publish with a new end instead.
 
-The Test snippet targets localhost port 4000. Install production scripts only after public HTTPS and DNS acceptance. The loader uses the browser Origin to match the registered hostname. The public key and browser origin are not account credentials. A load confirmation is informational and cannot grant access or change a release. The script requests no analytics and sends no page path. Keep `build/hosted` alongside the server and outside the public web root.
+The Test snippet targets localhost port 4000. Install production scripts only after public HTTPS and DNS acceptance. The loader uses the browser Origin to match the registered hostname. The public key and browser origin are not account credentials. A load confirmation is informational and cannot grant access or change a release. Analytics are off by default. The loader sends no page path. Keep `build/hosted` alongside the server and outside the public web root.
+
+Apply migration `202612270014_effect_views` and regenerate Prisma Client. On a verified Business website, enable analytics in My websites. Connect your consent manager to the loader on every page. Apply the current choice once the script loads, then forward every change, including withdrawals. If consent is unknown, leave it off.
+
+```js
+const loader = document.querySelector("script[data-site]");
+function applyAnalyticsChoice(granted) {
+  loader?.starRudderEffect?.setConsent(granted === true);
+}
+```
+
+Only an explicit true permits an impression. GPC or DNT blocks it. The first connection acknowledgement remains independent. The loader reports at most once per visible mounted revision per page load. Refreshes can count again. Reports are best-effort and unsuitable for billing or unique visitor measurement. The dashboard shows 30 UTC days of totals grouped by site and effect. Disabling stops new counts. Withdrawal cannot undo anonymous totals. Unlinking deletes the site's totals.
 
 The incremental `202612270010_order_delivery` migration adds optional checkout language, confirmation state and next check time. Regenerate Prisma Client and restart the server after migrating. Existing purchases do not trigger retroactive emails.
 

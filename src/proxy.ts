@@ -144,7 +144,7 @@ function isKnownPrefixedPath(segments: string[]) {
   if (second === "effects") return segments.length === 2 ||
     (segments.length === 3 && effects.some(item => item.slug === third));
   if (second === "checkout") return segments.length === 3 && third === "result";
-  if (second === "dashboard") return segments.length === 2 || (segments.length === 3 && ["security", "billing", "orders", "sites", "licenses", "downloads"].includes(third));
+  if (second === "dashboard") return segments.length === 2 || (segments.length === 3 && ["security", "billing", "orders", "analytics", "sites", "licenses", "downloads"].includes(third));
   if (second === "login" || second === "about" || second === "pricing" || second === "privacy" || second === "terms") return segments.length === 2;
   if (second === "tools") {
     if (segments.length === 2) return true;

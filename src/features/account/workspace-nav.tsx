@@ -8,10 +8,10 @@ import type { Locale } from "@/config/site";
 import type { Messages } from "@/lib/i18n";
 import { AccountLinkStatus } from "./account-actions";
 
-const icons = { dashboard: LayoutDashboard, sites: Globe, billing: ScanSearch,
+const icons = { dashboard: LayoutDashboard, sites: Globe, analytics: ChartNoAxesColumn, billing: ScanSearch,
   licenses: BadgeCheck, orders: PackageOpen, security: ShieldCheck };
 type Item = keyof typeof icons;
-const groups = [["dashboard", "sites", "billing"], ["licenses", "orders", "security"]] as const;
+const groups = [["dashboard", "sites", "billing", "analytics"], ["licenses", "orders", "security"]] as const;
 const toggle = "grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl hover:bg-muted";
 
 // Keep the layout for client navigations without storing an account preference.
@@ -45,10 +45,6 @@ export function WorkspaceNav({ locale, tab, email, joined, labels, copy: w, busy
             <AccountLinkStatus label={busy} />
           </Link>;
         })}
-        {!i && !small && <p className="flex min-h-10 flex-wrap items-center gap-2 px-3 text-sm text-muted-foreground">
-          <ChartNoAxesColumn aria-hidden className="mr-1 size-[18px]" />{w.analytics}
-          <span className="rounded-md bg-muted px-1.5 py-1 text-[10px]">{w.soon}</span>
-        </p>}
       </div>)}
     </nav>;
   }

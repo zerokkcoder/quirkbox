@@ -28,7 +28,6 @@
     "menu": "Workspace menu",
     "close": "Close menu",
     "analytics": "Site analytics",
-    "soon": "Coming soon",
     "hosting": "Website plan",
     "inactive": "Subscription expired",
     "test": "Test subscription",
@@ -50,7 +49,26 @@
     "waiting": "Embed the script on the verified site, visit the page and check the connection.",
     "complete": "Your sites have loaded their effects. Switch or pause them at any time."
   },
+  "siteStats": {
+    "title": "Impressions in the last 30 days",
+    "note": "Daily totals use UTC and include only consented views. Each version counts once per page load. Reloading can count again. Impressions are not unique visitors.",
+    "upgrade": "Site analytics require an active annual Business subscription.",
+    "plans": "View plans",
+    "manage": "Manage websites",
+    "none": "Add and verify a website to enable analytics in My websites.",
+    "off": "Analytics off",
+    "empty": "No impressions yet. Check your visitor consent integration.",
+    "enabled": "Analytics on",
+    "daily": "View daily impressions",
+    "sites": "Websites and effects"
+  },
   "sites": {
+    "analytics": "Site analytics",
+    "on": "On",
+    "off": "Off",
+    "consent": "Count only after visitor consent. Turning this off stops new counts and keeps prior totals.",
+    "connectConsent": "Connect consent and withdrawal",
+    "consentHelp": "On each page load, call this after the loader is ready and only with visitor permission. Pass false to withdraw. Do not call unconditionally. GPC or DNT disables reporting.",
     "title": "My websites",
     "intro": "Verify your domain and choose an effect. Install the script once per site, then switch effects without editing code.",
     "empty": "No active hosting plan. Pro covers one domain you own. Business covers three domains, including client sites.",
@@ -500,7 +518,7 @@
     "body": "Photos, OCR, JSON and resume comparisons are processed on your device. Some tools download models, dictionaries or public rates from this site.",
     "analytics": {
       "title": "Usage analytics are off",
-      "body": "Behaviour analytics are off. Servers may log requests. We record the time and plan for successful live SEO scans to track usage."
+      "body": "Behaviour analytics are off. Servers may log requests. We record the time and plan for successful live SEO scans to track usage. For embedded effects, site owners can enable impression counts with visitor consent. We aggregate by website, effect and UTC date without storing visitor identifiers, IPs or page URLs in the counts. Visitors can withdraw consent on the host website."
     },
     "network": {
       "title": "Network requests",
@@ -2350,7 +2368,7 @@
         },
         "analytics": {
           "title": "Usage analytics are off",
-          "body": "Behaviour analytics are off. Servers may log requests. We record the time and plan for successful live SEO scans to track usage."
+          "body": "Behaviour analytics are off. Servers may log requests. We record the time and plan for successful live SEO scans to track usage. For embedded effects, site owners can enable impression counts with visitor consent. We aggregate by website, effect and UTC date without storing visitor identifiers, IPs or page URLs in the counts. Visitors can withdraw consent on the host website."
         },
         "payments": {
           "title": "Payments and downloads",

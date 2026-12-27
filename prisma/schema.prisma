@@ -301,10 +301,22 @@ model EffectSite {
   paused     Boolean   @default(false)
   connectedAt DateTime?
   releases   EffectRelease[]
+  analytics  Boolean @default(false)
+  views      EffectDailyView[]
   createdAt  DateTime  @default(now())
 
   @@unique([orderId, domain])
   @@unique([orderId, slot])
+}
+
+model EffectDailyView {
+  siteKey String     @db.Char(36)
+  site    EffectSite @relation(fields: [siteKey], references: [key], onDelete: Cascade)
+  day     DateTime   @db.Date
+  effect  String     @db.VarChar(80)
+  views   Int        @default(1) @db.UnsignedInt
+
+  @@id([siteKey, day, effect])
 }
 
 model EffectRelease {
