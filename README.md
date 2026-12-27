@@ -118,6 +118,14 @@ The migration adds six tables. Roll back to the previous application build while
 
 Run `npm run test:commerce` with the development server on port 4000 and the local database in `.env`. The test creates and removes temporary accounts and transaction records without contacting a provider.
 
+### Order recovery drill
+
+Run `npm run test:recovery` with the same local server, Waffo Test configuration and MySQL 8 clients on PATH. Alternatively pass the MySQL bin directory with `npm run test:recovery -- "D:\phpstudy_pro\Extensions\MySQL8.0.12\bin"`. The database account needs permission to create temporary tables.
+
+The drill creates a disposable paid order missing its SEO grant. It checks the super administrator alert, looks up the payment, replays the stored success event, verifies duplicate handling and audit history, then checks that the alert clears. It dumps only the fixture order, payment, event and seven grants into memory and compares each restored row with its source using connection-local temporary tables. It removes the fixtures on exit. This covers selected rows only. A full backup restore still needs a separate recovery destination and checks of schema, foreign keys and application access.
+
+For an actual Test alert, open 订单预警 → 权益缺失 and verify the order, payment amount and period against the provider. Resolve reconciliation differences first. Use 重放权益发放 only for a processed successful payment with a current period. Record the reason, check the audit result, confirm the original expiry date and refresh the alert list. If the period is missing or the alert persists, investigate the provider record before taking further action.
+
 ### Waffo Pancake
 
 The bilingual workspace at `/dashboard` and `/zh/dashboard` separates website subscriptions from SEO access. It shows domain verification, the three most recent scans and the next setup step. The usage page keeps ten scans. Desktop navigation collapses during client navigation. Mobile navigation opens in a dialog. Business subscribers can view daily impressions at `/dashboard/analytics` or `/zh/dashboard/analytics`. The effect picker is part of My websites.
@@ -242,6 +250,10 @@ The countdown generator keeps its own short, offline celebration inside the expo
 ### Administration
 
 Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard](/admin/dashboard) shows the four summary counts. Other views fetch only the selected list. Use the left sidebar or the mobile menu to browse accounts, SEO usage, effect drafts and plan benefits. Effect previews are read-only. Super administrators manage Test plans in the plans view. Super administrators can inspect payment attempts under 订单与收款. The console restores the selected menu from the view query parameter. Run `node --experimental-strip-types scripts/test-admin-menu.mjs` against the local dev server to test menu reloads with simulated admin responses. The public account and the administrator account use separate tables, credentials, cookies and sessions. The public login switch does not control administrator access.
+
+Super administrators see eight order alerts on the dashboard. Select a count to inspect matching Test and production orders. Each alert counts distinct orders. Pending orders appear after 30 minutes. Payment and refund failures cover the last 24 hours. The entitlement check matches six effects and unlimited SEO to the current paid period and allows five minutes for missing period dates. It excludes fully refunded payments and disputes with suspended or permanently revoked access. Other alerts cover reconciliation differences, notifications awaiting review, past-due renewals and unresolved disputes.
+
+The visible dashboard refreshes every minute while idle. Service counters cover the current UTC hour and the previous 23 hours. They count webhook signature failures (401), other unsuccessful webhook responses and hosted script handler errors (503). Normal script 404s are excluded. Migration 21 adds hourly counts by category only. Routine cleanup removes buckets older than seven days. Failed counter writes log a server error and are never backfilled. Alerts appear in the console only.
 
 After deploying migrations, run `npm run admin:init` once from the project root with a private writable `.env`. On an empty administrator table this creates the super administrator `admin` and appends a random temporary password under `ADMIN_INITIAL_PASSWORD`. Sign in, change the password, then remove that line. The initial value no longer works after the change. Rerunning setup never resets an existing account. Never reuse a development password in production. Use HTTPS and configure NEXT_PUBLIC_SITE_URL before building for production.
 

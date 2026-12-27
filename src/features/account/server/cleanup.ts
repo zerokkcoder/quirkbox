@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 export async function cleanExpired(tx: Prisma.TransactionClient) {
   const now = new Date();
   const expired = { lte: now };
+  await tx.serviceFailure.deleteMany({ where: { hour: { lt: new Date(+now - 7 * 86400000) } } });
   const adminSessions = await tx.adminSession.deleteMany({ where: { expiresAt: expired } });
   const sessions = await tx.session.deleteMany({ where: { expiresAt: expired } });
   const codes = await tx.emailCode.deleteMany({ where: { expiresAt: expired } });

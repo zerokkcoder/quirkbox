@@ -1,0 +1,6 @@
+CREATE TABLE ServiceFailure (
+  hour DATETIME(3) NOT NULL,
+  kind VARCHAR(16) NOT NULL,
+  count INT UNSIGNED NOT NULL DEFAULT 1,
+  PRIMARY KEY (hour, kind)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

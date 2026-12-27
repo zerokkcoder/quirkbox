@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db } from "../src/lib/db.ts";
+import { recordFailure } from "../src/lib/service-failures.ts";
 import { digest } from "../src/features/account/server/auth.ts";
 import { hashPassword } from "../src/features/admin/auth.ts";
 import { timeZoneLabel } from "../src/features/admin/time.ts";
@@ -24,6 +25,19 @@ test("admin expiry labels follow the device time zone and the selected date", ()
     if (original === undefined) delete process.env.TZ;
     else process.env.TZ = original;
   }
+});
+
+test("concurrent service failures increment separate UTC hourly counters", async t => {
+  const hour = new Date("2120-01-01T08:00:00Z");
+  assert.equal(await db.serviceFailure.count({ where: { hour } }), 0);
+  t.after(async () => {
+    t.mock.timers.reset();
+    await db.serviceFailure.deleteMany({ where: { hour } });
+  });
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2120-01-01T08:59:59Z") });
+  await Promise.all(["signature", "callback", "embed", "signature"].map(kind => recordFailure(kind)));
+  const rows = await db.serviceFailure.findMany({ where: { hour } });
+  assert.deepEqual(Object.fromEntries(rows.map(row => [row.kind, row.count])), { signature: 2, callback: 1, embed: 1 });
 });
 
 test("independent admin sessions, permission boundaries and audited account operations", async t => {
@@ -74,6 +88,8 @@ test("independent admin sessions, permission boundaries and audited account oper
   const dashboard = (await send(root, "list", { ...filter, view: "dashboard" })).data;
   assert.deepEqual(Object.keys(dashboard.stats).sort(), ["pro", "scans", "sessions", "users"]);
   assert.equal(dashboard.rows, undefined);
+  assert.ok(Number.isInteger(dashboard.alerts.orders.权益缺失));
+  assert.ok(dashboard.alerts.failures);
   assert.equal((await send(root, "list", filter)).data.stats, undefined);
   const list = async view => (await send(root, "list", { ...filter, view })).data.rows;
   assert.equal((await list("users"))[0].reference, reference);
@@ -91,6 +107,7 @@ test("independent admin sessions, permission boundaries and audited account oper
   await send(temp, "password", { current: initial, password });
   const viewer = (await send("", "login", { username: staff, password })).cookie;
   await send(viewer, "list", filter);
+  assert.equal((await send(viewer, "list", { ...filter, view: "dashboard" })).data.alerts, undefined);
   const catalog = async (view, query = "") => (await send(viewer, "list", { view, query, page: 0 })).data.rows;
   const plans = await catalog("plans");
   for (const name of ["免费版", "Pro", "Business"]) assert.ok(plans.some(plan => plan.name === name));

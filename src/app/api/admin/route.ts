@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { allow, digest } from "@/features/account/server/auth";
 import { adminLogin, adminSeconds, adminSession, hashPassword, matches, validPassword } from "@/features/admin/auth";
 import { views } from "@/features/admin/views";
-import { exportEvidence, exportReviews, overview, records } from "@/features/admin/records";
+import { exportEvidence, exportReviews, monitoring, overview, records } from "@/features/admin/records";
 import { resendReceipt } from "@/features/billing/delivery";
 import { replayGrants, reviewPeriod } from "@/features/billing/subscription";
 import { checkPlan, parsePlan, syncPlan } from "@/features/billing/plan-sync";
@@ -86,7 +86,10 @@ export async function POST(req: NextRequest) {
       if (!views.includes(view) || !Number.isSafeInteger(page) || page < 0 || page > 100000 ||
         typeof query !== "string" || query.length > 254) return fail("invalid");
       if (!actor.superAdmin && (view === "admins" || view === "audit" || view === "orders")) return fail("denied", 403);
-      if (view === "dashboard") return reply({ identity, stats: await overview(), updatedAt: Date.now() });
+      if (view === "dashboard") {
+        const [stats, alerts] = await Promise.all([overview(), actor.superAdmin ? monitoring() : undefined]);
+        return reply({ identity, stats, alerts, updatedAt: Date.now() });
+      }
       return reply({ identity, ...await records(view, query.trim(), page) });
     }
     if (!actor.superAdmin) return fail("denied", 403);

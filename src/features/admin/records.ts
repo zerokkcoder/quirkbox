@@ -1,6 +1,7 @@
 import initialPlans from "../../../prisma/plans.json";
 import { receipt, subscriptionNotice } from "../billing/delivery";
 import { proBundle, sandboxMerchant } from "../billing/pancake";
+import { checkoutSeconds } from "../billing/reconcile";
 import { paidSeoOrder, paidSeoPeriod } from "../billing/orders";
 import { periodLabels } from "../billing/plan-sync";
 import { plans, trialLimit } from "../../config/plans.ts";
@@ -8,7 +9,7 @@ import { effects } from "../effects/catalog.ts";
 import { getMessages } from "@/lib/i18n";
 import { db } from "../../lib/db.ts";
 
-import { OrderStatus } from "@prisma/client";
+import { OrderStatus, Prisma } from "@prisma/client";
 import { differences, type View } from "./views";
 export type { View } from "./views";
 
@@ -49,6 +50,53 @@ export async function exportEvidence(reference: string, disputeRef: string, upda
   return { evidence, disputeRef };
 }
 
+function alertFilters(now: Date): Record<string, Prisma.OrderWhereInput> {
+  const since = new Date(+now - 86400000);
+  return {
+    订单积压: { status: "PENDING", createdAt: { lte: new Date(+now - checkoutSeconds * 1000) } },
+    近期支付失败: { payments: { some: { status: "FAILED", updatedAt: { gte: since } } } },
+    近期退款失败: { payments: { some: { refunds: { some: { status: "FAILED", updatedAt: { gte: since } } } } } },
+    对账差异: { payments: { some: { events: { some: { eventType: "reconcile.review", processedAt: null } } } } },
+    异常通知: { payments: { some: { events: { some: { providerStatus: "review", processedAt: null } } } } },
+    续费待付款: { subscriptionStatus: "past_due" },
+    待结案: { payments: { some: { disputes: { some: { decision: null } } } } },
+  };
+}
+
+// Match the payment and its own period. Another paid period cannot cover a missing grant.
+function missingGrants(now: Date) {
+  const resources = [...proBundle.resources, "seo-unlimited"];
+  return Prisma.sql`
+    FROM \`Order\` o
+    WHERE o.status IN ('PAID', 'PENDING') AND o.userId IS NOT NULL
+      AND o.sku IN (${proBundle.sku}, 'business-v1') AND o.billingPeriod IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM Payment p WHERE p.orderId = o.id AND p.status = 'SUCCEEDED'
+          AND p.periodNumber > 0 AND p.refundedMinor < o.amountMinor
+          AND NOT EXISTS (SELECT 1 FROM Dispute d WHERE d.paymentRequestId = p.paymentRequestId
+            AND (d.held = TRUE OR d.decision = 'lostRevoked'))
+          AND (((p.periodStart IS NULL OR p.periodEnd IS NULL) AND p.updatedAt <= ${new Date(+now - 300000)})
+            OR (p.periodStart <= ${now} AND p.periodEnd > ${now} AND (
+              SELECT COUNT(*) FROM Entitlement e WHERE e.orderId = o.id AND e.period = CAST(p.periodNumber AS CHAR)
+                AND e.resource IN (${Prisma.join(resources)}) AND e.version = ${proBundle.version}
+                AND e.startsAt = p.periodStart AND e.expiresAt = p.periodEnd
+            ) < ${resources.length}))
+      )`;
+}
+
+export async function monitoring() {
+  const now = new Date();
+  const start = new Date(+now - 23 * 3600000);
+  start.setUTCMinutes(0, 0, 0);
+  const [counts, [missing], failures] = await Promise.all([
+    Promise.all(Object.entries(alertFilters(now)).map(async ([label, where]) => [label, await db.order.count({ where })] as const)),
+    db.$queryRaw<{ total: bigint }[]>`SELECT COUNT(*) AS total ${missingGrants(now)}`,
+    db.serviceFailure.groupBy({ by: ["kind"], where: { hour: { gte: start, lte: now } }, _sum: { count: true } }),
+  ]);
+  return { orders: Object.fromEntries([...counts, ["权益缺失", Number(missing.total)]]),
+    failures: Object.fromEntries(failures.map(row => [row.kind, row._sum.count ?? 0])), start };
+}
+
 export async function overview() {
   const now = new Date();
   const [users, sessions, pro, scans] = await Promise.all([
@@ -76,16 +124,17 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
       case "orders": {
         const labels = getMessages("zh").commerce;
         const status = Object.values(OrderStatus).find(s => labels[s] === query || s === query.toUpperCase());
+        const filters = alertFilters(now);
+        const missing = query === "权益缺失" ? await db.$queryRaw<{ id: string }[]>`
+          SELECT o.id ${missingGrants(now)} ORDER BY o.createdAt DESC, o.id DESC LIMIT ${paging.take} OFFSET ${paging.skip}` : null;
         return (await db.order.findMany({
-          ...paging, orderBy: [{ createdAt: "desc" }, newest],
-          where: query === "对账差异" ? { payments: { some: { events: { some: { eventType: "reconcile.review", processedAt: null } } } } } :
-            query === "异常通知" ? { payments: { some: { events: { some: { providerStatus: "review", processedAt: null } } } } } :
+          ...(missing ? {} : paging), orderBy: [{ createdAt: "desc" }, newest],
+          where: missing ? { id: { in: missing.map(row => row.id) } } : Object.hasOwn(filters, query) ? filters[query] :
             query === "拒付记录" ? { payments: { some: { disputes: { some: {} } } } } :
-            query === "待结案" ? { payments: { some: { disputes: { some: { decision: null } } } } } :
             query === "退款处理中" || query === "退款失败" ? { payments: { some: { refunds: { some: {
               status: query === "退款处理中" ? "PENDING" : "FAILED",
             } } } } } :
-            query === "续费待付款" ? { subscriptionStatus: "past_due" } : query ? { OR: [
+            query ? { OR: [
             { id: query }, { sites: { some: { domain: query } } }, { subscriptionId: query }, { userId: query }, { user: { email: query } }, ...(status ? [{ status }] : []),
             { payments: { some: { OR: [{ providerId: query }, { paymentRequestId: query },
               { disputes: { some: { providerId: query } } },

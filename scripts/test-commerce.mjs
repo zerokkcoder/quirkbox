@@ -327,16 +327,45 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
     sessions: { create: { digest: digest(adminToken), expiresAt } },
   } });
   const origin = "http://127.0.0.1:4000";
+  const list = async (query, view = "orders") => {
+    const response = await fetch(origin + "/api/admin", {
+      method: "POST", headers: { origin, "content-type": "application/json", cookie: "sr-admin=" + adminToken },
+      body: JSON.stringify({ action: "list", view, query, page: 0 }),
+    });
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  const alerts = async () => (await list("", "dashboard")).alerts.orders;
+  const before = await alerts();
+  const monitor = await db.order.create({ data: { ...data, sku: proBundle.sku, billingPeriod: "monthly",
+    createdAt: new Date(Date.now() - 31 * 60000), payments: { create: {
+      status: "SUCCEEDED", periodNumber: 1, periodStart: past, periodEnd: expiresAt,
+    } } }, include: { payments: true } });
+  const flagged = async query => (await list(query)).rows.some(row => row.id === monitor.id);
+  assert.ok(await flagged("订单积压"));
+  await db.order.update({ where: { id: monitor.id }, data: { status: "PAID" } });
+  assert.ok(!await flagged("订单积压"));
+  const monitorId = monitor.payments[0].paymentRequestId;
+  const dispute = await db.dispute.create({ data: { ...scope, providerId: randomUUID(), paymentRequestId: monitorId, held: true, status: "OPEN" } });
+  assert.ok(!await flagged("权益缺失"));
+  await db.dispute.update({ where: { id: dispute.id }, data: { held: false, decision: "won" } });
+  assert.ok(await flagged("权益缺失"));
+  const resources = [...proBundle.resources, "seo-unlimited"];
+  await db.entitlement.createMany({ data: resources.map(resource => ({ resource, version: proBundle.version, orderId: monitor.id,
+    period: resource === "seo-unlimited" ? "2" : "1", startsAt: past, expiresAt })) });
+  assert.equal((await alerts()).权益缺失, before.权益缺失 + 1);
+  await db.entitlement.updateMany({ where: { orderId: monitor.id, period: "2" }, data: { period: "1" } });
+  assert.ok(!await flagged("权益缺失"));
+  assert.equal((await alerts()).权益缺失, before.权益缺失);
+  await db.entitlement.deleteMany({ where: { orderId: monitor.id } });
+  await db.payment.update({ where: { paymentRequestId: monitorId }, data: { refundedMinor: monitor.amountMinor } });
+  assert.ok(!await flagged("权益缺失"));
+  await db.order.update({ where: { id: monitor.id }, data: { status: "REFUNDED" } });
   await db.paymentEvent.create({ data: { ...event, eventId: randomUUID(), eventType: "reconcile.review", providerStatus: "payment" } });
   await db.paymentEvent.create({ data: { ...event, eventId: randomUUID(), providerStatus: "review" } });
   await db.order.update({ where: { id: orderId }, data: { subscriptionStatus: "past_due" } });
-  for (const query of [email, payment.providerId, orderId, "对账差异", "异常通知", "续费待付款", caseId, "拒付记录", "退款处理中", "退款失败"]) {
-    const response = await fetch(origin + "/api/admin", {
-      method: "POST", headers: { origin, "content-type": "application/json", cookie: "sr-admin=" + adminToken },
-      body: JSON.stringify({ action: "list", view: "orders", query, page: 0 }),
-    });
-    assert.equal(response.status, 200);
-    const row = (await response.json()).rows.find(item => item.id === orderId);
+  for (const query of [email, payment.providerId, orderId, "对账差异", "异常通知", "续费待付款", caseId, "拒付记录", "待结案", "退款处理中", "退款失败", "近期支付失败", "近期退款失败"]) {
+    const row = (await list(query)).rows.find(item => item.id === orderId);
     assert.equal(row.payments.length, 3);
     const disputed = row.payments.find(p => p.paymentRequestId === paymentRequestId);
     assert.equal(disputed.disputes[0].providerId, caseId);

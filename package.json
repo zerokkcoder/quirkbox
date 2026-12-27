@@ -17,6 +17,7 @@
     "waffo:check": "node --env-file=.env --experimental-strip-types scripts/check-waffo.mjs",
     "test:waffo": "node --env-file=.env --experimental-strip-types --test scripts/test-waffo.mjs scripts/test-plan-release.mjs",
     "test:commerce": "node --env-file=.env --experimental-strip-types --test --test-isolation=none scripts/test-commerce.mjs",
+    "test:recovery": "node --env-file=.env --experimental-strip-types scripts/test-recovery.mjs",
     "test:checkout": "node --env-file=.env --experimental-strip-types scripts/test-checkout.mjs",
     "test:admin": "node --env-file=.env --experimental-strip-types --test --test-isolation=none scripts/test-admin.mjs",
     "test:auth": "node --env-file-if-exists=.env --experimental-strip-types --test --test-isolation=none scripts/test-account.mjs",

@@ -1,4 +1,6 @@
 import { readFile } from "node:fs/promises";
+import { after } from "next/server";
+import { recordFailure } from "@/lib/service-failures";
 import { db } from "@/lib/db";
 import { hostedGrant } from "@/features/billing/sites";
 import { grantsFor } from "@/features/billing/orders";
@@ -52,6 +54,7 @@ async function deliver(request: Request, context: RouteContext<"/api/embed/[key]
     return Response.json({ revision: site.revision, confirm: !site.connectedAt, ttl, path: release.path ?? undefined,
       analytics: analytics || undefined }, { headers });
   } catch {
+    after(() => recordFailure("embed"));
     return fail(503);
   }
 }

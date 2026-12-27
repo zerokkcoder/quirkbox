@@ -111,6 +111,14 @@ enum AdminAction {
   CLOSE_DISPUTE
 }
 
+model ServiceFailure {
+  hour  DateTime
+  kind  String   @db.VarChar(16)
+  count Int      @default(1) @db.UnsignedInt
+
+  @@id([hour, kind])
+}
+
 model AdminAudit {
   id        Int         @id @default(autoincrement())
   actorId   String      @db.Char(36)

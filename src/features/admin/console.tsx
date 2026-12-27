@@ -8,12 +8,12 @@ import { price } from "../billing/money";
 import { trialLimit } from "@/config/plans";
 import l from "./labels.json";
 import { ActionDialog, type Operation } from "./action-dialog";
-import { Dashboard } from "./dashboard";
+import { Dashboard, type Summary } from "./dashboard";
 import { CatalogRow } from "./catalog-row";
 import { brand, Navigation, theme } from "./navigation";
 import { adminView, differences } from "./views";
 import { downloadBlob } from "@/features/image-studio/lib/output";
-import type { overview, records, View } from "./records";
+import type { records, View } from "./records";
 
 type Labels = typeof l;
 type Identity = { username: string; superAdmin: boolean; mustChange: boolean };
@@ -30,7 +30,7 @@ const deliveryStates: Record<string, string> = { queued: "待处理", sending: "
 
 export function AdminConsole() {
   const [identity, setIdentity] = useState<Identity | null>();
-  const [summary, setSummary] = useState<{ stats: Awaited<ReturnType<typeof overview>>; updatedAt: number }>();
+  const [summary, setSummary] = useState<Summary>();
   const [data, setData] = useState<Data>();
   const [filter, setFilter] = useState(initial);
   const [pending, setPending] = useState(true);
@@ -134,6 +134,9 @@ export function AdminConsole() {
   }
 
   const refresh = () => run("list", filter);
+  const refreshDashboard = useEffectEvent(() => {
+    if (identity?.superAdmin && !identity.mustChange && filter.view === "dashboard" && !document.hidden && !operation && !pending) void refresh();
+  });
   const restoreList = useEffectEvent(() => {
     const view = adminView(location.search);
     const next = view === filter.view ? filter : { ...initial, view };
@@ -155,9 +158,11 @@ export function AdminConsole() {
       } else void restoreList();
     }
     const timer = setTimeout(restore, 0);
+    const poll = setInterval(refreshDashboard, 60000);
     document.addEventListener("visibilitychange", restore);
     return () => {
       clearTimeout(timer);
+      clearInterval(poll);
       clearTimeout(expiry.current);
       current.current?.abort();
       current.current = null;
