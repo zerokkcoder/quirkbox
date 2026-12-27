@@ -313,6 +313,10 @@ model EffectRelease {
   revision  Int        @db.UnsignedInt
   effect    String     @db.VarChar(80)
   version   String     @db.VarChar(32)
+  path      String?    @db.VarChar(240)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  utcOffset Int        @default(0) @db.SmallInt
   createdAt DateTime   @default(now())
 
   @@id([siteKey, revision])

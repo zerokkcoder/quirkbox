@@ -6,10 +6,21 @@ import { siteConfig } from "../src/config/site.ts";
 import { db } from "../src/lib/db.ts";
 import { digest, verifyCode } from "../src/features/account/server/auth.ts";
 import { siteDomain, sitePlans, verifySite } from "../src/features/billing/sites.ts";
+import { parseRules, releaseRules } from "../src/features/billing/release-rules.ts";
 import { grantsFor, orderFor, ordersFor } from "../src/features/billing/orders.ts";
 import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
 import { proBundle, sandboxMerchant } from "../src/features/billing/pancake.ts";
 import { price } from "../src/features/billing/money.ts";
+
+test("release times round-trip across midnight and reject ambiguous paths and invalid dates", () => {
+  const rules = { path: "/活动", start: "2030-01-01T00:00", end: "2030-01-01T01:00", utcOffset: 345 };
+  const parsed = parseRules(rules);
+  assert.equal(parsed.startsAt.toISOString(), "2029-12-31T18:15:00.000Z");
+  assert.deepEqual(releaseRules(parsed), rules);
+  for (const path of ["//host", "/../admin", "/a?b", "/a%2fb", "folder", "/a/*"]) assert.equal(parseRules({ ...rules, path }), null);
+  for (const end of [rules.start, "2030-02-30T12:00", "invalid"]) assert.equal(parseRules({ ...rules, end }), null);
+  assert.equal(parseRules({ ...rules, utcOffset: 900 }), null);
+});
 
 test("website domains accept public hostnames only", () => {
   assert.equal(siteDomain("https://BÜCHER.de/"), "xn--bcher-kva.de");
@@ -124,6 +135,15 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       await db.payment.updateMany({ where, data: { refundedMinor: data.amountMinor } });
       assert.equal((await load(1)).status, 404);
       await db.payment.updateMany({ where, data: { refundedMinor: 0 } });
+      const rules = { path: "/blog", start: "", end: "", utcOffset: 480 };
+      assert.equal(await postSite({ ...publish, revision: 1, rules: { ...rules, end: "2001-01-01T00:00" } }), 400);
+      assert.equal(await postSite({ ...publish, revision: 1, rules }), 204);
+      assert.equal((await load()).status, 404);
+      const loadRules = () => fetch(endpoint + "?rules=1", { headers: { origin } });
+      assert.equal((await (await loadRules()).json()).path, "/blog");
+      assert.equal(await postSite({ ...publish, revision: 2, rules: { ...rules, start: "2099-01-01T00:00" } }), 204);
+      assert.equal((await loadRules()).status, 404);
+      assert.equal((await fetch(endpoint + "?rules=1&revision=3", { headers: { origin } })).status, 404);
       for (const prefix of ["/zh", ""]) {
         const overview = await fetch(base + prefix + "/dashboard", { headers: { cookie: "sr-session=" + token } });
         assert.match(overview.headers.get("cache-control"), /no-store/);

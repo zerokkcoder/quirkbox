@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { allow, session } from "@/features/account/server/auth";
 import { readBody } from "@/features/billing/body";
 import { proBundle } from "@/features/billing/pancake";
+import { parseRules, releaseRules } from "@/features/billing/release-rules";
 import { siteDomain, sitePlans, verifySite } from "@/features/billing/sites";
 
 export async function POST(request: NextRequest) {
@@ -42,10 +43,14 @@ export async function POST(request: NextRequest) {
     const where = { key: site.key, orderId: plan.id, revision: site.revision, paused: site.paused };
     if (body.action === "publish") {
       if (!plan.effects.includes(body.effect)) return reply(400);
-      if (site.releases[0]?.effect === body.effect) return reply(409);
+      const live = site.releases[0];
+      const rules = parseRules(body.rules === undefined ? releaseRules(live) : body.rules);
+      if (!rules || (rules.endsAt && rules.endsAt.getTime() <= Date.now())) return reply(400);
+      if (live?.effect === body.effect && live.path === rules.path && live.utcOffset === rules.utcOffset &&
+        live.startsAt?.getTime() === rules.startsAt?.getTime() && live.endsAt?.getTime() === rules.endsAt?.getTime()) return reply(409);
       const revision = site.revision + 1;
       await db.effectSite.update({ where, data: { revision, connectedAt: null, paused: false,
-        releases: { create: { effect: body.effect, version: proBundle.version, revision } } } });
+        releases: { create: { ...rules, effect: body.effect, version: proBundle.version, revision } } } });
       return reply(204);
     }
     if (site.revision && (body.action === "pause" || body.action === "resume")) {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Globe, Plus } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
 import type { sitePlans } from "./sites";
+import { parseRules, releaseRules, type Rules } from "./release-rules";
 
 type Labels = Messages["sites"];
 type Plans = Awaited<ReturnType<typeof sitePlans>>;
@@ -30,9 +31,25 @@ function CopyValue({ value, l }: { value: string; l: Labels }) {
 type Site = Plans[number]["sites"][number];
 type Action = "add" | "verify" | "remove" | "publish" | "pause" | "resume";
 
+function SiteStatus({ site, l }: { site: Site; l: Labels }) {
+  const [now, setNow] = useState<Date>();
+  const live = site.releases[0];
+  useEffect(() => {
+    if (!live?.startsAt && !live?.endsAt) return;
+    const tick = () => setNow(new Date());
+    const first = setTimeout(tick, 0);
+    const timer = setInterval(tick, 15000);
+    return () => { clearTimeout(first); clearInterval(timer); };
+  }, [live]);
+  if (site.paused) return l.paused;
+  if (now && live?.endsAt && now >= live.endsAt) return l.ended;
+  if (now && live?.startsAt && now < live.startsAt) return l.scheduled;
+  return site.connectedAt ? l.connected : site.revision ? l.waiting : site.verifiedAt ? l.verified : l.pending;
+}
+
 function Installation({ site, allowed, locale, l, busy, change }: {
   site: Site; allowed: string[]; locale: Locale; l: Labels; busy: boolean;
-  change: (action: Action, key: string, effect?: string) => void;
+  change: (action: Action, key: string, effect?: string, rules?: Rules) => void;
 }) {
   const router = useRouter();
   const [checking, check] = useTransition();
@@ -40,6 +57,10 @@ function Installation({ site, allowed, locale, l, busy, change }: {
   const [live, previous] = site.releases;
   const options = effects.filter(item => allowed.includes(item.slug));
   const [slug, setSlug] = useState(live?.effect);
+  const [rules, setRules] = useState(() => releaseRules(live));
+  const parsed = parseRules(rules);
+  const unchanged = parsed && slug === live?.effect &&
+    JSON.stringify(releaseRules(parsed)) === JSON.stringify(releaseRules(live));
   const selected = options.find(item => item.slug === slug) ?? options[0];
   const restore = options.find(item => item.slug === previous?.effect);
   const origin = process.env.NODE_ENV === "production" ? new URL(siteConfig.url).origin : "http://localhost:4000";
@@ -54,14 +75,41 @@ function Installation({ site, allowed, locale, l, busy, change }: {
         </select>
       </label>
       <PreviewButton item={selected} locale={locale}>{l.preview}</PreviewButton>
-      <Button className="h-10" disabled={busy || selected.slug === live?.effect}
-        onClick={() => change("publish", site.key, selected.slug)}>{l.publish}</Button>
+      <Button className="h-10" disabled={busy || !parsed || !!unchanged}
+        onClick={() => change("publish", site.key, selected.slug, rules)}>{l.publish}</Button>
     </div>
+    <details className="min-w-0 rounded-xl border bg-background p-3">
+      <summary className="cursor-pointer font-medium break-all">{l.rules} · {rules.path || l.allPages}
+        {(rules.start || rules.end) && <span className="ml-2 text-xs text-primary">{l.timed}</span>}
+      </summary>
+      <div className="mt-4 grid min-w-0 gap-3">
+        <label className="grid min-w-0 gap-1">{l.path}
+          <Input placeholder="/blog" maxLength={240} autoCapitalize="none" spellCheck={false} value={rules.path}
+            onChange={e => setRules({ ...rules, path: e.target.value })} />
+        </label>
+        <p className="text-xs leading-5 text-muted-foreground">{l.pathHint}</p>
+        <div className="grid min-w-0 gap-3 lg:grid-cols-2">
+          {(["start", "end"] as const).map(field => <label key={field} className="grid min-w-0 gap-1">{l[field]}
+            <Input type="datetime-local" className="min-w-0 w-full" value={rules[field]}
+              onChange={e => setRules({ ...rules, [field]: e.target.value })} />
+          </label>)}
+        </div>
+        <label className="grid min-w-0 gap-1">{l.zone}
+          <select className="h-10 rounded-xl border bg-background px-3" value={rules.utcOffset}
+            onChange={e => setRules({ ...rules, utcOffset: Number(e.target.value) })}>
+            {Array.from({ length: 105 }, (_, i) => (i - 48) * 15).map(offset =>
+              <option key={offset} value={offset}>UTC{offset < 0 ? "−" : "+"}{String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0")}:{String(Math.abs(offset) % 60).padStart(2, "0")}</option>)}
+          </select>
+        </label>
+        <p className="text-xs leading-5 text-muted-foreground">{l.scheduleHint}</p>
+      </div>
+    </details>
+    {!parsed && <p role="alert" className="text-destructive">{l.badRules}</p>}
     {live && <>
       <div className="flex flex-wrap items-center gap-2">
         <strong className="mr-auto">{l.live} · v{live.revision} · {effects.find(e => e.slug === live.effect)?.name[locale]}</strong>
-        {restore && <Button variant="outline" disabled={busy} onClick={() => change("publish", site.key, restore.slug)}>
-          {l.rollback} · {restore.name[locale]}
+        {restore && <Button variant="outline" disabled={busy} onClick={() => change("publish", site.key, restore.slug, releaseRules(previous))}>
+          {l.rollback} v{previous.revision} · {restore.name[locale]}
         </Button>}
         <Button variant="outline" disabled={busy} onClick={() => change(site.paused ? "resume" : "pause", site.key)}>
           {site.paused ? l.resume : l.pause}
@@ -89,16 +137,16 @@ function PlanSites({ plan, locale, l }: { plan: Plans[number]; locale: Locale; l
   const router = useRouter();
   const [busy, start] = useTransition();
   const [notice, setNotice] = useState("");
-  function change(action: Action, value: string, effect?: string) {
+  function change(action: Action, value: string, effect?: string, rules?: Rules) {
     if (action === "remove" && !window.confirm(l.confirm)) return;
     setNotice("");
     start(async () => {
       try {
         const response = await fetch("/api/me/sites", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ orderId: plan.id, action, effect, revision: plan.sites.find(s => s.key === value)?.revision, [action === "add" ? "domain" : "key"]: value }),
+          body: JSON.stringify({ orderId: plan.id, action, effect, rules, revision: plan.sites.find(s => s.key === value)?.revision, [action === "add" ? "domain" : "key"]: value }),
         });
-        setNotice(response.ok ? l.done : response.status === 400 ? l.invalid :
+        setNotice(response.ok ? l.done : response.status === 400 ? (rules ? l.badRules : l.invalid) :
           response.status === 409 ? l.conflict : response.status === 422 ? l.missing : l.problem);
         if (response.ok || response.status === 409) router.refresh();
       } catch { setNotice(l.problem); }
@@ -124,7 +172,7 @@ function PlanSites({ plan, locale, l }: { plan: Plans[number]; locale: Locale; l
     {plan.sites.map(site => <div key={site.key} className="grid min-w-0 gap-3 rounded-xl bg-muted/50 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong className="break-all">{site.domain}</strong>
-        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{site.paused ? l.paused : site.connectedAt ? l.connected : site.revision ? l.waiting : site.verifiedAt ? l.verified : l.pending}</span>
+        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary"><SiteStatus site={site} l={l} /></span>
       </div>
       {site.verifiedAt ? <Installation key={site.revision} site={site} allowed={plan.effects} locale={locale} l={l} busy={busy} change={change} /> : <>
         <p className="leading-6 text-muted-foreground">{l.dns}</p>

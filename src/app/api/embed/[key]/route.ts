@@ -19,7 +19,10 @@ async function deliver(request: Request, context: RouteContext<"/api/embed/[key]
     if (!release || release.revision !== site.revision) return fail();
     const grant = (await grantsFor(site.order.userId, site.orderId)).find(g =>
       g.resource === release.effect && g.version === release.version && hostedGrant(g));
-    if (!grant?.expiresAt || grant.expiresAt.getTime() <= Date.now()) return fail();
+    const now = Date.now();
+    if (!grant?.expiresAt || (release.startsAt && now < release.startsAt.getTime())) return fail();
+    const ttl = Math.min(60000, Math.min(grant.expiresAt.getTime(), release.endsAt?.getTime() ?? Infinity) - now);
+    if (ttl <= 0 || (release.path && url.searchParams.get("rules") !== "1")) return fail();
     headers.set("Access-Control-Allow-Origin", origin);
     const revision = url.searchParams.get("revision");
     if (revision !== null && revision !== String(site.revision)) return fail();
@@ -35,7 +38,7 @@ async function deliver(request: Request, context: RouteContext<"/api/embed/[key]
       headers.set("Content-Type", "text/javascript; charset=utf-8");
       return new Response(code, { headers });
     }
-    return Response.json({ revision: site.revision, confirm: !site.connectedAt, ttl: Math.min(60000, grant.expiresAt.getTime() - Date.now()) }, { headers });
+    return Response.json({ revision: site.revision, confirm: !site.connectedAt, ttl, path: release.path ?? undefined }, { headers });
   } catch {
     return fail(503);
   }
