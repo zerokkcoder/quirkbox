@@ -47,7 +47,7 @@ export function AdminConsole() {
     setPending(true);
     setError(undefined);
     setNotice(undefined);
-    const timeout = setTimeout(() => controller.abort("timeout"), action.endsWith("_PLAN") ? 180000 : 20000);
+    const timeout = setTimeout(() => controller.abort("timeout"), action === "REFUND" || action === "RECONCILE" || action.endsWith("_PLAN") ? 180000 : 20000);
     const post = async (payload: object) => {
       const response = await fetch("/api/admin", {
         method: "POST", cache: "no-store", signal: controller.signal,
@@ -67,6 +67,7 @@ export function AdminConsole() {
       if (result.ok || result.error === "syncFailed" || result.error === "publishFailed") {
         setOperation(undefined);
         if (result.error) setError(result.error);
+        else if (action === "RECONCILE" || action === "REFUND") setNotice(result.notice);
         else if (action === "CHECK_PLAN") setNotice("checked");
         else if (action === "PUBLISH_PLAN") setNotice("PLAN_PUBLISHED");
         else if (action !== "login") setNotice("created");
@@ -216,7 +217,7 @@ export function AdminConsole() {
   );
   const root = identity.superAdmin;
   const placeholders: Partial<Record<View, string>> = {
-    orders: "订单号、订阅号、平台单号、邮箱或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
+    orders: "订单号、订阅号、支付号、退款申请号、工单号、邮箱或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
   };
   function go(view: View, query = "", page = 0) {
     const next = { view, query, page };
@@ -228,7 +229,7 @@ export function AdminConsole() {
     setOperation(value);
   }
 
-  function actionButton(action: "SIGN_OUT" | "ENABLE_ADMIN" | "DISABLE_ADMIN" | "REVOKE" | "GRANT", reference: string, label: string, grantId?: number) {
+  function actionButton(action: "RECONCILE" | "SIGN_OUT" | "ENABLE_ADMIN" | "DISABLE_ADMIN" | "REVOKE" | "GRANT", reference: string, label: string, grantId?: number) {
     return <Button disabled={pending} size="sm" className="h-9" variant={action === "GRANT" ? "default" : "outline"}
       aria-haspopup="dialog" onClick={() => open({ action, reference, label, grantId })}>{l[action]}</Button>;
   }
@@ -269,15 +270,44 @@ export function AdminConsole() {
               <div className="min-w-0 flex-1 basis-60"><strong className="break-all">{item.sku} · {item.environment === "LIVE" ? "正式" : "沙箱"}</strong>
                 <p className={small}>{item.id}</p><p className={small}>{item.user?.email ?? "已注销"}</p>
                 {item.subscriptionId && <p className={small}>{item.subscriptionLabel} · {item.subscriptionId}</p>}
-                {item.payments.map(p => <p key={p.paymentRequestId} className={small}>
+                {item.payments.map(p => <div key={p.paymentRequestId} className={small}>
                   {p.periodNumber && <>第 {p.periodNumber} 期 · {p.periodStart && p.periodEnd && <>{date(p.periodStart)} 至 {date(p.periodEnd)} · </>}</>}
                   {{ SUCCEEDED: "收款成功", PENDING: "待确认", FAILED: "失败", CANCELLED: "已取消" }[p.status]} · {p.providerId ?? p.paymentRequestId}
                   {p.refundedMinor > 0 && <> · 已退 {price({ currency: item.currency, amountMinor: p.refundedMinor }, "zh")}</>}
-                  {p.events.length > 0 && <strong className="text-destructive"> · 通知待核对</strong>}
-                  {" · 通知 "}{p._count.events} · 退款 {p._count.refunds} · 争议 {p._count.disputes}
-                </p>)}
+                  {p.events.some(e => e.providerStatus === "review") && <strong className="text-destructive"> · 通知待核对</strong>}
+                  {p._count.disputes > 0 && <> · 争议 {p._count.disputes}</>}
+                  {p.refunds.map(r => <details key={r.refundRequestId} className="mt-1">
+                    <summary className="cursor-pointer font-medium">退款 {price({ currency: item.currency, amountMinor: r.amountMinor }, "zh")} ·
+                      {{ SUCCEEDED: "已完成", PENDING: "处理中，待核对", FAILED: "失败", CANCELLED: "已取消" }[r.status]}</summary>
+                    <p>{date(r.createdAt)} · 操作员 {r.operatorId === "sandbox-validation" ? "沙箱验收" : r.operatorId}</p>
+                    <p>申请号 {r.refundRequestId}</p>
+                    {r.providerId && <p>工单号 {r.providerId}</p>}
+                    <p>原因 · {r.reason}</p>
+                  </details>)}
+                  {p.events.length > 0 && <details className="mt-1">
+                    <summary className="cursor-pointer text-primary">核对与退款记录（{p.events.length}）</summary>
+                    {p.events.map(e => <p key={e.id} className="mt-1 border-l-2 pl-2">
+                      {date(e.receivedAt)} · {e.providerStatus === "review" ? "异常通知" :
+                        e.eventType === "reconcile.closed" ? "已关闭未付款订单" :
+                        e.eventType === "reconcile.checked" ? "已核对账期" :
+                        e.eventType === "reconcile.refund" ? "查单补记退款" : e.eventType === "refund.failed" ? "退款失败" : "退款成功"}
+                      {e.amountMinor !== null && <> · {price({ currency: item.currency, amountMinor: e.amountMinor }, "zh")}</>}
+                      {e.eventType.startsWith("reconcile.") && e.eventType !== "reconcile.refund"
+                        ? <> · {e.eventId.startsWith("close:checkout:") || e.eventId.startsWith("check:checkout:") ? "重新结账" :
+                          e.eventId.includes(":sandbox-validation:") ? "沙箱验收" : "操作员 " + e.eventId.split(":")[1]}</>
+                        : <> · {e.eventId.split(":").at(-1)}</>}
+                    </p>)}
+                  </details>}
+                </div>)}
               </div>
               <span>{price(item, "zh")} · {item.statusLabel}</span><time>{date(item.createdAt)}</time>
+              {root && item.canReconcile && actionButton("RECONCILE", item.id, item.sku + " · " + price(item, "zh"))}
+              {root && item.canReconcile && item.status === "PAID" && item.payments.slice(0, 1).map(p =>
+                p.status === "SUCCEEDED" && p.providerId && p.periodNumber && !p.refundedMinor &&
+                !p.refunds.some(r => r.status === "PENDING" || r.status === "SUCCEEDED") &&
+                <Button key={p.paymentRequestId} variant="outline" size="sm" className="h-9 text-destructive"
+                  aria-haspopup="dialog" disabled={pending} onClick={() => open({ action: "REFUND", reference: p.paymentRequestId,
+                    label: item.sku + " · 第 " + p.periodNumber + " 期 · " + p.providerId, amount: (item.amountMinor / 100).toFixed(2) })}>{l.REFUND}</Button>)}
             </div>;
             if (item.kind === "admin") return <div className={rowClass} key={item.id}>
               <div className="min-w-0 flex-1 basis-52"><strong className="break-all">{item.username}</strong><p className={small}>{item.id}</p></div>

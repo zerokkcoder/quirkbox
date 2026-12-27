@@ -6,6 +6,8 @@ import { adminLogin, adminSeconds, adminSession, hashPassword, matches, validPas
 import { views } from "@/features/admin/views";
 import { overview, records } from "@/features/admin/records";
 import { checkPlan, parsePlan, syncPlan } from "@/features/billing/plan-sync";
+import { requestRefund } from "@/features/billing/refund";
+import { reconcile } from "@/features/billing/reconcile";
 import { catalogClient } from "@/features/billing/pancake";
 import { setManualPro } from "@/features/seo-scan/lib/quota";
 
@@ -86,6 +88,18 @@ export async function POST(req: NextRequest) {
       return reply({ identity, ...await records(view, query.trim(), page) });
     }
     if (!actor.superAdmin) return fail("denied", 403);
+    if (action === "REFUND") {
+      if (typeof reference !== "string" || !uuid.test(reference)) return fail("invalid");
+      if (!await allow("admin-refund:" + actorId, 6, 60)) return fail("limited", 429);
+      const notice = await requestRefund(reference, actorId, body.amount, body.reason);
+      return reply({ ok: true, notice });
+    }
+    if (action === "RECONCILE") {
+      if (typeof reference !== "string" || !uuid.test(reference)) return fail("invalid");
+      if (!await allow("admin-reconcile:" + actorId, 30, 60)) return fail("limited", 429);
+      const notice = await reconcile(reference, actorId);
+      return reply({ ok: true, notice });
+    }
     if (action === "CHECK_PLAN" || action === "PUBLISH_PLAN") {
       const revision = Number(body.revision);
       if (typeof reference !== "string" || !uuid.test(reference) || !Number.isSafeInteger(revision)) return fail("invalid");

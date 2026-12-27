@@ -29,6 +29,7 @@
     "resumeConfirm": "Resume automatic renewal at the current subscription price?",
     "renewalError": "Renewal change unconfirmed. Refresh your orders before retrying.",
     "downloadPreview": "Download test ZIP · Internal preview only",
+    "refundPeriod": "Billing period {n}",
     "paidUntil": "Paid period ends",
     "subscription": {
       "active": "Subscription active",

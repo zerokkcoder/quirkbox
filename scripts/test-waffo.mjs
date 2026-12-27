@@ -4,6 +4,8 @@ import test from "node:test";
 import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
 import { cents, checkStore, sandboxClient, sandboxOffer, storeId } from "../src/features/billing/pancake.ts";
+import { requestRefund } from "../src/features/billing/refund.ts";
+import { reconcile } from "../src/features/billing/reconcile.ts";
 import { setRenewal } from "../src/features/billing/renewal.ts";
 import { checkout } from "../src/features/billing/checkout.ts";
 import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
@@ -41,17 +43,36 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   t.after(async () => {
     await db.paymentEvent.deleteMany({ where: merchant });
     await db.entitlement.deleteMany({ where: { order: merchant } });
+    await db.refund.deleteMany({ where: merchant });
     await db.payment.deleteMany({ where: merchant });
     await db.order.deleteMany({ where: merchant });
     await db.user.delete({ where: { id: user.id } });
     await db.$disconnect();
   });
+  const tickets = [];
+  let inquiry;
   const requests = [];
   const local = globalThis.fetch;
   let host = "checkout.waffo.ai";
   t.mock.method(globalThis, "fetch", async (url, init) => {
     assert.equal(new URL(url).origin, "https://api.waffo.ai");
     const body = JSON.parse(init.body);
+    if (url.endsWith("/refund-ticket/create-ticket")) {
+      assert.ok(init.headers["X-Signature"]);
+      assert.equal(init.headers["X-Idempotency-Key"], body.refundTicketMerchantExternalId);
+      assert.deepEqual(body.requestedAmount, { amount: "12.34", currency: "USD" });
+      tickets.push(body);
+      return Response.json({ data: { ticket: { subjectId: body.paymentId, id: "TKT_" + String(tickets.length).repeat(22),
+        refundTicketMerchantExternalId: body.refundTicketMerchantExternalId } } }, { headers: { "x-waffo-environment": "test" } });
+    }
+    if (body.query?.includes("query Reconcile")) {
+      assert.equal(body.variables.ref, inquiry.subscriptionOrders[0].orderMerchantExternalId);
+      return Response.json({ data: inquiry }, { headers: { "x-waffo-environment": "test" } });
+    }
+    if (body.orderId === "ORD_2222222222222222222222") {
+      assert.ok(url.endsWith("/cancel-order"));
+      return Response.json({ data: { orderId: body.orderId, status: "canceled" } }, { headers: { "x-waffo-environment": "test" } });
+    }
     if (url.endsWith("/cancel-order") || url.endsWith("/reactivate-order")) {
       assert.equal(body.orderId, "ORD_1234567890123456789012");
       const status = url.endsWith("/cancel-order") ? "canceling" : "active";
@@ -202,6 +223,73 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   annualRefund.data.paymentId = "PAY_year";
   assert.equal(await notify(annualRefund), 200);
   assert.equal((await accessFor(owner)).pro, false);
+  const fixture = async () => db.order.create({ data: { ...merchant, environment: "SANDBOX", userId: user.id,
+    sku: "pro-v1", priceVersion: productId, termsVersion: "test", amountMinor: 1234, currency: "USD",
+    billingPeriod: "monthly", planId: offer.planId, planRevision: 3, createdAt: new Date(day(-2)),
+    payments: { create: { periodNumber: 1 } } }, include: { payments: true } });
+  const pending = await fixture();
+  const remote = { id: "ORD_2222222222222222222222", storeId, testMode: true, status: "pending",
+    orderMerchantExternalId: pending.id, merchantProvidedBuyerIdentity: user.id, billingPeriod: "monthly", currency: "USD",
+    metadata: JSON.stringify({ ...requests[0].metadata, requestId: pending.payments[0].paymentRequestId }),
+    subscriptionProduct: { id: productId }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+  inquiry = { subscriptionOrders: [remote], payments: [] };
+  assert.equal(await reconcile(pending.id, user.id), "orderWaiting");
+  remote.createdAt = day(-2);
+  remote.testMode = false;
+  assert.equal(await reconcile(pending.id, user.id), "orderReview");
+  remote.testMode = true;
+  const retryOffer = { ...offer, sku: "pro-v1", period: "monthly" };
+  offer.period = "monthly";
+  await checkout(client, retryOffer, user.id, origin);
+  offer.period = "yearly";
+  assert.equal((await db.order.findUnique({ where: { id: pending.id } })).status, "CANCELLED");
+
+  const missing = await fixture();
+  Object.assign(remote, { id: "ORD_3333333333333333333333", status: "active", orderMerchantExternalId: missing.id,
+    metadata: JSON.stringify({ ...requests[0].metadata, requestId: missing.payments[0].paymentRequestId }),
+    currentPeriodStart: day(-1) + "T12:00:00Z", currentPeriodEnd: day(29) + "T12:00:00Z", currentPeriodNumber: 1 });
+  const money = { amount: { display: "12.34", currency: "USD" }, pspAmountDetails: { amount: "12.34", currency: "USD" } };
+  const paid = { ...money, testMode: true, id: "PAY_4444444444444444444444", orderId: remote.id, status: "succeeded",
+    periodNumber: 1, orderMerchantExternalId: missing.id, snapshotAmountDetails: { total: "12.34" },
+    refundedAmount: { display: "0.00" }, refunds: [] };
+  inquiry.payments.push(paid);
+  const sync = () => reconcile(missing.id, user.id);
+  paid.pspAmountDetails.amount = "0.01";
+  assert.equal(await sync(), "orderReview");
+  assert.equal((await accessFor(owner)).pro, false);
+  paid.pspAmountDetails.amount = "12.34";
+  assert.equal(await sync(), "orderChecked");
+  assert.equal(await sync(), "orderChecked");
+  assert.equal(await db.entitlement.count({ where: { orderId: missing.id } }), 7);
+  assert.equal((await accessFor(owner)).pro, true);
+  const apply = value => requestRefund(missing.payments[0].paymentRequestId, user.id, value, "Test refund");
+  assert.equal(await apply("12.35"), "refundInvalid");
+  assert.equal(await apply("12.34"), "refundSubmitted");
+  assert.equal(await apply("12.34"), "refundInvalid");
+  assert.equal(tickets.length, 1);
+  const refundTicketMerchantExternalId = tickets[0].refundTicketMerchantExternalId;
+  const failedRefund = refund(1, "12.34", "7777777777777777777777");
+  failedRefund.eventType = "refund.failed";
+  Object.assign(failedRefund.data, { orderId: remote.id, paymentId: paid.id, orderMerchantExternalId: missing.id,
+    orderMetadata: JSON.parse(remote.metadata), refundStatus: "failed", refundTicketMerchantExternalId });
+  assert.equal(await notify(failedRefund), 200);
+  assert.equal(await notify(failedRefund), 200);
+  assert.equal((await accessFor(owner)).pro, true);
+  assert.equal((await db.refund.findUnique({ where: { refundRequestId: refundTicketMerchantExternalId } })).status, "FAILED");
+  assert.equal(await apply("12.34"), "refundSubmitted");
+  const refundId = "REF_5555555555555555555555";
+  paid.refundedAmount.display = "12.34";
+  assert.equal(await sync(), "orderReview");
+  paid.refunds.push({ ...money, refundTicketMerchantExternalId: tickets[1].refundTicketMerchantExternalId, id: refundId, status: "succeeded", paymentId: paid.id, orderMerchantExternalId: missing.id });
+  assert.equal(await sync(), "orderRefund");
+  assert.equal(await sync(), "orderChecked");
+  assert.equal((await db.refund.findUnique({ where: { refundRequestId: tickets[1].refundTicketMerchantExternalId } })).status, "SUCCEEDED");
+  const delayed = refund(1, "12.34", "5555555555555555555555");
+  Object.assign(delayed.data, { orderId: remote.id, paymentId: paid.id, orderMerchantExternalId: missing.id,
+    orderMetadata: JSON.parse(remote.metadata) });
+  assert.equal(await notify(delayed), 200);
+  assert.equal((await accessFor(owner)).pro, false);
+  assert.equal((await db.payment.findFirst({ where: { orderId: missing.id } })).refundedMinor, 1234);
   const legacy = await db.order.create({ data: { ...merchant, environment: "SANDBOX", userId: user.id,
     status: "PENDING", sku: "pro-v1", priceVersion: productId, termsVersion: "test", amountMinor: 1234, currency: "USD",
     payments: { create: {} } }, include: { payments: true } });

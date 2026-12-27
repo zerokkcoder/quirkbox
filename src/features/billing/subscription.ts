@@ -1,3 +1,4 @@
+import type { Order, Payment, Prisma } from "@prisma/client";
 import type { WebhookEvent } from "@waffo/pancake-ts";
 import { db } from "../../lib/db.ts";
 import { cents, proBundle } from "./pancake.ts";
@@ -18,7 +19,8 @@ function date(value?: string) {
 export async function subscriptionEvent(event: WebhookEvent, merchantId: string) {
   const { eventType, data, storeId } = event;
   const charge = eventType === "subscription.payment_succeeded";
-  const refund = eventType === "refund.succeeded";
+  const failed = eventType === "refund.failed";
+  const refund = failed || eventType === "refund.succeeded";
   const status = statuses.get(eventType);
   const boundary = status === "active" && eventType !== "subscription.uncanceled";
   const meta = data?.orderMetadata;
@@ -51,7 +53,7 @@ export async function subscriptionEvent(event: WebhookEvent, merchantId: string)
     const start = date(data.currentPeriodStart);
     const end = date(data.currentPeriodEnd);
     const amount = refund ? cents(data.refundedAmount) : charge ? cents(data.chargedAmount) : null;
-    const refunded = (prior?.refundedMinor ?? 0) + (refund ? amount ?? 0 : 0);
+    const refunded = (prior?.refundedMinor ?? 0) + (refund && !failed ? amount ?? 0 : 0);
     const valid = (order.status === "PAID" || order.status === "PENDING" || order.status === "REFUNDED") &&
       (!order.subscriptionId || order.subscriptionId === subscriptionId) &&
       data.merchantProvidedBuyerIdentity === order.userId && data.currency === order.currency && order.currency === "USD" &&
@@ -64,13 +66,25 @@ export async function subscriptionEvent(event: WebhookEvent, merchantId: string)
         (eventType !== "subscription.activated" || number === 1) && (eventType !== "subscription.renewed" || number > 1))) &&
       (!(charge || refund) || !prior?.providerId || prior.providerId === data.paymentId) &&
       (!charge || (data.paymentStatus === "succeeded" && amount === order.amountMinor && cents(data.listPrice?.total) === amount)) &&
-      (!refund || (data.refundStatus === "succeeded" && amount && cents(data.originalChargedAmount) === order.amountMinor &&
+      (!refund || (data.refundStatus === (failed ? "failed" : "succeeded") && amount && cents(data.originalChargedAmount) === order.amountMinor &&
         refunded <= order.amountMinor));
     const now = new Date();
     if (!valid) {
       await tx.paymentEvent.create({ data: { ...scope, eventId, eventType, paymentRequestId: first.paymentRequestId,
         providerStatus: "review", processedAt: null } });
       return 409;
+    }
+
+    if (refund && amount && data.refundTicketMerchantExternalId && prior) {
+      await tx.refund.updateMany({ where: { ...scope, paymentRequestId: prior.paymentRequestId,
+        refundRequestId: data.refundTicketMerchantExternalId, amountMinor: amount, status: "PENDING" },
+        data: { status: failed ? "FAILED" : "SUCCEEDED" } });
+    }
+    if (failed) {
+      if (!prior || prior.providerId !== data.paymentId) throw Error("Unmatched refund");
+      await tx.paymentEvent.create({ data: { ...scope, eventId, eventType, paymentRequestId: prior.paymentRequestId,
+        providerStatus: "failed", amountMinor: amount, processedAt: now } });
+      return 200;
     }
 
     const values = {
@@ -84,18 +98,7 @@ export async function subscriptionEvent(event: WebhookEvent, merchantId: string)
     await tx.paymentEvent.create({ data: { ...scope, eventId, eventType, paymentRequestId: payment.paymentRequestId,
       providerStatus: status ?? "succeeded", amountMinor: amount, processedAt: now } });
 
-    const period = String(number);
-    const { periodStart, periodEnd } = payment;
-    let next = order.status;
-    if (refunded === order.amountMinor) {
-      await tx.entitlement.updateMany({ where: { orderId, period, revokedAt: null }, data: { revokedAt: now } });
-      if (!await tx.entitlement.count({ where: { orderId, revokedAt: null, expiresAt: { gt: now } } })) next = "REFUNDED";
-    } else if ((charge || boundary) && payment.status === "SUCCEEDED" && periodStart && periodEnd) {
-      await tx.entitlement.createMany({ skipDuplicates: true, data: [...proBundle.resources, "seo-unlimited"].map(resource => ({
-        orderId, resource, period, version: proBundle.version, startsAt: periodStart, expiresAt: periodEnd,
-      })) });
-      if (next !== "REFUNDED" || periodEnd > now) next = "PAID";
-    }
+    const next = await applyPeriod(tx, order, payment, charge || boundary, now);
     const newer = status && order.subscriptionStatus !== "canceled" && (!order.subscriptionUpdatedAt || time > order.subscriptionUpdatedAt);
     await tx.order.update({ where: { id: orderId }, data: {
       subscriptionId, status: next,
@@ -103,4 +106,21 @@ export async function subscriptionEvent(event: WebhookEvent, merchantId: string)
     } });
     return 200;
   });
+}
+
+export async function applyPeriod(tx: Prisma.TransactionClient, order: Order, payment: Payment, grant: boolean, now: Date) {
+  const orderId = order.id;
+  const period = String(payment.periodNumber);
+  const { periodStart, periodEnd } = payment;
+  let next = order.status;
+  if (payment.refundedMinor === order.amountMinor) {
+    await tx.entitlement.updateMany({ where: { orderId, period, revokedAt: null }, data: { revokedAt: now } });
+    if (!await tx.entitlement.count({ where: { orderId, revokedAt: null, expiresAt: { gt: now } } })) next = "REFUNDED";
+  } else if (grant && payment.status === "SUCCEEDED" && periodStart && periodEnd) {
+    await tx.entitlement.createMany({ skipDuplicates: true, data: [...proBundle.resources, "seo-unlimited"].map(resource => ({
+      orderId, resource, period, version: proBundle.version, startsAt: periodStart, expiresAt: periodEnd,
+    })) });
+    if (next !== "REFUNDED" || periodEnd > now) next = "PAID";
+  }
+  return next;
 }

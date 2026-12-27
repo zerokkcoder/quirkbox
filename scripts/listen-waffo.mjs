@@ -33,7 +33,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const url = "http://127.0.0.1:" + server.address().port + "/api/waffo/webhook";
-const events = "subscription.activated,subscription.payment_succeeded,subscription.renewed,subscription.canceling,subscription.uncanceled,subscription.canceled,subscription.recovered,subscription.past_due,refund.succeeded";
+const events = "subscription.activated,subscription.payment_succeeded,subscription.renewed,subscription.canceling,subscription.uncanceled,subscription.canceled,subscription.recovered,subscription.past_due,refund.succeeded,refund.failed";
 const listener = spawn(process.execPath, [bin, "listen", "--store-id", storeId, "--forward-to", url, "--events", events, "--json"],
   { env, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
 listener.stderr.resume();

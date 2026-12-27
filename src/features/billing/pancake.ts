@@ -42,7 +42,7 @@ export async function sandboxOffer(sku = proBundle.sku) {
 
 export type Offer = NonNullable<Awaited<ReturnType<typeof sandboxOffer>>>;
 
-function merchantKey(value: string | undefined) {
+export function merchantKey(value: string | undefined) {
   const input = value?.trim().replaceAll("\\n", "\n");
   if (!input) return null;
   try {

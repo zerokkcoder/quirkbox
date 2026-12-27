@@ -1,4 +1,5 @@
 import initialPlans from "../../../prisma/plans.json";
+import { sandboxMerchant } from "../billing/pancake";
 import { paidSeoOrder, paidSeoPeriod } from "../billing/orders";
 import { periodLabels } from "../billing/plan-sync";
 import { plans, trialLimit } from "../../config/plans.ts";
@@ -41,19 +42,26 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           ...paging, orderBy: [{ createdAt: "desc" }, newest],
           where: query ? { OR: [
             { id: query }, { subscriptionId: query }, { userId: query }, { user: { email: query } }, ...(status ? [{ status }] : []),
-            { payments: { some: { OR: [{ providerId: query }, { paymentRequestId: query }] } } },
+            { payments: { some: { OR: [{ providerId: query }, { paymentRequestId: query },
+              { refunds: { some: { OR: [{ refundRequestId: query }, { providerId: query }] } } }] } } },
           ] } : {},
           select: {
-            id: true, createdAt: true, environment: true, sku: true, subscriptionId: true, subscriptionStatus: true, status: true, currency: true, amountMinor: true,
+            merchantId: true, billingPeriod: true, id: true, createdAt: true, environment: true, sku: true, subscriptionId: true, subscriptionStatus: true, status: true, currency: true, amountMinor: true,
             user: { select: { email: true } },
-            payments: { orderBy: { createdAt: "desc" }, select: {
+            payments: { orderBy: { periodNumber: "desc" }, select: {
               periodNumber: true, periodStart: true, periodEnd: true, refundedMinor: true,
               providerId: true, paymentRequestId: true, status: true,
-              events: { where: { providerStatus: "review" }, take: 1, select: { id: true } },
-              _count: { select: { events: true, refunds: true, disputes: true } },
+              refunds: { orderBy: { createdAt: "desc" }, select: { refundRequestId: true, operatorId: true,
+                reason: true, amountMinor: true, status: true, createdAt: true, providerId: true } },
+              events: { where: { OR: [{ providerStatus: "review" }, { eventType: { startsWith: "reconcile." } },
+                { eventType: { in: ["refund.succeeded", "refund.failed"] } }] }, orderBy: newest,
+                select: { id: true, eventType: true, eventId: true, amountMinor: true, receivedAt: true, providerStatus: true } },
+              _count: { select: { disputes: true } },
             } },
           },
-        })).map(item => ({ kind: "order" as const, ...item, statusLabel: labels[item.status], subscriptionLabel: labels.subscription[item.subscriptionStatus as keyof typeof labels.subscription] }));
+        })).map(({ merchantId, billingPeriod, ...item }) => ({ kind: "order" as const, ...item,
+          canReconcile: !!billingPeriod && merchantId === sandboxMerchant() && item.environment === "SANDBOX" &&
+            ["PENDING", "PAID", "REFUNDED"].includes(item.status), statusLabel: labels[item.status], subscriptionLabel: labels.subscription[item.subscriptionStatus as keyof typeof labels.subscription] }));
       }
       case "effects":
         return effects.filter(item => item.name.zh.includes(query) || item.slug.includes(query))

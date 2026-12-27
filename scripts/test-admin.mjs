@@ -94,7 +94,7 @@ test("independent admin sessions, permission boundaries and audited account oper
   const catalog = async (view, query = "") => (await send(viewer, "list", { view, query, page: 0 })).data.rows;
   const plans = await catalog("plans");
   for (const name of ["免费版", "Pro", "Business"]) assert.ok(plans.some(plan => plan.name === name));
-  for (const action of ["SAVE_PLAN", "CHECK_PLAN", "PUBLISH_PLAN"]) await send(viewer, action, {}, 403);
+  for (const action of ["SAVE_PLAN", "CHECK_PLAN", "PUBLISH_PLAN", "RECONCILE", "REFUND"]) await send(viewer, action, {}, 403);
   const free = plans.find(row => row.name === "免费版");
   assert.ok(free.editable && free.plan.amountMinor === 0 && !free.plan.productId);
   const { id, revision, description, benefits, descriptionZh, benefitsZh } = free.plan;

@@ -29,6 +29,7 @@
     "resumeConfirm": "确认按当前订阅价格恢复自动续费？",
     "renewalError": "续费状态暂未确认，请刷新订单后再试。",
     "downloadPreview": "下载测试 ZIP · 仅供内部预览",
+    "refundPeriod": "第 {n} 期",
     "paidUntil": "已付周期截止",
     "subscription": {
       "active": "订阅有效",

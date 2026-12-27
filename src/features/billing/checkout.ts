@@ -1,15 +1,20 @@
 import type { WaffoPancake } from "@waffo/pancake-ts";
 import { db } from "../../lib/db.ts";
 import { siteConfig } from "../../config/site.ts";
+import { checkoutSeconds, reconcile } from "./reconcile.ts";
 import { checkStore, type Offer } from "./pancake.ts";
 
 export async function checkout(client: WaffoPancake, offer: Offer, userId: string, returnUrl: string) {
   const { merchantId, sku, version, currency, amountMinor, productId } = offer;
   if (!await checkStore(client, offer)) throw Error("Product mismatch");
   const scope = { merchantId, environment: "SANDBOX" as const };
+  const where = { ...scope, userId, sku, billingPeriod: offer.period };
+  const expired = await db.order.findFirst({ where: { ...where, status: "PENDING",
+    createdAt: { lte: new Date(Date.now() - checkoutSeconds * 1000) } }, select: { id: true } });
+  if (expired && await reconcile(expired.id, "checkout") !== "orderClosed") return { orderId: expired.id };
+
   const attempt = await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
-    const where = { ...scope, userId, sku, billingPeriod: offer.period };
     const paid = await tx.order.findFirst({ where: { ...where, status: { in: ["PAID", "REFUNDED"] },
       OR: [{ subscriptionStatus: null }, { subscriptionStatus: { not: "canceled" } },
         { entitlements: { some: { revokedAt: null, expiresAt: { gt: new Date() } } } }],
@@ -24,7 +29,7 @@ export async function checkout(client: WaffoPancake, offer: Offer, userId: strin
       if (existing.status !== "PENDING" || payment?.status !== "PENDING" ||
         existing.subscriptionId || existing.planRevision !== offer.planRevision || existing.priceVersion !== productId ||
         existing.amountMinor !== amountMinor || existing.currency !== currency ||
-        Date.now() - existing.createdAt.getTime() >= 30 * 60_000) return { orderId: existing.id };
+        Date.now() - existing.createdAt.getTime() >= checkoutSeconds * 1000) return { orderId: existing.id };
       return { orderId: existing.id, requestId: payment.paymentRequestId };
     }
     const order = await tx.order.create({ data: {
@@ -38,7 +43,7 @@ export async function checkout(client: WaffoPancake, offer: Offer, userId: strin
   if (!requestId) return { orderId };
   const result = await client.checkout.authenticated.create({
     productId, currency, buyerIdentity: userId, orderMerchantExternalId: orderId,
-    successUrl: returnUrl + "?order=" + orderId, expiresInSeconds: 1800,
+    successUrl: returnUrl + "?order=" + orderId, expiresInSeconds: checkoutSeconds,
     metadata: { requestId, sku, version, productId, planId: offer.planId, revision: String(offer.planRevision) },
   }, { idempotencyKey: requestId });
   const url = new URL(result.checkoutUrl);

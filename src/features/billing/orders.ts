@@ -18,9 +18,12 @@ export function paidSeoPeriod(now: Date) {
 const summary = {
   id: true, createdAt: true, status: true, sku: true, currency: true, amountMinor: true,
   billingPeriod: true, subscriptionId: true, subscriptionStatus: true, merchantId: true,
+  payments: { where: { OR: [{ refundedMinor: { gt: 0 } }, { refunds: { some: { status: "PENDING" } } }] },
+    orderBy: { periodNumber: "desc" }, select: { periodNumber: true, refundedMinor: true,
+      refunds: { where: { status: "PENDING" }, select: { amountMinor: true } } } },
   entitlements: { where: { resource: "seo-unlimited", revokedAt: null }, orderBy: { expiresAt: "desc" },
     take: 1, select: { expiresAt: true } },
-} as const;
+} satisfies Prisma.OrderSelect;
 
 export async function orderFor(userId: string, id: unknown) {
   if (typeof id !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)) return null;

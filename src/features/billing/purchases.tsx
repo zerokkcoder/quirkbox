@@ -59,6 +59,11 @@ export async function Purchases({ locale, userId, downloads, result, search }: {
           {row.status === "PAID" && row.entitlements[0]?.expiresAt && <p className="text-xs">
             {l.paidUntil} · {date.format(row.entitlements[0].expiresAt)} UTC
           </p>}
+          {row.payments.map(p => <p className="text-xs" key={p.periodNumber}>
+            {p.periodNumber && <>{l.refundPeriod.replace("{n}", String(p.periodNumber))} · </>}
+            {p.refundedMinor > 0 && <>{l.REFUNDED} {price({ currency: row.currency, amountMinor: p.refundedMinor }, locale)}</>}
+            {p.refunds.map((r, i) => <span key={i}> {l.REFUNDING} {price({ currency: row.currency, ...r }, locale)}</span>)}
+          </p>)}
           <p className="break-all text-xs text-muted-foreground">{l.ref} · {row.id}</p>
           <time className="text-xs text-muted-foreground">{date.format(row.createdAt)} UTC</time>
         </div>

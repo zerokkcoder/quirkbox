@@ -12,7 +12,8 @@ export type Operation =
   | { action: "PUBLISH_PLAN"; plan: PaidPlan; billing: string }
   | { action: "SAVE_PLAN"; plan?: PaidPlan; name?: string }
   | { action: "search" | "password" | "ADD_ADMIN" }
-  | { action: "ENABLE_ADMIN" | "DISABLE_ADMIN" | "SIGN_OUT" | "REVOKE" | "GRANT"; reference: string; label: string; grantId?: number };
+  | { action: "REFUND"; reference: string; label: string; amount: string }
+  | { action: "RECONCILE" | "ENABLE_ADMIN" | "DISABLE_ADMIN" | "SIGN_OUT" | "REVOKE" | "GRANT"; reference: string; label: string; grantId?: number };
 
 export function ActionDialog({ operation, pending, close, submit, children }: {
   operation: Operation;
@@ -25,7 +26,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
   const [expiry, setExpiry] = useState("");
   const { action } = operation;
   const editingPlan = action === "SAVE_PLAN";
-  const destructive = action === "REVOKE" || action === "DISABLE_ADMIN" || action === "SIGN_OUT";
+  const destructive = action === "REFUND" || action === "REVOKE" || action === "DISABLE_ADMIN" || action === "SIGN_OUT";
   const title = action === "password" ? l.change : l[action];
 
   useLayoutEffect(() => {
@@ -77,6 +78,16 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
               {timeZoneLabel(expiry && Number.isFinite(Date.parse(expiry)) ? new Date(expiry) : undefined)}
             </span>
           </label>}
+          {operation.action === "REFUND" && <>
+            <label className="grid gap-2">退款金额（美元，最多 {operation.amount}）
+              <Input name="amount" type="number" min="0.01" max={operation.amount} step="0.01" required />
+            </label>
+            <label className="grid gap-2">退款原因（买家可见）
+              <Input name="reason" required maxLength={255} autoComplete="off" />
+            </label>
+            <p>仅限 Waffo 测试订单。提交后会直接申请退款。全额退款成功后撤销该期权益，部分退款保留权益。退款不会停止续费。</p>
+          </>}
+          {action === "RECONCILE" && <p>将查询 Waffo 沙箱。已付款订单会同步当前账期、退款和权益。超过 30 分钟且平台没有付款记录的待支付订单将请求取消。此操作不会发起退款。</p>}
           {action === "DISABLE_ADMIN" && <p>该管理员将立即退出，重新启用前无法登录。</p>}
           {action === "ENABLE_ADMIN" && <p>重新启用后，该管理员可使用原密码登录。</p>}
           {action === "SIGN_OUT" && <p>该用户所有设备上的登录会话将立即失效。</p>}
@@ -86,7 +97,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
         <footer className="flex shrink-0 justify-end gap-3 border-t px-5 py-4">
           <Button type="button" className="h-10" variant="outline" disabled={pending} onClick={close}>取消</Button>
           <Button type="submit" className="h-10" variant={destructive ? "destructive" : "default"} disabled={pending}>
-            {pending ? l.loading : action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
+            {pending ? l.loading : action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
           </Button>
         </footer>
       </form>
