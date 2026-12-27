@@ -5,7 +5,7 @@ import { hashPassword } from "../src/features/admin/auth.ts";
 import { siteConfig } from "../src/config/site.ts";
 import { db } from "../src/lib/db.ts";
 import { digest, verifyCode } from "../src/features/account/server/auth.ts";
-import { siteDomain, sitePlans, verifySite } from "../src/features/billing/sites.ts";
+import { expiredSitePlans, siteDomain, sitePlans, verifySite } from "../src/features/billing/sites.ts";
 import { parseRules, releaseRules } from "../src/features/billing/release-rules.ts";
 import { grantsFor, orderFor, ordersFor } from "../src/features/billing/orders.ts";
 import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
@@ -201,8 +201,6 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal(await analytics("disableAnalytics"), 204);
       assert.equal((await view()).status, 404);
       assert.equal((await totals())[0].views, 2);
-      assert.equal(await postSite({ action: "remove", key: tracked.key }), 204);
-      assert.deepEqual(await totals(), []);
       await db.payment.updateMany({ where, data: { periodNumber: 2 } });
       assert.deepEqual(await grantsFor(userId, fixture.id), []);
       await db.payment.updateMany({ where, data: { periodNumber: 1, refundedMinor: data.amountMinor } });
@@ -212,6 +210,54 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       await db.payment.updateMany({ where, data: { refundedMinor: 0 } });
       await db.entitlement.update({ where: { id }, data: { revokedAt: new Date() } });
       assert.deepEqual(await grantsFor(userId, fixture.id), []);
+
+      const boundary = new Date(Date.now() - 1000);
+      await db.payment.updateMany({ where, data: { periodEnd: boundary } });
+      await db.entitlement.update({ where: { id }, data: { expiresAt: boundary, revokedAt: null } });
+      assert.deepEqual(await expiredSitePlans(randomUUID()), []);
+      const [past] = await expiredSitePlans(userId);
+      assert.equal(past.name, "Business");
+      assert.equal(past.sites[0].domain, tracked.domain);
+      assert.equal(past.sites[0].releases[0].effect, publish.effect);
+      assert.equal(await postSite({ action: "pause", key: tracked.key, revision: 1 }), 404);
+      const workspace = async path => {
+        const response = await fetch(base + path, { headers: { cookie: "sr-session=" + token } });
+        assert.equal(response.status, 200);
+        assert.match(response.headers.get("cache-control"), /no-store/);
+        return response.text();
+      };
+      for (const prefix of ["", "/zh"]) {
+        const page = await workspace(prefix + "/dashboard/sites");
+        assert.ok(page.includes(tracked.domain) && !page.includes(tracked.key));
+        assert.ok(page.includes(prefix + "/checkout/result?order=" + fixture.id));
+        assert.ok(page.includes(prefix ? ">重新选择套餐<" : ">Choose a new plan<"));
+      }
+      assert.ok((await workspace("/zh/dashboard")).includes(">过期套餐与网站<"));
+      const moduleUrl = tracking + "?rules=1&revision=1";
+      assert.equal((await fetch(tracking, { headers })).status, 404);
+      assert.equal((await fetch(moduleUrl, { headers })).status, 404);
+      assert.equal((await fetch(moduleUrl, { headers, method: "POST" })).status, 404);
+      assert.equal((await download()).status, 404);
+      const renewal = await db.payment.create({ data: { ...scoped, ...where, status: "PENDING",
+        periodNumber: 2, periodStart: boundary, periodEnd: expiresAt } });
+      const renewed = await db.entitlement.create({ data: { ...where, resource: publish.effect, version: proBundle.version,
+        period: "2", startsAt: boundary, expiresAt } });
+      await db.order.update({ where: { id: fixture.id }, data: { subscriptionStatus: "past_due" } });
+      const due = await workspace("/dashboard/sites");
+      assert.ok(due.includes(">Renewal payment is due") && !due.includes(">Choose a new plan<"));
+      assert.equal((await fetch(tracking, { headers })).status, 404);
+      await db.payment.update({ where: { paymentRequestId: renewal.paymentRequestId }, data: { status: "SUCCEEDED" } });
+      assert.deepEqual(await expiredSitePlans(userId), []);
+      assert.ok((await workspace("/dashboard/sites")).includes(tracked.key));
+      const restored = await fetch(tracking, { headers });
+      assert.equal(restored.status, 200);
+      assert.equal((await restored.json()).revision, 1);
+      assert.equal((await fetch(moduleUrl, { headers })).status, 200);
+      assert.equal((await download()).status, 404);
+      assert.equal((await grantsFor(userId, fixture.id))[0].id, renewed.id);
+      assert.equal((await totals())[0].views, 2);
+      assert.equal(await postSite({ action: "remove", key: tracked.key }), 204);
+      assert.deepEqual(await totals(), []);
     } finally {
       await db.entitlement.deleteMany({ where });
       await db.payment.deleteMany({ where });

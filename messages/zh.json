@@ -29,6 +29,13 @@
     "close": "关闭菜单",
     "analytics": "网站统计",
     "hosting": "网站套餐",
+    "history": "过期套餐与网站",
+    "historyHint": "授权到期后，特效停止展示，网站配置仅供查看。原订单续费成功后沿用原配置。另购套餐需要重新绑定网站并更换脚本。",
+    "expiredAt": "授权到期时间",
+    "unpublished": "未发布",
+    "paymentDue": "续费待付款。请先核对原订单，避免重复订阅。",
+    "reviewOrder": "查看原订单",
+    "subscribeAgain": "重新选择套餐",
     "inactive": "订阅已到期",
     "test": "测试订阅",
     "unlimited": "不限次",
@@ -63,6 +70,7 @@
     "sites": "网站与特效"
   },
   "sites": {
+    "managePlan": "管理订阅",
     "analytics": "网站统计",
     "on": "已开启",
     "off": "已关闭",

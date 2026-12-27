@@ -16,10 +16,10 @@ import { trialLimit } from "@/config/plans";
 import { accessFor } from "@/features/seo-scan/lib/quota";
 import { SiteAnalytics } from "@/features/billing/site-analytics";
 import { SiteManager } from "@/features/billing/site-manager";
-import { sitePlans } from "@/features/billing/sites";
+import { expiredSitePlans, sitePlans } from "@/features/billing/sites";
+import { effects } from "@/features/effects/catalog";
 import { Purchases, type Search } from "@/features/billing/purchases";
 import { WorkspaceNav } from "@/features/account/workspace-nav";
-import { paidSeoOrder } from "@/features/billing/orders";
 import { AccountActions } from "@/features/account/account-actions";
 
 export function accountMetadata(locale: Locale, key: "login" | "dashboard") {
@@ -86,10 +86,9 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
   const sites = plans.flatMap(plan => plan.sites);
   const limit = plans.reduce((total, plan) => total + plan.limit, 0);
   const verified = sites.filter(site => site.verifiedAt).length;
-  const expired = showUsage && !plans.length && await db.entitlement.findFirst({
-    where: { order: { ...paidSeoOrder(), userId }, resource: { not: "seo-unlimited" }, revokedAt: null, expiresAt: { lte: new Date() } },
-    select: { id: true },
-  });
+  const history = tab === "sites" || (showUsage && !plans.length) ? await expiredSitePlans(userId) : [];
+  const expired = !plans.length && history.length > 0;
+  const canResubscribe = expired && history.every(plan => !plan.status || plan.status === "canceled");
   const planName = plans.length ? [...new Set(plans.map(plan => plan.name))].join(" + ") : expired ? w.inactive : l.trial;
   const link = "inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline";
   const connected = sites.filter(site => site.connectedAt && !site.paused).length;
@@ -113,8 +112,8 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
             <div className="md:w-1/2">
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{w.overview}</h1>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{w.intro}</p>
-              <Link href={path(plans.length ? "/dashboard/sites" : "/effects")} className={buttonVariants({ className: "mt-4 h-10 rounded-xl" })}>
-                {plans.length ? w.manage : messages.commerce.browse}<ArrowUpRight aria-hidden />
+              <Link href={path(plans.length || expired ? "/dashboard/sites" : "/effects")} className={buttonVariants({ className: "mt-4 h-10 rounded-xl" })}>
+                {expired ? w.history : plans.length ? w.manage : messages.commerce.browse}<ArrowUpRight aria-hidden />
               </Link>
             </div>
           </Harbor> : <h1 className="text-2xl font-bold tracking-tight">{commerce ? l.orders : tab === "sites" ? w.workspace : labels[tab as keyof typeof labels]}</h1>}
@@ -125,18 +124,48 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
             {tab === "analytics" && <section className={panel + " md:col-span-2"}>
               <SiteAnalytics plans={plans} locale={locale} l={messages.siteStats} />
             </section>}
-            {tab === "sites" && <section className={panel + " md:col-span-2"}>
+            {tab === "sites" && !expired && <section className={panel + " md:col-span-2"}>
               <SiteManager plans={plans} locale={locale} labels={messages.sites} />
+            </section>}
+            {tab === "sites" && history.length > 0 && <section className={panel + " md:col-span-2"}>
+              <h2 className="flex items-center gap-2 font-semibold"><History className="size-5 text-primary" aria-hidden />{w.history}</h2>
+              <p className="text-sm leading-6 text-muted-foreground">{w.historyHint}</p>
+              {history.map(plan => <article key={plan.id} className="min-w-0 rounded-xl border p-4 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-semibold">{plan.name} {process.env.NODE_ENV !== "production" && " · " + w.test}</h3>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">{w.inactive}</span>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">{w.expiredAt} {time.format(plan.expiresAt)} UTC</p>
+                <ul className="my-3 divide-y rounded-lg bg-muted/50 px-3">
+                  {plan.sites.map(site => {
+                    const [release] = site.releases;
+                    return <li key={site.domain} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                      <strong className="break-all font-medium">{site.domain}</strong>
+                      <span className="text-xs text-muted-foreground">{release
+                        ? (effects.find(e => e.slug === release.effect)?.name[locale] ?? release.effect) + " · v" + release.revision
+                        : w.unpublished}</span>
+                    </li>;
+                  })}
+                </ul>
+                {plan.status === "past_due" && <p className="text-sm text-amber-700 dark:text-amber-300">{w.paymentDue}</p>}
+                <div className="flex flex-wrap items-center gap-x-5">
+                  <Link prefetch={false} href={path("/checkout/result") + "?order=" + plan.id} className={link}>{w.reviewOrder}<ArrowUpRight aria-hidden className="size-4" /></Link>
+                  {canResubscribe && plan === history[0] &&
+                    <Link prefetch={false} href={path(process.env.NODE_ENV === "production" ? "/pricing" : "/dashboard/orders")} className={link}>
+                      {process.env.NODE_ENV === "production" ? messages.sites.plans : w.subscribeAgain}<ArrowUpRight aria-hidden className="size-4" />
+                    </Link>}
+                </div>
+              </article>)}
             </section>}
             {showUsage && <>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:col-span-2">
-                <Link prefetch={false} href={path("/dashboard/licenses")} className={panel + " col-span-2 hover:border-primary/40 max-sm:gap-1 sm:col-span-1"}>
+                <Link prefetch={false} href={path(expired ? "/dashboard/sites" : "/dashboard/licenses")} className={panel + " col-span-2 hover:border-primary/40 max-sm:gap-1 sm:col-span-1"}>
                   <h2 className="flex items-center gap-2 text-sm font-semibold"><BadgeCheck className="size-5 text-primary" aria-hidden />{w.hosting}</h2>
                   <p className="text-xl font-bold">{planName}</p>
                   {plans.length ? plans.map(plan => <p key={plan.id} className="text-xs leading-5 text-muted-foreground">
                     {process.env.NODE_ENV !== "production" && <span className="block font-semibold text-amber-700 dark:text-amber-300">{w.test}</span>}
                     {plans.length > 1 && plan.name + " · "}{messages.sites.until} {date.format(plan.expiresAt)} UTC
-                  </p>) : <p className="text-xs leading-5 text-muted-foreground">{w.empty}</p>}
+                  </p>) : <p className="text-xs leading-5 text-muted-foreground">{expired ? history[0].name + " · " + date.format(history[0].expiresAt) + " UTC" : w.empty}</p>}
                 </Link>
                 <Link prefetch={false} href={path("/dashboard/sites")} className={panel + " hover:border-primary/40 max-sm:gap-2 max-sm:p-3"}>
                   <h2 className="flex items-center gap-2 text-sm font-semibold"><Globe className="size-5 text-teal-600 dark:text-teal-300" aria-hidden />{messages.sites.limit}</h2>
@@ -151,7 +180,12 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
                   </> : <p role="alert">{l.unavailable}</p>}
                 </Link>
               </div>
-              {overview && <section className={panel}>
+              {overview && expired && <section className={panel}>
+                <h2 className="font-semibold">{w.inactive}</h2>
+                <p className="text-sm leading-6 text-muted-foreground">{history[0].status === "past_due" ? w.paymentDue : w.historyHint}</p>
+                <Link className={link + " mt-auto"} href={path("/dashboard/sites")}>{w.history}<ArrowUpRight aria-hidden className="size-4" /></Link>
+              </section>}
+              {overview && !expired && <section className={panel}>
                 <h2 className="font-semibold">{w.setup}</h2>
                 <p className="text-sm leading-6 text-muted-foreground">{nextStep}</p>
                 <ol className="grid gap-3 text-sm">

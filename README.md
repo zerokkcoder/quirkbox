@@ -120,6 +120,8 @@ The bilingual workspace at `/dashboard` and `/zh/dashboard` separates website su
 
 The `202612270011_effect_sites` migration adds per-order website slots. Open `/dashboard/sites` or `/zh/dashboard/sites` with a paid test subscription. Each hostname uses one slot, including www. Publish the displayed TXT record at `_starrudder.<hostname>` and verify it after propagation. The site key is public and cannot authorize account changes. Unlinking frees the slot. DNS verification does not indicate the hosted script is installed.
 
+Expired subscriptions appear in My websites as read-only history with the last published effect and a link to the original order. For an overdue renewal, check the original order first. A successful renewal on that order restores access to the saved configuration. A separate purchase requires linking the domain again and replacing the installation script.
+
 Migration `202612270012_effect_releases` adds revision history, pause and first-load state. After verification, preview and publish an entitled effect in My websites. Paste the generated script once before the closing body tag. Allow the StarRudder origin in both `script-src` and `connect-src`. Open the site and check the connection. Connected means the current revision reported its first mount, not continuous uptime. A rollback publishes the previous effect as a new revision. Pausing or changing the effect takes up to a minute under normal network conditions. Remove the script to uninstall.
 
 Apply `202612270013_effect_rules`, regenerate Prisma Client and deploy the updated loader with the API. Existing releases remain site-wide. A public path such as `/blog` includes its descendants and excludes `/blogger`. Matching runs locally and ignores queries and fragments. Use only public paths. Older loaders cannot display scoped releases until refreshed.
@@ -138,6 +140,22 @@ function applyAnalyticsChoice(granted) {
 ```
 
 Only an explicit true permits an impression. GPC or DNT blocks it. The first connection acknowledgement remains independent. The loader reports at most once per visible mounted revision per page load. Refreshes can count again. Reports are best-effort and unsuitable for billing or unique visitor measurement. The dashboard shows 30 UTC days of totals grouped by site and effect. Disabling stops new counts. Withdrawal cannot undo anonymous totals. Unlinking deletes the site's totals.
+
+### Hosted effect capacity
+
+Chrome measured two HTTPS sessions on the public test site with Glass Rain v3, an already connected site and analytics off. HTTP/2 and gzip were active. The following estimates scale Chrome DevTools Protocol `Network.loadingFinished.encodedDataLength` for the loader, configuration and effect module. They exclude the host page, uploads, TLS overhead, retries and initial connection acknowledgement. These are development tunnel samples, not a production load test.
+
+| 10,000 page loads | Requests | Download estimate |
+| --- | ---: | ---: |
+| Fresh connections, short visits | 30,000 | 54.14–54.23 MB |
+| Reused connections, short visits | 30,000 | 48.23–48.32 MB |
+| Five minutes per page, unchanged release | 80,000 | 54.38–60.83 MB |
+
+Fresh responses used 1,840 bytes for the loader, 393–402 for configuration and 3,181 for the module. Repeat visits used 1,565, 123–132 and 3,135 bytes respectively. A full 60-second lease normally refreshes after 55 seconds, adding five configuration reads in five minutes. Each consented impression adds one POST when analytics are enabled. Initial mount confirmation is separate. Failed loads, shorter leases and release changes alter the totals.
+
+The loader and six shared modules occupy 62,357 bytes on disk. No extra asset copies are created per visit. For a single site, effect and UTC day, 10,000 counted views update one aggregate row. Database indexes, logs and backups are separate. For short visits, estimate variable charges as 0.04823–0.05423 times the price per decimal GB plus 0.03 times the price per million requests. Add 0.000062357 times the monthly storage price per GB once per deployment. Use the host's actual included quotas and overage rates.
+
+### Order confirmation and reconciliation
 
 The incremental `202612270010_order_delivery` migration adds optional checkout language, confirmation state and next check time. Regenerate Prisma Client and restart the server after migrating. Existing purchases do not trigger retroactive emails.
 

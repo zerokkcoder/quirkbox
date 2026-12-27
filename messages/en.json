@@ -29,6 +29,13 @@
     "close": "Close menu",
     "analytics": "Site analytics",
     "hosting": "Website plan",
+    "history": "Expired plans and websites",
+    "historyHint": "Effects stop when access expires. Saved settings are read-only. Renewing the same order preserves your setup. A new purchase requires linking your websites again and replacing the script.",
+    "expiredAt": "Access ended",
+    "unpublished": "Not published",
+    "paymentDue": "Renewal payment is due. Check your original order before subscribing again.",
+    "reviewOrder": "View original order",
+    "subscribeAgain": "Choose a new plan",
     "inactive": "Subscription expired",
     "test": "Test subscription",
     "unlimited": "Unlimited",
@@ -63,6 +70,7 @@
     "sites": "Websites and effects"
   },
   "sites": {
+    "managePlan": "Manage subscription",
     "analytics": "Site analytics",
     "on": "On",
     "off": "Off",

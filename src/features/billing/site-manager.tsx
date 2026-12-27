@@ -155,8 +155,10 @@ function PlanSites({ plan, locale, l }: { plan: Plans[number]; locale: Locale; l
   return <div className="grid min-w-0 gap-4 rounded-2xl border p-4 text-sm sm:p-5">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="text-base font-semibold">{plan.name} · {l.limit} {plan.sites.length}/{plan.limit}</h3>
-      <span className="text-xs text-muted-foreground">{l.until} {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(plan.expiresAt)} UTC</span>
+      <Link prefetch={false} className="inline-flex min-h-10 items-center font-medium text-primary hover:underline"
+        href={localizePath(locale, "/checkout/result") + "?order=" + plan.id}>{l.managePlan}</Link>
     </div>
+    <span className="text-xs text-muted-foreground">{l.until} {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(plan.expiresAt)} UTC</span>
     {plan.sites.length < plan.limit && <form key={plan.sites.length} onSubmit={e => {
       e.preventDefault();
       change("add", String(new FormData(e.currentTarget).get("domain")));
