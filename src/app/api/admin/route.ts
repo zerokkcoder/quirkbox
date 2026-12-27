@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { allow, digest } from "@/features/account/server/auth";
 import { adminLogin, adminSeconds, adminSession, hashPassword, matches, validPassword } from "@/features/admin/auth";
 import { views } from "@/features/admin/views";
-import { exportReviews, overview, records } from "@/features/admin/records";
+import { exportEvidence, exportReviews, overview, records } from "@/features/admin/records";
 import { resendReceipt } from "@/features/billing/delivery";
 import { replayGrants, reviewPeriod } from "@/features/billing/subscription";
 import { checkPlan, parsePlan, syncPlan } from "@/features/billing/plan-sync";
@@ -91,17 +91,23 @@ export async function POST(req: NextRequest) {
     }
     if (!actor.superAdmin) return fail("denied", 403);
     if (action === "EXPORT_REVIEWS" || action === "RESEND_RECEIPT" || action === "REPLAY_GRANTS" ||
-      action === "HOLD_PERIOD" || action === "RELEASE_PERIOD") {
+      action === "HOLD_PERIOD" || action === "RELEASE_PERIOD" || action === "EXPORT_EVIDENCE" || action === "CLOSE_DISPUTE") {
       const reason = typeof body.reason === "string" ? body.reason.trim() : "";
       if (!reason || reason.length > 255) return fail("reasonRequired");
       if (!await allow("admin-delivery:" + actorId, 10, 60)) return fail("limited", 429);
       if (action === "EXPORT_REVIEWS") return reply({ ok: true, ...await exportReviews(actorId, reason) });
       if (typeof reference !== "string" || !uuid.test(reference) || typeof body.requestId !== "string" ||
         !uuid.test(body.requestId) || body.confirm !== "yes") return fail("invalid");
-      if (action === "HOLD_PERIOD" || action === "RELEASE_PERIOD") {
+      if (action === "HOLD_PERIOD" || action === "RELEASE_PERIOD" || action === "EXPORT_EVIDENCE" || action === "CLOSE_DISPUTE") {
         if (typeof body.disputeRef !== "string" || !/^CHB_[a-zA-Z0-9]{1,64}$/.test(body.disputeRef) ||
           typeof body.updatedAt !== "string") return fail("invalid");
-        const notice = await reviewPeriod(reference, body.disputeRef, body.updatedAt, action, actorId, body.requestId, reason);
+        if (action === "EXPORT_EVIDENCE") {
+          const file = await exportEvidence(reference, body.disputeRef, body.updatedAt, actorId, body.requestId, reason);
+          return file ? reply({ ok: true, ...file }) : fail("stale", 409);
+        }
+        if (action === "CLOSE_DISPUTE" && (!["won", "lost", "lostRevoked"].includes(body.decision) ||
+          (body.decision === "lostRevoked" && body.confirmCase !== body.disputeRef))) return fail("invalid");
+        const notice = await reviewPeriod(reference, body.disputeRef, body.updatedAt, action, actorId, body.requestId, reason, body.decision);
         return notice ? reply({ ok: true, notice }) : fail("stale", 409);
       }
       if (action === "REPLAY_GRANTS") {
@@ -245,7 +251,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (error instanceof Error && error.message === "stale") return fail("stale", 409);
     if (error && typeof error === "object" && "code" in error) {
-      if (error.code === "P2002" && ["REPLAY_GRANTS", "HOLD_PERIOD", "RELEASE_PERIOD"].includes(action)) return fail("replayDuplicate", 409);
+      if (error.code === "P2002" && ["REPLAY_GRANTS", "HOLD_PERIOD", "RELEASE_PERIOD", "EXPORT_EVIDENCE", "CLOSE_DISPUTE"].includes(action)) return fail("replayDuplicate", 409);
       if (error.code === "P2002") return fail(action === "RESEND_RECEIPT" ? "resendBlocked" : action === "SAVE_PLAN" ? "planConflict" : "taken", 409);
       if (error.code === "P2025") return fail("stale", 409);
     }

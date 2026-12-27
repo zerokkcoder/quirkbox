@@ -55,7 +55,8 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
     </div>}
     <ul className="divide-y text-sm">
       {orders.slice(0, 10).map(row => {
-        const end = row.status === "PAID" && row.subscriptionId ? row.entitlements[0]?.expiresAt : null;
+        const revokedEnd = row.payments.find(p => p.disputes.length && p.periodEnd && p.periodEnd > now)?.periodEnd;
+        const end = row.status === "PAID" && row.subscriptionId ? revokedEnd ?? row.entitlements[0]?.expiresAt : null;
         const renewal = end && end > now && row.subscriptionStatus === "active";
         return <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
         <div className="min-w-0 space-y-1">
@@ -68,13 +69,14 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
           </p>}
           {end && <div className="my-2 grid gap-1 rounded-lg bg-muted/60 p-3 text-xs leading-5">
             <p>{end <= now ? l.expiredAt : l.paidUntil} · {date.format(end)} UTC</p>
-            {end > now && row.entitlements[0]?.suspended && <p className="font-medium text-amber-700 dark:text-amber-300">{l.periodHeld}</p>}
+            {!revokedEnd && end > now && row.entitlements[0]?.suspended && <p className="font-medium text-amber-700 dark:text-amber-300">{l.periodHeld}</p>}
             {renewal && <p className="font-medium text-primary">{l.nextCharge} · {date.format(end)} UTC · {price(row, locale)}</p>}
             {row.subscriptionStatus === "past_due" && <p className="text-amber-700 dark:text-amber-300">{l.paymentDue}</p>}
             {end <= now && row.subscriptionStatus === "active" && <p>{l.awaitingRenewal}</p>}
           </div>}
           {row.payments.map(p => <p className="text-xs" key={p.periodNumber}>
             {p.periodNumber && <>{l.refundPeriod.replace("{n}", String(p.periodNumber))} · </>}
+            {p.disputes.length > 0 && <span>{l.disputeRevoked} </span>}
             {p.refundedMinor > 0 && <>{l.REFUNDED} {price({ currency: row.currency, amountMinor: p.refundedMinor }, locale)}</>}
             {p.refunds.map((r, i) => <span key={i}> {l.REFUNDING} {price({ currency: row.currency, ...r }, locale)}</span>)}
           </p>)}

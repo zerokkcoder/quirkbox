@@ -75,25 +75,29 @@ async function chargeback(event: WebhookEvent, merchantId: string) {
   });
 }
 
-export async function reviewPeriod(orderId: string, disputeRef: string, updatedAt: string, action: "HOLD_PERIOD" | "RELEASE_PERIOD",
-  actorId: string, requestId: string, reason: string) {
+export async function reviewPeriod(orderId: string, disputeRef: string, updatedAt: string,
+  action: "HOLD_PERIOD" | "RELEASE_PERIOD" | "CLOSE_DISPUTE", actorId: string, requestId: string, reason: string, decision?: string) {
   const merchantId = sandboxMerchant();
-  if (!merchantId) return null;
+  const closing = action === "CLOSE_DISPUTE";
+  if (!merchantId || (closing ? !["won", "lost", "lostRevoked"].includes(decision ?? "") : decision !== undefined)) return null;
   return db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${orderId} FOR UPDATE`;
     const held = action === "HOLD_PERIOD";
     const now = new Date();
-    const dispute = await tx.dispute.findFirst({ where: { merchantId, environment: "SANDBOX", providerId: disputeRef, held: !held,
-      payment: { orderId, status: "SUCCEEDED", periodNumber: { gt: 0 }, periodStart: { lte: now }, periodEnd: { gt: now },
-        order: { status: "PAID", userId: { not: null }, subscriptionId: { not: null } } } },
+    const dispute = await tx.dispute.findFirst({ where: { merchantId, environment: "SANDBOX", providerId: disputeRef,
+      decision: null, held: closing ? undefined : !held,
+      payment: { orderId, status: "SUCCEEDED", periodNumber: { gt: 0 }, order: { subscriptionId: { not: null } } } },
       include: { payment: { include: { order: true } } } });
-    if (!dispute || dispute.updatedAt.toISOString() !== updatedAt ||
-      dispute.payment.refundedMinor >= dispute.payment.order.amountMinor) return null;
-    await tx.dispute.update({ where: { id: dispute.id }, data: { held } });
+    if (!dispute || dispute.updatedAt.toISOString() !== updatedAt) return null;
+    const { payment } = dispute;
+    const revoke = decision === "lostRevoked";
+    if ((!closing || revoke) && (!payment.periodStart || payment.periodStart > now || !payment.periodEnd || payment.periodEnd <= now ||
+      !payment.order.userId || payment.order.status !== "PAID" || payment.refundedMinor >= payment.order.amountMinor)) return null;
+    await tx.dispute.update({ where: { id: dispute.id }, data: { held, decision, decidedAt: closing ? now : undefined } });
     const suspended = held || !!await tx.dispute.findFirst({ where: { paymentRequestId: dispute.paymentRequestId, held: true } });
     await tx.entitlement.updateMany({ where: { orderId, period: String(dispute.payment.periodNumber), revokedAt: null },
-      data: { suspended } });
-    const result = held ? "periodHeld" : suspended ? "otherHold" : "holdReleased";
+      data: revoke ? { revokedAt: now, suspended: false } : { suspended } });
+    const result = decision ?? (held ? "periodHeld" : suspended ? "otherHold" : "holdReleased");
     await tx.adminAudit.create({ data: { actorId, requestId, action, reference: orderId, disputeRef, reason, result } });
     return result;
   });
@@ -195,7 +199,9 @@ export async function subscriptionEvent(event: WebhookEvent, merchantId: string)
 async function issueGrants(tx: Prisma.TransactionClient, payment: Payment, startsAt: Date, expiresAt: Date) {
   const { orderId, paymentRequestId } = payment;
   const period = String(payment.periodNumber);
-  const suspended = !!await tx.dispute.findFirst({ where: { paymentRequestId, held: true }, select: { id: true } });
+  const cases = await tx.dispute.findMany({ where: { paymentRequestId }, select: { decision: true, held: true } });
+  if (cases.some(d => d.decision === "lostRevoked")) return { count: 0 };
+  const suspended = cases.some(d => d.held);
   return tx.entitlement.createMany({ skipDuplicates: true, data: [...proBundle.resources, "seo-unlimited"].map(resource => ({
     orderId, resource, period, version: proBundle.version, startsAt, expiresAt, suspended,
   })) });

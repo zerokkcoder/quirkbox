@@ -24,7 +24,7 @@ const panel = "rounded-2xl border bg-card shadow-xs";
 const rowClass = "flex flex-wrap items-center gap-x-5 gap-y-2 p-4 text-sm sm:px-6";
 const small = "text-xs leading-5 text-muted-foreground break-all";
 const control = "h-11 rounded-xl";
-const orderFilters = ["对账差异", "异常通知", "续费待付款", "退款处理中", "退款失败", "拒付记录"];
+const orderFilters = ["对账差异", "异常通知", "续费待付款", "退款处理中", "退款失败", "拒付记录", "待结案"];
 const deliveryStates: Record<string, string> = { queued: "待处理", sending: "投递中", preview: "仅预览",
   sent: "已提交邮件服务器", unconfirmed: "投递结果待核实", skipped: "已跳过" };
 
@@ -74,6 +74,10 @@ export function AdminConsole() {
         else if (action === "EXPORT_REVIEWS") {
           downloadBlob(new Blob(["\uFEFF", result.csv], { type: "text/csv;charset=utf-8" }), "对账差异-" + result.reference + ".csv");
           setNotice("exportReady");
+        }
+        else if (action === "EXPORT_EVIDENCE") {
+          downloadBlob(new Blob(["\uFEFF", result.evidence], { type: "text/plain;charset=utf-8" }), "申诉证据-" + result.disputeRef + ".txt");
+          setNotice("evidenceReady");
         }
         else if (result.notice) setNotice(result.notice);
         else if (action === "CHECK_PLAN") setNotice("checked");
@@ -307,20 +311,26 @@ export function AdminConsole() {
                   {p.events.some(e => e.eventType === "reconcile.review" && !e.processedAt) &&
                     <strong className="text-destructive"> · 对账差异待核对</strong>}
                   {p.disputes.map(d => <details key={d.providerId} className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3">
-                    <summary className="cursor-pointer font-medium text-foreground">拒付 · {d.held && "本案已暂停权益 · "}{d.amountMinor == null ? "金额待核对" :
+                    <summary className="cursor-pointer font-medium text-foreground">拒付 · {d.decision ? "已结案" : d.held ? "本案已暂停权益" : "待结案"} · {d.amountMinor == null ? "金额待核对" :
                       price({ currency: item.currency, amountMinor: d.amountMinor }, "zh")} · {d.respondBy ? "申诉截止 " + date(d.respondBy) : "截止时间待核对"}</summary>
                     <p className="mt-2">案件号 · {d.providerId}</p>
                     <p>渠道状态 · {d.status === "UNKNOWN" ? "待核对" : d.status}</p>
                     {d.reportedAt && <p>平台更新 · {date(d.reportedAt)}</p>}
+                    {d.decision && d.decidedAt && <p className="font-medium text-foreground">人工结案 · {l[d.decision as keyof Labels]} · {date(d.decidedAt)}</p>}
                     <p>请到 Waffo 核对案件并处理申诉。本笔收款已停用退款与权益重放。</p>
                     <details className="mt-2 rounded-lg bg-card p-3">
                       <summary className="cursor-pointer font-medium text-primary">订单与交付快照 · {date(d.createdAt)}</summary>
                       <p className="mt-2 whitespace-pre-wrap">{d.evidence ?? "该案件入库时未保存快照，请核对下方账期与收款记录。"}</p>
                     </details>
-                    {root && p.activePayment && <Button variant="outline" disabled={pending} className="mt-2 h-10" aria-haspopup="dialog"
-                      onClick={() => open({ action: d.held ? "RELEASE_PERIOD" : "HOLD_PERIOD", reference: item.id, disputeRef: d.providerId,
-                        requestId: crypto.randomUUID(), updatedAt: d.updatedAt, label: item.sku + " · 第 " + p.periodNumber + " 期 · " + d.providerId })}>
-                      {d.held ? l.RELEASE_PERIOD : l.HOLD_PERIOD}</Button>}
+                    {root && item.reviewable && <div className="mt-2 flex flex-wrap gap-2">
+                      {(["EXPORT_EVIDENCE", d.held ? "RELEASE_PERIOD" : "HOLD_PERIOD", "CLOSE_DISPUTE"] as const).map(action => {
+                        if (action === "EXPORT_EVIDENCE" ? !d.evidence : d.decision || (action !== "CLOSE_DISPUTE" && !p.activePayment)) return null;
+                        return <Button key={action} variant="outline" disabled={pending} className="h-10" aria-haspopup="dialog"
+                          onClick={() => open({ action, reference: item.id, disputeRef: d.providerId, canRevoke: p.activePayment,
+                            requestId: crypto.randomUUID(), updatedAt: d.updatedAt, label: item.sku + " · 第 " + p.periodNumber + " 期 · " + d.providerId })}>
+                          {l[action]}</Button>;
+                      })}
+                    </div>}
                   </details>)}
                   {p.periodNumber && <details className="mt-1">
                     <summary className="cursor-pointer text-primary">本期权益（{p.grants.length}）</summary>

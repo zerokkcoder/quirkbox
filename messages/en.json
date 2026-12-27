@@ -152,6 +152,7 @@
     "awaitingRenewal": "The next payment is unconfirmed. Access resumes after payment is confirmed.",
     "paidUntil": "Paid period ends",
     "periodHeld": "Access for this period is paused during payment review. Renewal settings are unchanged.",
+    "disputeRevoked": "Access for this period was revoked after chargeback review. Renewal settings are unchanged.",
     "subscription": {
       "active": "Subscription active",
       "canceling": "Renewal off. Access continues through the paid period.",

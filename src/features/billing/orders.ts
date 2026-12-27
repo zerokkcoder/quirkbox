@@ -18,8 +18,10 @@ export function paidSeoPeriod(now: Date) {
 const summary = {
   id: true, createdAt: true, status: true, sku: true, currency: true, amountMinor: true,
   billingPeriod: true, subscriptionId: true, subscriptionStatus: true, merchantId: true,
-  payments: { where: { OR: [{ refundedMinor: { gt: 0 } }, { refunds: { some: { status: "PENDING" } } }] },
-    orderBy: { periodNumber: "desc" }, select: { periodNumber: true, refundedMinor: true,
+  payments: { where: { OR: [{ refundedMinor: { gt: 0 } }, { refunds: { some: { status: "PENDING" } } },
+    { disputes: { some: { decision: "lostRevoked" } } }] },
+    orderBy: { periodNumber: "desc" }, select: { periodNumber: true, periodEnd: true, refundedMinor: true,
+      disputes: { where: { decision: "lostRevoked" }, select: { id: true }, take: 1 },
       refunds: { where: { status: "PENDING" }, select: { amountMinor: true } } } },
   entitlements: { where: { resource: "seo-unlimited", revokedAt: null }, orderBy: { expiresAt: "desc" },
     take: 1, select: { expiresAt: true, suspended: true } },

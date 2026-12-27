@@ -38,7 +38,7 @@ test("independent admin sessions, permission boundaries and audited account oper
   const admin = await db.adminUser.create({ data: { username, superAdmin: true, passwordHash: await hashPassword(initial) } });
   t.after(async () => {
     const ids = (await db.adminUser.findMany({ where: { username: { in: [username, staff] } } })).map(a => a.id);
-    const keys = ["admin-ip:" + ip, "admin-name:" + username, "admin-name:" + staff, ...ids.map(id => "admin-password:" + id)];
+    const keys = ["admin-ip:" + ip, "admin-name:" + username, "admin-name:" + staff, "admin-delivery:" + admin.id, ...ids.map(id => "admin-password:" + id)];
     await db.adminAudit.deleteMany({ where: { actorId: { in: ids } } });
     await db.adminUser.deleteMany({ where: { id: { in: ids } } });
     await db.authLimit.deleteMany({ where: { key: { in: keys.map(digest) } } });
@@ -94,9 +94,14 @@ test("independent admin sessions, permission boundaries and audited account oper
   const catalog = async (view, query = "") => (await send(viewer, "list", { view, query, page: 0 })).data.rows;
   const plans = await catalog("plans");
   for (const name of ["免费版", "Pro", "Business"]) assert.ok(plans.some(plan => plan.name === name));
-  const operations = ["RESEND_RECEIPT", "EXPORT_REVIEWS", "REPLAY_GRANTS", "HOLD_PERIOD", "RELEASE_PERIOD"];
+  const operations = ["RESEND_RECEIPT", "EXPORT_REVIEWS", "REPLAY_GRANTS", "HOLD_PERIOD", "RELEASE_PERIOD", "CLOSE_DISPUTE", "EXPORT_EVIDENCE"];
   for (const action of ["SAVE_PLAN", "CHECK_PLAN", "PUBLISH_PLAN", "RECONCILE", "REFUND", ...operations]) await send(viewer, action, {}, 403);
   for (const action of operations) await send(root, action, { reason: "  " }, 400);
+  const dispute = { reference: randomUUID(), disputeRef: "CHB_test", requestId: randomUUID(), updatedAt: new Date().toISOString(),
+    reason: "审核确认", confirm: "yes" };
+  await send(root, "CLOSE_DISPUTE", { ...dispute, decision: "lostRevoked", confirmCase: "CHB_other" }, 400);
+  await send(root, "CLOSE_DISPUTE", { ...dispute, decision: "unknown" }, 400);
+  await send(root, "EXPORT_EVIDENCE", dispute, 409);
   const free = plans.find(row => row.name === "免费版");
   assert.ok(free.editable && free.plan.amountMinor === 0 && !free.plan.productId);
   const { id, revision, description, benefits, descriptionZh, benefitsZh } = free.plan;

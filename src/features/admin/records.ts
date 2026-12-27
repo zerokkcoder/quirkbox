@@ -34,6 +34,21 @@ export async function exportReviews(actorId: string, reason: string) {
   return { csv: lines.join("\r\n"), reference };
 }
 
+export async function exportEvidence(reference: string, disputeRef: string, updatedAt: string, actorId: string, requestId: string, reason: string) {
+  const merchantId = sandboxMerchant();
+  if (!merchantId) return null;
+  const item = await db.dispute.findFirst({ where: { providerId: disputeRef, environment: "SANDBOX", merchantId,
+    payment: { orderId: reference } } });
+  if (!item?.evidence || item.updatedAt.toISOString() !== updatedAt) return null;
+  const evidence = ["星舵工坊 · 沙箱拒付案件 " + item.providerId, "快照时间 " + item.createdAt.toISOString(),
+    item.evidence, "", "以下为导出时的渠道记录", "渠道状态 " + item.status,
+    "争议金额 " + (item.amountMinor == null ? "待核对" : "USD " + (item.amountMinor / 100).toFixed(2)),
+    "申诉截止 " + (item.respondBy?.toISOString() ?? "待核对"), "平台更新 " + (item.reportedAt?.toISOString() ?? "待核对"),
+    "站点连接时间为订单级记录，不能单独证明本期使用。"].join("\r\n");
+  await db.adminAudit.create({ data: { actorId, reference, disputeRef, requestId, reason, action: "EXPORT_EVIDENCE", result: "evidenceReady" } });
+  return { evidence, disputeRef };
+}
+
 export async function overview() {
   const now = new Date();
   const [users, sessions, pro, scans] = await Promise.all([
@@ -66,6 +81,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           where: query === "对账差异" ? { payments: { some: { events: { some: { eventType: "reconcile.review", processedAt: null } } } } } :
             query === "异常通知" ? { payments: { some: { events: { some: { providerStatus: "review", processedAt: null } } } } } :
             query === "拒付记录" ? { payments: { some: { disputes: { some: {} } } } } :
+            query === "待结案" ? { payments: { some: { disputes: { some: { decision: null } } } } } :
             query === "退款处理中" || query === "退款失败" ? { payments: { some: { refunds: { some: {
               status: query === "退款处理中" ? "PENDING" : "FAILED",
             } } } } } :
@@ -91,12 +107,13 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
                 select: { id: true, eventType: true, eventId: true, amountMinor: true, receivedAt: true, processedAt: true, providerStatus: true } },
               disputes: { orderBy: { reportedAt: "desc" }, select: {
                 providerId: true, amountMinor: true, status: true, respondBy: true, reportedAt: true,
-                held: true, updatedAt: true, evidence: true, createdAt: true,
+                held: true, updatedAt: true, evidence: true, createdAt: true, decision: true, decidedAt: true,
               } },
             } },
           },
         })).map(({ merchantId, billingPeriod, entitlements, ...item }) => ({ kind: "order" as const, ...item,
           previewOnly: !process.env.WAFFO_TEST_RECEIPT_TO?.trim(),
+          reviewable: item.environment === "SANDBOX" && merchantId === sandboxMerchant(),
           canResend: item.status === "PAID" && !!item.user && ["en", "zh"].includes(item.checkoutLocale ?? "") &&
             [proBundle.sku, "business-v1"].includes(item.sku) &&
             ["preview", "sent", "unconfirmed"].includes(item.receiptStatus ?? "") &&
@@ -152,7 +169,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
         })).map(item => ({ kind: "admin" as const, ...item }));
       case "audit":
         return (await db.adminAudit.findMany({
-          ...paging, orderBy: newest, where: query ? { OR: [{ reference: query }, { actorId: query }] } : {},
+          ...paging, orderBy: newest, where: query ? { OR: [{ reference: query }, { actorId: query }, { disputeRef: query }] } : {},
         })).map(item => ({ kind: "audit" as const, ...item }));
       case "usage":
         return (await db.seoUsage.findMany({

@@ -152,6 +152,7 @@
     "awaitingRenewal": "暂未确认新账期的付款，确认后将恢复授权。",
     "paidUntil": "已付周期截止",
     "periodHeld": "付款审核期间，本期权益已暂停。续费设置保持不变。",
+    "disputeRevoked": "拒付审核已结束，本期权益已撤销。续费设置保持不变。",
     "subscription": {
       "active": "订阅有效",
       "canceling": "已关闭续费，当前付费期内仍可使用",

@@ -196,6 +196,10 @@ Apply `202612270018_dispute_review` and regenerate Prisma Client. The first sign
 
 In **拒付记录**, a super-admin can use **暂停本期权益** or **解除本案暂停** after checking Waffo. Confirm the case and enter a reason. Each hold applies only to the matching active Test period. Hosted effects and unlimited SEO resume after the last hold clears, subject to the original expiry and revocations. Other purchases, refunds, renewal settings and payment status remain independent. Check **操作审计** for the order, case, operator, time, reason and result. Channel updates never change access automatically.
 
+Apply `202612270019_dispute_decision` and regenerate Prisma Client. In **订单与收款 → 待结案**, open the Test case. **导出申诉证据** downloads a UTF-8 text file containing the original snapshot and a separate section with the last reported channel details. Review it locally before submitting evidence in Waffo. Cases without a snapshot cannot be exported.
+
+After verifying the merchant outcome in Waffo, use **登记结案**. A win or a loss with access retained releases only this case's hold. For a loss with permanent revocation, enter the full case ID. This removes access for the active period and prevents reconciliation from reissuing those grants. No money moves and renewal remains unchanged. Decisions are final in this console. Subsequent notifications can update the channel status independently. Search **操作审计** by case ID for the decision and export history.
+
 For local forwarding without a public endpoint, sign in to the matching Test merchant with the Pancake CLI. Run `npm run waffo:listen` in a separate terminal and wait for the ready message before paying. Use the built-in sandbox payment options only. The listener verifies the CLI's temporary signing key in its own process and calls the same handler as `POST /api/waffo/webhook`. Stop it after testing. Registering a public HTTPS endpoint is a separate check. Never use the CLI signing key for public callbacks.
 
 

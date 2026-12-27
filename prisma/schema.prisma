@@ -107,6 +107,8 @@ enum AdminAction {
   REPLAY_GRANTS
   HOLD_PERIOD
   RELEASE_PERIOD
+  EXPORT_EVIDENCE
+  CLOSE_DISPUTE
 }
 
 model AdminAudit {
@@ -297,6 +299,8 @@ model Dispute {
   reportedAt       DateTime?
   evidence         String?            @db.Text
   held             Boolean            @default(false)
+  decision         String?            @db.VarChar(16)
+  decidedAt        DateTime?
   amountMinor      Int?               @db.UnsignedInt
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt

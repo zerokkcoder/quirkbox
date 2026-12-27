@@ -9,7 +9,7 @@ import type { PaidPlan } from "@prisma/client";
 import { PlanFields } from "./plan-fields";
 
 export type Operation =
-  | { action: "HOLD_PERIOD" | "RELEASE_PERIOD"; reference: string; label: string; requestId: string; disputeRef: string; updatedAt: Date }
+  | { action: "HOLD_PERIOD" | "RELEASE_PERIOD" | "CLOSE_DISPUTE" | "EXPORT_EVIDENCE"; reference: string; label: string; requestId: string; disputeRef: string; updatedAt: Date; canRevoke: boolean }
   | { action: "REPLAY_GRANTS"; reference: string; label: string; requestId: string; eventId: number }
   | { action: "RESEND_RECEIPT"; reference: string; label: string; requestId: string; previewOnly: boolean }
   | { action: "EXPORT_REVIEWS" }
@@ -28,9 +28,10 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [expiry, setExpiry] = useState("");
+  const [decision, setDecision] = useState("");
   const { action } = operation;
   const editingPlan = action === "SAVE_PLAN";
-  const destructive = action === "HOLD_PERIOD" || action === "REFUND" || action === "REVOKE" || action === "DISABLE_ADMIN" || action === "SIGN_OUT";
+  const destructive = decision === "lostRevoked" || action === "HOLD_PERIOD" || action === "REFUND" || action === "REVOKE" || action === "DISABLE_ADMIN" || action === "SIGN_OUT";
   const title = action === "password" ? l.change : l[action];
 
   useLayoutEffect(() => {
@@ -93,8 +94,21 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
             <input type="hidden" name="requestId" value={operation.requestId} />
             <input type="hidden" name="disputeRef" value={operation.disputeRef} />
             <input type="hidden" name="updatedAt" value={new Date(operation.updatedAt).toISOString()} />
-            <p>{action === "HOLD_PERIOD" ? "本期托管特效和不限次 SEO 将暂停，续费设置保持不变。" :
-              "仅解除本案的限制。其他案件仍可暂停本期权益，已撤销的权益不会恢复。"}</p>
+            {action === "CLOSE_DISPUTE" ? <>
+              <fieldset className="grid gap-2">
+                <legend className="mb-2 font-medium">商户申诉结果</legend>
+                {["won", "lost", ...(operation.canRevoke ? ["lostRevoked"] : [])].map(value =>
+                  <label key={value} className="flex items-center gap-2 rounded-lg border p-3 has-checked:border-primary">
+                    <input type="radio" name="decision" required value={value} onChange={() => setDecision(value)} />
+                    {value === "won" ? "胜诉，解除本案暂停" : value === "lost" ? "败诉，解除本案暂停并保留权益" : "败诉，永久撤销本期权益"}
+                  </label>)}
+              </fieldset>
+              {decision === "lostRevoked" && <label className="grid gap-2 text-destructive">撤销不可恢复，请输入完整案件号确认
+                <Input required name="confirmCase" pattern={operation.disputeRef} autoComplete="off" /></label>}
+              <p>结案后无法改判。其他案件的暂停仍然有效。不会退款、扣款或更改续费设置。</p>
+            </> : <p>{action === "EXPORT_EVIDENCE" ? "仅下载本案交付快照和渠道记录。请核对文件后自行提交申诉。" :
+              action === "HOLD_PERIOD" ? "本期托管特效和不限次 SEO 将暂停，续费设置保持不变。" :
+              "仅解除本案的限制。其他案件仍可暂停本期权益，已撤销的权益不会恢复。"}</p>}
             <label className="flex items-start gap-2"><input type="checkbox" name="confirm" value="yes" required className="mt-1" />
               已在 Waffo 核实案件状态及对应账期，确认执行。</label>
           </>}
@@ -128,7 +142,8 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
         <footer className="flex shrink-0 justify-end gap-3 border-t px-5 py-4">
           <Button type="button" className="h-10" variant="outline" disabled={pending} onClick={close}>取消</Button>
           <Button type="submit" className="h-10" variant={destructive ? "destructive" : "default"} disabled={pending}>
-            {pending ? l.loading : action === "EXPORT_REVIEWS" ? "导出 CSV" : operation.action === "RESEND_RECEIPT" ? (operation.previewOnly ? "生成预览" : "确认补发") :
+            {pending ? l.loading : action === "CLOSE_DISPUTE" ? "确认结案" : action === "EXPORT_EVIDENCE" ? "下载证据" :
+              action === "EXPORT_REVIEWS" ? "导出 CSV" : operation.action === "RESEND_RECEIPT" ? (operation.previewOnly ? "生成预览" : "确认补发") :
               action === "REPLAY_GRANTS" ? "确认重放" : action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "RELEASE_PERIOD" || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
           </Button>
         </footer>
