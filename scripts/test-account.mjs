@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
+import { siteConfig } from "../src/config/site.ts";
 import { db } from "../src/lib/db.ts";
 import { cleanExpired } from "../src/features/account/server/cleanup.ts";
 import { digest, emailAddress, issueCode, loginEnabled, session, signOutOthers, verifyCode } from "../src/features/account/server/auth.ts";
@@ -58,6 +59,7 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   assert.equal(logins.length, 1);
   const active = await session(logins[0].token);
   assert.equal(active.user.email, email);
+  assert.equal(active.user.termsVersion, siteConfig.termsVersion);
   const owner = { userId: active.userId };
   const second = await session((await verifyCode(...await challenge(other))).token);
   const guest = await createGuest();
@@ -127,6 +129,9 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   await setManualPro(otherRef, null);
   assert.equal((await consume(otherOwner, randomUUID())).remaining, 2);
 
+  await setManualPro(reference, renewed);
+  const beforeChange = await accessFor(owner);
+  const scans = await db.seoUsage.count({ where: { reference } });
   const change = await challenge(changed, "change", active.digest);
   assert.equal(await verifyCode({ ...change[0], binding: second.digest }, change[1], change[2]), null);
   const updated = await verifyCode(...change);
@@ -134,12 +139,16 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   const fresh = await session(updated.token);
   assert.equal(fresh.user.email, changed);
   assert.equal(fresh.userId, owner.userId);
+  assert.deepEqual(await accessFor({ userId: fresh.userId }), beforeChange);
+  assert.equal(await db.seoUsage.count({ where: { quota: { userId: fresh.userId } } }), scans);
   await db.authLimit.delete({ where: { key: digest("send:" + changed) } });
   await verifyCode(...await challenge(changed, "delete", fresh.digest));
   assert.equal(await session(updated.token), null);
   assert.equal(await accessFor(owner), null);
   assert.equal(await db.seoUsage.count({ where: { reference } }), 0);
   assert.equal(await db.seoGrant.count({ where: { reference } }), 0);
+  assert.equal((await accessFor(otherOwner)).remaining, 2);
+  assert.equal(await db.seoUsage.count({ where: { reference: otherRef } }), 2);
 });
 
 test("cleanup removes only expired records and preserves unexpired grants", async () => {

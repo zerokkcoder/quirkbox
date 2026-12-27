@@ -17,7 +17,12 @@ export function LegalPage({ locale, policy }: { locale: Locale; policy: Policy }
   return (
     <SiteShell locale={locale} messages={messages} pathname={localizePath(locale, "/" + policy)}>
       <article className="mx-auto grid max-w-3xl gap-6 rounded-3xl border bg-card p-6 leading-7 sm:p-10">
-        <h1 className="text-3xl font-bold">{copy.title}</h1>
+        <header className="grid gap-2">
+          <h1 className="text-3xl font-bold">{copy.title}</h1>
+          <p className="text-sm text-muted-foreground">
+            {messages.legal.updated} <time dateTime={siteConfig.termsVersion}>{siteConfig.termsVersion}</time>
+          </p>
+        </header>
         <p>{copy.description}</p>
         {Object.values(copy.sections).map(({ title, body }) => (
           <section key={title}>

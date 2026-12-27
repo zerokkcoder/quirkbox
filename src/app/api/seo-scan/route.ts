@@ -13,7 +13,7 @@ const maxScans = 20;
 const hits = new Map<string, { count: number; reset: number }>();
 
 function noStore(status: number, body: unknown) {
-  return Response.json(body, { status, headers: { "cache-control": "no-store" } });
+  return Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
 }
 
 function fail(code: ScanErrorCode, status: number) {

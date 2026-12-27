@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
+import { siteConfig } from "../../../config/site.ts";
 import { db } from "../../../lib/db.ts";
 import { sendCode } from "./mail.ts";
 
@@ -67,7 +68,7 @@ export async function verifyCode(input: Challenge, token: string, code: string, 
     let userId: string;
     if (purpose === "login") {
       const user = await tx.user.upsert({
-        where: { email }, update: {}, create: { email, termsVersion: "2026-12-26", quota: { create: {} } },
+        where: { email }, update: {}, create: { email, termsVersion: siteConfig.termsVersion, quota: { create: {} } },
       });
       userId = user.id;
       if (current) await tx.session.deleteMany({ where: { digest: digest(current) } });

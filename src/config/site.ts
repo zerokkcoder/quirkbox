@@ -1,5 +1,6 @@
 export const siteConfig = {
   name: "StarRudder",
+  termsVersion: "2026-12-27",
   contact: "huanggz0315@gmail.com",
   nameZh: "星舵工坊",
   title: "StarRudder — Free Browser Tools",

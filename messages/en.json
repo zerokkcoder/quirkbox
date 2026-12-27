@@ -2076,6 +2076,7 @@
     "methodText": "Passed checks earn full credit, warnings half, failures zero. Inapplicable checks are excluded. Weighted category scores form the total using the percentages below. SEO, GEO and AEO are scored separately."
   },
   "legal": {
+    "updated": "Last updated",
     "contact": "Contact us",
     "privacy": {
       "title": "Privacy policy",
@@ -2088,6 +2089,10 @@
         "scans": {
           "title": "SEO scans and usage limits",
           "body": "Live scans send the URL to our server. Avoid private links. A necessary cookie lasts one year. The quota table stores a token digest, reference, usage count and expiry dates, without URLs or reports. We record the time, plan and a request digest for successful scans to prevent duplicate charges, as well as the source and validity of Pro grants. These records merge into your account on sign-in and are deleted with the account or when expired guest balances are cleared. Pasted HTML is analyzed locally."
+        },
+        "controls": {
+          "title": "Managing and deleting your account",
+          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately."
         },
         "storage": {
           "title": "Data on this device",
@@ -2103,7 +2108,7 @@
         },
         "account": {
           "title": "Email and accounts",
-          "body": "Our email provider receives your address to deliver a code. We store your email, terms version, session digests and rate limits. Codes expire after 10 minutes and sessions after 30 days. Signing in claims any unclaimed browser usage and access. The server regularly clears expired sessions, codes and rate limits. In Security, you can sign out this device, other devices or all devices, or delete your account."
+          "body": "Our email provider receives your address to send verification codes. We store your account ID, email, registration date and the terms version at registration. Codes expire after 10 minutes and sessions last up to 30 days. We store digests of codes and session tokens. We use identifiers derived from email or IP addresses to limit requests. Expired codes, sessions and rate limits are cleared daily."
         }
       }
     },
@@ -2115,9 +2120,13 @@
           "title": "Acceptable use",
           "body": "Only process material you may use and scan public pages you are permitted to access. Do not target private networks, evade limits or disrupt the service."
         },
+        "account": {
+          "title": "Your account and email",
+          "body": "Verifying your email for the first time creates an account. Keep your mailbox secure and never share a verification code. Changing your email preserves your account, scan usage and active grants and signs out other devices. Deleting your account permanently removes its benefits."
+        },
         "trial": {
           "title": "Trial and Pro",
-          "body": "Each account (or browser for guests) gets 3 successful live scans. Failed scans do not count. Pasted HTML, local history and exports stay free. Pro access runs for the confirmed term. Trials never convert to automatic charges."
+          "body": "The trial covers 3 successful live scans. Signing in adds unclaimed guest usage from this browser to your account. All devices share the balance. For example, if you use 2 scans before creating an account, you have 1 left. Live scans during an active SEO Pro term leave your free balance intact. Pasted HTML, local history and exports are free. The trial never triggers an automatic charge."
         },
         "results": {
           "title": "Results",
