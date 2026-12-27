@@ -13,6 +13,19 @@ const chrome = process.env.CHROME_PATH || ({
   darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 })[process.platform] || "google-chrome";
 
+export async function restrictStorage(send) {
+  await send("Network.setCookieControls", {
+    enableThirdPartyCookieRestriction: true,
+    disableThirdPartyCookieMetadata: true,
+    disableThirdPartyCookieHeuristics: true,
+  });
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+    for (const key of ["localStorage", "sessionStorage"]) {
+      Object.defineProperty(window, key, { get() { throw new DOMException("Storage blocked", "SecurityError"); } });
+    }
+  ` });
+}
+
 export async function withChrome(run) {
   const profile = mkdtempSync(join(tmpdir(), "starrudder-test-"));
   const browser = spawn(chrome, [

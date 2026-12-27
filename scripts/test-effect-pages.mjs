@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
 import { effects } from "../src/features/effects/catalog.ts";
-import { base, withChrome } from "./chrome.mjs";
+import { base, restrictStorage, withChrome } from "./chrome.mjs";
 
 await withChrome(async send => {
   async function evaluate(expression) {
@@ -100,4 +100,24 @@ await withChrome(async send => {
     await ready('document.querySelector("main input[type=range]").value === "' + item.defaults.density + '"');
     console.log("PASS", item.slug);
   }
+
+  await restrictStorage(send);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, mobile: true, deviceScaleFactor: 1 });
+  await visit("/effects/snow", "main canvas");
+  assert.ok(await evaluate('!!control("Play")'));
+  await evaluate('control("Play").click()');
+  await ready('control("Pause")');
+  const { nodes } = await send("Accessibility.getFullAXTree");
+  assert.ok(nodes.some(node => node.role?.value === "slider" && node.name?.value === "Density"));
+  const density = 'document.querySelector("main input[type=range]")';
+  await evaluate(density + ".focus()");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "End", code: "End", windowsVirtualKeyCode: 35 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "End", code: "End", windowsVirtualKeyCode: 35 });
+  await ready(density + ".value === " + density + ".max");
+  await evaluate('control("Copy embed code").click()');
+  await ready(`window.copied?.includes('"density":' + ${density}.max)`);
+  await visit("/zh/effects/snow", "main canvas");
+  assert.equal(await evaluate(density + ".valueAsNumber"), effects.find(item => item.slug === "snow").defaults.density);
+  console.log("PASS keyboard edit, export and default settings without Web Storage");
 });

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
-import { base, withChrome } from "./chrome.mjs";
+import { base, restrictStorage, withChrome } from "./chrome.mjs";
 import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
 import { sandboxMerchant } from "../src/features/billing/pancake.ts";
@@ -32,6 +32,7 @@ try {
     await send("Network.setBlockedURLs", { urls: ["*/api/billing/checkout*", "*://*.waffo.ai/*"] });
     await send("Network.setCookie", { url: base.origin, name: "sr-session", value: token, httpOnly: true });
     await send("Page.enable");
+    await restrictStorage(send);
     await send("Page.addScriptToEvaluateOnNewDocument", { source: `
       const original = window.fetch;
       window.attempts = [];
@@ -47,11 +48,14 @@ try {
       const prefix = locale === "zh" ? "/zh" : "";
       const button = 'plan("' + name + '")';
       await send("Emulation.setDeviceMetricsOverride", { width, height: 844, mobile: width === 390, deviceScaleFactor: 1 });
-      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" },
-        { name: "prefers-reduced-motion", value: "reduce" }] });
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
       await send("Page.navigate", { url: base.origin + prefix + "/dashboard/orders" });
       await ready('location.pathname === "' + prefix + '/dashboard/orders" && document.readyState === "complete" && !!window.plan && typeof ' + button + '?.onclick === "function"');
+      await evaluate('document.querySelector("[data-testid=theme-toggle]").click()');
+      await ready('document.documentElement.classList.contains("dark")');
       assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"));
+      const { nodes } = await send("Accessibility.getFullAXTree");
+      assert.ok(nodes.some(node => node.role?.value === "button" && node.name?.value.startsWith(name + " ·")));
       for (const status of [503, 200]) {
         assert.ok(await evaluate(button + ".focus(); document.activeElement === " + button));
         for (const type of ["keyDown", "keyUp"]) {

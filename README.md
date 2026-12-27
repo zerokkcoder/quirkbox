@@ -136,6 +136,8 @@ The migration adds six tables. Roll back to the previous application build while
 
 Run `npm run test:commerce` with the development server on port 4000 and the local database in `.env`. The test creates and removes temporary accounts and transaction records without contacting a provider.
 
+The Chrome checkout test and the final snow editor check in `scripts/test-effect-pages.mjs` restrict third-party cookies and simulate denied access to localStorage and sessionStorage. First-party session cookies remain available. The tests inspect the accessible names of the plan buttons and density slider. Safari, Firefox and manual screen reader testing are outside this release's acceptance scope.
+
 ### Order recovery drill
 
 Run `npm run test:recovery` with the same local server, Waffo Test configuration and MySQL 8 clients on PATH. Alternatively pass the MySQL bin directory with `npm run test:recovery -- "D:\phpstudy_pro\Extensions\MySQL8.0.12\bin"`. The database account needs permission to create temporary tables.
