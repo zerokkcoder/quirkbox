@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 export async function cleanExpired(tx: Prisma.TransactionClient) {
   const now = new Date();
   const expired = { lte: now };
+  const adminSessions = await tx.adminSession.deleteMany({ where: { expiresAt: expired } });
   const sessions = await tx.session.deleteMany({ where: { expiresAt: expired } });
   const codes = await tx.emailCode.deleteMany({ where: { expiresAt: expired } });
   const limits = await tx.authLimit.deleteMany({ where: { resetAt: expired } });
@@ -12,5 +13,5 @@ export async function cleanExpired(tx: Prisma.TransactionClient) {
       grants: { none: { revokedAt: null, expiresAt: { gt: now } } },
     },
   });
-  return { sessions: sessions.count, codes: codes.count, limits: limits.count, guests: guests.count };
+  return { adminSessions: adminSessions.count, sessions: sessions.count, codes: codes.count, limits: limits.count, guests: guests.count };
 }

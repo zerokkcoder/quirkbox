@@ -6,6 +6,7 @@
   "nav": {
     "main": "Main navigation",
     "tools": "Tools",
+    "pricing": "Pricing",
     "about": "About",
     "language": "Language",
     "theme": "Theme",
@@ -15,6 +16,46 @@
     "sitemap": "Sitemap",
     "menu": "Menu",
     "skipToContent": "Skip to content"
+  },
+  "pricing": {
+    "title": "Plans and pricing",
+    "description": "Keep using the tools for free. Compare SEO scan limits and upcoming website effects for site owners and teams.",
+    "live": "Available now",
+    "planned": "Coming soon",
+    "browse": "Explore free tools",
+    "preview": "Paid plans are in development. We’ll publish prices, scan allowances and license terms before launch.",
+    "free": "No subscription required",
+    "once": "One-time purchase",
+    "annual": "Annual subscription",
+    "features": {
+      "tools": "All current tools without signing in",
+      "trial": "{count} free live SEO scans in total",
+      "html": "Unlimited HTML checks and report exports",
+      "sync": "Shared balance across devices when signed in",
+      "download": "Download licensed effects and examples",
+      "own": "Use on your own sites without branding",
+      "pack": "One-time pack of SEO scans",
+      "offline": "Self-host without a subscription",
+      "library": "Pro effects during your subscription",
+      "clients": "Use in client projects",
+      "renew": "SEO scans added each paid year",
+      "hosting": "Hosted effects, scheduling and site analytics"
+    },
+    "faq": "Common questions",
+    "questions": {
+      "trial": {
+        "title": "Do I get more free scans when I sign in?",
+        "body": "Guest usage on this browser counts toward your account. If you used 2 scans before creating an account, you have 1 left. Failed scans don’t count."
+      },
+      "pro": {
+        "title": "Does a Pro purchase include unlimited live scans?",
+        "body": "The planned purchase includes a fixed number of scans. You can keep using the licensed versions of your effects after those scans run out."
+      },
+      "access": {
+        "title": "What happens to my existing SEO Pro access?",
+        "body": "Your current SEO Pro access continues through its original expiry date. Live scans leave your free balance intact during that time. You can check the expiry date in your dashboard."
+      }
+    }
   },
   "share": {
     "action": "Share to X",
@@ -2092,7 +2133,7 @@
         },
         "controls": {
           "title": "Managing and deleting your account",
-          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately."
+          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately. We retain a separate audit log of administrative actions with the action, administrator and target IDs, time and grant expiry. It excludes email addresses, scanned URLs and reports."
         },
         "storage": {
           "title": "Data on this device",

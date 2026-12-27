@@ -569,3 +569,11 @@ FAQ:
 - Q: Which robots.txt AI crawlers are checked?
   A: Search and answer crawlers such as Googlebot, OAI-SearchBot, PerplexityBot and Claude-SearchBot, plus training crawlers like GPTBot, CCBot and Google-Extended, using the longest matching Allow or Disallow rule.
 
+## Plans and pricing
+
+URL: https://starrudder.cc/pricing
+
+Keep using the tools for free. Compare SEO scan limits and upcoming website effects for site owners and teams.
+
+Paid plans are in development. We’ll publish prices, scan allowances and license terms before launch.
+

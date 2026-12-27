@@ -32,4 +32,5 @@
 - [Resume ATS Checker](https://starrudder.cc/tools/resume-ats-checker): Paste your resume and a job description to see which keywords are missing and what overlaps. Purely local keyword analysis — your resume is never uploaded or stored.
 - [SEO, GEO & AEO Scanner](https://starrudder.cc/tools/seo-scan): Detect 15 page types and check search and AI visibility. Get 3 free live scans, unlimited local HTML analysis, exports and comparisons.
 
+- [Plans and pricing](https://starrudder.cc/pricing)
 - [About](https://starrudder.cc/about)

@@ -103,3 +103,13 @@ The release command stops on the first failing test, translation key, model or O
 1. Use a disposable browser profile and a synthetic Travel Footprint map. Export JSON and keep a separate copy. Record the home, ordered places, coordinates and route styles. Real maps live in the browser and a server rollback cannot restore them.
 2. On a failed release, switch the local proxy back to the previous known-good process or restart from its intact directory. Keep the same browser origin. Never overwrite a running build. Verify the served revision, rerun the route checks and retest the failing flow. Keep releases with known privacy regressions isolated from public traffic.
 3. In the disposable profile, clear the sample map, reload, import the backup and reload again. Export and compare the complete `state` object with the backup, ignoring the export timestamp. Repeat after returning to the candidate. Stop the rollout on any mismatch. If real records are unreadable, download the original data before attempting recovery and keep it private.
+
+### Administration
+
+Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard](/admin/dashboard) shows the four summary counts. Other views fetch only the selected list. Use the left sidebar or the mobile menu to browse accounts, SEO usage, effect drafts and plan benefits. The catalog is read-only. The public account and the administrator account use separate tables, credentials, cookies and sessions. The public login switch does not control administrator access.
+
+After deploying migrations, run `npm run admin:init` once from the project root with a private writable `.env`. On an empty administrator table this creates the super administrator `admin` and appends a random temporary password under `ADMIN_INITIAL_PASSWORD`. Sign in, change the password, then remove that line. The initial value no longer works after the change. Rerunning setup never resets an existing account. Never reuse a development password in production. Use HTTPS and configure NEXT_PUBLIC_SITE_URL before building for production.
+
+Super administrators can create and disable read-only administrators, set or revoke manual SEO Pro access, end user sessions and review audit records. Read-only administrators can inspect user and guest balances, grants and successful scan history. Searches use exact email, user ID or quota reference. Times in the console are local. Password changes end all sessions for that administrator. Sessions expire after eight hours.
+
+With the local development server listening on 127.0.0.1:4000, run `npm run test:admin` to check permissions and audited operations against temporary records in the same development database.

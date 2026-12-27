@@ -569,3 +569,11 @@ URL: https://starrudder.cc/zh/tools/seo-scan
 - Q: 会检测哪些 robots.txt 中的 AI 爬虫？
   A: 会检查 Googlebot、OAI-SearchBot、PerplexityBot、Claude-SearchBot 等搜索与回答类爬虫，以及 GPTBot、CCBot、Google-Extended 等训练类爬虫，并按最长匹配的 Allow 或 Disallow 规则判断。
 
+## 套餐与定价
+
+URL: https://starrudder.cc/zh/pricing
+
+现有工具继续免费使用。了解 SEO 扫描额度，以及面向个人站长和团队的网站特效方案。
+
+付费方案仍在筹备，价格、额度和授权范围将在开售前公布。
+

@@ -29,6 +29,7 @@ export function SiteHeader({
   const accountLabel = signedIn ? messages.account.dashboard : messages.account.login;
   const links = [
     { href: "/tools", label: messages.nav.tools },
+    { href: "/pricing", label: messages.nav.pricing },
     { href: "/about", label: messages.nav.about },
   ];
 
@@ -60,7 +61,7 @@ export function SiteHeader({
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <BrandMark size={22} />
             </span>
-            <span className="hidden font-heading text-xl font-bold tracking-tight md:inline">
+            <span className="hidden font-heading text-xl font-bold tracking-tight min-[860px]:inline">
               {siteConfig.name}
             </span>
           </Link>

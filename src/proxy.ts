@@ -5,7 +5,9 @@ import { siteConfig, type Locale } from "@/config/site";
 const publicRoots = new Set([
   "login",
   "dashboard",
+  "admin",
   "about",
+  "pricing",
   "privacy",
   "terms",
   "brand.svg",
@@ -134,7 +136,7 @@ function isKnownPrefixedPath(segments: string[]) {
 
   const [, second, third] = segments;
   if (second === "dashboard") return segments.length === 2 || (segments.length === 3 && ["security", "billing"].includes(third));
-  if (second === "login" || second === "about" || second === "privacy" || second === "terms") return segments.length === 2;
+  if (second === "login" || second === "about" || second === "pricing" || second === "privacy" || second === "terms") return segments.length === 2;
   if (second === "tools") {
     if (segments.length === 2) return true;
     return segments.length === 3 && toolSlugs.has(third);

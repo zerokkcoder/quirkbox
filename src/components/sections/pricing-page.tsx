@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { ArrowRight, Check, ChevronDown, Compass, Layers, Sparkles } from "lucide-react";
+import { Harbor } from "@/components/shared/harbor";
+import { SiteShell } from "@/components/shared/site-shell";
+import { buttonVariants } from "@/components/ui/button";
+import { plans, trialLimit } from "@/config/plans";
+import type { Locale } from "@/config/site";
+import { localizePath } from "@/i18n/navigation";
+import { getMessages } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+import { buildMetadata } from "@/lib/seo";
+
+export function pricingMetadata(locale: Locale) {
+  const { title, description } = getMessages(locale).pricing;
+  return buildMetadata({ locale, title, description, pathname: "/pricing" });
+}
+
+const icons = { Free: Compass, Pro: Sparkles, Business: Layers };
+
+export function PricingPage({ locale }: { locale: Locale }) {
+  const messages = getMessages(locale);
+  const copy = messages.pricing;
+  return (
+    <SiteShell locale={locale} messages={messages} pathname={localizePath(locale, "/pricing")}>
+      <Harbor className="account-hero px-6 py-6 sm:px-10 sm:py-9">
+        <div className="grid gap-3 md:w-1/2">
+          <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">{copy.title}</h1>
+          <p className="max-w-lg text-[15px] leading-6">{copy.description}</p>
+        </div>
+      </Harbor>
+      <div className="mt-6 grid gap-4 md:grid-cols-3">
+        {plans.map(({ name, billing, features }) => {
+          const Icon = icons[name];
+          const free = billing === "free";
+          return (
+            <section key={name} className="flex min-w-0 flex-col gap-5 rounded-3xl border bg-card p-5 shadow-sm lg:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Icon aria-hidden className={cn("size-10 rounded-xl p-2", {
+                  Free: "bg-teal-500/10 text-teal-700 dark:text-teal-300",
+                  Pro: "bg-primary/10 text-primary",
+                  Business: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
+                }[name])} />
+                <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", free
+                  ? "bg-teal-500/10 text-teal-700 dark:text-teal-300"
+                  : "bg-muted text-muted-foreground")}>{free ? copy.live : copy.planned}</span>
+              </div>
+              <div>
+                <h2 className="font-heading text-2xl font-bold tracking-tight">{name}</h2>
+                <p className="mt-1 text-sm font-medium text-muted-foreground">{copy[billing]}</p>
+              </div>
+              <ul className="grid gap-3 border-t pt-5 text-sm leading-6">
+                {features.map(key => (
+                  <li key={key} className="flex gap-2">
+                    <Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" />
+                    {copy.features[key].replace("{count}", String(trialLimit))}
+                  </li>
+                ))}
+              </ul>
+              {free && <Link href={localizePath(locale, "/tools")} className={buttonVariants({ className: "mt-auto h-11 rounded-xl" })}>
+                {copy.browse}<ArrowRight aria-hidden />
+              </Link>}
+            </section>
+          );
+        })}
+      </div>
+      <p className="mt-4 text-center text-sm leading-6 text-muted-foreground">{copy.preview}</p>
+      <section className="mx-auto mt-10 w-full max-w-3xl">
+        <h2 className="mb-3 text-xl font-bold">{copy.faq}</h2>
+        {Object.values(copy.questions).map(({ title, body }) => (
+          <details key={title} className="group border-b">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 font-semibold hover:text-primary">
+              {title}<ChevronDown aria-hidden className="size-4 shrink-0 group-open:rotate-180" />
+            </summary>
+            <p className="pb-5 text-sm leading-6 text-muted-foreground">{body}</p>
+          </details>
+        ))}
+      </section>
+    </SiteShell>
+  );
+}

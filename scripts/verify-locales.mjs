@@ -5,7 +5,7 @@ const base = process.argv[2] ?? "http://127.0.0.1:4000";
 const slugs = readdirSync("src/app/tools", { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && existsSync(`src/app/tools/${entry.name}/page.tsx`))
   .map((entry) => entry.name);
-const routes = ["/", "/about", "/privacy", "/terms", "/tools", ...slugs.map((slug) => "/tools/" + slug)];
+const routes = ["/", "/pricing", "/about", "/privacy", "/terms", "/tools", ...slugs.map((slug) => "/tools/" + slug)];
 assert(slugs.length >= 20, "Expected at least the 20 published tools");
 
 async function get(path) {
@@ -21,6 +21,17 @@ const origin = new URL(urls[0]).origin;
 const robots = await get("/robots.txt");
 assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), "robots.txt sitemap");
 const titles = new Set();
+
+for (const path of ["/admin", "/admin/dashboard"]) {
+  const admin = await get(path);
+  assert(!urls.includes(origin + path));
+  assert(/name="robots" content="noindex, nofollow"/.test(admin));
+  assert(admin.includes("管理员登录") && admin.includes('lang="zh"') && !admin.includes('hreflang="en"'));
+}
+assert(!urls.includes(origin + "/zh/admin"));
+const legacy = await fetch(new URL("/zh/admin", base), { redirect: "manual" });
+assert.equal(legacy.status, 404);
+assert.equal(legacy.headers.get("location"), null);
 
 for (const locale of ["en", "zh"]) {
   const suffix = locale === "zh" ? "-zh" : "";
@@ -53,6 +64,14 @@ for (const locale of ["en", "zh"]) {
     for (const [lang, expected] of [["en", path], ["zh", zh]]) {
       const href = html.match(new RegExp('hreflang="' + lang + '" href="([^"]+)"', "i"))?.[1];
       assert.equal(new URL(href).href, origin + expected, current + " → " + lang);
+    }
+    if (path === "/pricing") {
+      const url = "https://starrudder.cc" + current;
+      assert(short.includes("(" + url + ")") && sections.some(part => part.includes("\nURL: " + url + "\n")), url);
+      const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+      assert(main?.includes('href="' + (locale === "zh" ? "/zh" : "") + '/tools"'));
+      for (const name of ["Free", "Pro", "Business"]) assert(main.includes(">" + name + "</h2>"), name);
+      assert(!main.includes("/checkout"), current + " is a preview");
     }
     if (path.startsWith("/tools/")) {
       const url = "https://starrudder.cc" + current;

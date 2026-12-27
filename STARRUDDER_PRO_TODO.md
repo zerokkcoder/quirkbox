@@ -32,7 +32,7 @@
 
 2026-12-27 本地验收：MySQL 迁移状态已同步，`npm run test:auth` 通过。通过登录接口发送 1 封中文验证码邮件，收件人确认进入 Gmail 收件箱。真实邮件未用于完成登录，自动化测试仍模拟投递。
 
-本轮回归：`npm test` 38 项通过、1 项跳过，中英文各 1724 个文案键一致。`npm run typecheck`、`npm run lint` 和 `npm run build` 通过，生成 137 个静态页面。
+本轮回归：`npm test` 39 项通过、1 项跳过，前台中英文各 1753 个文案键一致。`npm run typecheck`、`npm run lint` 和 `npm run build` 通过，生成 143 个页面。前台中英文各 33 条公开路由，后台登录与仪表盘均不收录。
 
 - [x] L01 使用 MySQL 8.0、Prisma 和 SMTP 邮箱验证码。沿用 Node 24 与 Next.js App Router。
 - [ ] L02 本机 MySQL 直接作为测试环境，不另建本地库。上线前确认生产数据库、认证与 SMTP 配置。配置允许的回跳源、发件域名、SPF、DKIM、DMARC。测试邮箱只用于沙箱。服务密钥不进入客户端、URL、日志或仓库。
@@ -84,6 +84,7 @@
 
 - [ ] A01 产品确认三档权益、定价币种、税费展示、授权范围、品牌位置、下载与更新期限，写出中英文对照表。明确 Pro 买家叠加 Business 时如何收费。
 - [ ] A02 运营确认 Waffo 支持经营主体、数字商品类别、售卖地区、结算账户和币种。核实手续费、拒付费、汇率、税务与收据责任，完成商户审核并记录沙箱和生产能力差异。
+  - 用户已创建 Waffo Pancake 商店 **StarRudder**，商店 ID 为 `STO_14zmvV0Fbo5KTNi9GOo3DJ`。创建商店不代表已获生产收款权限。商店 ID 与商户号分开核对，不在公开页面展示。
 - [ ] A03 在 Waffo 后台配置商户公钥、通知 URL 和回跳域名。分环境管理 WAFFO_ENV、WAFFO_MERCHANT_ID、WAFFO_API_KEY、WAFFO_PRIVATE_KEY、WAFFO_PUBLIC_KEY 和可信站点源。仅在 .env.example 写占位符。密钥只在服务端使用，记录轮换和紧急停用步骤。
 - [ ] A04 发布条款、隐私、商用许可、退款与支持页面。写清交付形式、已下载文件无法远程收回、取消与退款的区别。订阅开放前增加首扣金额、周期、下次扣费、取消入口与续费同意记录。
   - 2026-12-27 本地更新中英文隐私政策和使用条款，说明验证码与会话保留期限、换绑、注销、游客用量合并和 Pro 计次。页面日期和新用户注册条款版本共用 [siteConfig.termsVersion](src/config/site.ts)，保留已有账号的注册版本。Chrome 159 中英文各 320px、1366px 验证两页内容和宽度。商业条款与上线发布仍待验收。
@@ -91,7 +92,7 @@
 
 ## B · 原创特效与运行时
 
-- [ ] B01 在 src/features/effects/ 建立主题清单，定义唯一 slug、中英文名称、等级、预览、默认参数、范围及版本。测试 slug 唯一、默认值有效和双语字段完整。
+- [x] B01 [六款特效清单](src/features/effects/catalog.ts)定义唯一 slug、中英文名称、等级、静态预览配色、默认参数、范围及草稿版本。后台可查看图标预览与参数。[目录测试](scripts/test-effects.mjs)校验标识、默认值、分级和双语名称。实时效果按 B02–B06 开发。
 - [ ] B02 实现按需加载与 mount、update、pause、destroy。参考[倒计时导出](src/features/countdown-timer-generator/lib/generate.ts)的隔离与动画处理。多实例、页面切换和重复初始化不叠加画布、定时器或事件。
 - [ ] B03 完成原创飘雪。支持颜色、密度、速度、尺寸、透明度和随机种子预览。装饰层不遮挡链接、输入框或滚动，不引起布局偏移。
 - [ ] B04 处理缩放、横竖屏、高 DPI 和后台暂停。限制粒子数与像素比，低帧率降级，尊重 prefers-reduced-motion。键盘可暂停或关闭持续动画。
@@ -108,8 +109,10 @@
 - [ ] C04 参数使用白名单校验。文本安全序列化，禁止任意脚本、远程代码或未验证的 HTML。覆盖恶意标签、极值、空值和不兼容版本。
 - [ ] C05 Free 提供可复制脚本与可离线演示的 HTML。Pro 提供版本化 JS、配置、示例 HTML、许可和安装说明。用独立站点验证解包运行、严格 CSP 下的外部脚本方案和断网行为。
 - [ ] C06 定价页逐项对比权益，按钮支持未开售、未登录、已购买、支付中和失败重试。登录往返恢复选中主题与配置，回跳限制为本站允许的路径。
+  - 已完成 [中英文定价页](src/components/sections/pricing-page.tsx)的未开售状态。导航、个人中心可进入，Free 可直接使用工具，Pro 与 Business 仅预告拟议权益。A01 批准前不展示建议价或购买按钮。[方案配置](src/config/plans.ts)与服务端共用免费联网次数。人工 SEO Pro 仍按原到期日生效。
 - [ ] C07 编写 HTML、Next.js、WordPress、Shopify、Webflow、Wix、Squarespace、Framer 安装说明，标注自定义代码套餐限制、缓存、卸载、暂停与排错。逐项标记真机验证范围。
 - [ ] C08 更新 messages/en.json、messages/zh.json、页面标题、描述、OG、canonical、hreflang、[站点地图](src/app/sitemap.ts)和 scripts/generate-llms.mjs。运行 npm run llms:update。账户与交易页面不收录。
+  - 定价页已同步元数据、站点地图和四份 llms 文本。开发及本机生产构建验证 /pricing 与 /zh/pricing 返回 200，错误子路径返回 404，/en/pricing 返回 308。生产构建中英文各 33 条公开路由通过 [verify-locales](scripts/verify-locales.mjs)。Chrome 159 检查 320、390、640、768、860、1366px，覆盖明暗主题、移动导航和 FAQ。
 - [ ] C09 新特效库与现有工具目录分开，保留 26 个工具现有入口。若增加工具入口，同步检查 tools-catalog、geo-content、trial.html、scripts/test-tools.mjs 和路由测试。
 
 ## D · 账户、数据和访问控制
@@ -121,9 +124,26 @@
 - [ ] D05 增加 /dashboard、订单与下载页、/checkout/result 和中文路径。同步路由白名单。用户数据和下载响应禁止共享缓存。保留订单查询及客服引用号。
 - [ ] D06 准备本地测试夹具，覆盖免费、已买断、失败、退款、重复支付、有效订阅、双重权益和过期用户。生产环境不得启用模拟成功入口。
 
+## 管理后台 · 独立管理员体系
+
+后台是每个业务模块的交付范围。前台上线新商品、订单、订阅、下载和托管功能时，同步完成后台查询、受控操作、审计与权限回归。支付接入遵循下方 E 节的 Pancake 安装步骤。
+
+- [x] ADM01 使用独立 AdminUser、AdminSession 和 AdminAudit 表。默认超级管理员 `admin` 仅在空表时初始化，随机临时密码只写本机私有配置，首次登录必须改密。见 [初始化及登录说明](README.md#administration)。后台不接受会员会话，八小时到期，支持跨标签退出。改密或停用后撤销管理会话。
+- [x] ADM02 [中文后台](src/features/admin/console.tsx)使用 /admin 登录，登录后默认进入 /admin/dashboard。仅仪表盘查询和展示注册用户、有效会话、Pro 用户和近 24 小时扫描，支持手动刷新与点击卡片进入对应模块。列表接口不再查询或返回统计数据。用户、游客额度、授权、用量、审计与管理员支持分页和精确查询。
+  - 后台使用全窗口布局。桌面固定左侧菜单，右侧内容独立滚动。移动端使用抽屉菜单，可按 Esc 关闭。Chrome 159 使用示例用户数据验证 320、390、768、1024、1440px 的仪表盘、八个业务菜单及退出。旧语言前缀地址返回 404，无跳转。
+- [x] ADM03 [管理接口](src/app/api/admin/route.ts)区分超级管理员和只读管理员。超级管理员可创建与启停只读管理员、撤销用户会话、调整或撤销人工 SEO Pro。管理变更在同一事务内写入审计，保留操作人、目标编号、动作及时间，不记录密码、邮箱或扫描内容。
+  - 2026-12-27 本机 MySQL 两个增量迁移已应用，重复初始化不改密。[后台专项](scripts/test-admin.mjs)通过。Chrome 159 中文 320px、英文 1366px 临时账号实测首次改密、六个模块、退出、会话到期与跨标签退出。默认账号仍待首次改密。
+- [ ] ADM04 商品与内容管理随 B、C、E 接入。管理特效分类、预览、版本、私有包、许可、套餐价格、额度和上下架，保留历史版本。
+  - 已接入只读「特效模板」和「套餐权益」，支持查找六款草稿及三个套餐。套餐与前台定价页使用同一份配置。暂未开放编辑、上下架、下载及购买。
+- [ ] ADM05 订单和收款管理随 D、E、F 接入。按用户、平台单号和状态核对订单、通知、退款与争议，单独授权退款、补发和撤销，保留原因与结果。
+- [ ] ADM06 订阅、下载与站点管理随 F、G 接入。查看账期、续费、下载记录和域名绑定，支持暂停、解绑和发布回滚。
+- [ ] ADM07 上线前复核管理员恢复流程、审计保留期、生产访问限制与备份恢复。新增后台角色时按操作细分权限。
+
 ## E · Waffo Checkout 一次性买断
 
-依赖 A02–A03、D01–D04。下表路径是拟建的本站接口。选择 [Waffo 托管收银台](https://waffo.com/docs/en/developer-docs/integration/checkout/steps)，支付数据由收银台采集。使用 Next.js Node.js Route Handlers 和[官方 Node SDK](https://waffo.com/docs/en/developer-docs/sdk/nodejs)。
+**正式开始支付接入时先安装并使用用户指定的 [Waffo Pancake skill](https://pancake.waffo.ai/skill)**。安装指令为 `Set up Waffo Pancake for STO_14zmvV0Fbo5KTNi9GOo3DJ — https://pancake.waffo.ai/skill`。核对商店名称 StarRudder 和 A02 的商店 ID。按 Pancake 实际要求复核 A03、E01–E07 的配置、SDK、回调和验签方式后再实施。当前尚未安装或连接商店。
+
+依赖 A02–A03、D01–D04。下表路径是拟建的本站接口。原方案为 [Waffo 托管收银台](https://waffo.com/docs/en/developer-docs/integration/checkout/steps)，支付数据由收银台采集。使用 Next.js Node.js Route Handlers 和[官方 Node SDK](https://waffo.com/docs/en/developer-docs/sdk/nodejs)。
 
 | 本站接口 | 调用者和结果 |
 |---|---|

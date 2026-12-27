@@ -33,6 +33,7 @@ const routes = [
   "/tools/landed-cost-calculator",
   "/tools/resume-ats-checker",
   "/tools/seo-scan",
+  "/pricing",
   "/about",
   "/privacy",
   "/terms",

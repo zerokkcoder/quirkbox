@@ -88,3 +88,45 @@ model SeoGrant {
   usage     SeoUsage[]
   @@index([reference, revokedAt, expiresAt])
 }
+
+enum AdminAction {
+  GRANT
+  REVOKE
+  SIGN_OUT
+  PASSWORD
+  ADD_ADMIN
+  DISABLE_ADMIN
+  ENABLE_ADMIN
+}
+
+model AdminAudit {
+  id        Int         @id @default(autoincrement())
+  actorId   String      @db.Char(36)
+  reference String      @db.Char(36)
+  action    AdminAction
+  expiresAt DateTime?
+  createdAt DateTime    @default(now())
+
+  @@index([reference, id])
+}
+
+model AdminUser {
+  id           String         @id @default(uuid()) @db.Char(36)
+  username     String         @unique @db.VarChar(40)
+  passwordHash String         @db.VarChar(192)
+  superAdmin   Boolean        @default(false)
+  disabled     Boolean        @default(false)
+  mustChange   Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  sessions     AdminSession[]
+}
+
+model AdminSession {
+  digest    String    @id @db.Char(64)
+  adminId   String    @db.Char(36)
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([adminId])
+  @@index([expiresAt])
+}

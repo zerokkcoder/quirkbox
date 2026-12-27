@@ -1,8 +1,8 @@
 import { randomUUID, createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { db } from "../../../lib/db.ts";
+import { trialLimit } from "../../../config/plans.ts";
 
-export const trialLimit = 3;
 export const guestToken = (token: string) => createHash("sha256").update(token).digest("hex");
 const scanKey = (reference: string, requestId: string) => createHash("sha256").update(reference + ":" + requestId).digest("hex");
 type Owner = { userId: string } | { token: string };
@@ -64,7 +64,7 @@ export async function consume(owner: Owner, requestId: string) {
   });
 }
 
-export async function setManualPro(reference: string, expiresAt: Date | null) {
+export async function setManualPro(reference: string, expiresAt: Date | null, audit?: { actorId: string; grantId: number | null }) {
   await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT reference FROM SeoQuota WHERE reference = ${reference} FOR UPDATE`;
     const now = new Date();
@@ -73,6 +73,16 @@ export async function setManualPro(reference: string, expiresAt: Date | null) {
       throw Error("Unknown or expired reference. Request the current account reference.");
     }
     if (expiresAt && !(expiresAt > now)) throw Error("Expiry must be in the future.");
+    if (audit) {
+      const grant = await tx.seoGrant.findFirst({
+        where: { reference, revokedAt: null, expiresAt: { gt: now } },
+        orderBy: [{ expiresAt: "desc" }, { id: "desc" }],
+      });
+      if ((grant?.id ?? null) !== audit.grantId || (!grant && !expiresAt)) throw Error("stale");
+      await tx.adminAudit.create({ data: {
+        reference, actorId: audit.actorId, action: expiresAt ? "GRANT" : "REVOKE", expiresAt,
+      } });
+    }
     await tx.seoGrant.updateMany({
       where: { reference, source: { in: ["MANUAL", "LEGACY"] }, revokedAt: null, expiresAt: { gt: now } },
       data: { revokedAt: now },

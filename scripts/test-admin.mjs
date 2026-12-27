@@ -1,0 +1,86 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { db } from "../src/lib/db.ts";
+import { digest } from "../src/features/account/server/auth.ts";
+import { hashPassword } from "../src/features/admin/auth.ts";
+
+test("independent admin sessions, permission boundaries and audited account operations", async t => {
+  const origin = "http://127.0.0.1:4000";
+  const username = randomUUID();
+  const staff = randomUUID();
+  const initial = randomUUID();
+  const password = randomUUID();
+  const ip = randomUUID();
+  const email = randomUUID() + "@example.invalid";
+  const userToken = randomUUID();
+  const admin = await db.adminUser.create({ data: { username, superAdmin: true, passwordHash: await hashPassword(initial) } });
+  t.after(async () => {
+    const ids = (await db.adminUser.findMany({ where: { username: { in: [username, staff] } } })).map(a => a.id);
+    const keys = ["admin-ip:" + ip, "admin-name:" + username, "admin-name:" + staff, ...ids.map(id => "admin-password:" + id)];
+    await db.adminAudit.deleteMany({ where: { actorId: { in: ids } } });
+    await db.adminUser.deleteMany({ where: { id: { in: ids } } });
+    await db.authLimit.deleteMany({ where: { key: { in: keys.map(digest) } } });
+    await db.user.deleteMany({ where: { email } });
+    await db.$disconnect();
+  });
+  const user = await db.user.create({ data: {
+    email, termsVersion: "test", quota: { create: {} },
+    sessions: { create: { digest: digest(userToken), expiresAt: new Date(Date.now() + 600000) } },
+  }, include: { quota: true } });
+  const reference = user.quota.reference;
+  async function send(cookie, action, fields = {}, status = 200) {
+    const res = await fetch(origin + "/api/admin", {
+      method: "POST", headers: { cookie, origin, "content-type": "application/json", "x-real-ip": ip },
+      body: JSON.stringify({ action, ...fields }),
+    });
+    assert.equal(res.status, status, action);
+    assert.match(res.headers.get("cache-control"), /private, no-store/);
+    const data = await res.json();
+    assert.ok(!JSON.stringify(data).includes("passwordHash"));
+    return { data, cookie: res.headers.get("set-cookie")?.split(";")[0] };
+  }
+  const filter = { view: "users", query: email, page: 0 };
+  await send("sr-session=" + userToken, "list", filter, 401);
+  const first = (await send("", "login", { username, password: initial })).cookie;
+  assert.ok(first);
+  const locked = (await send(first, "list", filter)).data;
+  assert.ok(locked.identity.mustChange && !locked.rows);
+  await send(first, "SIGN_OUT", { reference }, 403);
+  await send(first, "password", { current: initial, password });
+  await send(first, "list", filter, 401);
+  const root = (await send("", "login", { username, password })).cookie;
+  const dashboard = (await send(root, "list", { ...filter, view: "dashboard" })).data;
+  assert.deepEqual(Object.keys(dashboard.stats).sort(), ["pro", "scans", "sessions", "users"]);
+  assert.equal(dashboard.rows, undefined);
+  assert.equal((await send(root, "list", filter)).data.stats, undefined);
+  const list = async view => (await send(root, "list", { ...filter, view })).data.rows;
+  assert.equal((await list("users"))[0].reference, reference);
+  const grant = { reference, grantId: null, expiresAt: new Date(Date.now() + 86400000).toISOString() };
+  await send(root, "GRANT", grant);
+  await send(root, "GRANT", grant, 409);
+  const grantId = (await list("grants"))[0].id;
+  await send(root, "REVOKE", { reference, grantId });
+  await send(root, "SIGN_OUT", { reference });
+  assert.equal(await db.session.count({ where: { userId: user.id } }), 0);
+  assert.deepEqual((await db.adminAudit.findMany({ where: { reference }, orderBy: { id: "asc" } })).map(row => row.action),
+    ["GRANT", "REVOKE", "SIGN_OUT"]);
+  await send(root, "ADD_ADMIN", { username: staff, password: initial });
+  const temp = (await send("", "login", { username: staff, password: initial })).cookie;
+  await send(temp, "password", { current: initial, password });
+  const viewer = (await send("", "login", { username: staff, password })).cookie;
+  await send(viewer, "list", filter);
+  const catalog = async (view, query = "") => (await send(viewer, "list", { view, query, page: 0 })).data.rows;
+  assert.equal((await catalog("plans")).length, 3);
+  assert.equal((await catalog("effects")).length, 6);
+  assert.equal((await catalog("effects", "飘雪"))[0].slug, "snow");
+  await send(viewer, "GRANT", grant, 403);
+  await send(viewer, "list", { ...filter, view: "admins" }, 403);
+  const target = await db.adminUser.findUniqueOrThrow({ where: { username: staff } });
+  await send(root, "DISABLE_ADMIN", { reference: target.id });
+  await send(viewer, "list", filter, 401);
+  await send(root, "ENABLE_ADMIN", { reference: target.id });
+  await send(root, "DISABLE_ADMIN", { reference: admin.id }, 409);
+  await send(root, "logout");
+  await send(root, "list", filter, 401);
+});

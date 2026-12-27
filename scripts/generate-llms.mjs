@@ -56,7 +56,7 @@ function short(locale, m) {
     const tool = m[key];
     out.push(`- [${tool.title}](${site}/tools/${slug}): ${tool.description || tool.intro}`);
   }
-  out.push("", `- [${m.nav.about}](${site}/about)`);
+  out.push("", `- [${m.pricing.title}](${site}/pricing)`, `- [${m.nav.about}](${site}/about)`);
   return lines(out);
 }
 
@@ -83,6 +83,7 @@ function full(locale, m) {
       out.push("");
     }
   }
+  out.push(`## ${m.pricing.title}`, "", `URL: ${site}/pricing`, "", m.pricing.description, "", m.pricing.preview, "");
   return lines(out);
 }
 

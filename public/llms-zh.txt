@@ -32,4 +32,5 @@
 - [简历 ATS 关键词检测](https://starrudder.cc/zh/tools/resume-ats-checker): 粘贴简历与职位描述，查看哪些关键词缺失、哪些重复。纯本地关键词分析——简历永不上传或保存。
 - [SEO、GEO 与 AEO 扫描](https://starrudder.cc/zh/tools/seo-scan): 自动识别 15 种页面类型，检测搜索与 AI 可见性。可免费联网扫描 3 次，粘贴 HTML 免费分析，支持导出与复扫对比。
 
+- [套餐与定价](https://starrudder.cc/zh/pricing)
 - [关于](https://starrudder.cc/zh/about)

@@ -12,7 +12,8 @@ import { getMessages } from "@/lib/i18n";
 import { db } from "@/lib/db";
 import { localizePath } from "@/i18n/navigation";
 import { loginEnabled, session } from "@/features/account/server/auth";
-import { accessFor, trialLimit } from "@/features/seo-scan/lib/quota";
+import { trialLimit } from "@/config/plans";
+import { accessFor } from "@/features/seo-scan/lib/quota";
 import { AccountActions, AccountLinkStatus } from "@/features/account/account-actions";
 
 export function accountMetadata(locale: Locale, key: "login" | "dashboard") {
@@ -113,6 +114,7 @@ async function Dashboard({ locale, section }: { locale: Locale; section: string[
             </h2>
             <p className="text-2xl font-bold tracking-tight">{access.pro ? "SEO Pro" : l.trial}</p>
             <p className="text-sm leading-6 text-muted-foreground">{access.pro && access.proUntil ? l.active + " " + time.format(access.proUntil) + " UTC" : l.freeInfo}</p>
+            <Link className="w-fit text-sm font-semibold text-primary hover:underline" href={path("/pricing")}>{messages.pricing.title} <ArrowUpRight aria-hidden className="inline size-4" /></Link>
             <a className={buttonVariants({ variant: "outline", className: "mt-auto h-11 cursor-pointer sm:w-fit" })} href={"mailto:" + siteConfig.contact + "?subject=SEO%20Pro%20" + access.reference}>
               <Mail aria-hidden />{l.contact}
             </a>
