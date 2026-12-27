@@ -440,6 +440,9 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   }
   assert.ok(!(await request(other)).includes("fixture"));
   assert.ok(!(await request(orderId, randomUUID())).includes("fixture"));
+  await db.order.updateMany({ where: { merchantId, subscriptionId: { not: null } }, data: { subscriptionStatus: "canceled" } });
+  const setStatus = subscriptionStatus => db.order.update({ where: { id: orderId }, data: { subscriptionStatus } });
+  await setStatus("canceled");
   const challenge = { email, binding, purpose: "delete" };
   await db.emailCode.create({ data: { email, purpose: "delete", sentAt: new Date(), expiresAt, digest: digest(token + binding + "123456") } });
   await assert.rejects(verifyCode(challenge, token, "123456"), /unsettled/);
@@ -447,7 +450,38 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   await assert.rejects(verifyCode(challenge, token, "123456"), /unsettled/);
   await db.entitlement.updateMany({ where: { order: { merchantId }, period: "test" }, data: { revokedAt: new Date() } });
   assert.equal((await grantsFor(userId)).length, 1);
+  await assert.rejects(verifyCode(challenge, token, "123456"), /unsettled/);
+  await db.refund.update({ where: { refundRequestId: refund.refundRequestId }, data: { status: "FAILED" } });
+  await assert.rejects(verifyCode(challenge, token, "123456"), /unsettled/);
+  await db.dispute.updateMany({ where: { paymentRequestId }, data: { decision: "won" } });
+  await db.refund.update({ where: { refundRequestId: refund.refundRequestId }, data: { status: "PENDING" } });
+  await assert.rejects(verifyCode(challenge, token, "123456"), /unsettled/);
+  await db.refund.update({ where: { refundRequestId: refund.refundRequestId }, data: { status: "FAILED" } });
+  await db.order.update({ where: { id: orderId }, data: { subscriptionId: randomUUID() } });
+  await setStatus(null);
+  await assert.rejects(verifyCode(challenge, token, "123456"), /unsettled/);
+  const site = await db.effectSite.create({ data: { orderId, slot: 1, domain: "deletion.example.com",
+    releases: { create: { revision: 1, effect: "snow", version: proBundle.version } },
+    views: { create: { day: new Date(), effect: "snow" } },
+  } });
+  for (const subscriptionStatus of ["active", "past_due", "canceling"]) {
+    await setStatus(subscriptionStatus);
+    const error = subscriptionStatus === "canceling" ? "ending" : "renewing";
+    const response = await fetch(origin + "/api/auth/request-code", {
+      method: "POST", headers: { origin, "content-type": "application/json", cookie: "sr-session=" + token },
+      body: JSON.stringify({ purpose: "delete" }),
+    });
+    assert.equal(response.status, 409);
+    assert.equal((await response.json()).error, error);
+    await assert.rejects(verifyCode(challenge, token, "123456"), { message: error });
+  }
+  assert.equal(await db.effectSite.count({ where: { key: site.key } }), 1);
+  await setStatus("canceled");
   assert.deepEqual(await verifyCode(challenge, token, "123456"), { token: null });
   assert.equal((await db.order.findUniqueOrThrow({ where: { id: orderId } })).userId, null);
+  assert.equal(await db.payment.count({ where: { paymentRequestId } }), 1);
+  assert.equal(await db.effectSite.count({ where: { key: site.key } }), 0);
+  assert.equal(await db.effectRelease.count({ where: { siteKey: site.key } }), 0);
+  assert.equal(await db.effectDailyView.count({ where: { siteKey: site.key } }), 0);
   assert.deepEqual(await grantsFor(userId), []);
 });

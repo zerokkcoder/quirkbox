@@ -6,7 +6,7 @@ import { useLinkStatus } from "next/link";
 import { ArrowRight, LoaderCircle, LogOut, MailCheck, MailIcon, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { Locale } from "@/config/site";
+import { siteConfig, type Locale } from "@/config/site";
 import type { Messages } from "@/lib/i18n";
 import { localizePath } from "@/i18n/navigation";
 import { clearAccountHistory, loginDestination, sessionChannel } from "./session-sync";
@@ -112,6 +112,10 @@ export function AccountActions({ labels: l, locale, legal, email, reference, ses
     {error === "reauth" ? l.recent : l[error as keyof typeof l] || l.unavailable}{" "}
     {["reauth","expired"].includes(error) && <a className="underline" href={path("/login") + "?next=" + path("/dashboard/security")}>{l.reauth}</a>}
     {error === "merge" && <a className="underline" href={path("/tools/seo-scan")}>{l.open}</a>}
+    {["unsettled", "renewing", "ending"].includes(error) && <div className="mt-1 flex flex-wrap gap-x-5">
+      <a className="inline-flex min-h-11 items-center underline" href={path("/dashboard/orders")}>{l.orders}</a>
+      <a className="inline-flex min-h-11 items-center underline" href={"mailto:" + siteConfig.contact}>{l.support}</a>
+    </div>}
   </div>;
   const submitLabel = !sent ? l.send : removing ? l.deleteConfirm : legal ? l.verify : l.confirm;
   const spinner = <LoaderCircle aria-hidden className="motion-safe:animate-spin" />;

@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: "StarRudder",
   effectsGallery: process.env.NEXT_PUBLIC_EFFECTS_GALLERY !== "false",
-  termsVersion: "2026-12-27.4",
+  termsVersion: "2026-12-28.1",
   contact: "huanggz0315@gmail.com",
   nameZh: "星舵工坊",
   title: "StarRudder — Free Browser Tools",

@@ -1,0 +1,46 @@
+# StarRudder 星舵工坊 · 新窗口交接
+
+更新于 2026-12-28。项目根目录 `C:\Codes\quirkbox`，分支 `main`。线上 [starrudder.cc](https://starrudder.cc/) 已发布免费首版，正式收费尚未开放。
+
+## 新窗口从这里开始
+
+1. 先读 [AGENTS.md](AGENTS.md)、[开发清单](STARRUDDER_PRO_TODO.md)、[SEO 规划](SEO_PRO_RESEARCH.md)、[README](README.md) 和 [服务器部署说明](DEPLOYMENT.md)。本文件是交接快照，进度以实际代码、工作区和最新 TODO 为准。
+2. 运行 `git status --short --branch`、`git log -5 --oneline`、`git diff --stat`、`git diff --cached --stat`。保留用户改动及未跟踪文件。确认 4000 端口现有服务，避免重复启动。
+3. 优先核对已上线版本与本地差异。跟进 TODO 顶部的 **4 项 npm 高危告警**，目前只登记了服务器安装日志，影响范围与修复结果均未确认。未执行强制升级。
+4. 继续生产首版验收。优先确认服务器版本、真实邮箱收件与账号登录退出、SEO 联网扫描和中文后台。发布相关变更后再核对账号切换、套餐权益及注销拦截。生产交易保持关闭。
+
+## 版本边界
+
+| 状态 | 内容 |
+| --- | --- |
+| 用户确认已上线 | 免费工具、特效展示、登录、工作台、价格展示及中文后台。公网已核对中英文各 41 条公开路由、站点地图、访客状态、私有页面跳转。未读取服务器 Git 提交号。 |
+| 本机跟踪分支 | 交接时本地记录的 origin/main 是 151509a，未执行远程刷新。main 领先 2 个提交。请勿据此推断服务器的实际版本。 |
+| 本地已提交 | 8955fea 修复账号切换遗留订单号和分页，更新 Cloudflare 联系链接验收。1649ee9 严格核对 SEO 付款账期，显示权益来源。两项均未确认已上线。 |
+| 本轮工作区 | L08b 注销校验、站点清理、中英文文案、测试和交接文档。本轮没有提交、推送或部署，没有新增数据库迁移。 |
+
+公网直连曾遇到 ECONNRESET，使用已配置的系统代理后只读验收通过。Cloudflare 可能改写公开邮箱，Chrome 已确认首页、中文条款和登录页渲染后正确。公网收件与管理员实际登录仍需单独验收。
+
+## 本轮完成的注销流程
+
+- [账号服务](src/features/account/server/auth.ts) 和 [认证接口](src/app/api/auth/%5Baction%5D/route.ts) 在请求注销验证码前检查一次，验证提交时在事务内复查。订单未结、退款处理中、拒付未结案、订阅仍可能续费、取消中、已有订阅号但状态为空、有效订阅授权均会阻止注销。不会自动取消订阅或退款。
+- [账号安全界面](src/features/account/account-actions.tsx) 提供中英文原因、查看订单和邮件联系支持。当前规则要求取消续费后等待订阅实际结束。条款与隐私版本为 2026-12-28.1。
+- 用户主动确认并验证成功后，清除本人站点、发布配置和日统计，删除账号、会话及关联 SEO 记录。订单解除账号关联，保留支付、退款、争议等账务记录。不批量清理历史账号。
+- 完整发布检查通过。常规测试 52 项通过、1 项跳过，中英文各 1993 个文案键，TypeScript、ESLint 通过，生产构建生成 170 个静态页面。
+- 本机 MySQL 账号和商业专项通过。Chrome 159 验证中文 320、1366px 及英文 390px，被拦截时未生成验证码。使用临时测试数据，未对真实客户执行注销。正式订阅完整生命周期、账务留存期限仍待验收和确认。
+
+## 产品规则与实现位置
+
+- 技术栈为 Node 24、Next.js 16.4.6、React 19.3、TypeScript、Tailwind、Prisma 6.19.3、MySQL 8.0.12、SMTP 与 Nodemailer。按项目规则先看本机 `node_modules/next/dist/docs/` 对应指南。
+- 使用本机 `.env` 和现有 MySQL，已应用 21 条迁移。不要重置数据库、重复建表、迁回 SQLite 或输出任何凭据。数据库专项只用本机测试环境。不要将本地配置和测试库复制到生产。
+- 邮箱验证码登录，首次自动注册。工作台支持中英文、明暗主题和移动端，不在工作台菜单加入特效库。游客联网 SEO 共 3 次，登录合并、跨设备共享，失败不扣费，粘贴 HTML 免费。付费期内不限次。见 [额度逻辑](src/features/seo-scan/lib/quota.ts) 和 [订阅账期](src/features/billing/orders.ts)。
+- Pro 月付 USD 19，限 1 个自有域名。Business 年付 USD 49，限 3 个域名，含客户项目。到期停止使用，付费特效只在线托管，工作台「我的网站」管理站点 Key。无离线付费包，不使用 R2。免费特效可按现有规则导出。保证真实自然、可商用，不在网站展示竞品信息，不恢复赞助。
+- Waffo Pancake 商店 StarRudder，商店 ID 为 STO_14zmvV0Fbo5KTNi9GOo3DJ。正式接入前使用已安装的 waffo-pancake-sdk 技能。商品描述用英文、自动翻译开启。Test 已完成两档真实沙箱首付与部分公网回调，详细场景见 TODO 的 H04。上次商户检查未开放生产权限。现有交易处理依赖 Test 条件，不能仅切换环境变量就收款。生产商品、正式回调、对账与受控试单仍待完成。
+- 数字产品原则上不退款，前台不设退款申请入口。联系邮箱 huanggz0315@gmail.com。后台独立管理员用户表，中文路由 /admin 和 /admin/dashboard，不要 /zh/admin。超级管理员独享订单预警和运营操作。站外告警只用飞书 FEISHU_WEBHOOK_URL，无签名配置、不用邮件告警。登录验证码仍走 SMTP。
+- 本机曾完成 MySQL 整库临时实例恢复演练，生产独立备份、私有文件备份及恢复策略仍需落实。
+
+## 本机与服务器
+
+- 本机 PowerShell 使用 `npm.cmd run dev`。开发服务默认 4000。完整发布检查在独立 PowerShell 设置 `$env:NEXT_DIST_DIR=".next-build"` 后运行 `npm.cmd run verify:release`，避免覆盖开发缓存。常用专项为 test:auth、test:commerce、test:admin、test:waffo、test:checkout，具体条件见 README。
+- 服务器由用户直接拉源码在线构建，不打包上传。只有提交并推送到服务器所用分支的代码才能通过 git pull 更新。更新前核对远端和备份，同目录构建先停旧服务。按 DEPLOYMENT.md 运行 git pull --ff-only、npm ci --include=dev、npm run db:migrate、npm run build:production，成功后由面板启动 npm start。不要在服务器跑本地数据库测试。
+- 首版使用正式站点地址，公开特效库开启，新订阅结账及付费托管关闭，Waffo 测试配置留空。只读复验命令为 `npm run verify:routes -- https://starrudder.cc --production`。
+- 用户偏好中文、直接开发，常规技术决策无需反复询问。每阶段同步更新 TODO 和 README，明确区分本地模拟、沙箱、公网和生产结果。未获明确授权不要推送、部署、真实收款、发送消息或修改线上数据。

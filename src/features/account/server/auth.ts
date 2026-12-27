@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { siteConfig } from "../../../config/site.ts";
 import { db } from "../../../lib/db.ts";
+import type { Prisma } from "@prisma/client";
 import { sendCode } from "./mail.ts";
 
 export type Purpose = "login" | "delete" | "change";
@@ -54,6 +55,22 @@ export async function issueCode(input: Challenge, ip: string, zh: boolean, deliv
   return token;
 }
 
+export async function checkDeletion(userId: string, client: Prisma.TransactionClient = db) {
+  const open = await client.order.findFirst({ where: { userId, OR: [
+    { status: { in: ["PENDING", "REFUNDING", "DISPUTED"] } },
+    { subscriptionStatus: { in: ["active", "past_due", "canceling"] } },
+    { subscriptionId: { not: null }, subscriptionStatus: null },
+    { payments: { some: { refunds: { some: { status: "PENDING" } } } } },
+    { payments: { some: { disputes: { some: { decision: null } } } } },
+    { status: "PAID", entitlements: { some: { period: { not: "once" }, revokedAt: null,
+      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] } } },
+  ] }, select: { subscriptionStatus: true } });
+  if (!open) return;
+  if (open.subscriptionStatus === "active" || open.subscriptionStatus === "past_due") throw Error("renewing");
+  if (open.subscriptionStatus === "canceling") throw Error("ending");
+  throw Error("unsettled");
+}
+
 export async function verifyCode(input: Challenge, token: string, code: string, current?: string) {
   const { email, purpose, binding } = input;
   const next = secret();
@@ -73,18 +90,15 @@ export async function verifyCode(input: Challenge, token: string, code: string, 
       userId = user.id;
       if (current) await tx.session.deleteMany({ where: { digest: digest(current) } });
     } else {
+      // Serialize with checkout before MySQL takes the first consistent read snapshot.
+      if (purpose === "delete") await tx.$queryRaw`SELECT id FROM User WHERE email = ${email} FOR UPDATE`;
       const active = await tx.session.findUnique({ where: { digest: binding }, include: { user: true } });
       if (!active || active.expiresAt <= now) return null;
       userId = active.userId;
       if (purpose === "delete") {
         if (active.user.email !== email) return null;
-        await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
-        const open = await tx.order.findFirst({ where: { userId, OR: [
-          { status: { in: ["PENDING", "REFUNDING", "DISPUTED"] } },
-          { status: "PAID", entitlements: { some: { period: { not: "once" }, revokedAt: null,
-            OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] } } },
-        ] }, select: { id: true } });
-        if (open) throw Error("unsettled");
+        await checkDeletion(userId, tx);
+        await tx.effectSite.deleteMany({ where: { order: { userId } } });
         await tx.user.delete({ where: { id: userId } });
         return { token: null };
       }

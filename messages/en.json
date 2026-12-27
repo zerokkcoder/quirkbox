@@ -2375,7 +2375,7 @@
         },
         "controls": {
           "title": "Managing and deleting your account",
-          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Deletion disconnects orders from your account and ends download access. Transaction records remain for reconciliation and disputes. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately. We retain a separate audit log of administrative actions with the action, administrator and target IDs, time and grant expiry. It excludes email addresses, scanned URLs and reports."
+          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Cancel renewal and wait for subscriptions to end and transactions, refunds and disputes to settle before deletion. Deletion unlinks orders and removes linked sites, releases and site statistics. Transaction records remain for reconciliation and disputes. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately. We retain a separate audit log of administrative actions with the action, administrator and target IDs, time and grant expiry. It excludes email addresses, scanned URLs and reports."
         },
         "storage": {
           "title": "Data on this device",
@@ -2494,13 +2494,16 @@
     "change": "Change email",
     "changeInfo": "Sign in again if your session is over 10 minutes old. Verify the new address to sign out other sessions.",
     "remove": "Delete account",
-    "danger": "Verify your current email to permanently remove this account, sessions and SEO access. This also clears this account’s SEO summaries on this browser. Other local files are unaffected.",
+    "danger": "Verifying your email permanently deletes your account, sessions, SEO access, linked sites, releases and site statistics. It clears your scan summaries on this browser. Orders are unlinked and transaction records are retained for reconciliation and disputes.",
     "confirm": "Confirm change",
     "deleteConfirm": "Verify and permanently delete",
     "reauth": "Sign in again",
     "plan": "Your plan",
     "orders": "Orders & licenses",
-    "unsettled": "Contact support to resolve open transactions or subscriptions before deleting your account.",
+    "unsettled": "An order, refund, dispute or subscription benefit is still open. Review your orders and try again once everything has settled.",
+    "renewing": "Your subscription may renew. Cancel renewal in Orders and wait for the subscription to end before deleting your account.",
+    "ending": "Renewal cancellation has been requested. Wait for the subscription to end before deleting your account.",
+    "support": "Contact support",
     "contact": "Ask about Pro",
     "busy": "Working…",
     "expired": "Session expired. Sign in again.",

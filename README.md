@@ -130,7 +130,7 @@ Run `npm run test:checkout` against the development server on port 4000 with the
 
 Signed-in users can open `/dashboard/orders`, `/dashboard/licenses` and `/checkout/result?order=<uuid>` in both languages. The result page reads the current user's order from MySQL. URL parameters cannot confirm payment. Development reads sandbox orders and production reads live orders. Test subscription checkout is available from the Orders page for signed-in users. It never charges real money. In Test, the order owner can stop or resume renewal and review active effect licenses. The old downloads page redirects to licenses. Production sales remain disabled. The Test embed is for local evaluation.
 
-The migration adds six tables. Roll back to the previous application build while keeping these tables and migration history intact. Account deletion detaches orders. Resolve unfinished transactions, disputes and active subscriptions before deletion.
+The migration adds six tables. Roll back to the previous application build while keeping these tables and migration history intact. Before requesting a deletion code and again during final verification, the server checks for open transactions, pending refunds, unresolved disputes, subscriptions awaiting cancellation or confirmation, and unexpired subscription grants. Cancel renewal in Orders and wait for the subscription to end. Deletion removes linked sites, releases and daily views, and detaches orders while retaining transaction records for reconciliation and disputes.
 
 Run `npm run test:commerce` with the development server on port 4000 and the local database in `.env`. The test creates and removes temporary accounts and transaction records without contacting a provider.
 

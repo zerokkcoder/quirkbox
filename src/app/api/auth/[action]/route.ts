@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { allow, emailAddress, issueCode, loginEnabled, session, sessionSeconds, signOutOthers, verifyCode } from "@/features/account/server/auth";
+import { allow, checkDeletion, emailAddress, issueCode, loginEnabled, session, sessionSeconds, signOutOthers, verifyCode } from "@/features/account/server/auth";
 
 function respond(status: number, error?: string) {
   return NextResponse.json(error ? { error } : { ok: true }, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -41,6 +41,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ action: st
     const input = { email, purpose, binding: purpose === "login" ? "" : active!.digest };
     const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local";
     if (action === "request-code") {
+      if (purpose === "delete" && active) await checkDeletion(active.userId);
       const challenge = await issueCode(input, ip, body.locale === "zh");
       if (!challenge) return respond(429, "limited");
       jar.set("sr-challenge", challenge, { ...options, maxAge: 600 });
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ action: st
     else jar.delete("sr-session");
     return respond(200);
   } catch (e) {
-    if (e instanceof Error && e.message === "unsettled") return respond(409, "unsettled");
+    if (e instanceof Error && ["unsettled", "renewing", "ending"].includes(e.message)) return respond(409, e.message);
     return respond(503, e instanceof Error && e.message === "delivery" ? "delivery" : "unavailable");
   }
 }
