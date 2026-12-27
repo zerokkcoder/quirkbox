@@ -12,7 +12,7 @@ export function paidSeoOrder(): Prisma.OrderWhereInput {
 }
 
 export function paidSeoPeriod(now: Date) {
-  return { resource: "seo-unlimited", period: { notIn: ["once", ""] }, revokedAt: null, startsAt: { lte: now }, expiresAt: { gt: now } };
+  return { resource: "seo-unlimited", period: { notIn: ["once", ""] }, revokedAt: null, suspended: false, startsAt: { lte: now }, expiresAt: { gt: now } };
 }
 
 const summary = {
@@ -22,7 +22,7 @@ const summary = {
     orderBy: { periodNumber: "desc" }, select: { periodNumber: true, refundedMinor: true,
       refunds: { where: { status: "PENDING" }, select: { amountMinor: true } } } },
   entitlements: { where: { resource: "seo-unlimited", revokedAt: null }, orderBy: { expiresAt: "desc" },
-    take: 1, select: { expiresAt: true } },
+    take: 1, select: { expiresAt: true, suspended: true } },
 } satisfies Prisma.OrderSelect;
 
 export async function orderFor(userId: string, id: unknown) {
@@ -42,7 +42,7 @@ export async function grantsFor(userId: string, orderId?: string) {
   const grants = await db.entitlement.findMany({
     where: {
       orderId, order: { userId, environment, status: "PAID", payments: { some: { status: "SUCCEEDED" } } },
-      resource: { not: "seo-unlimited" }, revokedAt: null, startsAt: { lte: now }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      resource: { not: "seo-unlimited" }, revokedAt: null, suspended: false, startsAt: { lte: now }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
     },
     select: { id: true, resource: true, version: true, startsAt: true, expiresAt: true, period: true, orderId: true,
       order: { select: { merchantId: true, sku: true, termsVersion: true, billingPeriod: true, amountMinor: true,

@@ -151,6 +151,7 @@
     "paymentDue": "Renewal payment failed. Check your payment method or contact support before subscribing again.",
     "awaitingRenewal": "The next payment is unconfirmed. Access resumes after payment is confirmed.",
     "paidUntil": "Paid period ends",
+    "periodHeld": "Access for this period is paused during payment review. Renewal settings are unchanged.",
     "subscription": {
       "active": "Subscription active",
       "canceling": "Renewal off. Access continues through the paid period.",

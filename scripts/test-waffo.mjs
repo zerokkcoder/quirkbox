@@ -5,7 +5,8 @@ import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
 import { cents, checkStore, sandboxClient, sandboxOffer, storeId } from "../src/features/billing/pancake.ts";
 import { requestRefund } from "../src/features/billing/refund.ts";
-import { replayGrants } from "../src/features/billing/subscription.ts";
+import { replayGrants, reviewPeriod } from "../src/features/billing/subscription.ts";
+import { grantsFor } from "../src/features/billing/orders.ts";
 import { reconcile } from "../src/features/billing/reconcile.ts";
 import { setRenewal } from "../src/features/billing/renewal.ts";
 import { checkout } from "../src/features/billing/checkout.ts";
@@ -168,7 +169,18 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   const failed = charge(1, "PAY_low");
   failed.data.chargedAmount = "0.01";
   assert.equal(await notify(failed), 409);
-  assert.equal(await notify(period(1, -31, -1)), 200);
+  const transaction = db.$transaction;
+  let attempts = 0;
+  db.$transaction = async (...args) => {
+    if (++attempts === 1) throw Object.assign(Error("transaction rolled back"), { code: "P2034" });
+    return transaction.apply(db, args);
+  };
+  try {
+    assert.equal(await notify(period(1, -31, -1)), 200);
+    assert.equal(attempts, 2);
+  } finally {
+    db.$transaction = transaction;
+  }
   assert.equal((await accessFor(owner)).pro, false);
   assert.deepEqual(await status(), { status: "PENDING" });
   assert.deepEqual(await Promise.all([notify(charge(1)), notify(charge(1))]), [200, 200]);
@@ -494,6 +506,33 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await notify({ ...second, eventId: "CHB_case3", data: { ...second.data,
     paymentId: "PAY_preview", orderId: previewOrder.orderId, orderMerchantExternalId: preview.id } }), 409);
   assert.equal(await requestRefund(dispute.paymentRequestId, actorId, "12.34", "争议中"), "refundInvalid");
+  assert.ok(dispute.evidence.includes(paymentId) && dispute.evidence.includes("已登记权益 7 项"));
+  assert.ok(!dispute.evidence.includes(user.email));
+  const review = (d, action, orderId = retry.id) => reviewPeriod(orderId, d.providerId, d.updatedAt.toISOString(),
+    action, actorId, randomUUID(), "核对拒付");
+  const currentCase = id => db.dispute.findUniqueOrThrow({ where: { id } });
+  const otherCase = await db.dispute.findFirstOrThrow({ where: { ...merchant, providerId: "CHB_case2" } });
+  assert.equal(await review(dispute, "HOLD_PERIOD", preview.id), null);
+  assert.deepEqual((await Promise.all([review(dispute, "HOLD_PERIOD"), review(dispute, "HOLD_PERIOD")])).sort(), [null, "periodHeld"]);
+  assert.equal((await grantsFor(user.id, retry.id)).length, 0);
+  assert.equal((await accessFor(owner)).pro, true);
+  assert.equal(await review(otherCase, "HOLD_PERIOD"), "periodHeld");
+  assert.equal(await review(dispute, "RELEASE_PERIOD"), null);
+  assert.equal(await review(await currentCase(dispute.id), "RELEASE_PERIOD"), "otherHold");
+  assert.equal(await db.entitlement.count({ where: { orderId: retry.id, suspended: true } }), 7);
+  assert.equal(await notify({ ...filed, eventId: "CHB_preview", data: { ...filed.data, paymentId: "PAY_preview",
+    orderId: previewOrder.orderId, orderMerchantExternalId: preview.id, chargeback: { ...chargeback, chargebackId: "CHB_preview" } } }), 200);
+  const previewCase = await db.dispute.findFirstOrThrow({ where: { ...merchant, providerId: "CHB_preview" } });
+  assert.equal(await review(previewCase, "HOLD_PERIOD", preview.id), "periodHeld");
+  assert.equal((await accessFor(owner)).pro, false);
+  assert.equal(await retrySync(), "orderChecked");
+  assert.equal((await accessFor(owner)).pro, false);
+  assert.equal(await review(await currentCase(otherCase.id), "RELEASE_PERIOD"), "holdReleased");
+  assert.equal((await accessFor(owner)).pro, true);
+  assert.equal((await grantsFor(user.id, retry.id)).length, 6);
+  assert.equal(await review(await currentCase(previewCase.id), "RELEASE_PERIOD", preview.id), "holdReleased");
+  assert.equal((await grantsFor(user.id, preview.id)).length, 5);
+  assert.equal(await db.adminAudit.count({ where: { actorId, reference: retry.id, reason: "核对拒付" } }), 4);
   assert.equal(await db.entitlement.count({ where: { orderId: retry.id, period: "2", revokedAt: null } }), 7);
   const legacy = await db.order.create({ data: { ...merchant, environment: "SANDBOX", userId: user.id,
     status: "PENDING", sku: "pro-v1", priceVersion: productId, termsVersion: "test", amountMinor: 1234, currency: "USD",

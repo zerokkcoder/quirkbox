@@ -9,6 +9,7 @@ import type { PaidPlan } from "@prisma/client";
 import { PlanFields } from "./plan-fields";
 
 export type Operation =
+  | { action: "HOLD_PERIOD" | "RELEASE_PERIOD"; reference: string; label: string; requestId: string; disputeRef: string; updatedAt: Date }
   | { action: "REPLAY_GRANTS"; reference: string; label: string; requestId: string; eventId: number }
   | { action: "RESEND_RECEIPT"; reference: string; label: string; requestId: string; previewOnly: boolean }
   | { action: "EXPORT_REVIEWS" }
@@ -29,7 +30,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
   const [expiry, setExpiry] = useState("");
   const { action } = operation;
   const editingPlan = action === "SAVE_PLAN";
-  const destructive = action === "REFUND" || action === "REVOKE" || action === "DISABLE_ADMIN" || action === "SIGN_OUT";
+  const destructive = action === "HOLD_PERIOD" || action === "REFUND" || action === "REVOKE" || action === "DISABLE_ADMIN" || action === "SIGN_OUT";
   const title = action === "password" ? l.change : l[action];
 
   useLayoutEffect(() => {
@@ -88,7 +89,16 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
             <label className="flex items-start gap-2"><input type="checkbox" name="confirm" value="yes" required className="mt-1" />
               已核对收款记录及账期，确认补发缺失权益。</label>
           </>}
-          {(action === "REPLAY_GRANTS" || action === "RESEND_RECEIPT" || action === "EXPORT_REVIEWS") && <label className="grid gap-2">
+          {"disputeRef" in operation && <>
+            <input type="hidden" name="requestId" value={operation.requestId} />
+            <input type="hidden" name="disputeRef" value={operation.disputeRef} />
+            <input type="hidden" name="updatedAt" value={new Date(operation.updatedAt).toISOString()} />
+            <p>{action === "HOLD_PERIOD" ? "本期托管特效和不限次 SEO 将暂停，续费设置保持不变。" :
+              "仅解除本案的限制。其他案件仍可暂停本期权益，已撤销的权益不会恢复。"}</p>
+            <label className="flex items-start gap-2"><input type="checkbox" name="confirm" value="yes" required className="mt-1" />
+              已在 Waffo 核实案件状态及对应账期，确认执行。</label>
+          </>}
+          {("disputeRef" in operation || action === "REPLAY_GRANTS" || action === "RESEND_RECEIPT" || action === "EXPORT_REVIEWS") && <label className="grid gap-2">
             操作原因（写入审计记录）
             <Input name="reason" required maxLength={255} autoComplete="off" placeholder="请勿填写密码、验证码或个人隐私信息" />
           </label>}
@@ -119,7 +129,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
           <Button type="button" className="h-10" variant="outline" disabled={pending} onClick={close}>取消</Button>
           <Button type="submit" className="h-10" variant={destructive ? "destructive" : "default"} disabled={pending}>
             {pending ? l.loading : action === "EXPORT_REVIEWS" ? "导出 CSV" : operation.action === "RESEND_RECEIPT" ? (operation.previewOnly ? "生成预览" : "确认补发") :
-              action === "REPLAY_GRANTS" ? "确认重放" : action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
+              action === "REPLAY_GRANTS" ? "确认重放" : action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "RELEASE_PERIOD" || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
           </Button>
         </footer>
       </form>

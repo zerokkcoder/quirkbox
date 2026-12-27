@@ -75,7 +75,7 @@ export function AdminConsole() {
           downloadBlob(new Blob(["\uFEFF", result.csv], { type: "text/csv;charset=utf-8" }), "对账差异-" + result.reference + ".csv");
           setNotice("exportReady");
         }
-        else if (action === "RECONCILE" || action === "REFUND" || action === "RESEND_RECEIPT" || action === "REPLAY_GRANTS") setNotice(result.notice);
+        else if (result.notice) setNotice(result.notice);
         else if (action === "CHECK_PLAN") setNotice("checked");
         else if (action === "PUBLISH_PLAN") setNotice("PLAN_PUBLISHED");
         else if (action !== "login") setNotice("created");
@@ -307,12 +307,20 @@ export function AdminConsole() {
                   {p.events.some(e => e.eventType === "reconcile.review" && !e.processedAt) &&
                     <strong className="text-destructive"> · 对账差异待核对</strong>}
                   {p.disputes.map(d => <details key={d.providerId} className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3">
-                    <summary className="cursor-pointer font-medium text-foreground">拒付 · {d.amountMinor == null ? "金额待核对" :
+                    <summary className="cursor-pointer font-medium text-foreground">拒付 · {d.held && "本案已暂停权益 · "}{d.amountMinor == null ? "金额待核对" :
                       price({ currency: item.currency, amountMinor: d.amountMinor }, "zh")} · {d.respondBy ? "申诉截止 " + date(d.respondBy) : "截止时间待核对"}</summary>
                     <p className="mt-2">案件号 · {d.providerId}</p>
                     <p>渠道状态 · {d.status === "UNKNOWN" ? "待核对" : d.status}</p>
                     {d.reportedAt && <p>平台更新 · {date(d.reportedAt)}</p>}
                     <p>请到 Waffo 核对案件并处理申诉。本笔收款已停用退款与权益重放。</p>
+                    <details className="mt-2 rounded-lg bg-card p-3">
+                      <summary className="cursor-pointer font-medium text-primary">订单与交付快照 · {date(d.createdAt)}</summary>
+                      <p className="mt-2 whitespace-pre-wrap">{d.evidence ?? "该案件入库时未保存快照，请核对下方账期与收款记录。"}</p>
+                    </details>
+                    {root && p.activePayment && <Button variant="outline" disabled={pending} className="mt-2 h-10" aria-haspopup="dialog"
+                      onClick={() => open({ action: d.held ? "RELEASE_PERIOD" : "HOLD_PERIOD", reference: item.id, disputeRef: d.providerId,
+                        requestId: crypto.randomUUID(), updatedAt: d.updatedAt, label: item.sku + " · 第 " + p.periodNumber + " 期 · " + d.providerId })}>
+                      {d.held ? l.RELEASE_PERIOD : l.HOLD_PERIOD}</Button>}
                   </details>)}
                   {p.periodNumber && <details className="mt-1">
                     <summary className="cursor-pointer text-primary">本期权益（{p.grants.length}）</summary>
@@ -352,7 +360,7 @@ export function AdminConsole() {
                         ? <> · {e.eventId.includes(":checkout:") ? "重新结账" :
                           e.eventId.includes(":scheduler:") ? "自动对账" : e.eventId.includes(":sandbox-validation:") ? "沙箱验收" : "操作员 " + e.eventId.split(":")[1]}</>
                         : <> · {e.eventId.split(":").at(-1)}</>}
-                      {root && p.canReplay && e.eventType === "subscription.payment_succeeded" && e.processedAt && e.providerStatus === "succeeded" &&
+                      {root && p.activePayment && p.canReplay && e.eventType === "subscription.payment_succeeded" && e.processedAt && e.providerStatus === "succeeded" &&
                         <Button variant="outline" disabled={pending} className="mt-2 flex h-10" aria-haspopup="dialog"
                           onClick={() => open({ action: "REPLAY_GRANTS", reference: item.id, eventId: e.id, requestId: crypto.randomUUID(),
                             label: "第 " + p.periodNumber + " 期 · 事件 #" + e.id + " · " + p.providerId })}>{l.REPLAY_GRANTS}</Button>}
@@ -379,9 +387,10 @@ export function AdminConsole() {
               <div className="min-w-0 flex-1 basis-60"><strong>{l[item.action]}{item.revision && " · 版本 " + item.revision}</strong>
                 <p className={small}>{l.actor} · {item.actorId}</p><p className={small}>{l.target} · {item.reference}</p>
                   {item.reason && <p className={small}>原因 · {item.reason}</p>}
+                  {item.disputeRef && <p className={small}>案件号 · {item.disputeRef}</p>}
                   {item.result && <p className={small}>结果 · {item.action === "REPLAY_GRANTS" ? "事件 #" + item.paymentEventId + " · " +
                     (item.result === "blocked" ? "未通过核验" : "补发 " + item.result + " 项权益") :
-                    item.action === "EXPORT_REVIEWS" ? "生成 " + item.result + " 条记录" : deliveryStates[item.result]}</p>}
+                    item.action === "EXPORT_REVIEWS" ? "生成 " + item.result + " 条记录" : item.disputeRef ? l[item.result as keyof Labels] : deliveryStates[item.result]}</p>}
               </div>
               {item.expiresAt && <span>{l.expires} · {date(item.expiresAt)}</span>}
               <time>{date(item.createdAt)}</time>

@@ -19,7 +19,15 @@ export async function receive(request: Request) {
   }
   if (event?.mode !== "test" || event.storeId !== storeId) return 403;
   const { eventType, data } = event;
-  if (eventType !== WebhookEventType.OrderCompleted) return subscriptionEvent(event, merchantId);
+  if (eventType !== WebhookEventType.OrderCompleted) {
+    try {
+      return await subscriptionEvent(event, merchantId);
+    } catch (error) {
+      // MySQL rolled back the whole transaction. Retry once with the same verified event.
+      if (error && typeof error === "object" && "code" in error && error.code === "P2034") return subscriptionEvent(event, merchantId);
+      throw error;
+    }
+  }
   const meta = data?.orderMetadata;
   const requestId = meta?.requestId;
   if (typeof requestId !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(requestId) ||

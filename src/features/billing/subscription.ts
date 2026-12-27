@@ -49,7 +49,22 @@ async function chargeback(event: WebhookEvent, merchantId: string) {
     if (seen) return prior && seen.paymentRequestId === paymentRequestId && seen.processedAt ? 200 : 409;
     const status = item.status ?? "UNKNOWN";
     if (!prior) {
-      await tx.dispute.create({ data: { ...scope, providerId, paymentRequestId, status, reportedAt, respondBy, amountMinor } });
+      const { order, periodNumber, periodStart, periodEnd } = payment;
+      const grants = await tx.entitlement.findMany({ where: { orderId: order.id, period: String(periodNumber) },
+        select: { resource: true, version: true, revokedAt: true, suspended: true }, orderBy: { resource: "asc" } });
+      const sites = await tx.effectSite.findMany({ where: { orderId: order.id },
+        select: { verifiedAt: true, connectedAt: true }, orderBy: { slot: "asc" } });
+      const evidence = [
+        "订单 " + order.id + " · " + order.sku + " · 条款 " + order.termsVersion,
+        "收款 " + paymentId + " · USD " + (order.amountMinor / 100).toFixed(2),
+        "第 " + periodNumber + " 期 · " + (periodStart?.toISOString() ?? "待核对") + " 至 " + (periodEnd?.toISOString() ?? "待核对"),
+        "首期确认邮件 · " + (order.receiptAt?.toISOString() ?? "无时间记录") + " · " + (order.receiptStatus ?? "无记录"),
+        "已登记权益 " + grants.length + " 项",
+        ...grants.map(g => g.resource + " v" + g.version + (g.revokedAt ? " 已撤销" : g.suspended ? " 已暂停" : "")),
+        ...sites.map((s, i) => "站点 " + (i + 1) + " · 验证 " + (s.verifiedAt?.toISOString() ?? "无记录") +
+          " · 连接 " + (s.connectedAt?.toISOString() ?? "无记录")),
+      ].join("\n");
+      await tx.dispute.create({ data: { ...scope, providerId, paymentRequestId, status, reportedAt, respondBy, amountMinor, evidence } });
     } else if (!prior.reportedAt || reportedAt > prior.reportedAt) {
       await tx.dispute.update({ where: { id: prior.id }, data: { reportedAt, status: item.status ?? prior.status,
         respondBy: respondBy ?? prior.respondBy, amountMinor: amountMinor ?? prior.amountMinor } });
@@ -57,6 +72,30 @@ async function chargeback(event: WebhookEvent, merchantId: string) {
     await tx.paymentEvent.create({ data: { ...scope, eventType, eventId, paymentRequestId, amountMinor,
       providerStatus: status, processedAt: new Date() } });
     return 200;
+  });
+}
+
+export async function reviewPeriod(orderId: string, disputeRef: string, updatedAt: string, action: "HOLD_PERIOD" | "RELEASE_PERIOD",
+  actorId: string, requestId: string, reason: string) {
+  const merchantId = sandboxMerchant();
+  if (!merchantId) return null;
+  return db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${orderId} FOR UPDATE`;
+    const held = action === "HOLD_PERIOD";
+    const now = new Date();
+    const dispute = await tx.dispute.findFirst({ where: { merchantId, environment: "SANDBOX", providerId: disputeRef, held: !held,
+      payment: { orderId, status: "SUCCEEDED", periodNumber: { gt: 0 }, periodStart: { lte: now }, periodEnd: { gt: now },
+        order: { status: "PAID", userId: { not: null }, subscriptionId: { not: null } } } },
+      include: { payment: { include: { order: true } } } });
+    if (!dispute || dispute.updatedAt.toISOString() !== updatedAt ||
+      dispute.payment.refundedMinor >= dispute.payment.order.amountMinor) return null;
+    await tx.dispute.update({ where: { id: dispute.id }, data: { held } });
+    const suspended = held || !!await tx.dispute.findFirst({ where: { paymentRequestId: dispute.paymentRequestId, held: true } });
+    await tx.entitlement.updateMany({ where: { orderId, period: String(dispute.payment.periodNumber), revokedAt: null },
+      data: { suspended } });
+    const result = held ? "periodHeld" : suspended ? "otherHold" : "holdReleased";
+    await tx.adminAudit.create({ data: { actorId, requestId, action, reference: orderId, disputeRef, reason, result } });
+    return result;
   });
 }
 
@@ -153,9 +192,12 @@ export async function subscriptionEvent(event: WebhookEvent, merchantId: string)
   });
 }
 
-function issueGrants(tx: Prisma.TransactionClient, orderId: string, period: string, startsAt: Date, expiresAt: Date) {
+async function issueGrants(tx: Prisma.TransactionClient, payment: Payment, startsAt: Date, expiresAt: Date) {
+  const { orderId, paymentRequestId } = payment;
+  const period = String(payment.periodNumber);
+  const suspended = !!await tx.dispute.findFirst({ where: { paymentRequestId, held: true }, select: { id: true } });
   return tx.entitlement.createMany({ skipDuplicates: true, data: [...proBundle.resources, "seo-unlimited"].map(resource => ({
-    orderId, resource, period, version: proBundle.version, startsAt, expiresAt,
+    orderId, resource, period, version: proBundle.version, startsAt, expiresAt, suspended,
   })) });
 }
 
@@ -180,7 +222,7 @@ export async function replayGrants(orderId: string, paymentEventId: number, acto
     if (event && payment?.periodStart && payment.periodEnd && payment.providerId &&
       event.eventId === [storeId, event.eventType, payment.providerId].join(":") &&
       event.amountMinor === payment.order.amountMinor && payment.refundedMinor < event.amountMinor) {
-      const issued = await issueGrants(tx, orderId, String(payment.periodNumber), payment.periodStart, payment.periodEnd);
+      const issued = await issueGrants(tx, payment, payment.periodStart, payment.periodEnd);
       result = String(issued.count);
     }
     await tx.adminAudit.create({ data: { actorId, reference: orderId, action: "REPLAY_GRANTS", requestId, paymentEventId, reason, result } });
@@ -197,7 +239,7 @@ export async function applyPeriod(tx: Prisma.TransactionClient, order: Order, pa
     await tx.entitlement.updateMany({ where: { orderId, period, revokedAt: null }, data: { revokedAt: now } });
     if (!await tx.entitlement.count({ where: { orderId, revokedAt: null, expiresAt: { gt: now } } })) next = "REFUNDED";
   } else if (grant && payment.status === "SUCCEEDED" && periodStart && periodEnd) {
-    await issueGrants(tx, orderId, period, periodStart, periodEnd);
+    await issueGrants(tx, payment, periodStart, periodEnd);
     if (next === "PENDING" && order.checkoutLocale && !order.receiptStatus && periodEnd > now) {
       await tx.order.update({ where: { id: orderId }, data: { receiptStatus: "queued" } });
     }

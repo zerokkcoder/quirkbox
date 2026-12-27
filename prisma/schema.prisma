@@ -105,6 +105,8 @@ enum AdminAction {
   RESEND_RECEIPT
   EXPORT_REVIEWS
   REPLAY_GRANTS
+  HOLD_PERIOD
+  RELEASE_PERIOD
 }
 
 model AdminAudit {
@@ -114,6 +116,7 @@ model AdminAudit {
   action    AdminAction
   requestId String?     @unique @db.Char(36)
   paymentEventId Int?
+  disputeRef String? @db.VarChar(128)
   reason    String?     @db.VarChar(255)
   result    String?     @db.VarChar(64)
   revision  Int?
@@ -292,6 +295,8 @@ model Dispute {
   status           String             @db.VarChar(64)
   respondBy        DateTime?
   reportedAt       DateTime?
+  evidence         String?            @db.Text
+  held             Boolean            @default(false)
   amountMinor      Int?               @db.UnsignedInt
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
@@ -344,6 +349,7 @@ model EffectRelease {
 }
 
 model Entitlement {
+  suspended   Boolean   @default(false)
   id          Int       @id @default(autoincrement())
   orderId     String    @db.Char(36)
   order       Order     @relation(fields: [orderId], references: [id])

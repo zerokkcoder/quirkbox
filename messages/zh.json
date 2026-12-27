@@ -151,6 +151,7 @@
     "paymentDue": "续费扣款未成功，请核对付款方式或联系支持，避免重复订阅。",
     "awaitingRenewal": "暂未确认新账期的付款，确认后将恢复授权。",
     "paidUntil": "已付周期截止",
+    "periodHeld": "付款审核期间，本期权益已暂停。续费设置保持不变。",
     "subscription": {
       "active": "订阅有效",
       "canceling": "已关闭续费，当前付费期内仍可使用",
