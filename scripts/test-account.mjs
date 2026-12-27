@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { db } from "../src/lib/db.ts";
-import { digest, emailAddress, issueCode, session, verifyCode } from "../src/features/account/server/auth.ts";
+import { cleanExpired } from "../src/features/account/server/cleanup.ts";
+import { digest, emailAddress, issueCode, session, signOutOthers, verifyCode } from "../src/features/account/server/auth.ts";
 import { createGuest, guestToken, claimGuest, consume, accessFor, alreadyUsed, setManualPro } from "../src/features/seo-scan/lib/quota.ts";
 
 test("email challenges, sessions and one-time trial transfer", async t => {
@@ -44,6 +45,12 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   assert.equal(active.user.email, email);
   const owner = { userId: active.userId };
   const second = await session((await verifyCode(...await challenge(other))).token);
+  const extra = digest(randomUUID());
+  await db.session.create({ data: { ...owner, digest: extra, expiresAt: active.expiresAt } });
+  await signOutOthers(active);
+  assert.equal(await db.session.findUnique({ where: { digest: extra } }), null);
+  assert.ok(await session(logins[0].token));
+  assert.ok(await db.session.findUnique({ where: { digest: second.digest } }));
   const guest = await createGuest();
   tokens.push(guest);
   const visitor = { token: guestToken(guest) };
@@ -112,4 +119,52 @@ test("email challenges, sessions and one-time trial transfer", async t => {
   assert.equal(await accessFor(owner), null);
   assert.equal(await db.seoUsage.count({ where: { reference } }), 0);
   assert.equal(await db.seoGrant.count({ where: { reference } }), 0);
+});
+
+test("cleanup removes only expired records and preserves unexpired grants", async () => {
+  const rollback = new Error("roll back cleanup fixtures");
+  const past = new Date(0);
+  const future = new Date(Date.now() + 3600000);
+  const id = randomUUID();
+  const key = digest(id);
+  const email = id + "@example.invalid";
+  try {
+    await assert.rejects(db.$transaction(async tx => {
+      const user = await tx.user.create({ data: {
+        email, termsVersion: "test", quota: { create: {} },
+        sessions: { create: { digest: key, expiresAt: future } },
+      } });
+      await tx.emailCode.create({ data: { email, digest: key, purpose: "login", sentAt: new Date(), expiresAt: future } });
+      await tx.authLimit.create({ data: { key, resetAt: future } });
+      const guest = await tx.seoQuota.create({ data: { token: key, expiresAt: future } });
+      const session = { digest: key };
+      const quota = { reference: guest.reference };
+      await cleanExpired(tx);
+      assert.ok(await tx.session.findUnique({ where: session }));
+      assert.ok(await tx.emailCode.findUnique({ where: { email } }));
+      assert.ok(await tx.authLimit.findUnique({ where: { key } }));
+      assert.ok(await tx.seoQuota.findUnique({ where: quota }));
+
+      await tx.session.update({ where: session, data: { expiresAt: past } });
+      await tx.emailCode.update({ where: { email }, data: { expiresAt: past } });
+      await tx.authLimit.update({ where: { key }, data: { resetAt: past } });
+      await tx.seoQuota.update({ where: quota, data: { expiresAt: past } });
+      const grant = await tx.seoGrant.create({ data: {
+        ...quota, origin: guest.reference, source: "MANUAL", expiresAt: future,
+      } });
+      await cleanExpired(tx);
+      assert.equal(await tx.session.findUnique({ where: session }), null);
+      assert.equal(await tx.emailCode.findUnique({ where: { email } }), null);
+      assert.equal(await tx.authLimit.findUnique({ where: { key } }), null);
+      assert.ok(await tx.seoQuota.findUnique({ where: quota }));
+
+      await tx.seoGrant.update({ where: { id: grant.id }, data: { revokedAt: new Date() } });
+      await cleanExpired(tx);
+      assert.equal(await tx.seoQuota.findUnique({ where: quota }), null);
+      assert.ok(await tx.seoQuota.findUnique({ where: { userId: user.id } }));
+      throw rollback;
+    }, { timeout: 20000 }), error => error === rollback);
+  } finally {
+    await db.$disconnect();
+  }
 });

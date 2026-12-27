@@ -78,7 +78,7 @@ Use Node 24, MySQL 8.0 (InnoDB) and a private `.env` based on `.env.example`. UR
 
 1. Run `npm ci` to generate Prisma Client. Stop old app and CLI writers before running `npm run db:migrate`.
 2. The grants migration copies active grants once and retains SeoQuota.proUntil for reconciliation. The app reads grants from SeoGrant only.
-3. Run `npm run test:auth` on a development database. It creates and removes temporary records and simulates delivery. Build and start the app. Schedule `npm run auth:cleanup` daily.
+3. Run `npm run test:auth` on a development database. It creates and removes temporary records and simulates delivery. Build and start the app. The Node.js server schedules a cleanup at startup and every 24 hours while running. Use `npm run auth:cleanup` for a manual run. Both paths remove expired sessions, codes, rate limits and expired guest quotas without active grants. They only log aggregate counts. Expiry checks apply immediately, even when cleanup is delayed.
 
 Email login merges the browser's trial usage into the account once. Three successful network scans are free. Pasted HTML stays free. To grant manual SEO Pro, use the latest reference from the contact email and run `npm run seo:pro -- REFERENCE YYYY-MM-DDTHH:mm:ssZ`. Replace the timestamp with `revoke` to revoke. A guest grant still depends on its one-year cookie until sign-in. Online payments are disabled.
 

@@ -2103,7 +2103,7 @@
         },
         "account": {
           "title": "Email and accounts",
-          "body": "Our email provider receives your address to deliver a code. We store your email, terms version, session digests and rate limits. Codes expire after 10 minutes and sessions after 30 days. Signing in claims any unclaimed browser usage and access. Sign out everywhere or delete your account in Security."
+          "body": "Our email provider receives your address to deliver a code. We store your email, terms version, session digests and rate limits. Codes expire after 10 minutes and sessions after 30 days. Signing in claims any unclaimed browser usage and access. The server regularly clears expired sessions, codes and rate limits. In Security, you can sign out this device, other devices or all devices, or delete your account."
         }
       }
     },
@@ -2162,6 +2162,8 @@
     "and": "and",
     "logout": "Sign out",
     "all": "Sign out everywhere",
+    "logoutOthers": "Sign out other devices",
+    "othersDone": "Other devices signed out. You’re still signed in here.",
     "devices": "Active sessions",
     "joined": "Member since",
     "remaining": "Free live scans left",

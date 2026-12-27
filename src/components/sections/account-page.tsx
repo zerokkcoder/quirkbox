@@ -130,7 +130,7 @@ async function Dashboard({ locale, section }: { locale: Locale; section: string[
               <span>{l.expires} · {time.format(item.expiresAt)} UTC</span>
             </p>
           </li>)}</ul>
-          <AccountActions locale={locale} labels={l} sessions />
+          <AccountActions locale={locale} labels={l} sessions={sessions.length} />
         </section>}
         {tab === "security" && <section className={panel}>
           <h2 className="flex items-center gap-3 font-semibold"><ShieldCheck aria-hidden className="size-10 rounded-xl bg-teal-500/10 p-2.5 text-teal-700 dark:text-teal-300" />{l.security}</h2>

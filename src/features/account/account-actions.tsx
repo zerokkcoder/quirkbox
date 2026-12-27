@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLinkStatus } from "next/link";
 import { ArrowRight, LoaderCircle, LogOut, MailCheck, MailIcon, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ type Props = {
   locale: Locale;
   legal?: { terms: string; privacy: string };
   email?: string;
-  sessions?: boolean;
+  sessions?: number;
 };
 
 export function AccountLinkStatus({ label }: { label: string }) {
@@ -26,7 +27,9 @@ export function AccountLinkStatus({ label }: { label: string }) {
 }
 
 export function AccountActions({ labels: l, locale, legal, email, sessions }: Props) {
+  const router = useRouter();
   const errorId = useId();
+  const [signedOutOthers, setSignedOutOthers] = useState(false);
   const [purpose, setPurpose] = useState<Purpose | null>(legal ? "login" : null);
   const [address, setAddress] = useState("");
   const [accept, setAccept] = useState(false);
@@ -63,7 +66,8 @@ export function AccountActions({ labels: l, locale, legal, email, sessions }: Pr
     setError("");
   }
 
-  async function submit(action: "request-code" | "verify" | "logout", all = false) {
+  async function submit(action: "request-code" | "verify" | "logout" | "logout-others", all = false) {
+    setSignedOutOthers(false);
     setPending(all ? "logout-all" : action);
     setError("");
     try {
@@ -78,6 +82,11 @@ export function AccountActions({ labels: l, locale, legal, email, sessions }: Pr
         setResendAt(Date.now() + 60000);
         setSeconds(60);
         setCode("");
+        return;
+      }
+      if (action === "logout-others") {
+        setSignedOutOthers(true);
+        router.refresh();
         return;
       }
       if (action === "logout" || removing) return location.replace(path("/"));
@@ -125,8 +134,12 @@ export function AccountActions({ labels: l, locale, legal, email, sessions }: Pr
       <Button className="min-h-11 cursor-pointer" variant={sessions ? "outline" : "ghost"} disabled={busy} onClick={() => submit("logout")}>
         {pending === "logout" ? spinner : <LogOut aria-hidden />}{l.logout}
       </Button>
-      {sessions && <Button className="min-h-11 cursor-pointer" variant="outline" disabled={busy} onClick={() => submit("logout", true)}>{pending === "logout-all" && spinner}{l.all}</Button>}
+      {sessions !== undefined && sessions > 1 && <Button className="min-h-11 cursor-pointer" variant="outline" disabled={busy} onClick={() => submit("logout-others")}>
+        {pending === "logout-others" && spinner}{l.logoutOthers}
+      </Button>}
+      {sessions !== undefined && <Button className="min-h-11 cursor-pointer" variant="outline" disabled={busy} onClick={() => submit("logout", true)}>{pending === "logout-all" && spinner}{l.all}</Button>}
     </div>)}
+    {signedOutOthers && sessions === 1 && <p role="status" className="text-sm text-primary">{l.othersDone}</p>}
     {purpose && error !== "merge" && <form aria-busy={busy} className="grid min-w-0 gap-4" onSubmit={event => {
       event.preventDefault();
       void submit(sent ? "verify" : "request-code");

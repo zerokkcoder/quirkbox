@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { allow, emailAddress, issueCode, session, sessionSeconds, verifyCode } from "@/features/account/server/auth";
+import { allow, emailAddress, issueCode, session, sessionSeconds, signOutOthers, verifyCode } from "@/features/account/server/auth";
 
 function respond(status: number, error?: string) {
   return NextResponse.json(error ? { error } : { ok: true }, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -20,6 +20,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ action: st
   const options = { httpOnly: true, sameSite: "lax" as const, secure: expected.startsWith("https:"), path: "/" };
   try {
     const active = await session(current);
+    if (action === "logout-others") {
+      if (!active) return respond(401, "expired");
+      await signOutOthers(active);
+      return respond(200);
+    }
     if (action === "logout") {
       if (active) await db.session.deleteMany({ where: body.all === true ? { userId: active.userId } : { digest: active.digest } });
       jar.delete("sr-session");

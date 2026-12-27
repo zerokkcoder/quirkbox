@@ -1,13 +1,11 @@
 import { db } from "../src/lib/db.ts";
+import { cleanExpired } from "../src/features/account/server/cleanup.ts";
 
-const expired = { lte: new Date() };
 try {
-  await db.$transaction([
-    db.session.deleteMany({ where: { expiresAt: expired } }),
-    db.emailCode.deleteMany({ where: { expiresAt: expired } }),
-    db.authLimit.deleteMany({ where: { resetAt: expired } }),
-    db.seoQuota.deleteMany({ where: { expiresAt: expired, userId: null } }),
-  ]);
+  console.log("Expired records removed", await db.$transaction(cleanExpired));
+} catch {
+  console.error("Account cleanup failed. Check the database connection and migrations.");
+  process.exitCode = 1;
 } finally {
   await db.$disconnect();
 }

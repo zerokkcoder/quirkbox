@@ -19,6 +19,10 @@ export async function session(token?: string) {
   return row && row.expiresAt > new Date() ? row : null;
 }
 
+export async function signOutOthers(active: { userId: string; digest: string }) {
+  await db.session.deleteMany({ where: { userId: active.userId, digest: { not: active.digest } } });
+}
+
 export async function allow(key: string, max: number, seconds: number) {
   const bucket = digest(key);
   const now = new Date();
