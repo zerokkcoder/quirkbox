@@ -10,7 +10,7 @@ import { setRenewal } from "../src/features/billing/renewal.ts";
 import { checkout } from "../src/features/billing/checkout.ts";
 import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
 import nodemailer from "nodemailer";
-import { deliverReceipts, receipt } from "../src/features/billing/delivery.ts";
+import { deliverReceipts, deliverSubscriptionNotices, receipt, subscriptionNotice } from "../src/features/billing/delivery.ts";
 import { maintainOrders } from "../src/features/billing/maintenance.ts";
 import { receive } from "../src/features/billing/webhook.ts";
 
@@ -171,15 +171,35 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.deepEqual(await status(), { status: "PAID" });
   assert.equal((await pay()).checkoutUrl, undefined);
   assert.equal((await accessFor(owner)).pro, false);
-  assert.equal(await notify(charge(2)), 200);
-  assert.equal((await accessFor(owner)).pro, false);
   const renewal = period(2, -1, 29);
+  const due = { ...renewal, eventType: "subscription.past_due", eventId: "ORD_abc-due",
+    timestamp: new Date(Date.parse(base.timestamp) + 10).toISOString(), data: { ...renewal.data, orderStatus: "past_due" } };
+  const subscriptionState = async () => (await db.order.findUniqueOrThrow({ where: { id: a.orderId } })).subscriptionStatus;
+  assert.deepEqual(await Promise.all([notify(due), notify(due)]), [200, 200]);
+  assert.equal(await subscriptionState(), "past_due");
+  assert.equal((await accessFor(owner)).pro, false);
+  const recovered = { ...renewal, eventType: "subscription.recovered", eventId: "ORD_abc-recovered",
+    timestamp: new Date(Date.parse(base.timestamp) + 20).toISOString() };
+  assert.equal(await notify(recovered), 200);
+  assert.equal(await notify({ ...due, eventId: "ORD_abc-due-late" }), 200);
+  assert.equal(await subscriptionState(), "active");
+  assert.equal((await accessFor(owner)).pro, false);
+  assert.equal(await notify(charge(2)), 200);
+  assert.equal((await accessFor(owner)).pro, true);
+  assert.equal(await notify(recovered), 200);
   assert.deepEqual(await Promise.all([notify(renewal), notify(renewal)]), [200, 200]);
   const grants = await db.entitlement.findMany({ where: { orderId: a.orderId } });
   assert.equal(grants.length, 14);
   assert.ok(grants.every(g => g.expiresAt && g.period !== "once"));
   assert.equal((await consume(owner, randomUUID())).remaining, 3);
   assert.deepEqual((await accessFor(owner)).proUntil, new Date(day(29)));
+  const orderPage = async prefix => {
+    const response = await local(origin + prefix + "/checkout/result?order=" + a.orderId, { headers });
+    assert.equal(response.status, 200);
+    return (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<[^>]*>/g, "");
+  };
+  assert.match(await orderPage(""), /Estimated next charge.*?UTC.*?12\.34/s);
+  assert.match(await orderPage("/zh"), /预计下次扣款.*?UTC.*?12\.34/s);
   assert.equal(await setRenewal(randomUUID(), a.orderId, false), 404);
   assert.equal(await setRenewal(user.id, a.orderId, false), 200);
   assert.equal(await setRenewal(user.id, a.orderId, false), 200);
@@ -187,6 +207,8 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   const cancel = { ...renewal, timestamp: new Date(Date.now() + 1000).toISOString(), eventType: "subscription.canceling",
     eventId: "ORD_abc-cancel", data: { ...renewal.data, orderStatus: "canceling" } };
   assert.equal(await notify(cancel), 200);
+  const stopped = await orderPage("/zh");
+  assert.ok(stopped.includes("已关闭续费") && stopped.includes("已付周期截止") && !stopped.includes("预计下次扣款"));
   assert.equal((await accessFor(owner)).pro, true);
   const refund = (n, amount, id) => ({ ...base, eventType: "refund.succeeded", eventId: "REF_" + id,
     data: { ...charge(n).data, refundStatus: "succeeded", refundedAmount: amount, originalChargedAmount: "12.34" } });
@@ -266,8 +288,25 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   offer.period = "yearly";
   assert.equal((await db.order.findUnique({ where: { id: pending.id } })).status, "CANCELLED");
 
+  const rejected = await fixture();
+  Object.assign(remote, { id: "ORD_6666666666666666666666", status: "canceled", willRenew: false,
+    orderMerchantExternalId: rejected.id, currentPeriodNumber: 0,
+    metadata: JSON.stringify({ ...requests[0].metadata, requestId: rejected.payments[0].paymentRequestId }) });
+  const attempt = { id: "PAY_6666666666666666666666", orderId: remote.id, orderMerchantExternalId: rejected.id,
+    testMode: true, status: "pending", periodNumber: 1, refunds: [] };
+  inquiry.payments.push(attempt);
+  assert.equal(await reconcile(rejected.id, user.id), "orderReview");
+  assert.equal((await db.order.findUniqueOrThrow({ where: { id: rejected.id } })).status, "PENDING");
+  attempt.status = "failed";
+  assert.equal(await reconcile(rejected.id, user.id), "orderClosed");
+  const closed = await db.order.findUniqueOrThrow({ where: { id: rejected.id }, include: { payments: true, entitlements: true } });
+  assert.equal(closed.status, "FAILED");
+  assert.equal(closed.payments[0].status, "FAILED");
+  assert.equal(closed.entitlements.length, 0);
+  inquiry.payments.length = 0;
+
   const missing = await fixture();
-  Object.assign(remote, { id: "ORD_3333333333333333333333", status: "active", orderMerchantExternalId: missing.id,
+  Object.assign(remote, { id: "ORD_3333333333333333333333", status: "active", willRenew: true, orderMerchantExternalId: missing.id,
     metadata: JSON.stringify({ ...requests[0].metadata, requestId: missing.payments[0].paymentRequestId }),
     currentPeriodStart: day(-1) + "T12:00:00Z", currentPeriodEnd: day(29) + "T12:00:00Z", currentPeriodNumber: 1 });
   const money = { amount: { display: "12.34", currency: "USD" }, pspAmountDetails: { amount: "12.34", currency: "USD" } };
@@ -280,7 +319,15 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await sync(), "orderReview");
   assert.equal((await accessFor(owner)).pro, false);
   paid.pspAmountDetails.amount = "12.34";
+  remote.willRenew = false;
+  assert.equal(await sync(), "orderReview");
+  const differences = () => db.paymentEvent.findMany({ where: { paymentRequestId: missing.payments[0].paymentRequestId,
+    eventType: "reconcile.review" }, orderBy: { id: "asc" } });
+  assert.deepEqual((await differences()).map(e => e.providerStatus), ["payment", "period"]);
+  assert.ok((await differences()).every(e => !e.processedAt));
+  remote.willRenew = true;
   const checks = await Promise.all([maintainOrders(), maintainOrders()]);
+  assert.ok((await differences()).every(e => e.processedAt));
   assert.equal(checks.reduce((n, check) => n + check.checked, 0), 1);
   assert.equal((await maintainOrders()).checked, 0);
   assert.equal(await receiptState(missing.id), "unconfirmed");
@@ -336,6 +383,54 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   await deliverReceipts();
   assert.equal(await receiptState(preview.id), "preview");
   assert.equal(mail.length, 2);
+  const reminders = () => db.paymentEvent.findMany({ where: { paymentRequestId: preview.payments[0].paymentRequestId,
+    eventType: { startsWith: "notice." } }, orderBy: { id: "asc" } });
+  await deliverSubscriptionNotices(new Date(day(25)));
+  assert.equal((await reminders()).length, 0);
+  const remind = () => deliverSubscriptionNotices(new Date(day(26)));
+  await Promise.all([remind(), remind()]);
+  assert.deepEqual((await reminders()).map(e => e.eventType), ["notice.renewal"]);
+  await db.order.update({ where: { id: preview.id }, data: { subscriptionStatus: "canceling" } });
+  await remind();
+  await db.order.update({ where: { id: preview.id }, data: { subscriptionStatus: "past_due", subscriptionUpdatedAt: new Date(day(28)) } });
+  await deliverSubscriptionNotices(new Date(day(28)));
+  await db.order.update({ where: { id: preview.id }, data: { subscriptionStatus: "canceled" } });
+  await deliverSubscriptionNotices(new Date(day(29)));
+  await deliverSubscriptionNotices(new Date(day(29)));
+  const notices = await reminders();
+  assert.deepEqual(notices.map(e => e.eventType), ["notice.renewal", "notice.ending", "notice.failed", "notice.expired"]);
+  assert.ok(notices.every(e => e.providerStatus === "preview" && e.processedAt));
+  assert.equal(mail.length, 2);
+  const leap = subscriptionNotice({ ...preview, checkoutLocale: "zh" }, new Date("2028-02-29"), "notice.renewal");
+  assert.match(leap.text, /2028-02-29 UTC.*12\.34/);
+  assert.ok(leap.text.includes("/zh/checkout/result?order=" + preview.id));
+  assert.match(subscriptionNotice(preview, new Date("2027-01-31"), "notice.ending").text, /Renewal is off.*2027-01-31 UTC/);
+  const retry = await fixture();
+  const subscriptionId = "ORD_8888888888888888888888";
+  await db.order.update({ where: { id: retry.id }, data: { status: "PAID", subscriptionId,
+    subscriptionStatus: "active", subscriptionUpdatedAt: new Date(day(-2)) } });
+  await db.payment.update({ where: { paymentRequestId: retry.payments[0].paymentRequestId }, data: {
+    status: "SUCCEEDED", periodStart: new Date(day(-31)), periodEnd: new Date(day(-1)),
+  } });
+  const retryRemote = { ...remote, id: subscriptionId, status: "past_due", currentPeriodNumber: 2,
+    updatedAt: day(-1), orderMerchantExternalId: retry.id,
+    metadata: JSON.stringify({ ...requests[0].metadata, requestId: retry.payments[0].paymentRequestId }) };
+  const retryAttempt = { ...attempt, orderId: subscriptionId, orderMerchantExternalId: retry.id, periodNumber: 2 };
+  inquiry = { subscriptionOrders: [retryRemote], payments: [retryAttempt] };
+  const retrySync = () => reconcile(retry.id, user.id);
+  assert.equal(await retrySync(), "orderPastDue");
+  assert.equal(await retrySync(), "orderPastDue");
+  assert.equal(await db.paymentEvent.count({ where: { paymentRequestId: retry.payments[0].paymentRequestId,
+    eventType: "reconcile.past_due" } }), 1);
+  assert.equal(await db.entitlement.count({ where: { orderId: retry.id } }), 0);
+  Object.assign(retryRemote, { status: "active", updatedAt: new Date().toISOString() });
+  assert.equal(await retrySync(), "orderReview");
+  assert.equal(await db.entitlement.count({ where: { orderId: retry.id } }), 0);
+  inquiry.payments.push({ ...paid, orderId: subscriptionId, id: "PAY_8888888888888888888888", periodNumber: 2,
+    orderMerchantExternalId: retry.id, refunds: [], refundedAmount: { display: "0.00" } });
+  assert.equal(await retrySync(), "orderChecked");
+  assert.equal((await db.order.findUniqueOrThrow({ where: { id: retry.id } })).subscriptionStatus, "active");
+  assert.equal(await db.entitlement.count({ where: { orderId: retry.id, period: "2" } }), 7);
   const legacy = await db.order.create({ data: { ...merchant, environment: "SANDBOX", userId: user.id,
     status: "PENDING", sku: "pro-v1", priceVersion: productId, termsVersion: "test", amountMinor: 1234, currency: "USD",
     payments: { create: {} } }, include: { payments: true } });

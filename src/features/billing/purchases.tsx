@@ -28,6 +28,7 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
   const grants = licenses || order?.status === "PAID" ? await grantsFor(userId, order?.id) : [];
   const groups = Map.groupBy(grants, g => g.orderId + "/" + g.period);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  const now = new Date();
   const link = "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline";
   const list = path("/dashboard/orders");
   return <>
@@ -53,17 +54,24 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
       {!result && <Link className={link} href={path("/effects")}>{l.browse}</Link>}
     </div>}
     <ul className="divide-y text-sm">
-      {orders.slice(0, 10).map(row => <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+      {orders.slice(0, 10).map(row => {
+        const end = row.status === "PAID" && row.subscriptionId ? row.entitlements[0]?.expiresAt : null;
+        const renewal = end && end > now && row.subscriptionStatus === "active";
+        return <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
         <div className="min-w-0 space-y-1">
           <strong className="break-all">{row.billingPeriod
             ? row.sku === "pro-v1" ? "Pro · " + pricing.monthly : "Business · " + pricing.annual
             : row.sku}</strong>
-          {row.status === "PAID" && row.subscriptionStatus && <p className="text-xs font-medium text-primary">
+          {row.status === "PAID" && row.subscriptionStatus && !(end && end <= now && row.subscriptionStatus !== "past_due") &&
+            <p className="text-xs font-medium text-primary">
             {l.subscription[row.subscriptionStatus as keyof typeof l.subscription]}
           </p>}
-          {row.status === "PAID" && row.entitlements[0]?.expiresAt && <p className="text-xs">
-            {l.paidUntil} · {date.format(row.entitlements[0].expiresAt)} UTC
-          </p>}
+          {end && <div className="my-2 grid gap-1 rounded-lg bg-muted/60 p-3 text-xs leading-5">
+            <p>{end <= now ? l.expiredAt : l.paidUntil} · {date.format(end)} UTC</p>
+            {renewal && <p className="font-medium text-primary">{l.nextCharge} · {date.format(end)} UTC · {price(row, locale)}</p>}
+            {row.subscriptionStatus === "past_due" && <p className="text-amber-700 dark:text-amber-300">{l.paymentDue}</p>}
+            {end <= now && row.subscriptionStatus === "active" && <p>{l.awaitingRenewal}</p>}
+          </div>}
           {row.payments.map(p => <p className="text-xs" key={p.periodNumber}>
             {p.periodNumber && <>{l.refundPeriod.replace("{n}", String(p.periodNumber))} · </>}
             {p.refundedMinor > 0 && <>{l.REFUNDED} {price({ currency: row.currency, amountMinor: p.refundedMinor }, locale)}</>}
@@ -77,6 +85,7 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
           <span className="rounded-lg bg-primary/10 px-2 py-1 text-primary">{l[row.status]}</span>
           {merchant && row.merchantId === merchant && row.subscriptionId && row.subscriptionStatus &&
             ["PAID", "REFUNDED"].includes(row.status) && ["active", "canceling", "past_due"].includes(row.subscriptionStatus) &&
+            !(row.subscriptionStatus === "canceling" && end && end <= now) &&
             <RenewalButton id={row.id} renew={row.subscriptionStatus === "canceling"}
               label={row.subscriptionStatus === "canceling" ? l.resume : l.stop}
               confirmation={row.subscriptionStatus === "canceling" ? l.resumeConfirm : l.stopConfirm} problem={l.renewalError} />}
@@ -88,7 +97,8 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
             {l.support} · <span className="break-all">{siteConfig.contact}</span>
           </a>
         </div>}
-      </li>)}
+      </li>;
+      })}
       {Array.from(groups, ([key, files]) => {
         const first = files[0];
         const preview = merchant && first.order.merchantId === merchant && [proBundle.sku, "business-v1"].includes(first.order.sku);

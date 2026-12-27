@@ -146,6 +146,10 @@
     "purchaseNotice": "数字产品购买后原则上不予退款，法律另有强制规定的除外。",
     "purchaseTerms": "阅读购买条款",
     "refundPeriod": "第 {n} 期",
+    "nextCharge": "预计下次扣款",
+    "expiredAt": "授权已于以下日期到期",
+    "paymentDue": "续费扣款未成功，请核对付款方式或联系支持，避免重复订阅。",
+    "awaitingRenewal": "暂未确认新账期的付款，确认后将恢复授权。",
     "paidUntil": "已付周期截止",
     "subscription": {
       "active": "订阅有效",

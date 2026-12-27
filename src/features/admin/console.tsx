@@ -23,6 +23,11 @@ const panel = "rounded-2xl border bg-card shadow-xs";
 const rowClass = "flex flex-wrap items-center gap-x-5 gap-y-2 p-4 text-sm sm:px-6";
 const small = "text-xs leading-5 text-muted-foreground break-all";
 const control = "h-11 rounded-xl";
+const orderFilters = ["对账差异", "异常通知", "续费待付款"];
+const differences: Record<string, string> = {
+  identity: "订单、商品或买家信息不匹配", unpaid: "首期支付状态不明确", period: "账期、续费状态或成功扣款笔数异常",
+  payment: "支付单号或实付金额不匹配", refund: "退款明细或累计金额不匹配",
+};
 
 export function AdminConsole() {
   const [identity, setIdentity] = useState<Identity | null>();
@@ -248,6 +253,8 @@ export function AdminConsole() {
             {filter.query && <Button variant="secondary" className="max-w-full" disabled={pending} onClick={() => go(filter.view)} aria-label="清除查询">
               <span className="truncate">{filter.query}</span><X aria-hidden />
             </Button>}
+            {filter.view === "orders" && !filter.query && orderFilters.map(label =>
+              <Button key={label} variant="outline" disabled={pending} className="h-10" onClick={() => go("orders", label)}>{label}</Button>)}
             {filter.view === "plans" && root && <Button className="h-10" disabled={pending} aria-haspopup="dialog" onClick={() => open({ action: "SAVE_PLAN" })}>
               <Plus aria-hidden />新增收费套餐
             </Button>}
@@ -290,7 +297,16 @@ export function AdminConsole() {
                   {{ SUCCEEDED: "收款成功", PENDING: "待确认", FAILED: "失败", CANCELLED: "已取消" }[p.status]} · {p.providerId ?? p.paymentRequestId}
                   {p.refundedMinor > 0 && <> · 已退 {price({ currency: item.currency, amountMinor: p.refundedMinor }, "zh")}</>}
                   {p.events.some(e => e.providerStatus === "review") && <strong className="text-destructive"> · 通知待核对</strong>}
+                  {p.events.some(e => e.eventType === "reconcile.review" && !e.processedAt) &&
+                    <strong className="text-destructive"> · 对账差异待核对</strong>}
                   {p._count.disputes > 0 && <> · 争议 {p._count.disputes}</>}
+                  {p.notices.map(n => <details key={n.id} className="mt-2">
+                    <summary className="cursor-pointer font-medium text-primary">订阅提醒 · {date(n.at)} · {
+                      ({ preview: "仅预览", sent: "已提交邮件服务器", sending: "投递中", unconfirmed: "投递结果待核实" } as Record<string, string>)[n.status]
+                    }</summary>
+                    <strong>{n.subject}</strong>
+                    <p className="whitespace-pre-wrap">{n.text}</p>
+                  </details>)}
                   {p.refunds.map(r => <details key={r.refundRequestId} className="mt-1">
                     <summary className="cursor-pointer font-medium">退款 {price({ currency: item.currency, amountMinor: r.amountMinor }, "zh")} ·
                       {{ SUCCEEDED: "已完成", PENDING: "处理中，待核对", FAILED: "失败", CANCELLED: "已取消" }[r.status]}</summary>
@@ -300,15 +316,19 @@ export function AdminConsole() {
                     <p>原因 · {r.reason}</p>
                   </details>)}
                   {p.events.length > 0 && <details className="mt-1">
-                    <summary className="cursor-pointer text-primary">核对与退款记录（{p.events.length}）</summary>
+                    <summary className="cursor-pointer text-primary">对账、订阅与退款记录（{p.events.length}）</summary>
                     {p.events.map(e => <p key={e.id} className="mt-1 border-l-2 pl-2">
                       {date(e.receivedAt)} · {e.providerStatus === "review" ? "异常通知" :
-                        e.eventType === "reconcile.closed" ? "已关闭未付款订单" :
+                        e.eventType === "reconcile.review" ? (e.processedAt ? "复核通过 · " : "待复核 · ") + differences[e.providerStatus] :
+                        e.eventType === "subscription.past_due" ? "续费扣款失败" :
+                        e.eventType === "reconcile.past_due" ? "查单确认下期扣款失败" :
+                        e.eventType === "subscription.recovered" ? "平台通知订阅恢复" :
+                        e.eventType === "reconcile.closed" ? (e.providerStatus === "failed" ? "首扣失败，订单已关闭" : "已关闭未付款订单") :
                         e.eventType === "reconcile.checked" ? "已核对账期" :
                         e.eventType === "reconcile.refund" ? "查单补记退款" : e.eventType === "refund.failed" ? "退款失败" : "退款成功"}
                       {e.amountMinor !== null && <> · {price({ currency: item.currency, amountMinor: e.amountMinor }, "zh")}</>}
                       {e.eventType.startsWith("reconcile.") && e.eventType !== "reconcile.refund"
-                        ? <> · {e.eventId.startsWith("close:checkout:") || e.eventId.startsWith("check:checkout:") ? "重新结账" :
+                        ? <> · {e.eventId.includes(":checkout:") ? "重新结账" :
                           e.eventId.includes(":scheduler:") ? "自动对账" : e.eventId.includes(":sandbox-validation:") ? "沙箱验收" : "操作员 " + e.eventId.split(":")[1]}</>
                         : <> · {e.eventId.split(":").at(-1)}</>}
                     </p>)}

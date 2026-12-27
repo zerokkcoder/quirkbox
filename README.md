@@ -157,6 +157,14 @@ The loader and six shared modules occupy 62,357 bytes on disk. No extra asset co
 
 ### Order confirmation and reconciliation
 
+In **订单与收款**, super administrators can filter **对账差异** for unresolved inquiry discrepancies, **异常通知** for webhook exceptions and **续费待付款** for overdue subscriptions. Review the event history and compare the original order, payment period, amount and refunds in Waffo before using **核对订单**. A consistent inquiry resolves the previously observed discrepancies and retains their history. It does not clear webhook exceptions.
+
+In Test, a closed first checkout with only failed first-period attempts and no established billing period can be recorded as failed. Uncertain results stay open for review. An overdue retry without a successful payment cannot extend access. When an inquiry confirms only failed attempts for the next period, the scheduler checks back after 15 minutes. A recovery event alone cannot replace the matching successful payment.
+
+The order list and detail page show the estimated next charge for active subscriptions with a current paid period. The date uses the Waffo period end in UTC and the amount uses the original order price. Reconciliation checks `willRenew` against the remote status. Canceling, canceled, past-due and expired subscriptions have no upcoming charge estimate.
+
+The Test maintenance job also checks for renewal or non-renewal reminders within 72 hours of the paid period end. It checks for newly past-due subscriptions and expired periods within a 24-hour window. Each notification type is claimed once per payment in `PaymentEvent`. Check **订单与收款** for the preview and delivery state. Notifications follow the same test-only mailbox and SMTP settings as confirmations. Previews do not resend when settings change. A job outage beyond the notification window can miss reminders.
+
 The incremental `202612270010_order_delivery` migration adds optional checkout language, confirmation state and next check time. Regenerate Prisma Client and restart the server after migrating. Existing purchases do not trigger retroactive emails.
 
 In Test, the first successful subscription grant queues one confirmation in the checkout language. The signed webhook returns before SMTP runs. The default is a preview in **订单与收款**. To route Test confirmations to a single designated test mailbox, configure `WAFFO_TEST_RECEIPT_TO` along with SMTP and `SEND_REAL_EMAIL=true`. Confirmations link only to the authenticated order page on `NEXT_PUBLIC_SITE_URL`. Keep that origin on the same environment as checkout. If delivery is unconfirmed, inspect the SMTP log before considering a resend. No automatic resend occurs after an uncertain SMTP handoff.

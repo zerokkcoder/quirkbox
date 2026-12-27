@@ -1,5 +1,5 @@
 import { db } from "../../lib/db.ts";
-import { deliverReceipts } from "./delivery.ts";
+import { deliverReceipts, deliverSubscriptionNotices } from "./delivery.ts";
 import { proBundle, sandboxMerchant } from "./pancake.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
 
@@ -31,6 +31,7 @@ export async function maintainOrders() {
       if (result === "orderReview") counts.review++;
       else if (result === "orderClosed") counts.closed++;
       else counts.checked++;
+      if (result === "orderPastDue") continue;
       await db.order.updateMany({ where: { id: row.id, nextCheckAt: retry },
         data: { nextCheckAt: new Date(Date.now() + 86400000) } });
     } catch {
@@ -38,5 +39,6 @@ export async function maintainOrders() {
     }
   }
   await deliverReceipts();
+  await deliverSubscriptionNotices();
   return counts;
 }

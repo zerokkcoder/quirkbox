@@ -7,6 +7,7 @@
   "refundSubmitted": "已提交测试退款，到账结果以 Waffo 通知或查单为准。",
   "RECONCILE": "核对订单",
   "orderWaiting": "平台仍在等待付款，尚未达到 30 分钟关闭条件。",
+  "orderPastDue": "平台确认续费扣款失败，未延长授权。等待平台重试或用户处理付款。",
   "orderClosed": "Waffo 已确认取消未付款订单，可以重新下单。",
   "orderChecked": "已核对当前账期的实付金额与退款，并同步对应权益。",
   "orderRefund": "已同步当前账期的退款记录和权益。",

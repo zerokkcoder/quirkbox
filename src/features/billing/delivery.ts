@@ -22,6 +22,19 @@ export function receipt(order: Receipt) {
   };
 }
 
+async function deliverTest(message: { subject: string; text: string }) {
+  const to = process.env.WAFFO_TEST_RECEIPT_TO?.trim();
+  if (!to) return "preview";
+  try {
+    if (!/^[^\s,;<>@]+@[^\s,;<>@]+\.[^\s,;<>@]+$/.test(to)) throw Error("Invalid Test recipient");
+    await sendMail(to, message.subject, message.text);
+    return "sent";
+  } catch {
+    // SMTP may have accepted the message before a timeout. Never retry an uncertain delivery blindly.
+    return "unconfirmed";
+  }
+}
+
 export async function deliverReceipts() {
   const merchantId = sandboxMerchant();
   if (!merchantId) return;
@@ -41,19 +54,79 @@ export async function deliverReceipts() {
       continue;
     }
 
-    const to = process.env.WAFFO_TEST_RECEIPT_TO?.trim();
-    let receiptStatus = "preview";
-    try {
-      const { subject, text } = receipt(order);
-      if (to) {
-        if (!/^[^\s,;<>@]+@[^\s,;<>@]+\.[^\s,;<>@]+$/.test(to)) throw Error("Invalid Test recipient");
-        await sendMail(to, subject, text);
-        receiptStatus = "sent";
-      }
-    } catch {
-      // SMTP may have accepted the message before a timeout. Never retry an uncertain delivery blindly.
-      receiptStatus = "unconfirmed";
-    }
+    const receiptStatus = await deliverTest(receipt(order));
     await db.order.update({ where: { id: order.id, receiptStatus: "sending" }, data: { receiptStatus, receiptAt: new Date() } });
+  }
+}
+
+export function subscriptionNotice(order: Receipt, end: Date, kind: string) {
+  const zh = order.checkoutLocale === "zh";
+  const plan = order.sku === proBundle.sku ? "Pro" : "Business";
+  const date = end.toISOString().slice(0, 10) + " UTC";
+  const amount = price(order, zh ? "zh" : "en");
+  const url = new URL((zh ? "/zh" : "") + "/checkout/result?order=" + order.id, siteConfig.url);
+  const [title, body] = kind === "notice.renewal"
+    ? (zh ? ["即将续费", `预计在 ${date} 续费，金额 ${amount}。如需停止续费，请提前在订单中关闭。`]
+      : ["Upcoming renewal", `Estimated charge on ${date}: ${amount}. Turn off renewal in your order before then to stop it.`])
+    : kind === "notice.failed"
+      ? (zh ? ["续费扣款未成功", `已付账期截止日为 ${date}。请核对付款方式，避免重复订阅。到期后服务暂停，付款确认后恢复。`]
+        : ["Renewal payment failed", `Paid period end: ${date}. Check your payment method before subscribing again. Access stops at expiry until payment is confirmed.`])
+      : kind === "notice.ending"
+        ? (zh ? ["即将到期", `自动续费已关闭，授权将于 ${date} 到期。`]
+          : ["Access ending soon", `Renewal is off. Access ends on ${date}.`])
+        : (zh ? ["授权已到期", `本订单授权已于 ${date} 到期。请先查看订单状态，再决定是否重新订阅。`]
+          : ["Access expired", `Access for this order ended on ${date}. Check your order before subscribing again.`]);
+  return {
+    subject: (zh ? "星舵工坊 · 测试 " : "StarRudder · Test ") + plan + " · " + title,
+    text: [body, zh ? "测试订阅不会实际扣款。" : "Test subscriptions do not incur real charges.", url.href, siteConfig.contact].join("\n\n"),
+  };
+}
+
+export async function deliverSubscriptionNotices(now = new Date()) {
+  const merchantId = sandboxMerchant();
+  if (!merchantId) return;
+  const scope = { merchantId, environment: "SANDBOX" as const };
+  const yesterday = new Date(+now - 86400000);
+  const soon = new Date(+now + 3 * 86400000);
+  const orders = await db.order.findMany({
+    where: { ...scope, status: "PAID", userId: { not: null }, subscriptionId: { not: null },
+      checkoutLocale: { in: ["zh", "en"] }, sku: { in: [proBundle.sku, "business-v1"] },
+      OR: [{ payments: { some: { status: "SUCCEEDED", periodEnd: { gte: yesterday, lte: soon } } } },
+        { subscriptionStatus: "past_due", subscriptionUpdatedAt: { gte: yesterday } }] },
+    select: { id: true, updatedAt: true, checkoutLocale: true, sku: true, currency: true, amountMinor: true,
+      subscriptionStatus: true, subscriptionUpdatedAt: true,
+      payments: { where: { status: "SUCCEEDED" }, orderBy: { periodNumber: "desc" }, take: 1,
+        select: { paymentRequestId: true, periodNumber: true, periodEnd: true, refundedMinor: true,
+          events: { where: { eventType: { startsWith: "notice." } }, select: { eventType: true } } } },
+      entitlements: { where: { resource: "seo-unlimited", revokedAt: null }, orderBy: { expiresAt: "desc" },
+        take: 1, select: { period: true, expiresAt: true } },
+    },
+  });
+  for (const order of orders) {
+    const [payment] = order.payments;
+    const [grant] = order.entitlements;
+    const end = payment?.periodEnd;
+    if (!end || !payment.periodNumber || payment.refundedMinor >= order.amountMinor ||
+      grant?.period !== String(payment.periodNumber) || grant.expiresAt?.getTime() !== +end) continue;
+    const status = order.subscriptionStatus;
+    let kind: string | undefined;
+    if (status === "past_due" && order.subscriptionUpdatedAt && order.subscriptionUpdatedAt >= yesterday &&
+        (end > now || order.subscriptionUpdatedAt >= end)) kind = "notice.failed";
+    else if (end <= now && end >= yesterday) kind = "notice.expired";
+    else if (end > now && end <= soon && status === "active") kind = "notice.renewal";
+    else if (end > now && end <= soon && status === "canceling") kind = "notice.ending";
+    if (!kind || payment.events.some(e => e.eventType === kind)) continue;
+    const eventId = kind + ":" + payment.paymentRequestId;
+    const claimed = await db.$transaction(async tx => {
+      const current = await tx.$queryRaw<{ updatedAt: Date }[]>`SELECT updatedAt FROM \`Order\` WHERE id = ${order.id} FOR UPDATE`;
+      if (current[0]?.updatedAt.getTime() !== +order.updatedAt) return false;
+      const result = await tx.paymentEvent.createMany({ skipDuplicates: true, data: [{ ...scope, eventId,
+        eventType: kind, paymentRequestId: payment.paymentRequestId, providerStatus: "sending" }] });
+      return result.count === 1;
+    });
+    if (!claimed) continue;
+    const providerStatus = await deliverTest(subscriptionNotice(order, end, kind));
+    await db.paymentEvent.updateMany({ where: { ...scope, eventId, providerStatus: "sending" },
+      data: { providerStatus, processedAt: new Date() } });
   }
 }

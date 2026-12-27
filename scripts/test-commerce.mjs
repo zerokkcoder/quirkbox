@@ -322,7 +322,10 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
     sessions: { create: { digest: digest(adminToken), expiresAt } },
   } });
   const origin = "http://127.0.0.1:4000";
-  for (const query of [email, payment.providerId, orderId]) {
+  await db.paymentEvent.create({ data: { ...event, eventId: randomUUID(), eventType: "reconcile.review", providerStatus: "payment" } });
+  await db.paymentEvent.create({ data: { ...event, eventId: randomUUID(), providerStatus: "review" } });
+  await db.order.update({ where: { id: orderId }, data: { subscriptionStatus: "past_due" } });
+  for (const query of [email, payment.providerId, orderId, "对账差异", "异常通知", "续费待付款"]) {
     const response = await fetch(origin + "/api/admin", {
       method: "POST", headers: { origin, "content-type": "application/json", cookie: "sr-admin=" + adminToken },
       body: JSON.stringify({ action: "list", view: "orders", query, page: 0 }),

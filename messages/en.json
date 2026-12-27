@@ -146,6 +146,10 @@
     "purchaseNotice": "Digital purchases are generally non-refundable, except where required by law.",
     "purchaseTerms": "View purchase terms",
     "refundPeriod": "Billing period {n}",
+    "nextCharge": "Estimated next charge",
+    "expiredAt": "Access ended",
+    "paymentDue": "Renewal payment failed. Check your payment method or contact support before subscribing again.",
+    "awaitingRenewal": "The next payment is unconfirmed. Access resumes after payment is confirmed.",
     "paidUntil": "Paid period ends",
     "subscription": {
       "active": "Subscription active",
