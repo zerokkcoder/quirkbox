@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { price } from "../src/features/billing/money.ts";
-import { paidSeoPeriod } from "../src/features/billing/orders.ts";
 
 // Node's test runner isolates this file from the database-backed suites.
 process.env.WAFFO_STORE_ID = "STO_14zmvV0Fbo5KTNi9GOo3DJ";
@@ -51,8 +50,6 @@ test("recurring grants require a successful charge and a complete period, and re
   assert.equal(new Set(grants.map(g => g.resource)).size, 7);
   assert.ok(grants.every(g => g.period === "2" && g.startsAt === now && g.expiresAt === periodEnd && g.suspended));
   assert.ok(grants.some(g => g.resource === "seo-unlimited"));
-  assert.deepEqual(paidSeoPeriod(now), { resource: "seo-unlimited", period: { notIn: ["once", ""] },
-    revokedAt: null, suspended: false, startsAt: { lte: now }, expiresAt: { gt: now } });
   cases.push({ decision: "lostRevoked" });
   await applyPeriod(tx, order, payment, true, now);
   assert.equal(grants.length, 7);

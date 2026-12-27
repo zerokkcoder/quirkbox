@@ -8,7 +8,7 @@ import { digest, verifyCode } from "../src/features/account/server/auth.ts";
 import { expiredSitePlans, siteDomain, sitePlans, verifySite } from "../src/features/billing/sites.ts";
 import { parseRules, releaseRules } from "../src/features/billing/release-rules.ts";
 import { grantsFor, orderFor, ordersFor } from "../src/features/billing/orders.ts";
-import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
+import { accessFor, billingFor, consume } from "../src/features/seo-scan/lib/quota.ts";
 import { proBundle, sandboxMerchant } from "../src/features/billing/pancake.ts";
 import { price } from "../src/features/billing/money.ts";
 
@@ -68,7 +68,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   if (testMerchant) {
     const startsAt = new Date(Date.now() - 60000);
     const scoped = { ...scope, merchantId: testMerchant };
-    const fixture = await db.order.create({ data: { ...data, ...scoped, status: "PAID", sku: proBundle.sku, billingPeriod: "monthly",
+    const fixture = await db.order.create({ data: { ...data, ...scoped, status: "PAID", sku: proBundle.sku, billingPeriod: "monthly", subscriptionId: randomUUID(),
       payments: { create: { status: "SUCCEEDED", periodNumber: 1, periodStart: startsAt, periodEnd: expiresAt } },
       entitlements: { create: { resource: proBundle.resources[0], version: proBundle.version, period: "1", startsAt, expiresAt } },
     }, include: { entitlements: true } });
@@ -80,7 +80,21 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal((await fetch(url)).status, 404);
       assert.equal((await download()).status, 404);
       assert.equal((await grantsFor(userId, fixture.id)).length, 1);
+      const { reference } = await accessFor({ userId });
+      const manual = await db.seoGrant.create({ data: { reference, origin: reference, source: "MANUAL", expiresAt: new Date(+expiresAt - 60000) } });
+      const seo = await db.entitlement.create({ data: { ...where, resource: "seo-unlimited", version: proBundle.version, period: "1", startsAt, expiresAt } });
+      const combined = await billingFor(userId);
+      assert.deepEqual(combined.sources.map(s => s.source), ["Pro", "MANUAL"]);
+      assert.deepEqual(combined.access.proUntil, expiresAt);
+      assert.ok(!("sources" in await accessFor({ userId })));
       for (const prefix of ["/zh", ""]) {
+        const billing = await fetch("http://localhost:4000" + prefix + "/dashboard/billing", {
+          headers: { cookie: "sr-session=" + token }, redirect: "manual",
+        });
+        assert.equal(billing.status, 200);
+        const page = await billing.text();
+        assert.ok(page.includes(prefix ? "人工授权" : "Manual grant"));
+        assert.ok(page.includes(manual.expiresAt.toISOString()) && page.includes(expiresAt.toISOString()));
         const response = await fetch("http://localhost:4000" + prefix + "/dashboard/licenses", {
           headers: { cookie: "sr-session=" + token }, redirect: "manual",
         });
@@ -90,6 +104,11 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         assert.ok(html.includes(fixture.id));
         assert.ok(!html.includes("/api/billing/downloads/"));
       }
+      await db.entitlement.update({ where: { id: seo.id }, data: { suspended: true } });
+      assert.deepEqual((await accessFor({ userId })).proUntil, manual.expiresAt);
+      await db.seoGrant.update({ where: { id: manual.id }, data: { revokedAt: new Date() } });
+      assert.equal((await accessFor({ userId })).pro, false);
+      await db.entitlement.delete({ where: { id: seo.id } });
       const base = "http://localhost:4000";
       const postSite = async (fields, cookie = token) => (await fetch(base + "/api/me/sites", {
         method: "POST", headers: { origin: base, "content-type": "application/json", cookie: "sr-session=" + cookie },
@@ -289,10 +308,21 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   try {
     const owner = { userId };
     for (const sku of ["pro-v1", "business-v1"]) {
+      const startsAt = new Date(Date.now() - 60000);
       const period = await db.order.create({ data: { ...data, sku, status: "PAID",
-        entitlements: { create: { resource: "seo-unlimited", version: "1", period: "2026-12", expiresAt } } } });
+        subscriptionId: randomUUID(), billingPeriod: sku === "pro-v1" ? "monthly" : "yearly",
+        entitlements: { create: { resource: "seo-unlimited", version: proBundle.version, period: "2", startsAt, expiresAt } } } });
       assert.equal((await accessFor(owner)).pro, false);
-      await db.payment.create({ data: { ...scope, orderId: period.id, status: "SUCCEEDED" } });
+      const charge = { ...scope, orderId: period.id, status: "SUCCEEDED", periodStart: startsAt, periodEnd: expiresAt };
+      await db.payment.create({ data: { ...charge, periodNumber: 1 } });
+      assert.equal((await accessFor(owner)).pro, false);
+      const current = await db.payment.create({ data: { ...charge, periodNumber: 2, refundedMinor: data.amountMinor } });
+      const where = { paymentRequestId: current.paymentRequestId };
+      assert.equal((await accessFor(owner)).pro, false);
+      await db.payment.update({ where, data: { refundedMinor: 1, periodEnd: new Date(+expiresAt + 1000) } });
+      assert.equal((await accessFor(owner)).pro, false);
+      await db.payment.update({ where, data: { periodEnd: expiresAt } });
+      assert.deepEqual((await billingFor(userId)).sources, [{ source: sku === "pro-v1" ? "Pro" : "Business", expiresAt }]);
       for (let i = 0; i < 4; i++) {
         const access = await consume(owner, randomUUID());
         assert.equal(access.pro, true);

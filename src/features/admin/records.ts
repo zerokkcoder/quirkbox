@@ -2,7 +2,7 @@ import initialPlans from "../../../prisma/plans.json";
 import { receipt, subscriptionNotice } from "../billing/delivery";
 import { proBundle, sandboxMerchant } from "../billing/pancake";
 import { checkoutSeconds } from "../billing/reconcile";
-import { paidSeoOrder, paidSeoPeriod } from "../billing/orders";
+import { paidSeoPeriods } from "../billing/orders";
 import { periodLabels } from "../billing/plan-sync";
 import { plans, trialLimit } from "../../config/plans.ts";
 import { effects } from "../effects/catalog.ts";
@@ -99,18 +99,15 @@ export async function monitoring() {
 
 export async function overview() {
   const now = new Date();
-  const [users, sessions, pro, scans] = await Promise.all([
+  const [users, sessions, [pro], scans] = await Promise.all([
     db.user.count(),
     db.session.count({ where: { expiresAt: { gt: now } } }),
-    db.seoQuota.count({ where: {
-      userId: { not: null }, OR: [
-        { grants: { some: { revokedAt: null, expiresAt: { gt: now } } } },
-        { user: { orders: { some: { ...paidSeoOrder(), entitlements: { some: paidSeoPeriod(now) } } } } },
-      ],
-    } }),
+    db.$queryRaw<{ total: bigint }[]>`SELECT COUNT(*) AS total FROM SeoQuota q WHERE q.userId IS NOT NULL AND (
+      EXISTS (SELECT 1 FROM SeoGrant g WHERE g.reference = q.reference AND g.revokedAt IS NULL AND g.expiresAt > ${now})
+      OR EXISTS (SELECT 1 ${paidSeoPeriods(now)} AND o.userId = q.userId))`,
     db.seoUsage.count({ where: { createdAt: { gte: new Date(Date.now() - 86400000) } } }),
   ]);
-  return { users, sessions, pro, scans };
+  return { users, sessions, pro: Number(pro.total), scans };
 }
 
 export async function records(view: Exclude<View, "dashboard">, query: string, page: number) {
@@ -229,20 +226,26 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
         return (await db.seoGrant.findMany({
           ...paging, orderBy: newest, where: { quota: filter },
         })).map(item => ({ kind: "grant" as const, ...item }));
-      default:
-        return (await db.seoQuota.findMany({
+      default: {
+        const quotas = await db.seoQuota.findMany({
           ...paging, orderBy: view === "guests" ? [{ expiresAt: "desc" }, { reference: "desc" }] :
             [{ user: { createdAt: "desc" } }, { reference: "desc" }],
           where: { ...filter, ...(view === "guests" ? { userId: null, claimedAt: null, expiresAt: { gt: now } } : { userId: { not: null } }) },
           select: {
             reference: true, used: true, expiresAt: true,
             user: { select: { email: true, id: true, createdAt: true,
-              orders: { where: { ...paidSeoOrder(), entitlements: { some: paidSeoPeriod(now) } }, select: { entitlements: { where: paidSeoPeriod(now), select: { expiresAt: true } } } },
               _count: { select: { sessions: { where: { expiresAt: { gt: now } } } } } } },
             grants: { where: { revokedAt: null, expiresAt: { gt: now } }, orderBy: [{ expiresAt: "desc" }, newest],
               take: 1, select: { id: true, expiresAt: true } },
           },
-        })).map(item => ({ kind: "quota" as const, ...item }));
+        });
+        const ids = quotas.flatMap(q => q.user ? [q.user.id] : []);
+        const paid = ids.length ? await db.$queryRaw<{ userId: string; expiresAt: Date }[]>`
+          SELECT o.userId, MAX(e.expiresAt) AS expiresAt ${paidSeoPeriods(now)}
+          AND o.userId IN (${Prisma.join(ids)}) GROUP BY o.userId` : [];
+        return quotas.map(item => ({ kind: "quota" as const, ...item,
+          subscriptionUntil: paid.find(p => p.userId === item.user?.id)?.expiresAt }));
+      }
     }
   }
   const rows = await fetchRows();

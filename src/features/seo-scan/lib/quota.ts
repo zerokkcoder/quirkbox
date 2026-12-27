@@ -1,7 +1,7 @@
 import { randomUUID, createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { db } from "../../../lib/db.ts";
-import { paidSeoOrder, paidSeoPeriod } from "../../billing/orders.ts";
+import { paidSeoPeriods } from "../../billing/orders.ts";
 import { trialLimit } from "../../../config/plans.ts";
 
 export const guestToken = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -14,29 +14,33 @@ export async function createGuest() {
   return token;
 }
 
-async function quotaFor(owner: Owner, client: Prisma.TransactionClient) {
+async function quotaFor(owner: Owner, client: Prisma.TransactionClient, details = false) {
   const now = new Date();
   const row = await client.seoQuota.findUnique({
     where: owner,
     include: { grants: {
       where: { revokedAt: null, expiresAt: { gt: now } },
-      orderBy: [{ expiresAt: "desc" }, { id: "desc" }], take: 1,
+      orderBy: [{ expiresAt: "desc" }, { id: "desc" }], take: details ? undefined : 1,
+      select: { id: true, source: true, expiresAt: true },
     } },
   });
   if (!row || (row.expiresAt && row.expiresAt <= now)) return null;
   const grant = row.grants[0];
-  const paid = row.userId ? await client.entitlement.findFirst({
-    where: { ...paidSeoPeriod(now), order: { ...paidSeoOrder(), userId: row.userId } },
-    orderBy: { expiresAt: "desc" }, select: { expiresAt: true },
-  }) : null;
-  const subscription = paid?.expiresAt && (!grant || paid.expiresAt > grant.expiresAt) ? paid.expiresAt : null;
+  const paid = row.userId ? await client.$queryRaw<{ source: "Pro" | "Business"; expiresAt: Date }[]>`
+    SELECT IF(o.sku = 'pro-v1', 'Pro', 'Business') AS source, MAX(e.expiresAt) AS expiresAt
+    ${paidSeoPeriods(now)} AND o.userId = ${row.userId} GROUP BY o.sku ORDER BY expiresAt DESC` : [];
+  const subscription = paid[0] && (!grant || paid[0].expiresAt > grant.expiresAt) ? paid[0].expiresAt : null;
   const access = {
     reference: row.reference,
     remaining: Math.max(0, trialLimit - row.used),
     pro: Boolean(subscription || grant),
     proUntil: subscription ?? grant?.expiresAt ?? null,
   };
-  return { access, grant: subscription ? null : grant };
+  return { access, grant: subscription ? null : grant, sources: details ? [...paid, ...row.grants] : [] };
+}
+
+export async function billingFor(userId: string) {
+  return quotaFor({ userId }, db, true);
 }
 
 export async function accessFor(owner: Owner) {

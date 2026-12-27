@@ -81,8 +81,10 @@ SEO Scan connects directly by default. If the server requires an outbound HTTP p
 Use Node 24, MySQL 8.0 (InnoDB) and a private `.env` based on `.env.example`. URL-encode credentials in DATABASE_URL. Set NEXT_PUBLIC_SITE_URL to the exact public origin before building. Terminate HTTPS at a trusted proxy that replaces X-Real-IP and X-Forwarded-For. Configure SMTP with implicit TLS on 465 or STARTTLS on other ports. SEND_REAL_EMAIL=true enables delivery. No OTPs are printed.
 
 1. Run `npm ci` to generate Prisma Client. Stop old app and CLI writers before running `npm run db:migrate`.
-2. The grants migration copies active grants once and retains SeoQuota.proUntil for reconciliation. The app reads grants from SeoGrant only.
+2. The grants migration copies active grants once and retains SeoQuota.proUntil for reconciliation. Manual and legacy access comes from SeoGrant. Subscription access requires a current, unsuspended SEO entitlement matching a successful charge on the same subscription order, period number and exact start and end dates. Full refunds invalidate that charge. The scanner and admin console use the same criteria.
 3. Run `npm run test:auth` on a development database. It creates and removes temporary records and simulates delivery. Build and start the app. The Node.js server schedules a cleanup at startup and every 24 hours while running. Use `npm run auth:cleanup` for a manual run. Both paths remove expired sessions, codes, rate limits and expired guest quotas without active grants. They only log aggregate counts. Expiry checks apply immediately, even when cleanup is delayed.
+
+Signed-in users can review active SEO sources, UTC expiry times and unused free scans under `/dashboard/billing` or `/zh/dashboard/billing`. Overlapping grants keep access active until the last valid grant expires. The scan and session APIs return the effective access without the source list.
 
 To pause new sign-ins and registrations, set `LOGIN_ENABLED=false` in the server environment and restart Node. No rebuild is required. Both login code requests and verification stop. Existing sessions, account management, sign-out and anonymous tools stay available. Set it back to `true` (the default) and restart to resume.
 

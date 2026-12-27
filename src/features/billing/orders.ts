@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { db } from "../../lib/db.ts";
 
 const environment = process.env.NODE_ENV === "production" ? "LIVE" : "SANDBOX";
@@ -11,8 +11,18 @@ export function paidSeoOrder(): Prisma.OrderWhereInput {
   };
 }
 
-export function paidSeoPeriod(now: Date) {
-  return { resource: "seo-unlimited", period: { notIn: ["once", ""] }, revokedAt: null, suspended: false, startsAt: { lte: now }, expiresAt: { gt: now } };
+// Match the exact charge, including its dates. A previous renewal cannot cover this period.
+export function paidSeoPeriods(now: Date) {
+  return Prisma.sql`FROM Entitlement e
+    JOIN \`Order\` o ON o.id = e.orderId
+    JOIN Payment p ON p.orderId = o.id AND e.period = CAST(p.periodNumber AS CHAR)
+      AND p.periodStart = e.startsAt AND p.periodEnd = e.expiresAt
+    WHERE o.environment = ${environment} AND o.merchantId = ${process.env.WAFFO_MERCHANT_ID?.trim() || null}
+      AND o.status = 'PAID' AND o.subscriptionId IS NOT NULL
+      AND ((o.sku = 'pro-v1' AND o.billingPeriod = 'monthly') OR (o.sku = 'business-v1' AND o.billingPeriod = 'yearly'))
+      AND p.periodNumber > 0 AND p.status = 'SUCCEEDED' AND p.refundedMinor < o.amountMinor
+      AND e.resource = 'seo-unlimited' AND e.revokedAt IS NULL AND e.suspended = FALSE
+      AND e.startsAt <= ${now} AND e.expiresAt > ${now}`;
 }
 
 const summary = {

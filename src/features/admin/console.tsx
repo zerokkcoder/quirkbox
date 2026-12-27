@@ -419,7 +419,7 @@ export function AdminConsole() {
               <time>{date(item.createdAt)}</time>
             </div>;
             const grant = item.grants[0];
-            const paid = item.user?.orders.flatMap(order => order.entitlements).map(e => e.expiresAt).sort().at(-1);
+            const paid = item.subscriptionUntil;
             return <details key={item.reference} className="group">
               <summary className={rowClass + " cursor-pointer list-none hover:bg-muted/50"}>
                 <div className="min-w-0 flex-1 basis-60">

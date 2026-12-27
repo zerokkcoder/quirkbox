@@ -13,7 +13,7 @@ import { db } from "@/lib/db";
 import { localizePath } from "@/i18n/navigation";
 import { loginEnabled, session } from "@/features/account/server/auth";
 import { trialLimit } from "@/config/plans";
-import { accessFor } from "@/features/seo-scan/lib/quota";
+import { accessFor, billingFor } from "@/features/seo-scan/lib/quota";
 import { SiteAnalytics } from "@/features/billing/site-analytics";
 import { SiteManager } from "@/features/billing/site-manager";
 import { expiredSitePlans, hostingEnabled, sitePlans } from "@/features/billing/sites";
@@ -67,7 +67,8 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
   if (!active) redirect(path("/login") + "?next=" + encodeURIComponent(result ? path("/dashboard/orders") : url));
   const { user, userId } = active;
   const commerce = tab === "orders" || tab === "licenses";
-  const access = commerce || tab === "analytics" || tab === "sites" ? null : await accessFor({ userId });
+  const billing = tab === "billing" ? await billingFor(userId) : null;
+  const access = tab === "dashboard" || tab === "security" ? await accessFor({ userId }) : billing?.access;
   const usage = (tab === "billing" || tab === "dashboard") && access ? await db.seoUsage.findMany({
     where: { reference: access.reference }, orderBy: { id: "desc" }, take: tab === "dashboard" ? 3 : 10,
   }) : [];
@@ -217,6 +218,17 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
               {!overview && <section className={panel}>
                 <h2 className="font-semibold">{l.orders}</h2>
                 {access && <p className="text-sm leading-6 text-muted-foreground">{access.pro ? l.proInfo : l.limits}</p>}
+                {billing?.sources.length ? <div className="rounded-xl bg-muted/50 p-4 text-sm">
+                  <h3 className="font-semibold">{l.seoSources}</h3>
+                  <dl className="mt-2 divide-y">{billing.sources.map(({ source, expiresAt }, i) =>
+                    <div key={i} className="flex flex-wrap items-center justify-between gap-1 py-2">
+                      <dt className="font-medium">{source === "MANUAL" ? l.manualGrant : source === "LEGACY" ? l.legacyGrant : source}</dt>
+                      <dd className="text-xs tabular-nums text-muted-foreground">
+                        {l.active} <time dateTime={expiresAt.toISOString()}>{time.format(expiresAt)} UTC</time>
+                      </dd>
+                    </div>)}</dl>
+                  <p className="mt-2 text-xs text-muted-foreground">{l.savedScans.replace("{count}", String(billing.access.remaining))}</p>
+                </div> : null}
                 <div className="flex flex-wrap gap-2">
                   {(["orders", "licenses"] as const).map(key => <Link key={key} prefetch={false} className={buttonVariants({ variant: "outline", className: "h-11" })} href={path("/dashboard/" + key)}>{messages.commerce[key]}<ArrowUpRight /></Link>)}
                 </div>
