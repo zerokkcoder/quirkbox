@@ -1,3 +1,6 @@
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { ChevronDown, Droplets, Flower2, PartyPopper, Snowflake, Sparkles, Sun } from "lucide-react";
 import { ranges } from "@/features/effects/catalog";
 import type { records } from "./records";
@@ -5,8 +8,10 @@ import type { records } from "./records";
 type Row = Awaited<ReturnType<typeof records>>["rows"][number];
 const icons = { snow: Snowflake, "cherry-blossoms": Flower2, confetti: PartyPopper, "star-trail": Sparkles, fireworks: Sun, "glass-rain": Droplets };
 const fields = { density: "密度", speed: "速度", size: "尺寸", opacity: "不透明度", seed: "随机种子" };
+const SnowPreview = dynamic(() => import("./snow-preview"), { loading: () => <p role="status" className="p-4">正在加载预览…</p> });
 
 export function CatalogRow({ item }: { item: Extract<Row, { kind: "effect" | "plan" }> }) {
+  const [preview, setPreview] = useState(false);
   if (item.kind === "plan") return (
     <article className="grid gap-3 p-5 text-sm lg:grid-cols-[13rem_1fr]">
       <div>
@@ -40,6 +45,10 @@ export function CatalogRow({ item }: { item: Extract<Row, { kind: "effect" | "pl
           </div>
         ))}
       </dl>
+      {item.slug === "snow" && <div className="px-5 pb-4 bg-muted/30">
+        <Button aria-haspopup="dialog" className="h-10" onClick={() => setPreview(true)}><Snowflake />实时预览</Button>
+        {preview && <SnowPreview defaults={item.defaults} fields={fields} close={() => setPreview(false)} />}
+      </div>}
     </details>
   );
 }
