@@ -126,6 +126,12 @@ The drill creates a disposable paid order missing its SEO grant. It checks the s
 
 For an actual Test alert, open 订单预警 → 权益缺失 and verify the order, payment amount and period against the provider. Resolve reconciliation differences first. Use 重放权益发放 only for a processed successful payment with a current period. Record the reason, check the audit result, confirm the original expiry date and refresh the alert list. If the period is missing or the alert persists, investigate the provider record before taking further action.
 
+### Local database restore drill
+
+Run `npm run test:restore -- "D:\phpstudy_pro\Extensions\MySQL8.0.12\bin"` with a trusted local MySQL 8 installation and the development database in `.env`. Schedule a quiet period without migrations or writes. The dump briefly takes table read locks to include MyISAM tables. The script keeps the logical dump in memory (64 MiB limit) and restores to a new loopback-only MySQL instance with a random password and port. It compares a second ordered dump, allowing equivalent column charset declarations, and checks Prisma reads, writes and foreign key rejection. It reports the export start time, import duration and elapsed time from import through verification. These timings exclude server preparation.
+
+The script shuts down the temporary instance and removes its private data directory on completion. Keep the workspace private and check for leftover `.restore-*` directories after an interrupted run. This drill retains no backup and excludes server accounts and hosted files. Maintain separate protected backups for production.
+
 ### Waffo Pancake
 
 The bilingual workspace at `/dashboard` and `/zh/dashboard` separates website subscriptions from SEO access. It shows domain verification, the three most recent scans and the next setup step. The usage page keeps ten scans. Desktop navigation collapses during client navigation. Mobile navigation opens in a dialog. Business subscribers can view daily impressions at `/dashboard/analytics` or `/zh/dashboard/analytics`. The effect picker is part of My websites.
@@ -253,7 +259,13 @@ Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard]
 
 Super administrators see eight order alerts on the dashboard. Select a count to inspect matching Test and production orders. Each alert counts distinct orders. Pending orders appear after 30 minutes. Payment and refund failures cover the last 24 hours. The entitlement check matches six effects and unlimited SEO to the current paid period and allows five minutes for missing period dates. It excludes fully refunded payments and disputes with suspended or permanently revoked access. Other alerts cover reconciliation differences, notifications awaiting review, past-due renewals and unresolved disputes.
 
-The visible dashboard refreshes every minute while idle. Service counters cover the current UTC hour and the previous 23 hours. They count webhook signature failures (401), other unsuccessful webhook responses and hosted script handler errors (503). Normal script 404s are excluded. Migration 21 adds hourly counts by category only. Routine cleanup removes buckets older than seven days. Failed counter writes log a server error and are never backfilled. Alerts appear in the console only.
+The visible dashboard refreshes every minute while idle. Service counters cover the current UTC hour and the previous 23 hours. They count webhook signature failures (401), other unsuccessful webhook responses and hosted script handler errors (503). Normal script 404s are excluded. Migration 21 adds hourly counts by category only. Routine cleanup removes buckets older than seven days. Failed counter writes log a server error and are never backfilled.
+
+### Feishu operations alerts
+
+Create a custom bot in the intended Feishu group. Set `FEISHU_WEBHOOK_URL` to its HTTPS webhook on `open.feishu.cn`. Leave bot signature verification disabled. If you use keyword validation, allow `StarRudder`. Keep the webhook private. Restart the Node server after changes. A blank URL disables delivery. Operations alerts use Feishu exclusively.
+
+Configure one persistent Node process. It checks the dashboard on startup and every five minutes, even when the console is closed. A positive count triggers an alert with category totals including Test and production data. Failed monitoring queries trigger a separate warning. Each successful notification suppresses that category for an hour or until a check observes zero. Failed deliveries retry on the next check if the issue persists. Cooldowns are local to the process and reset on restart. Use independent uptime monitoring for server outages. Run `node --experimental-strip-types --test scripts/test-feishu.mjs` to test with simulated delivery.
 
 After deploying migrations, run `npm run admin:init` once from the project root with a private writable `.env`. On an empty administrator table this creates the super administrator `admin` and appends a random temporary password under `ADMIN_INITIAL_PASSWORD`. Sign in, change the password, then remove that line. The initial value no longer works after the change. Rerunning setup never resets an existing account. Never reuse a development password in production. Use HTTPS and configure NEXT_PUBLIC_SITE_URL before building for production.
 

@@ -93,7 +93,7 @@ export async function monitoring() {
     db.$queryRaw<{ total: bigint }[]>`SELECT COUNT(*) AS total ${missingGrants(now)}`,
     db.serviceFailure.groupBy({ by: ["kind"], where: { hour: { gte: start, lte: now } }, _sum: { count: true } }),
   ]);
-  return { orders: Object.fromEntries([...counts, ["权益缺失", Number(missing.total)]]),
+  return { orders: Object.fromEntries([...counts, ["权益缺失", Number(missing.total)] as const]),
     failures: Object.fromEntries(failures.map(row => [row.kind, row._sum.count ?? 0])), start };
 }
 
