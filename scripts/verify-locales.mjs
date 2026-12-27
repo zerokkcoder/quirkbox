@@ -26,7 +26,8 @@ for (const path of ["/admin", "/admin/dashboard"]) {
   const admin = await get(path);
   assert(!urls.includes(origin + path));
   assert(/name="robots" content="noindex, nofollow"/.test(admin));
-  assert(admin.includes("管理员登录") && admin.includes('lang="zh"') && !admin.includes('hreflang="en"'));
+  assert(admin.includes("正在验证管理员会话") && admin.includes('lang="zh"') && !admin.includes('hreflang="en"'));
+  assert(!admin.includes('<form'), path + " should wait for session verification before rendering forms");
 }
 assert(!urls.includes(origin + "/zh/admin"));
 const legacy = await fetch(new URL("/zh/admin", base), { redirect: "manual" });

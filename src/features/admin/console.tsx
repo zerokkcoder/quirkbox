@@ -23,7 +23,7 @@ const small = "text-xs leading-5 text-muted-foreground break-all";
 const control = "h-11 rounded-xl";
 
 export function AdminConsole() {
-  const [identity, setIdentity] = useState<Identity>();
+  const [identity, setIdentity] = useState<Identity | null>();
   const [summary, setSummary] = useState<{ stats: Awaited<ReturnType<typeof overview>>; updatedAt: number }>();
   const [data, setData] = useState<Data>();
   const [filter, setFilter] = useState(initial);
@@ -65,7 +65,7 @@ export function AdminConsole() {
       if (controller.signal.aborted) return;
       if (result.signedOut || result.error === "expired") {
         clearTimeout(expiry.current);
-        setIdentity(undefined);
+        setIdentity(null);
         setSummary(undefined);
         if (location.pathname !== "/admin") history.replaceState(null, "", "/admin");
         setData(undefined);
@@ -174,6 +174,15 @@ export function AdminConsole() {
   </label>;
   const logout = <Button type="button" variant="outline" disabled={pending} onClick={() => run("logout")}>{l.logout}</Button>;
   const changing = identity?.mustChange;
+
+  if (identity === undefined) return (
+    <main lang="zh" className="grid min-h-dvh place-content-center gap-4 p-4 text-center">
+      {pending ? <p role="status" className="text-sm text-muted-foreground">正在验证管理员会话…</p> : <>
+        {feedback}
+        <Button onClick={refresh}>重试</Button>
+      </>}
+    </main>
+  );
 
   if (!identity || changing) return (
     <main lang="zh" className="mesh-surface flex min-h-dvh flex-col p-4 sm:p-8">
