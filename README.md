@@ -72,6 +72,8 @@ without it, `notFound()` after streaming starts would keep a 200 status.
 
 ## Deployment
 
+Use `npm ci --include=dev` with the committed lockfile. The overrides for `@prisma/config@6.19.3` address [deepmerge-ts](https://github.com/advisories/GHSA-ggr8-5vv4-36mx) and [effect](https://github.com/advisories/GHSA-7589-6fvf-x4pw) advisories. Recheck both pins when updating Prisma. Verify with `npm audit --offline=false --include=dev` and `npm audit --offline=false --omit=dev` against a reachable registry.
+
 For the first public release, follow the [Chinese server deployment guide](DEPLOYMENT.md). Run `npm run build:production` on the server after applying migrations and initializing the administrator. It checks the free release configuration and verifies SMTP without sending mail before starting the Next.js build.
 
 SEO Scan connects directly by default. If the server requires an outbound HTTP proxy, set `SEO_SCAN_PROXY` to its trusted HTTP origin in the server environment. For local development use `.env.development.local`. The proxy must support CONNECT to public IP addresses. Keep TLS verification enabled. Set `SEO_SCAN_LIVE=1` to include the public StarRudder smoke test in the SEO test suite.
