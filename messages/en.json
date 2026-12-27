@@ -19,6 +19,33 @@
     "menu": "Menu",
     "skipToContent": "Skip to content"
   },
+  "sites": {
+    "title": "My websites",
+    "intro": "Add a domain and verify ownership to use its public site key. Hosted script installation is not available yet.",
+    "empty": "No active hosting plan. Pro covers one domain you own. Business covers three domains, including client sites.",
+    "plans": "View plans",
+    "domain": "Website domain",
+    "hint": "Enter a domain only. Each hostname, including www, uses a separate slot.",
+    "add": "Add website",
+    "remove": "Unlink",
+    "confirm": "Unlink this website? Its site key will stop working.",
+    "verify": "Verify domain",
+    "pending": "Pending verification",
+    "verified": "Verified",
+    "dns": "Add this TXT record at your DNS provider. Verify the domain once the record has propagated.",
+    "key": "Public site key",
+    "limit": "Domains used",
+    "until": "Valid through",
+    "busy": "Working…",
+    "invalid": "Enter a valid public domain without a path or port.",
+    "conflict": "Domain already added or no slots available. Refresh to check.",
+    "missing": "No matching TXT record yet. Check its value or wait for DNS propagation.",
+    "problem": "Could not complete this action. Refresh and try again.",
+    "done": "Website updated.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "manual": "Select and copy the text manually."
+  },
   "commerce": {
     "waiting": "Checking payment status. Please avoid paying twice.",
     "timeout": "Payment is still unconfirmed. Check Orders later or contact support with your order ID.",
@@ -28,7 +55,11 @@
     "stopConfirm": "Turn off automatic renewal? Access continues until the paid period ends.",
     "resumeConfirm": "Resume automatic renewal at the current subscription price?",
     "renewalError": "Renewal change unconfirmed. Refresh your orders before retrying.",
-    "downloadPreview": "Download test ZIP · Internal preview only",
+    "previewLicense": "Internal preview license",
+    "previewScope": "Test orders are for internal preview only and grant no commercial rights. Paid effects require an internet connection and are hosted by StarRudder.",
+    "termsVersion": "Terms version",
+    "purchaseNotice": "Digital purchases are generally non-refundable, except where required by law.",
+    "purchaseTerms": "View purchase terms",
     "refundPeriod": "Billing period {n}",
     "paidUntil": "Paid period ends",
     "subscription": {
@@ -39,15 +70,15 @@
     },
     "problem": "Test checkout is unavailable. Check your orders before retrying.",
     "orders": "Orders",
-    "downloads": "Downloads",
+    "licenses": "Effect licenses",
     "result": "Order status",
     "missing": "Order unavailable. Check the reference in your orders.",
     "ref": "Order ID",
     "support": "Contact support",
     "empty": "No orders yet",
-    "none": "No active download licenses",
+    "none": "No active effect licenses",
     "browse": "Browse effects",
-    "hold": "The release package is not yet available.",
+    "hold": "License pending",
     "prev": "Previous",
     "next": "Next",
     "PENDING": "Pending",
@@ -126,6 +157,7 @@
     "feature": "Feature",
     "comparison": {
       "effects": ["Self-hosted effects", "4 free effects", "6 licensed versions", "Library access during subscription"],
+      "license": ["Commercial use of paid effects", "Excluded", "One domain you own", "Three domains including client sites"],
       "scan": ["Live SEO scans", "{count} total", "Unlimited while subscribed", "Unlimited while subscribed"],
       "local": ["Pasted HTML checks", "Unlimited", "Unlimited", "Unlimited"],
       "hosting": ["Hosting and multiple sites", "Excluded", "Excluded", "Planned"]
@@ -146,14 +178,14 @@
       "trial": "{count} free live SEO scans in total",
       "html": "Unlimited HTML checks and report exports",
       "sync": "Shared balance across devices when signed in",
-      "download": "Download licensed effects and examples",
-      "own": "Use on your own sites without branding",
+      "libraryAccess": "Access all six hosted effects",
+      "own": "Commercial use on one domain you own, without branding",
       "pack": "Unlimited live SEO scans while subscribed",
-      "offline": "Deploy on your own server",
-      "library": "Pro effects during your subscription",
-      "clients": "Use in client projects",
+      "embed": "Embed a StarRudder-hosted script. Internet required",
+      "library": "Access all six hosted effects while subscribed",
+      "clients": "Commercial use on up to three domains, including client sites",
       "renew": "Unlimited live SEO scans while subscribed",
-      "hosting": "Hosted effects, scheduling and site analytics"
+      "hosting": "Online hosting, scheduling and site analytics"
     },
     "faq": "Common questions",
     "questions": {
@@ -164,6 +196,10 @@
       "pro": {
         "title": "Are live scans limited on Pro or Business?",
         "body": "Both plans include unlimited live scans during your paid period. Your remaining free scans stay available after the subscription ends."
+      },
+      "expiry": {
+        "title": "Can paid effects run offline or after expiry?",
+        "body": "Paid effects load online through a StarRudder-hosted script. No offline package is provided. Canceling renewal preserves access until the paid period ends. Paid effects stop loading at expiry. Free effects are unaffected."
       },
       "access": {
         "title": "What happens to my existing SEO Pro access?",
@@ -2257,6 +2293,10 @@
           "title": "Usage analytics are off",
           "body": "Behaviour analytics are off. Servers may log requests. We record the time and plan for successful live SEO scans to track usage."
         },
+        "payments": {
+          "title": "Payments and downloads",
+          "body": "Waffo processes payment information at checkout. We record orders, payment and refund status, subscription periods, access rights and downloads to deliver purchases, reconcile transactions and resolve order issues. When you delete your account, we unlink your orders and retain transaction records."
+        },
         "sharing": {
           "title": "Links and external services",
           "body": "Review settings, avatar seeds and timestamp inputs in shared links. Opening an X sharing link connects to an external service."
@@ -2287,6 +2327,22 @@
           "title": "Results",
           "body": "Reports use static page data and heuristics. Rankings and citations are not guaranteed. Verify important results and review exports for sensitive data."
         },
+        "digital-products": {
+          "title": "Digital products and refunds",
+          "body": "Digital purchases are generally non-refundable. Mandatory rights under applicable law still apply. For duplicate charges, missing access or download issues, email us at the address below with your order ID and a description of the issue. Never send verification codes or full card details."
+        },
+        "subscription": {
+          "title": "Subscriptions and cancellation",
+          "body": "Subscriptions renew automatically at the interval confirmed at checkout. You can turn off renewal in Orders in your dashboard. This stops the next charge. Access continues until the paid period ends. Cancellation does not automatically refund past payments."
+        },
+        "commercial-license": {
+          "title": "Commercial license for website effects",
+          "body": "Only paid, non-test orders grant commercial use. Pro covers one domain you own. Business covers up to three domains in total, including client sites. Neither plan requires branding. Turning off renewal preserves access through the paid period. When your subscription expires, the license and hosting for paid effects end on all covered domains."
+        },
+        "delivery": {
+          "title": "Delivery and licensing",
+          "body": "StarRudder hosts all paid effects. Embed the hosted script on an authorized domain with internet access. Paid effects are unavailable as offline packages or for self-hosting. Sign in with the purchasing account to review your licenses after payment confirmation."
+        },
         "services": {
           "title": "Third parties",
           "body": "External services may apply their own terms. Contact us below for support."
@@ -2310,6 +2366,7 @@
     "signedAt": "Signed in",
     "expires": "Expires",
     "login": "Sign in",
+    "sites": "My websites",
     "dashboard": "My account",
     "security": "Security",
     "billing": "Plan & usage",

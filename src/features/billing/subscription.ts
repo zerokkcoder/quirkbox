@@ -120,6 +120,9 @@ export async function applyPeriod(tx: Prisma.TransactionClient, order: Order, pa
     await tx.entitlement.createMany({ skipDuplicates: true, data: [...proBundle.resources, "seo-unlimited"].map(resource => ({
       orderId, resource, period, version: proBundle.version, startsAt: periodStart, expiresAt: periodEnd,
     })) });
+    if (next === "PENDING" && order.checkoutLocale && !order.receiptStatus && periodEnd > now) {
+      await tx.order.update({ where: { id: orderId }, data: { receiptStatus: "queued" } });
+    }
     if (next !== "REFUNDED" || periodEnd > now) next = "PAID";
   }
   return next;

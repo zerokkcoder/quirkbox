@@ -1,4 +1,5 @@
 import initialPlans from "../../../prisma/plans.json";
+import { receipt } from "../billing/delivery";
 import { sandboxMerchant } from "../billing/pancake";
 import { paidSeoOrder, paidSeoPeriod } from "../billing/orders";
 import { periodLabels } from "../billing/plan-sync";
@@ -41,11 +42,13 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
         return (await db.order.findMany({
           ...paging, orderBy: [{ createdAt: "desc" }, newest],
           where: query ? { OR: [
-            { id: query }, { subscriptionId: query }, { userId: query }, { user: { email: query } }, ...(status ? [{ status }] : []),
+            { id: query }, { sites: { some: { domain: query } } }, { subscriptionId: query }, { userId: query }, { user: { email: query } }, ...(status ? [{ status }] : []),
             { payments: { some: { OR: [{ providerId: query }, { paymentRequestId: query },
               { refunds: { some: { OR: [{ refundRequestId: query }, { providerId: query }] } } }] } } },
           ] } : {},
           select: {
+            sites: { select: { domain: true, verifiedAt: true }, orderBy: { slot: "asc" } },
+            receiptStatus: true, receiptAt: true, checkoutLocale: true, nextCheckAt: true,
             merchantId: true, billingPeriod: true, id: true, createdAt: true, environment: true, sku: true, subscriptionId: true, subscriptionStatus: true, status: true, currency: true, amountMinor: true,
             user: { select: { email: true } },
             payments: { orderBy: { periodNumber: "desc" }, select: {
@@ -60,6 +63,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
             } },
           },
         })).map(({ merchantId, billingPeriod, ...item }) => ({ kind: "order" as const, ...item,
+          preview: item.receiptStatus && item.environment === "SANDBOX" && merchantId === sandboxMerchant() ? receipt(item) : null,
           canReconcile: !!billingPeriod && merchantId === sandboxMerchant() && item.environment === "SANDBOX" &&
             ["PENDING", "PAID", "REFUNDED"].includes(item.status), statusLabel: labels[item.status], subscriptionLabel: labels.subscription[item.subscriptionStatus as keyof typeof labels.subscription] }));
       }

@@ -33,7 +33,8 @@ export async function checkout(client: WaffoPancake, offer: Offer, userId: strin
       return { orderId: existing.id, requestId: payment.paymentRequestId };
     }
     const order = await tx.order.create({ data: {
-      ...where, planId: offer.planId, planRevision: offer.planRevision, termsVersion: siteConfig.termsVersion, priceVersion: productId, amountMinor, currency,
+      ...where, checkoutLocale: new URL(returnUrl).pathname.startsWith("/zh/") ? "zh" : "en",
+      nextCheckAt: new Date(Date.now() + checkoutSeconds * 1000), planId: offer.planId, planRevision: offer.planRevision, termsVersion: siteConfig.termsVersion, priceVersion: productId, amountMinor, currency,
       payments: { create: { periodNumber: 1 } },
     }, include: { payments: true } });
     return { orderId: order.id, requestId: order.payments[0].paymentRequestId };

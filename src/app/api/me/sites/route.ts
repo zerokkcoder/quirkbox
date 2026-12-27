@@ -1,0 +1,46 @@
+import type { NextRequest } from "next/server";
+import { siteConfig } from "@/config/site";
+import { db } from "@/lib/db";
+import { allow, session } from "@/features/account/server/auth";
+import { readBody } from "@/features/billing/body";
+import { siteDomain, sitePlans, verifySite } from "@/features/billing/sites";
+
+export async function POST(request: NextRequest) {
+  const reply = (status: number) => new Response(null, { status, headers: { "Cache-Control": "private, no-store" } });
+  const origin = request.headers.get("origin");
+  if (!origin || origin !== request.nextUrl.protocol + "//" + request.headers.get("host") ||
+    (origin !== new URL(siteConfig.url).origin && (process.env.NODE_ENV === "production" ||
+      !["http://localhost:4000", "http://127.0.0.1:4000"].includes(origin)))) return reply(403);
+  if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return reply(415);
+  try {
+    const active = await session(request.cookies.get("sr-session")?.value);
+    if (!active) return reply(401);
+    const raw = await readBody(request, 2048);
+    if (raw === null) return reply(413);
+    const body = JSON.parse(raw);
+    if (typeof body?.orderId !== "string" || !/^[a-f0-9-]{36}$/.test(body.orderId)) return reply(400);
+    if (!await allow("sites:" + active.userId, 30, 60)) return reply(429);
+    const [plan] = await sitePlans(active.userId, body.orderId);
+    if (!plan) return reply(404);
+    if (body.action === "add") {
+      const domain = siteDomain(body.domain);
+      if (!domain) return reply(400);
+      const slot = Array.from({ length: plan.limit }, (_, i) => i + 1).find(n => !plan.sites.some(s => s.slot === n));
+      if (!slot) return reply(409);
+      await db.effectSite.create({ data: { orderId: plan.id, domain, slot } });
+      return reply(201);
+    }
+    const site = plan.sites.find(s => s.key === body.key);
+    if (!site) return reply(404);
+    if (body.action === "remove") {
+      await db.effectSite.deleteMany({ where: { key: site.key, orderId: plan.id } });
+      return reply(204);
+    }
+    if (body.action === "verify") return reply(await verifySite(site) ? 204 : 422);
+    return reply(400);
+  } catch (error) {
+    if (error instanceof SyntaxError) return reply(400);
+    if (error instanceof Error && "code" in error && error.code === "P2002") return reply(409);
+    return reply(503);
+  }
+}

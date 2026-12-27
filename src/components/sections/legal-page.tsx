@@ -13,6 +13,7 @@ export function legalMetadata(locale: Locale, policy: Policy) {
 
 export function LegalPage({ locale, policy }: { locale: Locale; policy: Policy }) {
   const messages = getMessages(locale);
+  const updated = siteConfig.termsVersion.split(".")[0];
   const copy = messages.legal[policy];
   return (
     <SiteShell locale={locale} messages={messages} pathname={localizePath(locale, "/" + policy)}>
@@ -20,17 +21,17 @@ export function LegalPage({ locale, policy }: { locale: Locale; policy: Policy }
         <header className="grid gap-2">
           <h1 className="text-3xl font-bold">{copy.title}</h1>
           <p className="text-sm text-muted-foreground">
-            {messages.legal.updated} <time dateTime={siteConfig.termsVersion}>{siteConfig.termsVersion}</time>
+            {messages.legal.updated} <time dateTime={updated}>{updated}</time>
           </p>
         </header>
         <p>{copy.description}</p>
-        {Object.values(copy.sections).map(({ title, body }) => (
-          <section key={title}>
+        {Object.entries(copy.sections).map(([id, { title, body }]) => (
+          <section key={id} id={id} className="scroll-mt-24">
             <h2 className="mb-2 text-lg font-semibold">{title}</h2>
             <p className="text-muted-foreground">{body}</p>
           </section>
         ))}
-        <a className="text-primary underline" href={"mailto:" + siteConfig.contact}>{messages.legal.contact} · {siteConfig.contact}</a>
+        <a className="min-w-0 break-words text-primary underline" href={"mailto:" + siteConfig.contact}>{messages.legal.contact} · {siteConfig.contact}</a>
       </article>
     </SiteShell>
   );

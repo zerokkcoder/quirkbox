@@ -9,6 +9,9 @@ import { reconcile } from "../src/features/billing/reconcile.ts";
 import { setRenewal } from "../src/features/billing/renewal.ts";
 import { checkout } from "../src/features/billing/checkout.ts";
 import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
+import nodemailer from "nodemailer";
+import { deliverReceipts, receipt } from "../src/features/billing/delivery.ts";
+import { maintainOrders } from "../src/features/billing/maintenance.ts";
 import { receive } from "../src/features/billing/webhook.ts";
 
 test("Pancake test checkout, signed notifications and account isolation", async t => {
@@ -219,13 +222,32 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.deepEqual(await Promise.all([notify(annualCharge), notify(annualStart)]), [200, 200]);
   assert.deepEqual((await accessFor(owner)).proUntil, new Date(day(364)));
   assert.equal(await db.entitlement.count({ where: { orderId: annual.orderId } }), 7);
+  const mail = [];
+  Object.assign(process.env, { SEND_REAL_EMAIL: "true", SMTP_USER: "fixture", SMTP_PASS: "fixture",
+    SMTP_HOST: "example.invalid", SMTP_FROM: "test@example.invalid", WAFFO_TEST_RECEIPT_TO: "preview@example.invalid" });
+  t.mock.method(nodemailer, "createTransport", () => ({
+    async sendMail(message) {
+      mail.push(message);
+      if (mail.length > 1) throw Error("SMTP timeout");
+    },
+  }));
+  await Promise.all([deliverReceipts(), deliverReceipts()]);
+  await notify(annualCharge);
+  await deliverReceipts();
+  assert.equal(mail.length, 1);
+  assert.equal(mail[0].to, "preview@example.invalid");
+  assert.match(mail[0].subject, /Business 测试订阅/);
+  assert.ok(mail[0].text.includes("/zh/checkout/result?order=" + annual.orderId));
+  assert.ok(!mail[0].text.includes("/api/"));
+  const receiptState = async id => (await db.order.findUniqueOrThrow({ where: { id } })).receiptStatus;
+  assert.equal(await receiptState(annual.orderId), "sent");
   const annualRefund = annualEvent(refund(1, "12.34", "year"));
   annualRefund.data.paymentId = "PAY_year";
   assert.equal(await notify(annualRefund), 200);
   assert.equal((await accessFor(owner)).pro, false);
   const fixture = async () => db.order.create({ data: { ...merchant, environment: "SANDBOX", userId: user.id,
     sku: "pro-v1", priceVersion: productId, termsVersion: "test", amountMinor: 1234, currency: "USD",
-    billingPeriod: "monthly", planId: offer.planId, planRevision: 3, createdAt: new Date(day(-2)),
+    billingPeriod: "monthly", checkoutLocale: "en", planId: offer.planId, planRevision: 3, createdAt: new Date(day(-2)),
     payments: { create: { periodNumber: 1 } } }, include: { payments: true } });
   const pending = await fixture();
   const remote = { id: "ORD_2222222222222222222222", storeId, testMode: true, status: "pending",
@@ -258,7 +280,14 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await sync(), "orderReview");
   assert.equal((await accessFor(owner)).pro, false);
   paid.pspAmountDetails.amount = "12.34";
-  assert.equal(await sync(), "orderChecked");
+  const checks = await Promise.all([maintainOrders(), maintainOrders()]);
+  assert.equal(checks.reduce((n, check) => n + check.checked, 0), 1);
+  assert.equal((await maintainOrders()).checked, 0);
+  assert.equal(await receiptState(missing.id), "unconfirmed");
+  assert.equal(mail.length, 2);
+  assert.ok(mail[1].text.includes("/checkout/result?order=" + missing.id));
+  assert.match(receipt(missing).subject, /Pro test subscription/);
+  assert.equal((await db.order.findUnique({ where: { id: missing.id } })).status, "PAID");
   assert.equal(await sync(), "orderChecked");
   assert.equal(await db.entitlement.count({ where: { orderId: missing.id } }), 7);
   assert.equal((await accessFor(owner)).pro, true);
@@ -268,6 +297,8 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await apply("12.34"), "refundInvalid");
   assert.equal(tickets.length, 1);
   const refundTicketMerchantExternalId = tickets[0].refundTicketMerchantExternalId;
+  await deliverReceipts();
+  assert.equal(mail.length, 2);
   const failedRefund = refund(1, "12.34", "7777777777777777777777");
   failedRefund.eventType = "refund.failed";
   Object.assign(failedRefund.data, { orderId: remote.id, paymentId: paid.id, orderMerchantExternalId: missing.id,
@@ -290,6 +321,21 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await notify(delayed), 200);
   assert.equal((await accessFor(owner)).pro, false);
   assert.equal((await db.payment.findFirst({ where: { orderId: missing.id } })).refundedMinor, 1234);
+  delete process.env.WAFFO_TEST_RECEIPT_TO;
+  const preview = await fixture();
+  const previewOrder = { orderId: "ORD_preview", orderMerchantExternalId: preview.id,
+    orderMetadata: { ...requests[0].metadata, requestId: preview.payments[0].paymentRequestId } };
+  const previewStart = period(1, -1, 29);
+  previewStart.eventId = previewOrder.orderId;
+  const previewPayment = charge(1, "PAY_preview");
+  Object.assign(previewStart.data, previewOrder);
+  Object.assign(previewPayment.data, previewOrder);
+  assert.equal(await notify(previewStart), 200);
+  assert.equal(await receiptState(preview.id), null);
+  assert.equal(await notify(previewPayment), 200);
+  await deliverReceipts();
+  assert.equal(await receiptState(preview.id), "preview");
+  assert.equal(mail.length, 2);
   const legacy = await db.order.create({ data: { ...merchant, environment: "SANDBOX", userId: user.id,
     status: "PENDING", sku: "pro-v1", priceVersion: productId, termsVersion: "test", amountMinor: 1234, currency: "USD",
     payments: { create: {} } }, include: { payments: true } });

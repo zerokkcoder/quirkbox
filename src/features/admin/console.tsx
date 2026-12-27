@@ -217,7 +217,7 @@ export function AdminConsole() {
   );
   const root = identity.superAdmin;
   const placeholders: Partial<Record<View, string>> = {
-    orders: "订单号、订阅号、支付号、退款申请号、工单号、邮箱或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
+    orders: "订单号、域名、订阅号、支付号、退款申请号、工单号、邮箱或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
   };
   function go(view: View, query = "", page = 0) {
     const next = { view, query, page };
@@ -270,6 +270,21 @@ export function AdminConsole() {
               <div className="min-w-0 flex-1 basis-60"><strong className="break-all">{item.sku} · {item.environment === "LIVE" ? "正式" : "沙箱"}</strong>
                 <p className={small}>{item.id}</p><p className={small}>{item.user?.email ?? "已注销"}</p>
                 {item.subscriptionId && <p className={small}>{item.subscriptionLabel} · {item.subscriptionId}</p>}
+                {item.canReconcile && item.nextCheckAt && <p className={small}>下次自动核对 · {date(item.nextCheckAt)}</p>}
+                {item.preview && <details className={small}>
+                  <summary className="min-h-9 cursor-pointer py-2 text-primary">
+                    购买确认邮件 · {({ queued: "待处理", sending: "投递中", preview: "仅预览", sent: "已提交邮件服务器",
+                      unconfirmed: "投递结果待核实", skipped: "已跳过" } as Record<string, string>)[item.receiptStatus!]}
+                    {item.receiptAt && " · " + date(item.receiptAt)}
+                  </summary>
+                  <div className="rounded-xl bg-muted/60 p-3">
+                    <strong>{item.preview.subject}</strong>
+                    <p className="mt-2 whitespace-pre-wrap">{item.preview.text}</p>
+                  </div>
+                </details>}
+                {item.sites.map(site => <p key={site.domain} className={small}>
+                  {site.domain} · {site.verifiedAt ? "域名已验证" : "域名待验证"}
+                </p>)}
                 {item.payments.map(p => <div key={p.paymentRequestId} className={small}>
                   {p.periodNumber && <>第 {p.periodNumber} 期 · {p.periodStart && p.periodEnd && <>{date(p.periodStart)} 至 {date(p.periodEnd)} · </>}</>}
                   {{ SUCCEEDED: "收款成功", PENDING: "待确认", FAILED: "失败", CANCELLED: "已取消" }[p.status]} · {p.providerId ?? p.paymentRequestId}
@@ -294,7 +309,7 @@ export function AdminConsole() {
                       {e.amountMinor !== null && <> · {price({ currency: item.currency, amountMinor: e.amountMinor }, "zh")}</>}
                       {e.eventType.startsWith("reconcile.") && e.eventType !== "reconcile.refund"
                         ? <> · {e.eventId.startsWith("close:checkout:") || e.eventId.startsWith("check:checkout:") ? "重新结账" :
-                          e.eventId.includes(":sandbox-validation:") ? "沙箱验收" : "操作员 " + e.eventId.split(":")[1]}</>
+                          e.eventId.includes(":scheduler:") ? "自动对账" : e.eventId.includes(":sandbox-validation:") ? "沙箱验收" : "操作员 " + e.eventId.split(":")[1]}</>
                         : <> · {e.eventId.split(":").at(-1)}</>}
                     </p>)}
                   </details>}

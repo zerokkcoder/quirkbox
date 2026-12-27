@@ -39,6 +39,8 @@ The launch version includes:
 
 The dev and production servers listen on port **4000** (`http://localhost:4000`).
 
+Turbopack's development disk cache is disabled after repeated HMR restart messages on Windows. The first compile after starting the dev server may take longer. Production builds still use the disk cache.
+
 ```bash
 npm run dev
 npm test                       # JSON, sharing and travel storage regressions
@@ -106,17 +108,27 @@ The release command stops on the first failing test, translation key, model or O
 
 ### Orders and entitlements
 
-Signed-in users can open `/dashboard/orders`, `/dashboard/downloads` and `/checkout/result?order=<uuid>` in both languages. The result page reads the current user's order from MySQL. URL parameters cannot confirm payment. Development reads sandbox orders and production reads live orders. Test subscription checkout is available from the Orders page for signed-in users. It never charges real money. In Test, the order owner can stop or resume renewal and download private preview ZIPs until the paid period ends. Production sales and downloads remain disabled.
+Signed-in users can open `/dashboard/orders`, `/dashboard/licenses` and `/checkout/result?order=<uuid>` in both languages. The result page reads the current user's order from MySQL. URL parameters cannot confirm payment. Development reads sandbox orders and production reads live orders. Test subscription checkout is available from the Orders page for signed-in users. It never charges real money. In Test, the order owner can stop or resume renewal and review active effect licenses. The old downloads page redirects to licenses. Production sales and hosted installation remain disabled.
 
 The migration adds six tables. Roll back to the previous application build while keeping these tables and migration history intact. Account deletion detaches orders. Resolve unfinished transactions, disputes and active subscriptions before deletion.
 
-With a configured Test store, install the private ZIPs first using `npm run effects:install`. Run `npm run test:commerce` with the development server on port 4000 and the local database in `.env`. The test creates and removes temporary accounts and transaction records without contacting a provider.
+Run `npm run test:commerce` with the development server on port 4000 and the local database in `.env`. The test creates and removes temporary accounts and transaction records without contacting a provider.
 
 ### Waffo Pancake
+
+The `202612270011_effect_sites` migration adds per-order website slots. Open `/dashboard/sites` or `/zh/dashboard/sites` with a paid test subscription. Each hostname uses one slot, including www. Publish the displayed TXT record at `_starrudder.<hostname>` and verify it after propagation. The site key is public and cannot authorize account changes. Unlinking frees the slot. DNS verification does not indicate the hosted script is installed.
+
+The incremental `202612270010_order_delivery` migration adds optional checkout language, confirmation state and next check time. Regenerate Prisma Client and restart the server after migrating. Existing purchases do not trigger retroactive emails.
+
+In Test, the first successful subscription grant queues one confirmation in the checkout language. The signed webhook returns before SMTP runs. The default is a preview in **订单与收款**. To route Test confirmations to a single designated test mailbox, configure `WAFFO_TEST_RECEIPT_TO` along with SMTP and `SEND_REAL_EMAIL=true`. Confirmations link only to the authenticated order page on `NEXT_PUBLIC_SITE_URL`. Keep that origin on the same environment as checkout. If delivery is unconfirmed, inspect the SMTP log before considering a resend. No automatic resend occurs after an uncertain SMTP handoff.
+
+With the Node development server running and `WAFFO_ENV=test`, due orders are checked on startup and every five minutes, up to 20 per pass. Eligible subscriptions are checked daily. Failed queries and pending orders still waiting for platform confirmation are eligible again after 15 minutes. Run `npm run waffo:reconcile` for one additional pass against the local Test configuration. It can close expired unpaid orders and repair current-period grants, but never requests a refund. Merchant settlement statements and historical periods require separate reconciliation.
 
 For a public Test callback, point the Test store's HTTPS webhook at `/api/waffo/webhook` and keep the CLI listener stopped. Subscribe to `subscription.activated`, `subscription.payment_succeeded`, `subscription.renewed`, `subscription.canceling`, `subscription.uncanceled`, `subscription.canceled`, `subscription.recovered`, `subscription.past_due`, `refund.succeeded` and `refund.failed`. Confirm a bad signature returns 401 and check signed events against the payment and grants in MySQL. Remove or update temporary URLs before releasing the domain.
 
 In Test, super administrators can use **订单与收款 → 核对订单** to reconcile the current subscription period against Waffo. Retrying checkout after 30 minutes also checks the pending order. Both the local and remote order must be at least 30 minutes old before requesting cancellation of an unpaid pending subscription. A missing order or ambiguous payment stays open for review.
+
+Digital purchases are generally non-refundable, subject to mandatory legal rights. Pricing and Test checkout link to the [purchase terms](/terms#digital-products). Order details direct customers to the support email configured in `siteConfig.contact`. Turning off renewal stops the next charge and keeps access through the paid period. Test orders grant no commercial rights.
 
 **沙箱退款** sends a merchant refund request for the latest confirmed period. The reason is visible to the buyer. The server signs the [merchant refund ticket request](https://docs.waffo.ai/api-reference/endpoints/refunds/create-refund-ticket) directly because the installed SDK only exposes the customer ticket method. An unresolved request blocks resubmission. Check the order and the Waffo ticket before further action. A full refund revokes the corresponding period. Partial refunds retain access. Refunding a payment does not stop renewal.
 
@@ -145,7 +157,7 @@ The project uses original Canvas 2D drawings and procedural WebP scenery in `pub
 
 Run `npm run build:effects` to compile each Pro renderer as standalone browser ES modules under `build/effects/<slug>/<version>/`. Serve the entire version directory locally for testing. Import `mount` from `index.js`, pass an element with a nonzero size and optional settings, then call `update(partialSettings)`, `pause(true)`, `pause(false)` or `destroy()` on the returned instance. The glass overlay simulates highlights and water flow without capturing the page behind it. Use a dedicated decorative host behind text and controls when contrast matters.
 
-Each private build also produces a ZIP with configuration, an example, instructions and an internal preview license. Serve the extracted directory over HTTP and open `example.html`. Public demo code is visible in the browser. Keep staging files outside the public web root. Run `npm run effects:install` to install immutable ZIPs and SHA-256 files in `EFFECTS_PRIVATE_DIR` (absolute path outside `public`, local default `data/private-effects`). The server requires write access for `downloads.jsonl`. Use a new version when file content changes. The six Test archives are for internal preview only. Commercial terms remain pending.
+Paid effects are hosted online only. Pro covers one owned domain. Business covers up to three domains including client sites. Authorization and hosting end at expiry. The build directory is for internal tests only. The old paid ZIP endpoint has been removed. Keep historical archives outside the web root. Free exports remain available.
 
 ### Effect performance checks
 

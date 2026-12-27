@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { createInterface } from "node:readline";
 import { sandboxMerchant, storeId } from "../src/features/billing/pancake.ts";
+import { deliverReceipts } from "../src/features/billing/delivery.ts";
 import { receive } from "../src/features/billing/webhook.ts";
 
 const merchant = sandboxMerchant();
@@ -30,6 +31,7 @@ const server = createServer(async (req, res) => {
   }
   console.log("Test webhook HTTP", status);
   res.writeHead(status, { "Cache-Control": "no-store" }).end();
+  if (status === 200) void deliverReceipts().catch(() => console.error("Receipt queue unavailable"));
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const url = "http://127.0.0.1:" + server.address().port + "/api/waffo/webhook";

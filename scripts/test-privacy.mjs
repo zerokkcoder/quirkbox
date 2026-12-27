@@ -79,7 +79,7 @@ test("sign-out clears only the current account's scan history", t => {
 
 test("login returns only to local tool and account paths without user input", () => {
   const fallback = "/zh/dashboard";
-  for (const path of ["/zh/tools/seo-scan", "/tools/json-toolkit", "/dashboard/security", "/zh/dashboard/billing", "/pricing", "/zh/pricing", "/dashboard/orders", "/zh/dashboard/downloads", "/effects/snow", "/zh/effects/glass-rain"]) {
+  for (const path of ["/zh/tools/seo-scan", "/tools/json-toolkit", "/dashboard/security", "/zh/dashboard/billing", "/pricing", "/zh/pricing", "/dashboard/orders", "/zh/dashboard/sites", "/dashboard/sites", "/zh/dashboard/licenses", "/zh/dashboard/downloads", "/effects/snow", "/zh/effects/glass-rain"]) {
     assert.equal(loginDestination(path, fallback), path);
   }
   for (const path of [null, "//example.org", "https://example.org", "/tools/../login", "/tools/a?url=b", "/tools/a#html", "/tools/%2f", "/effects/fake", "/effects/snow#html", "/zh/effects/../admin"]) {

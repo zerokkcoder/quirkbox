@@ -81,6 +81,12 @@ export async function PricingPage({ locale }: { locale: Locale }) {
         })}
       </div>
       <p className="mt-4 text-center text-sm leading-6 text-muted-foreground">{copy.preview}</p>
+      <p className="mt-2 text-center text-sm leading-6 text-muted-foreground">
+        {messages.commerce.purchaseNotice}{" "}
+        <Link className="font-medium text-primary underline underline-offset-4" href={localizePath(locale, "/terms#digital-products")}>
+          {messages.commerce.purchaseTerms}
+        </Link>
+      </p>
       <details className="mt-5 rounded-2xl border bg-card px-4 sm:px-6">
         <summary className="cursor-pointer py-4 font-semibold">{copy.compare}</summary>
         <div className="mb-4 overflow-x-auto">

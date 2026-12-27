@@ -197,6 +197,10 @@ model Order {
   subscriptionId String?            @db.VarChar(68)
   subscriptionStatus String?        @db.VarChar(16)
   subscriptionUpdatedAt DateTime?
+  checkoutLocale String?            @db.VarChar(2)
+  receiptStatus  String?            @db.VarChar(16)
+  receiptAt      DateTime?
+  nextCheckAt    DateTime?
   amountMinor    Int                @db.UnsignedInt
   currency       String             @db.Char(3)
   status         OrderStatus        @default(PENDING)
@@ -206,9 +210,11 @@ model Order {
   updatedAt      DateTime           @updatedAt
   payments       Payment[]
   entitlements   Entitlement[]
+  sites          EffectSite[]
 
   @@unique([id, environment, merchantId])
   @@unique([environment, merchantId, subscriptionId])
+  @@index([environment, merchantId, nextCheckAt])
   @@index([userId, createdAt])
 }
 
@@ -282,6 +288,19 @@ model Dispute {
   updatedAt        DateTime           @updatedAt
 
   @@unique([environment, merchantId, providerId])
+}
+
+model EffectSite {
+  key        String    @id @default(uuid()) @db.Char(36)
+  orderId    String    @db.Char(36)
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  domain     String    @db.VarChar(240)
+  slot       Int       @db.UnsignedTinyInt
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([orderId, domain])
+  @@unique([orderId, slot])
 }
 
 model Entitlement {

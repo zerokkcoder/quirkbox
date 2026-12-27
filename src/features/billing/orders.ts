@@ -37,14 +37,20 @@ export async function ordersFor(userId: string, page: number) {
   });
 }
 
-export async function grantsFor(userId: string) {
+export async function grantsFor(userId: string, orderId?: string) {
   const now = new Date();
-  return db.entitlement.findMany({
+  const grants = await db.entitlement.findMany({
     where: {
-      order: { userId, environment, status: "PAID", payments: { some: { status: "SUCCEEDED" } } },
+      orderId, order: { userId, environment, status: "PAID", payments: { some: { status: "SUCCEEDED" } } },
       resource: { not: "seo-unlimited" }, revokedAt: null, startsAt: { lte: now }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
     },
-    select: { id: true, resource: true, version: true, expiresAt: true, orderId: true, order: { select: { merchantId: true, sku: true } } },
+    select: { id: true, resource: true, version: true, startsAt: true, expiresAt: true, period: true, orderId: true,
+      order: { select: { merchantId: true, sku: true, termsVersion: true, billingPeriod: true, amountMinor: true,
+        payments: { where: { status: "SUCCEEDED", periodStart: { lte: now }, periodEnd: { gt: now } },
+          select: { periodNumber: true, periodStart: true, periodEnd: true, refundedMinor: true } } } } },
     orderBy: { id: "desc" },
   });
+  return grants.filter(g => !g.order.billingPeriod || g.order.payments.some(p =>
+    p.periodNumber && String(p.periodNumber) === g.period && p.refundedMinor < g.order.amountMinor &&
+    p.periodStart?.getTime() === g.startsAt.getTime() && p.periodEnd?.getTime() === g.expiresAt?.getTime()));
 }

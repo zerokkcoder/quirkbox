@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   // large dev cache. Sharing the directory forces every commit to delete that
   // cache before rebuilding.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Keep historical test archives out of deployments after retiring ZIP delivery.
   outputFileTracingExcludes: { "/*": ["./data/private-effects/**/*"] },
   cacheComponents: true,
   partialPrefetching: true,
@@ -59,6 +60,8 @@ const nextConfig: NextConfig = {
     };
     return [security, ...privateTools, ...inference, ...noStoreHtml];
   },
+  // Avoid restoring stale chunk lists that trigger repeated HMR restarts on Windows.
+  experimental: { turbopackFileSystemCacheForDev: false },
   turbopack: {
     rules: {
       "*.css": {

@@ -2,12 +2,23 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { hashPassword } from "../src/features/admin/auth.ts";
+import { siteConfig } from "../src/config/site.ts";
 import { db } from "../src/lib/db.ts";
 import { digest, verifyCode } from "../src/features/account/server/auth.ts";
+import { siteDomain, sitePlans, verifySite } from "../src/features/billing/sites.ts";
 import { grantsFor, orderFor, ordersFor } from "../src/features/billing/orders.ts";
 import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
 import { proBundle, sandboxMerchant } from "../src/features/billing/pancake.ts";
 import { price } from "../src/features/billing/money.ts";
+
+test("website domains accept public hostnames only", () => {
+  assert.equal(siteDomain("https://BÜCHER.de/"), "xn--bcher-kva.de");
+  assert.equal(siteDomain("WWW.Example.com."), "www.example.com");
+  for (const value of ["localhost", "a.localhost", "127.0.0.1", "[::1]", "*.example.com", "https://a.com/path",
+    "user@example.com", "example.com:443", "-bad.example.com", "example.com?x", "a..b"]) {
+    assert.equal(siteDomain(value), null);
+  }
+});
 
 test("private orders, scoped payment identifiers and independent licenses", async t => {
   assert.notEqual(process.env.NODE_ENV, "production");
@@ -53,18 +64,59 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
     const download = () => fetch(url, { headers: { cookie: "sr-session=" + token } });
     const where = { orderId: fixture.id };
     try {
-      assert.equal((await fetch(url)).status, 401);
-      const archive = await download();
-      assert.equal(archive.status, 200);
-      assert.match(archive.headers.get("cache-control"), /no-store/);
-      assert.equal(Buffer.from(await archive.arrayBuffer()).toString("ascii", 0, 2), "PK");
+      assert.equal((await fetch(url)).status, 404);
+      assert.equal((await download()).status, 404);
+      assert.equal((await grantsFor(userId, fixture.id)).length, 1);
+      for (const prefix of ["/zh", ""]) {
+        const response = await fetch("http://localhost:4000" + prefix + "/dashboard/licenses", {
+          headers: { cookie: "sr-session=" + token }, redirect: "manual",
+        });
+        assert.equal(response.status, 200);
+        assert.match(response.headers.get("cache-control"), /no-store/);
+        const html = await response.text();
+        assert.ok(html.includes(fixture.id));
+        assert.ok(!html.includes("/api/billing/downloads/"));
+      }
+      const base = "http://localhost:4000";
+      const postSite = async (fields, cookie = token) => (await fetch(base + "/api/me/sites", {
+        method: "POST", headers: { origin: base, "content-type": "application/json", cookie: "sr-session=" + cookie },
+        body: JSON.stringify({ orderId: fixture.id, action: "add", ...fields }),
+      })).status;
+      assert.equal(await postSite({}, randomUUID()), 401);
+      assert.equal(await postSite({ domain: "localhost" }), 400);
+      const added = await Promise.all(["a.example.com", "b.example.com"].map(domain => postSite({ domain })));
+      assert.deepEqual(added.sort(), [201, 409]);
+      const [plan] = await sitePlans(userId, fixture.id);
+      assert.equal(plan.limit, 1);
+      assert.equal(plan.sites.length, 1);
+      assert.deepEqual(await sitePlans(randomUUID(), fixture.id), []);
+      const site = plan.sites[0];
+      assert.equal(await verifySite(site, { resolveTxt: async () => [["starrudder=wrong"]] }), false);
+      assert.equal(await verifySite(site, { resolveTxt: async name => {
+        assert.equal(name, "_starrudder." + site.domain + ".");
+        return [["starrudder=", site.key]];
+      } }), true);
+      for (const prefix of ["/zh", ""]) {
+        const page = await fetch(base + prefix + "/dashboard/sites", { headers: { cookie: "sr-session=" + token } });
+        assert.match(page.headers.get("cache-control"), /no-store/);
+        assert.ok((await page.text()).includes(site.key));
+      }
+      assert.equal(await postSite({ action: "remove", key: site.key }), 204);
+      assert.equal(await postSite({ action: "verify", key: site.key }), 404);
+      await db.order.update({ where: { id: fixture.id }, data: { sku: "business-v1", billingPeriod: "yearly" } });
+      for (const domain of ["one.example.com", "two.example.com", "three.example.com"]) {
+        assert.equal(await postSite({ domain }), 201);
+      }
+      assert.equal(await postSite({ domain: "four.example.com" }), 409);
       await db.payment.updateMany({ where, data: { periodNumber: 2 } });
-      assert.equal((await download()).status, 404);
+      assert.deepEqual(await grantsFor(userId, fixture.id), []);
       await db.payment.updateMany({ where, data: { periodNumber: 1, refundedMinor: data.amountMinor } });
-      assert.equal((await download()).status, 404);
+      assert.deepEqual(await grantsFor(userId, fixture.id), []);
+      assert.deepEqual(await sitePlans(userId, fixture.id), []);
+      assert.equal(await postSite({ domain: "four.example.com" }), 404);
       await db.payment.updateMany({ where, data: { refundedMinor: 0 } });
       await db.entitlement.update({ where: { id }, data: { revokedAt: new Date() } });
-      assert.equal((await download()).status, 404);
+      assert.deepEqual(await grantsFor(userId, fixture.id), []);
     } finally {
       await db.entitlement.deleteMany({ where });
       await db.payment.deleteMany({ where });
@@ -122,6 +174,8 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       entitlements: { create: { ...grant, ...extra } } } });
   }
   assert.equal((await grantsFor(userId)).length, 2);
+  assert.equal((await grantsFor(userId, orderId)).length, 1);
+  assert.deepEqual(await grantsFor(randomUUID(), orderId), []);
   await db.adminUser.create({ data: {
     id: adminId, username: merchantId, passwordHash: await hashPassword(randomUUID()), mustChange: false, superAdmin: true,
     sessions: { create: { digest: digest(adminToken), expiresAt } },
@@ -143,13 +197,20 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   assert.deepEqual(await ordersFor(other, 0), []);
   assert.deepEqual(await grantsFor(other), []);
   assert.equal((await orderFor(userId, orderId)).status, "PAID");
-  const request = async (id, cookie = token) => {
-    const response = await fetch("http://127.0.0.1:4000/zh/checkout/result?status=PAID&order=" + id,
+  const request = async (id, cookie = token, prefix = "/zh") => {
+    const response = await fetch("http://127.0.0.1:4000" + prefix + "/checkout/result?status=PAID&order=" + id,
       { headers: { cookie: "sr-session=" + cookie }, redirect: "manual" });
     assert.match(response.headers.get("cache-control"), /no-store/);
     return response.text();
   };
-  assert.ok((await request(orderId)).includes("fixture"));
+  for (const prefix of ["/zh", ""]) {
+    const html = await request(orderId, token, prefix);
+    assert.ok(html.includes("fixture"));
+    assert.match(html, prefix ? /原则上不予退款/ : /generally non-refundable/);
+    assert.doesNotMatch(html, /申请退款|request a refund/i);
+    assert.deepEqual(Array.from(html.matchAll(/href="(mailto:[^"]+\?subject=[^"]+)"/g), m => m[1]),
+      ["mailto:" + siteConfig.contact + "?subject=StarRudder%20" + orderId]);
+  }
   assert.ok(!(await request(other)).includes("fixture"));
   assert.ok(!(await request(orderId, randomUUID())).includes("fixture"));
   const challenge = { email, binding, purpose: "delete" };

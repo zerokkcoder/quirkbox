@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, PackageOpen } from "lucide-react";
+import { ArrowUpRight, PackageOpen, ShieldCheck } from "lucide-react";
 import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import { getMessages } from "@/lib/i18n";
@@ -7,44 +7,49 @@ import { effects } from "../effects/catalog";
 import { grantsFor, orderFor, ordersFor } from "./orders";
 import { RenewalButton } from "./renewal-button";
 import { TestCheckout } from "./test-checkout";
-import { sandboxOffer, sandboxMerchant } from "./pancake";
+import { proBundle, sandboxOffer, sandboxMerchant } from "./pancake";
 import { OrderRefresh } from "./order-refresh";
 import { price } from "./money";
 
 export type Search = Promise<Record<string, string | string[] | undefined>>;
 
-export async function Purchases({ locale, userId, downloads, result, search }: {
-  locale: Locale; userId: string; downloads: boolean; result: boolean; search?: Search;
+export async function Purchases({ locale, userId, licenses, result, search }: {
+  locale: Locale; userId: string; licenses: boolean; result: boolean; search?: Search;
 }) {
   const params = await search;
   const page = typeof params?.page === "string" && /^[1-9]\d{0,4}$/.test(params.page) ? Number(params.page) - 1 : 0;
   const { commerce: l, pricing } = getMessages(locale);
   const merchant = sandboxMerchant();
-  const offers = !downloads && !result && !page && merchant
+  const offers = !licenses && !result && !page && merchant
     ? await Promise.all([sandboxOffer(), sandboxOffer("business-v1")]) : [];
   const path = (value: string) => localizePath(locale, value);
   const order = result ? await orderFor(userId, params?.order) : null;
-  const orders = result ? (order ? [order] : []) : downloads ? [] : await ordersFor(userId, page);
-  const grants = downloads ? await grantsFor(userId) : [];
+  const orders = result ? (order ? [order] : []) : licenses ? [] : await ordersFor(userId, page);
+  const grants = licenses || order?.status === "PAID" ? await grantsFor(userId, order?.id) : [];
+  const groups = Map.groupBy(grants, g => g.orderId + "/" + g.period);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const link = "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline";
   const list = path("/dashboard/orders");
   return <>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="flex items-center gap-2 font-semibold"><PackageOpen className="size-5 text-primary" aria-hidden />
-        {result ? l.result : downloads ? l.downloads : l.orders}</h2>
-      <Link className={link} href={result || downloads ? list : path("/dashboard/downloads")}>
-        {result || downloads ? l.orders : l.downloads}<ArrowUpRight aria-hidden className="size-4" />
+        {result ? l.result : licenses ? l.licenses : l.orders}</h2>
+      <Link className={link} href={result || licenses ? list : path("/dashboard/licenses")}>
+        {result || licenses ? l.orders : l.licenses}<ArrowUpRight aria-hidden className="size-4" />
       </Link>
     </div>
     {offers.some(o => o?.active) && <div className="grid gap-3 rounded-xl border border-dashed bg-muted/30 p-4 sm:grid-cols-2">
       <strong className="text-sm sm:col-span-2">{l.sandbox}</strong>
+      <p className="text-sm leading-6 text-muted-foreground sm:col-span-2">
+        {l.purchaseNotice}{" "}
+        <Link className="font-medium text-primary underline underline-offset-4" href={path("/terms#digital-products")}>{l.purchaseTerms}</Link>
+      </p>
       {offers.map(offer => offer?.active && <TestCheckout key={offer.sku} sku={offer.sku} locale={locale} problem={l.problem}
         label={[offer.sku === "pro-v1" ? "Pro" : "Business", price(offer, locale), offer.period === "monthly" ? pricing.monthly : pricing.annual].join(" · ")} />)}
     </div>}
     {order?.status === "PENDING" && <OrderRefresh key={order.id} id={order.id} waiting={l.waiting} timeout={l.timeout} />}
     {!orders.length && !grants.length && <div className="rounded-xl bg-muted/50 p-6 text-center">
-      <p className="text-sm text-muted-foreground">{result ? l.missing : downloads ? l.none : l.empty}</p>
+      <p className="text-sm text-muted-foreground">{result ? l.missing : licenses ? l.none : l.empty}</p>
       {!result && <Link className={link} href={path("/effects")}>{l.browse}</Link>}
     </div>}
     <ul className="divide-y text-sm">
@@ -75,19 +80,45 @@ export async function Purchases({ locale, userId, downloads, result, search }: {
             <RenewalButton id={row.id} renew={row.subscriptionStatus === "canceling"}
               label={row.subscriptionStatus === "canceling" ? l.resume : l.stop}
               confirmation={row.subscriptionStatus === "canceling" ? l.resumeConfirm : l.stopConfirm} problem={l.renewalError} />}
-          {result ? <a className={link} href={"mailto:" + siteConfig.contact + "?subject=StarRudder%20" + row.id}>{l.support}</a>
-            : <Link prefetch={false} className={link} href={path("/checkout/result") + "?order=" + row.id}>{l.result}</Link>}
+          {!result && <Link prefetch={false} className={link} href={path("/checkout/result") + "?order=" + row.id}>{l.result}</Link>}
         </div>
+        {result && <div className="w-full border-t pt-3 text-muted-foreground">
+          <p>{l.purchaseNotice}</p>
+          <a className={link + " max-w-full flex-wrap"} href={"mailto:" + siteConfig.contact + "?subject=StarRudder%20" + encodeURIComponent(row.id)}>
+            {l.support} · <span className="break-all">{siteConfig.contact}</span>
+          </a>
+        </div>}
       </li>)}
-      {grants.map(grant => <li key={grant.id} className="space-y-2 py-4">
-        <strong className="break-all">{effects.find(e => e.slug === grant.resource)?.name[locale] ?? grant.resource} · {grant.version}</strong>
-        <p className="break-all text-xs text-muted-foreground">{l.ref} · {grant.orderId}</p>
-        {merchant && grant.order.merchantId === merchant && ["pro-v1", "business-v1"].includes(grant.order.sku)
-          ? <a className={link} download href={"/api/billing/downloads/" + grant.id}>{l.downloadPreview}</a>
-          : <p>{l.hold}</p>}
-      </li>)}
+      {Array.from(groups, ([key, files]) => {
+        const first = files[0];
+        const preview = merchant && first.order.merchantId === merchant && [proBundle.sku, "business-v1"].includes(first.order.sku);
+        return <li key={key} className="space-y-4 py-5">
+          <div className="space-y-2 rounded-2xl border border-primary/15 bg-primary/5 p-4">
+            <h3 className="flex flex-wrap items-center gap-2 font-semibold">
+              <ShieldCheck aria-hidden className="size-5 text-primary" />
+              {first.order.sku === proBundle.sku ? "Pro" : first.order.sku === "business-v1" ? "Business" : first.order.sku}
+              <span className="text-xs font-medium">{preview ? l.previewLicense : l.hold}</span>
+            </h3>
+            {preview && <p className="text-sm leading-relaxed">{l.previewScope}</p>}
+            <p className="text-xs text-muted-foreground">
+              {date.format(first.startsAt)}{first.expiresAt && <> – {date.format(first.expiresAt)}</>} UTC · {l.termsVersion} {first.order.termsVersion}
+            </p>
+            {!result && <Link prefetch={false} className={link + " break-all text-xs"} href={path("/checkout/result") + "?order=" + first.orderId}>
+              {l.ref} · {first.orderId}
+            </Link>}
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {files.map(file => <li key={file.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 rounded-xl border px-3 py-2">
+              <div className="min-w-0">
+                <strong className="break-all">{effects.find(e => e.slug === file.resource)?.name[locale] ?? file.resource}</strong>
+                <p className="text-xs text-muted-foreground">v{file.version}</p>
+              </div>
+            </li>)}
+          </ul>
+        </li>;
+      })}
     </ul>
-    {!result && !downloads && (page > 0 || orders.length > 10) && <div className="flex justify-between">
+    {!result && !licenses && (page > 0 || orders.length > 10) && <div className="flex justify-between">
       {page > 0 && <Link className={link} href={list + "?page=" + page}>{l.prev}</Link>}
       {orders.length > 10 && <Link className={link} href={list + "?page=" + (page + 2)}>{l.next}</Link>}
     </div>}
