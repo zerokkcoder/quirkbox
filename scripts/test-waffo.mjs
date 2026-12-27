@@ -10,7 +10,7 @@ import { setRenewal } from "../src/features/billing/renewal.ts";
 import { checkout } from "../src/features/billing/checkout.ts";
 import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
 import nodemailer from "nodemailer";
-import { deliverReceipts, deliverSubscriptionNotices, receipt, subscriptionNotice } from "../src/features/billing/delivery.ts";
+import { deliverReceipts, deliverSubscriptionNotices, receipt, resendReceipt, subscriptionNotice } from "../src/features/billing/delivery.ts";
 import { maintainOrders } from "../src/features/billing/maintenance.ts";
 import { receive } from "../src/features/billing/webhook.ts";
 
@@ -43,7 +43,9 @@ test("Pancake test checkout, signed notifications and account isolation", async 
     email: merchantId + "@example.invalid", termsVersion: "test", quota: { create: {} },
     sessions: { create: { digest: digest(token), expiresAt } },
   } });
+  const actorId = randomUUID();
   t.after(async () => {
+    await db.adminAudit.deleteMany({ where: { actorId } });
     await db.paymentEvent.deleteMany({ where: merchant });
     await db.entitlement.deleteMany({ where: { order: merchant } });
     await db.refund.deleteMany({ where: merchant });
@@ -383,6 +385,18 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   await deliverReceipts();
   assert.equal(await receiptState(preview.id), "preview");
   assert.equal(mail.length, 2);
+  const resend = (id = randomUUID()) => resendReceipt(preview.id, actorId, id, "测试补发");
+  assert.deepEqual((await Promise.all([resend(), resend()])).sort(), [null, "preview"]);
+  const audit = await db.adminAudit.findFirstOrThrow({ where: { actorId, reference: preview.id, reason: "测试补发" } });
+  assert.equal(audit.result, "preview");
+  await db.adminAudit.update({ where: { id: audit.id }, data: { createdAt: new Date(Date.now() - 61000) } });
+  await assert.rejects(resend(audit.requestId), { code: "P2002" });
+  process.env.WAFFO_TEST_RECEIPT_TO = "preview@example.invalid";
+  assert.equal(await resend(), "unconfirmed");
+  delete process.env.WAFFO_TEST_RECEIPT_TO;
+  assert.equal(await resend(), null);
+  assert.equal(await receiptState(preview.id), "preview");
+  assert.equal(mail.length, 3);
   const reminders = () => db.paymentEvent.findMany({ where: { paymentRequestId: preview.payments[0].paymentRequestId,
     eventType: { startsWith: "notice." } }, orderBy: { id: "asc" } });
   await deliverSubscriptionNotices(new Date(day(25)));
@@ -400,7 +414,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   const notices = await reminders();
   assert.deepEqual(notices.map(e => e.eventType), ["notice.renewal", "notice.ending", "notice.failed", "notice.expired"]);
   assert.ok(notices.every(e => e.providerStatus === "preview" && e.processedAt));
-  assert.equal(mail.length, 2);
+  assert.equal(mail.length, 3);
   const leap = subscriptionNotice({ ...preview, checkoutLocale: "zh" }, new Date("2028-02-29"), "notice.renewal");
   assert.match(leap.text, /2028-02-29 UTC.*12\.34/);
   assert.ok(leap.text.includes("/zh/checkout/result?order=" + preview.id));

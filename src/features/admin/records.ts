@@ -1,6 +1,6 @@
 import initialPlans from "../../../prisma/plans.json";
 import { receipt, subscriptionNotice } from "../billing/delivery";
-import { sandboxMerchant } from "../billing/pancake";
+import { proBundle, sandboxMerchant } from "../billing/pancake";
 import { paidSeoOrder, paidSeoPeriod } from "../billing/orders";
 import { periodLabels } from "../billing/plan-sync";
 import { plans, trialLimit } from "../../config/plans.ts";
@@ -9,8 +9,30 @@ import { getMessages } from "@/lib/i18n";
 import { db } from "../../lib/db.ts";
 
 import { OrderStatus } from "@prisma/client";
-import type { View } from "./views";
+import { differences, type View } from "./views";
 export type { View } from "./views";
+
+export async function exportReviews(actorId: string, reason: string) {
+  const rows = await db.paymentEvent.findMany({
+    where: { eventType: "reconcile.review", processedAt: null, paymentRequestId: { not: null } },
+    orderBy: { id: "desc" },
+    select: { id: true, receivedAt: true, environment: true, providerStatus: true,
+      payment: { select: { orderId: true, order: { select: { sku: true, amountMinor: true, currency: true } } } } },
+  });
+  const reference = crypto.randomUUID();
+  const lines = ["记录编号,发现时间(UTC),环境,订单号,套餐,订单金额(最小货币单位),币种,待核对原因"];
+  for (const row of rows) {
+    const payment = row.payment!;
+    const { sku, amountMinor, currency } = payment.order;
+    lines.push([row.id, row.receivedAt.toISOString(), row.environment === "LIVE" ? "正式" : "沙箱", payment.orderId,
+      sku, amountMinor, currency, differences[row.providerStatus] ?? "需要核对"].map(value => {
+      const text = String(value).replaceAll('"', '""');
+      return '"' + (/^\s*[=+@-]/.test(text) ? "'" : "") + text + '"';
+    }).join(","));
+  }
+  await db.adminAudit.create({ data: { actorId, reference, reason, action: "EXPORT_REVIEWS", result: String(rows.length) } });
+  return { csv: lines.join("\r\n"), reference };
+}
 
 export async function overview() {
   const now = new Date();
@@ -65,6 +87,11 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
             } },
           },
         })).map(({ merchantId, billingPeriod, ...item }) => ({ kind: "order" as const, ...item,
+          previewOnly: !process.env.WAFFO_TEST_RECEIPT_TO?.trim(),
+          canResend: item.status === "PAID" && !!item.user && ["en", "zh"].includes(item.checkoutLocale ?? "") &&
+            [proBundle.sku, "business-v1"].includes(item.sku) &&
+            ["preview", "sent", "unconfirmed"].includes(item.receiptStatus ?? "") &&
+            item.payments.some(p => p.periodNumber === 1 && p.status === "SUCCEEDED" && p.refundedMinor < item.amountMinor),
           payments: item.payments.map(p => ({ ...p,
             events: p.events.filter(e => !e.eventType.startsWith("notice.")),
             notices: p.events.flatMap(e => e.eventType.startsWith("notice.") && p.periodEnd && item.environment === "SANDBOX"

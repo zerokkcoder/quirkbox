@@ -11,7 +11,8 @@ import { ActionDialog, type Operation } from "./action-dialog";
 import { Dashboard } from "./dashboard";
 import { CatalogRow } from "./catalog-row";
 import { brand, Navigation, theme } from "./navigation";
-import { adminView } from "./views";
+import { adminView, differences } from "./views";
+import { downloadBlob } from "@/features/image-studio/lib/output";
 import type { overview, records, View } from "./records";
 
 type Labels = typeof l;
@@ -24,10 +25,8 @@ const rowClass = "flex flex-wrap items-center gap-x-5 gap-y-2 p-4 text-sm sm:px-
 const small = "text-xs leading-5 text-muted-foreground break-all";
 const control = "h-11 rounded-xl";
 const orderFilters = ["对账差异", "异常通知", "续费待付款"];
-const differences: Record<string, string> = {
-  identity: "订单、商品或买家信息不匹配", unpaid: "首期支付状态不明确", period: "账期、续费状态或成功扣款笔数异常",
-  payment: "支付单号或实付金额不匹配", refund: "退款明细或累计金额不匹配",
-};
+const deliveryStates: Record<string, string> = { queued: "待处理", sending: "投递中", preview: "仅预览",
+  sent: "已提交邮件服务器", unconfirmed: "投递结果待核实", skipped: "已跳过" };
 
 export function AdminConsole() {
   const [identity, setIdentity] = useState<Identity | null>();
@@ -52,7 +51,7 @@ export function AdminConsole() {
     setPending(true);
     setError(undefined);
     setNotice(undefined);
-    const timeout = setTimeout(() => controller.abort("timeout"), action === "REFUND" || action === "RECONCILE" || action.endsWith("_PLAN") ? 180000 : 20000);
+    const timeout = setTimeout(() => controller.abort("timeout"), action === "RESEND_RECEIPT" || action === "REFUND" || action === "RECONCILE" || action.endsWith("_PLAN") ? 180000 : 20000);
     const post = async (payload: object) => {
       const response = await fetch("/api/admin", {
         method: "POST", cache: "no-store", signal: controller.signal,
@@ -72,7 +71,11 @@ export function AdminConsole() {
       if (result.ok || result.error === "syncFailed" || result.error === "publishFailed") {
         setOperation(undefined);
         if (result.error) setError(result.error);
-        else if (action === "RECONCILE" || action === "REFUND") setNotice(result.notice);
+        else if (action === "EXPORT_REVIEWS") {
+          downloadBlob(new Blob(["\uFEFF", result.csv], { type: "text/csv;charset=utf-8" }), "对账差异-" + result.reference + ".csv");
+          setNotice("exportReady");
+        }
+        else if (action === "RECONCILE" || action === "REFUND" || action === "RESEND_RECEIPT") setNotice(result.notice);
         else if (action === "CHECK_PLAN") setNotice("checked");
         else if (action === "PUBLISH_PLAN") setNotice("PLAN_PUBLISHED");
         else if (action !== "login") setNotice("created");
@@ -255,6 +258,8 @@ export function AdminConsole() {
             </Button>}
             {filter.view === "orders" && !filter.query && orderFilters.map(label =>
               <Button key={label} variant="outline" disabled={pending} className="h-10" onClick={() => go("orders", label)}>{label}</Button>)}
+            {root && filter.view === "orders" && filter.query === "对账差异" &&
+              <Button disabled={pending} className="h-10" aria-haspopup="dialog" onClick={() => open({ action: "EXPORT_REVIEWS" })}>{l.EXPORT_REVIEWS}</Button>}
             {filter.view === "plans" && root && <Button className="h-10" disabled={pending} aria-haspopup="dialog" onClick={() => open({ action: "SAVE_PLAN" })}>
               <Plus aria-hidden />新增收费套餐
             </Button>}
@@ -280,13 +285,15 @@ export function AdminConsole() {
                 {item.canReconcile && item.nextCheckAt && <p className={small}>下次自动核对 · {date(item.nextCheckAt)}</p>}
                 {item.preview && <details className={small}>
                   <summary className="min-h-9 cursor-pointer py-2 text-primary">
-                    购买确认邮件 · {({ queued: "待处理", sending: "投递中", preview: "仅预览", sent: "已提交邮件服务器",
-                      unconfirmed: "投递结果待核实", skipped: "已跳过" } as Record<string, string>)[item.receiptStatus!]}
+                    购买确认邮件 · {deliveryStates[item.receiptStatus!]}
                     {item.receiptAt && " · " + date(item.receiptAt)}
                   </summary>
                   <div className="rounded-xl bg-muted/60 p-3">
                     <strong>{item.preview.subject}</strong>
                     <p className="mt-2 whitespace-pre-wrap">{item.preview.text}</p>
+                    {root && item.canResend && <Button className="mt-3 h-10" variant="outline" disabled={pending} aria-haspopup="dialog"
+                      onClick={() => open({ action: "RESEND_RECEIPT", reference: item.id, label: item.preview!.subject,
+                        requestId: crypto.randomUUID(), previewOnly: item.previewOnly })}>{l.RESEND_RECEIPT}</Button>}
                   </div>
                 </details>}
                 {item.sites.map(site => <p key={site.domain} className={small}>
@@ -302,7 +309,7 @@ export function AdminConsole() {
                   {p._count.disputes > 0 && <> · 争议 {p._count.disputes}</>}
                   {p.notices.map(n => <details key={n.id} className="mt-2">
                     <summary className="cursor-pointer font-medium text-primary">订阅提醒 · {date(n.at)} · {
-                      ({ preview: "仅预览", sent: "已提交邮件服务器", sending: "投递中", unconfirmed: "投递结果待核实" } as Record<string, string>)[n.status]
+                      deliveryStates[n.status]
                     }</summary>
                     <strong>{n.subject}</strong>
                     <p className="whitespace-pre-wrap">{n.text}</p>
@@ -353,6 +360,8 @@ export function AdminConsole() {
             if (item.kind === "audit") return <div key={item.id} className={rowClass}>
               <div className="min-w-0 flex-1 basis-60"><strong>{l[item.action]}{item.revision && " · 版本 " + item.revision}</strong>
                 <p className={small}>{l.actor} · {item.actorId}</p><p className={small}>{l.target} · {item.reference}</p>
+                  {item.reason && <p className={small}>原因 · {item.reason}</p>}
+                  {item.result && <p className={small}>结果 · {item.action === "EXPORT_REVIEWS" ? "生成 " + item.result + " 条记录" : deliveryStates[item.result]}</p>}
               </div>
               {item.expiresAt && <span>{l.expires} · {date(item.expiresAt)}</span>}
               <time>{date(item.createdAt)}</time>

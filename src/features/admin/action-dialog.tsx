@@ -9,6 +9,8 @@ import type { PaidPlan } from "@prisma/client";
 import { PlanFields } from "./plan-fields";
 
 export type Operation =
+  | { action: "RESEND_RECEIPT"; reference: string; label: string; requestId: string; previewOnly: boolean }
+  | { action: "EXPORT_REVIEWS" }
   | { action: "PUBLISH_PLAN"; plan: PaidPlan; billing: string }
   | { action: "SAVE_PLAN"; plan?: PaidPlan; name?: string }
   | { action: "search" | "password" | "ADD_ADMIN" }
@@ -71,6 +73,17 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
             </label>
           </>}
           {operation.action === "SAVE_PLAN" && <PlanFields plan={operation.plan} name={operation.name} />}
+          {operation.action === "EXPORT_REVIEWS" && <p>导出全部未解决的对账差异，每条记录一行。包含订单号和订单金额，不含买家邮箱或回调原文。请妥善保管文件。</p>}
+          {operation.action === "RESEND_RECEIPT" && <>
+            <input type="hidden" name="requestId" value={operation.requestId} />
+            <p>{operation.previewOnly ? "当前仅生成预览，不会发送邮件。" : "仅向配置的测试收件箱补发，不会发送给订单买家。"}</p>
+            <label className="flex items-start gap-2"><input type="checkbox" name="confirm" value="yes" required className="mt-1" />
+              已核对原投递记录和补发原因，确认继续。</label>
+          </>}
+          {(action === "RESEND_RECEIPT" || action === "EXPORT_REVIEWS") && <label className="grid gap-2">
+            操作原因（写入审计记录）
+            <Input name="reason" required maxLength={255} autoComplete="off" placeholder="请勿填写密码、验证码或个人隐私信息" />
+          </label>}
           {action === "GRANT" && <label className="grid min-w-0 gap-2 font-medium">
             {l.expires}
             <Input className="h-11 dark:scheme-dark" type="datetime-local" name="expiresAt" required value={expiry} onChange={e => setExpiry(e.target.value)} />
@@ -97,7 +110,8 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
         <footer className="flex shrink-0 justify-end gap-3 border-t px-5 py-4">
           <Button type="button" className="h-10" variant="outline" disabled={pending} onClick={close}>取消</Button>
           <Button type="submit" className="h-10" variant={destructive ? "destructive" : "default"} disabled={pending}>
-            {pending ? l.loading : action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
+            {pending ? l.loading : action === "EXPORT_REVIEWS" ? "导出 CSV" : operation.action === "RESEND_RECEIPT" ? (operation.previewOnly ? "生成预览" : "确认补发") :
+              action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
           </Button>
         </footer>
       </form>

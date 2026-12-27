@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { allow, digest } from "@/features/account/server/auth";
 import { adminLogin, adminSeconds, adminSession, hashPassword, matches, validPassword } from "@/features/admin/auth";
 import { views } from "@/features/admin/views";
-import { overview, records } from "@/features/admin/records";
+import { exportReviews, overview, records } from "@/features/admin/records";
+import { resendReceipt } from "@/features/billing/delivery";
 import { checkPlan, parsePlan, syncPlan } from "@/features/billing/plan-sync";
 import { requestRefund } from "@/features/billing/refund";
 import { reconcile } from "@/features/billing/reconcile";
@@ -88,6 +89,17 @@ export async function POST(req: NextRequest) {
       return reply({ identity, ...await records(view, query.trim(), page) });
     }
     if (!actor.superAdmin) return fail("denied", 403);
+    if (action === "EXPORT_REVIEWS" || action === "RESEND_RECEIPT") {
+      const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+      if (!reason || reason.length > 255) return fail("reasonRequired");
+      if (!await allow("admin-delivery:" + actorId, 10, 60)) return fail("limited", 429);
+      if (action === "EXPORT_REVIEWS") return reply({ ok: true, ...await exportReviews(actorId, reason) });
+      if (typeof reference !== "string" || !uuid.test(reference) || typeof body.requestId !== "string" ||
+        !uuid.test(body.requestId) || body.confirm !== "yes") return fail("invalid");
+      const result = await resendReceipt(reference, actorId, body.requestId, reason);
+      if (!result) return fail("resendBlocked", 409);
+      return reply({ ok: true, notice: result });
+    }
     if (action === "REFUND") {
       if (typeof reference !== "string" || !uuid.test(reference)) return fail("invalid");
       if (!await allow("admin-refund:" + actorId, 6, 60)) return fail("limited", 429);
@@ -220,7 +232,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (error instanceof Error && error.message === "stale") return fail("stale", 409);
     if (error && typeof error === "object" && "code" in error) {
-      if (error.code === "P2002") return fail(action === "SAVE_PLAN" ? "planConflict" : "taken", 409);
+      if (error.code === "P2002") return fail(action === "RESEND_RECEIPT" ? "resendBlocked" : action === "SAVE_PLAN" ? "planConflict" : "taken", 409);
       if (error.code === "P2025") return fail("stale", 409);
     }
     return fail("unavailable", 503);

@@ -46,6 +46,8 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   const adminId = randomUUID();
   t.after(async () => {
     const where = { merchantId };
+    await db.adminAudit.deleteMany({ where: { actorId: adminId } });
+    await db.authLimit.deleteMany({ where: { key: digest("admin-delivery:" + adminId) } });
     await db.adminUser.deleteMany({ where: { id: adminId } });
     await db.paymentEvent.deleteMany({ where });
     await db.refund.deleteMany({ where });
@@ -335,6 +337,21 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
     assert.equal(row.payments.length, 3);
     assert.equal(row.statusLabel, "已付款");
   }
+  await db.order.update({ where: { id: orderId }, data: { sku: '=fixture,"test"' } });
+  await db.paymentEvent.create({ data: { ...event, eventId: randomUUID(), eventType: "reconcile.review", processedAt: new Date() } });
+  const reason = "核对差异";
+  const exported = await fetch(origin + "/api/admin", {
+    method: "POST", headers: { origin, "content-type": "application/json", cookie: "sr-admin=" + adminToken },
+    body: JSON.stringify({ action: "EXPORT_REVIEWS", reason }),
+  });
+  assert.equal(exported.status, 200);
+  assert.match(exported.headers.get("cache-control"), /no-store/);
+  const { reference, csv } = await exported.json();
+  assert.equal(csv.split(orderId).length, 2);
+  assert.ok(csv.includes(`"'=fixture,""test"""`) && !csv.includes(email));
+  const audit = await db.adminAudit.findFirstOrThrow({ where: { actorId: adminId, reference, reason, action: "EXPORT_REVIEWS" } });
+  assert.equal(Number(audit.result), csv.split("\r\n").length - 1);
+  await db.order.update({ where: { id: orderId }, data: { sku: data.sku } });
   const other = randomUUID();
   assert.equal(await orderFor(other, orderId), null);
   assert.equal(await orderFor(userId, [orderId]), null);

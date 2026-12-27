@@ -102,6 +102,8 @@ enum AdminAction {
   PUBLISH_PLAN
   PLAN_PUBLISHED
   PUBLISH_UNVERIFIED
+  RESEND_RECEIPT
+  EXPORT_REVIEWS
 }
 
 model AdminAudit {
@@ -109,6 +111,9 @@ model AdminAudit {
   actorId   String      @db.Char(36)
   reference String      @db.Char(36)
   action    AdminAction
+  requestId String?     @unique @db.Char(36)
+  reason    String?     @db.VarChar(255)
+  result    String?     @db.VarChar(64)
   revision  Int?
   expiresAt DateTime?
   createdAt DateTime    @default(now())

@@ -59,6 +59,33 @@ export async function deliverReceipts() {
   }
 }
 
+export async function resendReceipt(reference: string, actorId: string, requestId: string, reason: string) {
+  const merchantId = sandboxMerchant();
+  if (!merchantId) return null;
+  const claimed = await db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${reference} FOR UPDATE`;
+    const order = await tx.order.findFirst({
+      where: { id: reference, merchantId, environment: "SANDBOX", status: "PAID", userId: { not: null },
+        sku: { in: [proBundle.sku, "business-v1"] }, checkoutLocale: { in: ["en", "zh"] },
+        receiptStatus: { in: ["preview", "sent", "unconfirmed"] } },
+      select: { id: true, sku: true, checkoutLocale: true, currency: true, amountMinor: true,
+        payments: { where: { periodNumber: 1, status: "SUCCEEDED" }, select: { refundedMinor: true } } },
+    });
+    if (!order || !order.payments.length || order.payments[0].refundedMinor >= order.amountMinor) return null;
+    const action = "RESEND_RECEIPT";
+    const recent = await tx.adminAudit.findFirst({ where: { reference, action, OR: [
+      { createdAt: { gte: new Date(Date.now() - 60000) } }, { result: "sending" },
+    ] } });
+    if (recent) return null;
+    const audit = await tx.adminAudit.create({ data: { action, reference, actorId, reason, requestId, result: "sending" } });
+    return { order, id: audit.id };
+  });
+  if (!claimed) return null;
+  const result = await deliverTest(receipt(claimed.order));
+  await db.adminAudit.update({ where: { id: claimed.id }, data: { result } });
+  return result;
+}
+
 export function subscriptionNotice(order: Receipt, end: Date, kind: string) {
   const zh = order.checkoutLocale === "zh";
   const plan = order.sku === proBundle.sku ? "Pro" : "Business";
