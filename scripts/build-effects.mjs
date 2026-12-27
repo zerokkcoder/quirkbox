@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { privateRoot } from "../src/features/billing/private-root.ts";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
@@ -6,19 +8,24 @@ import { effects, ranges } from "../src/features/effects/catalog.ts";
 import { createZip } from "../src/features/image-studio/lib/zip.ts";
 
 // Keep the standalone entry and its installation API out of the preview bundle.
-for (const item of effects.filter(item => item.tier === "pro")) {
+const renderers = { snow: "snowfall", "cherry-blossoms": "cherryBlossoms", confetti: "confetti", "star-trail": "starTrail",
+  fireworks: "fireworks", "glass-rain": "glassRain" };
+const install = process.argv.includes("--install");
+const root = install ? await privateRoot(true) : null;
+for (const item of effects) {
   const dir = `build/effects/${item.slug}/${item.version}`;
   await mkdir(dir, { recursive: true });
   await writeFile(`${dir}/package.json`, JSON.stringify({ type: "module", private: true, version: item.version }));
   await writeFile(`${dir}/catalog.js`, `export const ranges = ${JSON.stringify(ranges)};\n`);
   for (const name of ["runtime", "particles", item.slug]) {
-    const source = await readFile(`src/features/effects/${name}.ts`, "utf8");
+    const sourceName = name === item.slug && item.tier === "free" && name !== "snow" ? "free" : name;
+    const source = await readFile(`src/features/effects/${sourceName}.ts`, "utf8");
     const { outputText } = ts.transpileModule(source, {
       compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, rewriteRelativeImportExtensions: true },
     });
     await writeFile(`${dir}/${name}.js`, outputText);
   }
-  const renderer = item.slug === "fireworks" ? "fireworks" : "glassRain";
+  const renderer = renderers[item.slug];
   await writeFile(`${dir}/index.js`, `import { mount as attach } from "./runtime.js";
 import { ${renderer} } from "./${item.slug}.js";
 import { ranges } from "./catalog.js";
@@ -78,6 +85,19 @@ Serve this folder over HTTP or HTTPS and open example.html. Keep the ES modules 
   const files = ["index.js", "config.js", "runtime.js", "catalog.js", "particles.js", item.slug + ".js",
     "example.html", "example.js", "example.css", "README.md", "LICENSE.txt"];
   const entries = await Promise.all(files.map(async name => ({ name, data: await readFile(`${dir}/${name}`) })));
-  await writeFile(`${dir}/${item.slug}-${item.version}.zip`, createZip(entries));
+  const filename = item.slug + "-" + item.version + ".zip";
+  const zip = createZip(entries, new Date(1980, 0, 1));
+  await writeFile(dir + "/" + filename, zip);
+  if (root) {
+    const digest = createHash("sha256").update(zip).digest("hex");
+    for (const [name, content] of [[filename, zip], [filename + ".sha256", digest]]) {
+      const file = root + "/" + name;
+      try {
+        await writeFile(file, content, { flag: "wx", mode: 0o600 });
+      } catch (error) {
+        if (error.code !== "EEXIST" || !(await readFile(file)).equals(Buffer.from(content))) throw error;
+      }
+    }
+  }
   console.log(dir);
 }

@@ -9,8 +9,11 @@ export async function checkout(client: WaffoPancake, offer: Offer, userId: strin
   const scope = { merchantId, environment: "SANDBOX" as const };
   const attempt = await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
-    const where = { ...scope, userId, sku };
-    const paid = await tx.order.findFirst({ where: { ...where, status: "PAID" } });
+    const where = { ...scope, userId, sku, billingPeriod: offer.period };
+    const paid = await tx.order.findFirst({ where: { ...where, status: { in: ["PAID", "REFUNDED"] },
+      OR: [{ subscriptionStatus: null }, { subscriptionStatus: { not: "canceled" } },
+        { entitlements: { some: { revokedAt: null, expiresAt: { gt: new Date() } } } }],
+    } });
     if (paid) return { orderId: paid.id };
     const existing = await tx.order.findFirst({
       where: { ...where, status: { in: ["PENDING", "REFUNDING", "DISPUTED"] } },
@@ -19,13 +22,14 @@ export async function checkout(client: WaffoPancake, offer: Offer, userId: strin
     if (existing) {
       const payment = existing.payments[0];
       if (existing.status !== "PENDING" || payment?.status !== "PENDING" ||
-        existing.priceVersion !== productId || existing.amountMinor !== amountMinor || existing.currency !== currency ||
+        existing.subscriptionId || existing.planRevision !== offer.planRevision || existing.priceVersion !== productId ||
+        existing.amountMinor !== amountMinor || existing.currency !== currency ||
         Date.now() - existing.createdAt.getTime() >= 30 * 60_000) return { orderId: existing.id };
       return { orderId: existing.id, requestId: payment.paymentRequestId };
     }
     const order = await tx.order.create({ data: {
-      ...where, termsVersion: siteConfig.termsVersion, priceVersion: productId, amountMinor, currency,
-      payments: { create: {} },
+      ...where, planId: offer.planId, planRevision: offer.planRevision, termsVersion: siteConfig.termsVersion, priceVersion: productId, amountMinor, currency,
+      payments: { create: { periodNumber: 1 } },
     }, include: { payments: true } });
     return { orderId: order.id, requestId: order.payments[0].paymentRequestId };
   });
@@ -35,10 +39,12 @@ export async function checkout(client: WaffoPancake, offer: Offer, userId: strin
   const result = await client.checkout.authenticated.create({
     productId, currency, buyerIdentity: userId, orderMerchantExternalId: orderId,
     successUrl: returnUrl + "?order=" + orderId, expiresInSeconds: 1800,
-    metadata: { requestId, sku, version, productId },
+    metadata: { requestId, sku, version, productId, planId: offer.planId, revision: String(offer.planRevision) },
   }, { idempotencyKey: requestId });
   const url = new URL(result.checkoutUrl);
-  if (url.origin !== "https://checkout.waffo.ai" || url.username || url.password ||
+  const hosted = url.origin === "https://checkout.waffo.ai" ||
+    (url.origin === "https://pancake.waffo.ai" && /^\/store\/[\w-]+\/checkout\/cs_[\w-]+$/.test(url.pathname));
+  if (!hosted || url.username || url.password ||
     !/^cs_[a-zA-Z0-9-]+$/.test(result.sessionId) || !url.pathname.endsWith("/checkout/" + result.sessionId) ||
     !url.hash.startsWith("#token=") || !result.token || url.hash !== "#token=" + result.token ||
     !(Date.parse(result.expiresAt) > Date.now())) throw Error("Invalid session");

@@ -47,7 +47,7 @@ export function AdminConsole() {
     setPending(true);
     setError(undefined);
     setNotice(undefined);
-    const timeout = setTimeout(() => controller.abort("timeout"), action === "SAVE_PLAN" ? 180000 : 20000);
+    const timeout = setTimeout(() => controller.abort("timeout"), action.endsWith("_PLAN") ? 180000 : 20000);
     const post = async (payload: object) => {
       const response = await fetch("/api/admin", {
         method: "POST", cache: "no-store", signal: controller.signal,
@@ -64,9 +64,11 @@ export function AdminConsole() {
         if (controller.signal.aborted) return;
       }
       if (result.signedOut || (action === "login" && result.ok)) channel.current?.postMessage("changed");
-      if (result.ok || result.error === "syncFailed") {
+      if (result.ok || result.error === "syncFailed" || result.error === "publishFailed") {
         setOperation(undefined);
-        if (result.error === "syncFailed") setError("syncFailed");
+        if (result.error) setError(result.error);
+        else if (action === "CHECK_PLAN") setNotice("checked");
+        else if (action === "PUBLISH_PLAN") setNotice("PLAN_PUBLISHED");
         else if (action !== "login") setNotice("created");
         result = await post({ action: "list", ...next });
       }
@@ -214,7 +216,7 @@ export function AdminConsole() {
   );
   const root = identity.superAdmin;
   const placeholders: Partial<Record<View, string>> = {
-    orders: "订单号、平台单号、邮箱或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
+    orders: "订单号、订阅号、平台单号、邮箱或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
   };
   function go(view: View, query = "", page = 0) {
     const next = { view, query, page };
@@ -258,14 +260,19 @@ export function AdminConsole() {
           {data?.rows.length === 0 && <p className="grid flex-1 place-items-center p-8 text-sm text-muted-foreground">{l.empty}</p>}
           {data?.rows.map((item, i) => {
             if (item.kind === "plan" || item.kind === "effect") return <CatalogRow key={i} item={item}
+              check={root && !pending ? plan => run("CHECK_PLAN", { reference: plan.id, revision: plan.revision }) : undefined}
+              publish={root && !pending && item.kind === "plan" ? plan => open({ action: "PUBLISH_PLAN", plan, billing: item.billing }) : undefined}
               edit={root && item.kind === "plan" && item.editable && !pending ? () => open({
                 action: "SAVE_PLAN", plan: item.plan, name: item.fixed ? item.name : undefined,
               }) : undefined} />;
             if (item.kind === "order") return <div key={item.id} className={rowClass}>
               <div className="min-w-0 flex-1 basis-60"><strong className="break-all">{item.sku} · {item.environment === "LIVE" ? "正式" : "沙箱"}</strong>
                 <p className={small}>{item.id}</p><p className={small}>{item.user?.email ?? "已注销"}</p>
+                {item.subscriptionId && <p className={small}>{item.subscriptionLabel} · {item.subscriptionId}</p>}
                 {item.payments.map(p => <p key={p.paymentRequestId} className={small}>
+                  {p.periodNumber && <>第 {p.periodNumber} 期 · {p.periodStart && p.periodEnd && <>{date(p.periodStart)} 至 {date(p.periodEnd)} · </>}</>}
                   {{ SUCCEEDED: "收款成功", PENDING: "待确认", FAILED: "失败", CANCELLED: "已取消" }[p.status]} · {p.providerId ?? p.paymentRequestId}
+                  {p.refundedMinor > 0 && <> · 已退 {price({ currency: item.currency, amountMinor: p.refundedMinor }, "zh")}</>}
                   {p.events.length > 0 && <strong className="text-destructive"> · 通知待核对</strong>}
                   {" · 通知 "}{p._count.events} · 退款 {p._count.refunds} · 争议 {p._count.disputes}
                 </p>)}
@@ -279,7 +286,7 @@ export function AdminConsole() {
               {!item.superAdmin && actionButton(item.disabled ? "ENABLE_ADMIN" : "DISABLE_ADMIN", item.id, item.username)}
             </div>;
             if (item.kind === "audit") return <div key={item.id} className={rowClass}>
-              <div className="min-w-0 flex-1 basis-60"><strong>{l[item.action]}</strong>
+              <div className="min-w-0 flex-1 basis-60"><strong>{l[item.action]}{item.revision && " · 版本 " + item.revision}</strong>
                 <p className={small}>{l.actor} · {item.actorId}</p><p className={small}>{l.target} · {item.reference}</p>
               </div>
               {item.expiresAt && <span>{l.expires} · {date(item.expiresAt)}</span>}
@@ -287,13 +294,14 @@ export function AdminConsole() {
             </div>;
             if (item.kind === "grant" || item.kind === "usage") return <div className={rowClass} key={i}>
               <div className="min-w-0 flex-1 basis-52">
-                <strong>{item.kind === "grant" ? l[item.source] + " #" + item.id : item.pro ? "SEO Pro #" + item.grantId : "免费版"}</strong>
+                <strong>{item.kind === "grant" ? l[item.source] + " #" + item.id : item.pro ? item.grantId ? "SEO Pro #" + item.grantId : "订阅期内不限次" : "免费版"}</strong>
                 <p className={small}>{item.reference}</p>
               </div>
               {item.kind === "grant" && <span>{item.revokedAt ? l.revoked : new Date(item.expiresAt) <= new Date() ? l.ended : l.active} · {l.expires} {date(item.expiresAt)}</span>}
               <time>{date(item.createdAt)}</time>
             </div>;
             const grant = item.grants[0];
+            const paid = item.user?.orders.flatMap(order => order.entitlements).map(e => e.expiresAt).sort().at(-1);
             return <details key={item.reference} className="group">
               <summary className={rowClass + " cursor-pointer list-none hover:bg-muted/50"}>
                 <div className="min-w-0 flex-1 basis-60">
@@ -301,12 +309,13 @@ export function AdminConsole() {
                   <p className={small}>{item.reference}</p>
                 </div>
                 <span>{l.balance} · {Math.max(0, trialLimit - item.used)} / {trialLimit}</span>
-                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{grant ? "SEO Pro" : "免费版"}</span>
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{paid || grant ? "SEO Pro" : "免费版"}</span>
                 <span className="inline-flex items-center gap-1 text-primary">{root ? l.manage : l.details}<ChevronDown aria-hidden size={16} className="group-open:rotate-180" /></span>
               </summary>
               <div className="grid gap-4 bg-muted/30 p-4 text-sm sm:px-6">
                 {item.user && <p className="break-all">{l.joined} · {date(item.user.createdAt)} · {l.sessions} {item.user._count.sessions} · ID {item.user.id}</p>}
                 {item.expiresAt && <p>{l.guest} · {l.expires} {date(item.expiresAt)}</p>}
+                {paid && <p>订阅期内不限次 · {l.expires} {date(paid)}</p>}
                 {grant && <p>SEO Pro · {l.expires} {date(grant.expiresAt)}</p>}
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" disabled={pending} onClick={() => go("usage", item.reference)}>{l.usage}</Button>

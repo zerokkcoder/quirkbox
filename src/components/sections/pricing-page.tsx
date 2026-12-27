@@ -1,3 +1,5 @@
+import { cacheTag } from "next/cache";
+import { db } from "@/lib/db";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, Compass, Layers, Sparkles } from "lucide-react";
 import { Harbor } from "@/components/shared/harbor";
@@ -19,7 +21,17 @@ export function pricingMetadata(locale: Locale) {
 
 const icons = { Free: Compass, Pro: Sparkles, Business: Layers };
 
-export function PricingPage({ locale }: { locale: Locale }) {
+async function freePlanCopy() {
+  "use cache";
+  cacheTag("free-plan");
+  return db.paidPlan.findUnique({ where: { name: "Free" },
+    select: { description: true, descriptionZh: true, benefits: true, benefitsZh: true } });
+}
+
+export async function PricingPage({ locale }: { locale: Locale }) {
+  const freePlan = await freePlanCopy();
+  const intro = locale === "zh" ? freePlan?.descriptionZh : freePlan?.description;
+  const benefits = locale === "zh" ? freePlan?.benefitsZh : freePlan?.benefits;
   const messages = getMessages(locale);
   const copy = messages.pricing;
   return (
@@ -34,6 +46,8 @@ export function PricingPage({ locale }: { locale: Locale }) {
         {plans.map(({ name, billing, usd, features }) => {
           const Icon = icons[name];
           const free = billing === "free";
+          const items = free && benefits ? benefits.split("\n") :
+            features.map(key => copy.features[key].replace("{count}", String(trialLimit)));
           return (
             <section key={name} className="flex min-w-0 flex-col gap-5 rounded-3xl border bg-card p-5 shadow-sm lg:p-7">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -50,11 +64,12 @@ export function PricingPage({ locale }: { locale: Locale }) {
                 <h2 className="font-heading text-2xl font-bold tracking-tight">{name}</h2>
                 <p className="mt-1 text-sm font-medium text-muted-foreground">{free ? copy[billing] : `USD ${usd} · ${copy[billing]}`}</p>
               </div>
+              {free && intro && <p className="break-words text-sm leading-6 text-muted-foreground">{intro}</p>}
               <ul className="grid gap-3 border-t pt-5 text-sm leading-6">
-                {features.map(key => (
-                  <li key={key} className="flex gap-2">
+                {items.map((feature, i) => (
+                  <li key={i} className="flex gap-2 break-words">
                     <Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" />
-                    {copy.features[key].replace("{count}", String(trialLimit))}
+                    {feature}
                   </li>
                 ))}
               </ul>

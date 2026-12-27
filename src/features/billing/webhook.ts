@@ -1,6 +1,7 @@
 import { verifyWebhook, WebhookEventType, type WebhookEventData } from "@waffo/pancake-ts";
 import { db } from "../../lib/db.ts";
 import { cents, proBundle, sandboxMerchant, storeId } from "./pancake.ts";
+import { subscriptionEvent } from "./subscription.ts";
 import { readBody } from "./body.ts";
 
 export async function receive(request: Request) {
@@ -18,7 +19,7 @@ export async function receive(request: Request) {
   }
   if (event?.mode !== "test" || event.storeId !== storeId) return 403;
   const { eventType, data } = event;
-  if (eventType !== WebhookEventType.OrderCompleted) return 422;
+  if (eventType !== WebhookEventType.OrderCompleted) return subscriptionEvent(event, merchantId);
   const meta = data?.orderMetadata;
   const requestId = meta?.requestId;
   if (typeof requestId !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(requestId) ||
@@ -37,7 +38,7 @@ export async function receive(request: Request) {
     const { order } = payment;
     const seen = await tx.paymentEvent.findFirst({ where: { ...scope, eventId } });
     if (seen) return seen.paymentRequestId === requestId && seen.processedAt ? 200 : 409;
-    const valid = order.sku === proBundle.sku && order.status === "PENDING" && payment.status === "PENDING" && !payment.providerId &&
+    const valid = !order.billingPeriod && order.sku === proBundle.sku && order.status === "PENDING" && payment.status === "PENDING" && !payment.providerId &&
       order.userId && data.merchantProvidedBuyerIdentity === order.userId && data.orderMerchantExternalId === order.id &&
       meta?.sku === order.sku && meta.version === proBundle.version && meta.productId === order.priceVersion &&
       data.orderStatus === "completed" && data.paymentStatus === "succeeded" &&

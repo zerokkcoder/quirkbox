@@ -23,8 +23,8 @@ export function TestCheckout({ sku, locale, label, problem }: {
       setState("error");
     }
   }
-  return <div className="mb-5">
-    <Button onClick={open} disabled={state === "busy"}>{label}{state === "busy" && "…"}</Button>
+  return <div className="min-w-0">
+    <Button className="h-auto min-h-11 w-full whitespace-normal" variant="outline" onClick={open} disabled={state === "busy"}>{label}{state === "busy" && "…"}</Button>
     {state === "error" && <p role="alert" className="mt-2 text-sm text-destructive">{problem}</p>}
   </div>;
 }

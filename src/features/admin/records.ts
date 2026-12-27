@@ -1,3 +1,5 @@
+import initialPlans from "../../../prisma/plans.json";
+import { paidSeoOrder, paidSeoPeriod } from "../billing/orders";
 import { periodLabels } from "../billing/plan-sync";
 import { plans, trialLimit } from "../../config/plans.ts";
 import { effects } from "../effects/catalog.ts";
@@ -14,7 +16,10 @@ export async function overview() {
     db.user.count(),
     db.session.count({ where: { expiresAt: { gt: now } } }),
     db.seoQuota.count({ where: {
-      userId: { not: null }, grants: { some: { revokedAt: null, expiresAt: { gt: now } } },
+      userId: { not: null }, OR: [
+        { grants: { some: { revokedAt: null, expiresAt: { gt: now } } } },
+        { user: { orders: { some: { ...paidSeoOrder(), entitlements: { some: paidSeoPeriod(now) } } } } },
+      ],
     } }),
     db.seoUsage.count({ where: { createdAt: { gte: new Date(Date.now() - 86400000) } } }),
   ]);
@@ -35,19 +40,20 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
         return (await db.order.findMany({
           ...paging, orderBy: [{ createdAt: "desc" }, newest],
           where: query ? { OR: [
-            { id: query }, { userId: query }, { user: { email: query } }, ...(status ? [{ status }] : []),
+            { id: query }, { subscriptionId: query }, { userId: query }, { user: { email: query } }, ...(status ? [{ status }] : []),
             { payments: { some: { OR: [{ providerId: query }, { paymentRequestId: query }] } } },
           ] } : {},
           select: {
-            id: true, createdAt: true, environment: true, sku: true, status: true, currency: true, amountMinor: true,
+            id: true, createdAt: true, environment: true, sku: true, subscriptionId: true, subscriptionStatus: true, status: true, currency: true, amountMinor: true,
             user: { select: { email: true } },
             payments: { orderBy: { createdAt: "desc" }, select: {
+              periodNumber: true, periodStart: true, periodEnd: true, refundedMinor: true,
               providerId: true, paymentRequestId: true, status: true,
               events: { where: { providerStatus: "review" }, take: 1, select: { id: true } },
               _count: { select: { events: true, refunds: true, disputes: true } },
             } },
           },
-        })).map(item => ({ kind: "order" as const, ...item, statusLabel: labels[item.status] }));
+        })).map(item => ({ kind: "order" as const, ...item, statusLabel: labels[item.status], subscriptionLabel: labels.subscription[item.subscriptionStatus as keyof typeof labels.subscription] }));
       }
       case "effects":
         return effects.filter(item => item.name.zh.includes(query) || item.slug.includes(query))
@@ -59,15 +65,17 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
         return Array.from(names, name => {
           const base = plans.find(p => p.name === name);
           const plan = saved.find(p => p.name === name);
+          const initial = initialPlans.find(p => p.id === plan?.id && p.description === plan.description && p.benefits === plan.benefits);
           const linked = plan?.syncState === "synced";
-          const state = linked ? (plan.remoteState === "active" ? "已同步 · 测试启用" : "已同步 · 测试停用")
+          const state = linked ? (plan.remoteState === "active" ? "已同步 · 测试启用" : plan.remoteState === "inactive" ? "已同步 · 测试停用" : "状态待核对")
             : plan?.syncState === "pending" ? "同步中" : plan?.syncState === "review" ? "待核对" : "本地草稿";
           return {
             kind: "plan" as const, name: name === "Free" ? "免费版" : name, fixed: !!base, plan,
-            editable: name !== "Free" && (plan?.syncState !== "pending" || plan.updatedAt.getTime() <= Date.now() - 360000),
-            status: plan ? state : name === "Free" ? copy.live : copy.planned,
-            billing: plan ? periodLabels[plan.period as keyof typeof periodLabels] + " · USD " + (plan.amountMinor / 100).toFixed(2) : copy[base!.billing],
-            features: plan ? plan.benefits.split("\n") : base!.features.map(key => copy.features[key].replace("{count}", String(trialLimit))),
+            editable: name === "Free" ? !!plan : plan?.syncState !== "pending" || plan.updatedAt.getTime() <= Date.now() - 360000,
+            status: name === "Free" ? copy.live : plan ? state : copy.planned,
+            billing: name === "Free" ? copy.free : plan ? periodLabels[plan.period as keyof typeof periodLabels] + " · USD " + (plan.amountMinor / 100).toFixed(2) : copy[base!.billing],
+            description: plan?.descriptionZh ?? initial?.descriptionZh ?? "暂无中文描述",
+            features: (plan?.benefitsZh ?? initial?.benefitsZh)?.split("\n") ?? (plan ? [] : base!.features.map(key => copy.features[key].replace("{count}", String(trialLimit)))),
           };
         }).filter(row => [row.name, row.billing, row.plan?.productId].some(value => value?.toLowerCase().includes(query.toLowerCase())))
           .slice(paging.skip, paging.skip + paging.take);
@@ -97,7 +105,9 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           where: { ...filter, ...(view === "guests" ? { userId: null, claimedAt: null, expiresAt: { gt: now } } : { userId: { not: null } }) },
           select: {
             reference: true, used: true, expiresAt: true,
-            user: { select: { email: true, id: true, createdAt: true, _count: { select: { sessions: { where: { expiresAt: { gt: now } } } } } } },
+            user: { select: { email: true, id: true, createdAt: true,
+              orders: { where: { ...paidSeoOrder(), entitlements: { some: paidSeoPeriod(now) } }, select: { entitlements: { where: paidSeoPeriod(now), select: { expiresAt: true } } } },
+              _count: { select: { sessions: { where: { expiresAt: { gt: now } } } } } } },
             grants: { where: { revokedAt: null, expiresAt: { gt: now } }, orderBy: [{ expiresAt: "desc" }, newest],
               take: 1, select: { id: true, expiresAt: true } },
           },

@@ -10,11 +10,14 @@ export const proBundle = {
 
 export const storeId = process.env.WAFFO_STORE_ID?.trim();
 
-export function sandboxMerchant() {
+function merchant() {
   const merchantId = process.env.WAFFO_MERCHANT_ID?.trim();
-  if (process.env.NODE_ENV === "production" || process.env.WAFFO_ENV !== "test" ||
-    storeId !== "STO_14zmvV0Fbo5KTNi9GOo3DJ" || !merchantId || !/^MER_[a-zA-Z0-9]{22}$/.test(merchantId)) return null;
+  if (storeId !== "STO_14zmvV0Fbo5KTNi9GOo3DJ" || !merchantId || !/^MER_[a-zA-Z0-9]{22}$/.test(merchantId)) return null;
   return merchantId;
+}
+
+export function sandboxMerchant() {
+  return process.env.NODE_ENV !== "production" && process.env.WAFFO_ENV === "test" ? merchant() : null;
 }
 
 // The first sandbox checkout accepts only a single explicitly configured USD price.
@@ -25,19 +28,22 @@ export function cents(value: unknown) {
   return amount > 0 && amount <= 4294967295 ? amount : null;
 }
 
-export async function sandboxOffer() {
+export async function sandboxOffer(sku = proBundle.sku) {
   const merchantId = sandboxMerchant();
   if (!merchantId) return null;
-  const plan = await db.paidPlan.findUnique({ where: { name: "Pro" } });
-  if (!plan?.productId || plan.syncState !== "synced") return null;
+  const name = sku === proBundle.sku ? "Pro" : sku === "business-v1" ? "Business" : null;
+  if (!name) return null;
+  const plan = await db.paidPlan.findUnique({ where: { name } });
+  if (!plan?.productId || !plan.effects || plan.syncState !== "synced" ||
+    plan.period !== (name === "Pro" ? "monthly" : "yearly")) return null;
   return { merchantId, productId: plan.productId, amountMinor: plan.amountMinor, period: plan.period,
-    active: plan.remoteState === "active", sku: proBundle.sku, version: proBundle.version, currency: "USD" };
+    active: plan.remoteState === "active", sku, planId: plan.id, planRevision: plan.revision, version: proBundle.version, currency: "USD" };
 }
 
 export type Offer = NonNullable<Awaited<ReturnType<typeof sandboxOffer>>>;
 
-export function merchantKey() {
-  const input = process.env.WAFFO_PRIVATE_KEY?.trim().replaceAll("\\n", "\n");
+function merchantKey(value: string | undefined) {
+  const input = value?.trim().replaceAll("\\n", "\n");
   if (!input) return null;
   try {
     const key = input.includes("BEGIN") ? createPrivateKey(input)
@@ -49,13 +55,30 @@ export function merchantKey() {
 }
 
 export function sandboxClient() {
-  const merchantId = sandboxMerchant();
-  const privateKey = merchantKey();
+  return client(sandboxMerchant(), process.env.WAFFO_PRIVATE_KEY, "test");
+}
+
+export function catalogClient(environment: "test" | "prod") {
+  const production = process.env.WAFFO_ENV === "production";
+  if (!production && (!sandboxMerchant() || environment === "prod")) return null;
+  return client(merchant(), environment === "prod" ? process.env.WAFFO_PROD_PRIVATE_KEY : process.env.WAFFO_PRIVATE_KEY, environment);
+}
+
+function client(merchantId: string | null, key: string | undefined, environment?: "test" | "prod") {
+  const privateKey = merchantKey(key);
   if (!merchantId || !privateKey) return null;
   try {
     return new WaffoPancake({
       merchantId, privateKey,
-      fetch: (url, init) => fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(10000), cache: "no-store" }),
+      fetch: async (url, init) => {
+        const response = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(10000), cache: "no-store" });
+        const actual = response.headers.get("x-waffo-environment");
+        // Buyer actions use the verified Test session token and omit the merchant response header.
+        const buyerAction = environment === "test" && actual === null &&
+          /^https:\/\/api\.waffo\.ai\/v1\/actions\/subscription-order\/(cancel|reactivate)-order$/.test(String(url));
+        if (environment && actual !== environment && !buyerAction) throw Error("Wrong Waffo environment");
+        return response;
+      },
     });
   } catch {
     return null;
@@ -69,12 +92,14 @@ export async function checkStore(client: WaffoPancake, offer: Offer | null) {
   if (result.errors?.length || !result.data?.stores.some(s => s.id === storeId && s.name === "StarRudder")) return false;
   if (!offer) return true;
   const product = await client.graphql.query<{
-    subscriptionProduct: { id: string; storeId: string; billingPeriod: string; status: string; prices: { currency: string; priceInfo: { amount: string } }[] };
+    subscriptionProduct: { id: string; storeId: string; billingPeriod: string; status: string; metadata: string | Record<string, unknown>; prices: { currency: string; priceInfo: { amount: string; trialAmount?: string } }[] };
   }>({
-    query: "query ($id: String!) { subscriptionProduct(id: $id) { id storeId billingPeriod status prices { currency priceInfo { amount } } } }",
+    query: "query ($id: String!) { subscriptionProduct(id: $id) { id storeId billingPeriod status metadata prices { currency priceInfo { amount trialAmount } } } }",
     variables: { id: offer.productId },
   });
   const item = product.data?.subscriptionProduct;
+  const metadata = typeof item?.metadata === "string" ? JSON.parse(item.metadata) : item?.metadata;
   return !product.errors?.length && item?.id === offer.productId && item.storeId === storeId && item.billingPeriod === offer.period && (item.status === "active") === offer.active &&
-    item.prices.some(p => p.currency === offer.currency && cents(p.priceInfo.amount) === offer.amountMinor);
+    metadata?.planId === offer.planId && metadata?.revision === String(offer.planRevision) && !metadata.trialDays &&
+    item.prices.length === 1 && item.prices.some(p => p.priceInfo.trialAmount == null && p.currency === offer.currency && cents(p.priceInfo.amount) === offer.amountMinor);
 }

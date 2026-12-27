@@ -1,11 +1,12 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { allow, digest } from "@/features/account/server/auth";
 import { adminLogin, adminSeconds, adminSession, hashPassword, matches, validPassword } from "@/features/admin/auth";
 import { views } from "@/features/admin/views";
 import { overview, records } from "@/features/admin/records";
-import { parsePlan, syncPlan } from "@/features/billing/plan-sync";
-import { sandboxMerchant } from "@/features/billing/pancake";
+import { checkPlan, parsePlan, syncPlan } from "@/features/billing/plan-sync";
+import { catalogClient } from "@/features/billing/pancake";
 import { setManualPro } from "@/features/seo-scan/lib/quota";
 
 const cookie = "sr-admin";
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
   if (req.headers.get("origin") !== origin || req.headers.get("content-type")?.split(";")[0] !== "application/json") {
     return fail("denied", 403);
   }
-  if (Number(req.headers.get("content-length")) > 4096) return fail("invalid", 413);
+  if (Number(req.headers.get("content-length")) > 16384) return fail("invalid", 413);
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") return fail("invalid");
   const token = req.cookies.get(cookie)?.value;
@@ -85,32 +86,82 @@ export async function POST(req: NextRequest) {
       return reply({ identity, ...await records(view, query.trim(), page) });
     }
     if (!actor.superAdmin) return fail("denied", 403);
+    if (action === "CHECK_PLAN" || action === "PUBLISH_PLAN") {
+      const revision = Number(body.revision);
+      if (typeof reference !== "string" || !uuid.test(reference) || !Number.isSafeInteger(revision)) return fail("invalid");
+      const plan = await db.paidPlan.findUnique({ where: { id: reference } });
+      if (!plan?.productId || plan.revision !== revision ||
+        (plan.syncState === "pending" && plan.updatedAt.getTime() > Date.now() - 360000)) return fail("stale", 409);
+      const publish = action === "PUBLISH_PLAN";
+      const where = { id: reference, revision, updatedAt: plan.updatedAt };
+      if (publish) {
+        if (body.confirm !== plan.name || plan.liveState !== "ready" || plan.syncState !== "synced" ||
+          plan.remoteState !== "active" || !catalogClient("prod")) return fail("stale", 409);
+        const [locked] = await db.$transaction([
+          db.paidPlan.update({ where, data: { syncState: "pending", liveState: null } }),
+          db.adminAudit.create({ data: { actorId, reference, revision, action } }),
+        ]);
+        where.updatedAt = locked.updatedAt;
+      }
+      try {
+        const data = await checkPlan(plan, publish);
+        await db.$transaction([
+          db.paidPlan.update({ where, data }),
+          ...(publish ? [db.adminAudit.create({ data: { actorId, reference, revision, action: "PLAN_PUBLISHED" } })] : []),
+        ]);
+        return reply({ ok: true });
+      } catch {
+        if (!publish) return fail("checkFailed", 502);
+        await db.$transaction([
+          db.paidPlan.update({ where, data: { syncState: "review", checkedAt: null } }),
+          db.adminAudit.create({ data: { actorId, reference, revision, action: "PUBLISH_UNVERIFIED" } }),
+        ]);
+        return fail("publishFailed", 502);
+      }
+    }
     if (action === "SAVE_PLAN") {
-      const input = parsePlan(body);
       const { id, mode } = body;
       const revision = Number(body.revision);
+      if (mode === "free") {
+        const { description, benefits, descriptionZh, benefitsZh } = body;
+        if (typeof id !== "string" || !uuid.test(id) || !Number.isSafeInteger(revision) ||
+          body.productId || body.amount || body.period ||
+          [description, benefits, descriptionZh, benefitsZh].some((v, i) =>
+            typeof v !== "string" || !v.trim() || v.length > (i % 2 ? 900 : 600) ||
+            (i < 2 ? !/[a-z]/i.test(v) || /\p{Script=Han}/u.test(v) : !/\p{Script=Han}/u.test(v)))) return fail("invalidCopy");
+        const clean = (value: string) => value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).join("\n");
+        await db.$transaction([
+          db.paidPlan.update({ where: { id, revision, name: "Free", period: "free", amountMinor: 0, AND: { productId: null } },
+            data: { description: description.trim(), benefits: clean(benefits), descriptionZh: descriptionZh.trim(),
+              benefitsZh: clean(benefitsZh), revision: { increment: 1 } } }),
+          db.adminAudit.create({ data: { action, actorId, reference: id, revision: revision + 1 } }),
+        ]);
+        revalidateTag("free-plan", { expire: 0 });
+        return reply({ ok: true });
+      }
+      const input = parsePlan(body);
       if (!input || typeof id !== "string" || (id && !uuid.test(id)) || !Number.isSafeInteger(revision) ||
         !["create", "bind", "sync", "local"].includes(mode) ||
         Boolean(input.productId) !== (mode === "bind" || mode === "sync")) return fail("invalid");
       if (mode !== "local" && [input.description, ...input.benefits.split("\n")].some(line =>
         !/[a-z]/i.test(line) || /\p{Script=Han}/u.test(line))) return fail("englishRequired");
-      if (mode !== "local" && !sandboxMerchant()) return fail("unavailable", 503);
+      if (mode !== "local" && !catalogClient("test")) return fail("unavailable", 503);
       const prior = id ? await db.paidPlan.findUnique({ where: { id } }) : null;
       if ((id && !prior) || (prior?.revision ?? 0) !== revision ||
         (prior?.syncState === "pending" && prior.updatedAt.getTime() > Date.now() - 360000) ||
-        (prior?.productId && prior.syncState === "synced" && prior.productId !== input.productId) ||
-        (prior && ["Pro", "Business"].includes(prior.name) && prior.name !== input.name) ||
+        (prior?.productId && prior.productId !== input.productId) ||
+        (prior && ["Free", "Pro", "Business"].includes(prior.name) && prior.name !== input.name) ||
         (prior && prior.syncState === "review" && mode === "local") ||
         (mode === "create" && prior && prior.syncState !== "draft")) return fail("stale", 409);
-      const values = { ...input, syncState: mode === "local" ? "draft" : "pending", revision: revision + 1 };
+      const values = { ...input, descriptionZh: null, benefitsZh: null, liveState: null, differences: null, checkedAt: null, syncState: mode === "local" ? "draft" : "pending", revision: revision + 1 };
       const plan = await db.$transaction(async tx => {
-        const saved = prior ? await tx.paidPlan.update({ where: { id, revision }, data: values })
+        const saved = prior ? await tx.paidPlan.update({ where: { id, revision, updatedAt: prior.updatedAt }, data: values })
           : await tx.paidPlan.create({ data: values });
-        await tx.adminAudit.create({ data: { action, actorId, reference: saved.id } });
+        await tx.adminAudit.create({ data: { action, actorId, reference: saved.id, revision: saved.revision } });
         return saved;
       });
       if (mode === "local") return reply({ ok: true });
-      const where = { id: plan.id, revision: plan.revision };
+      const where = { id: plan.id, revision: plan.revision, updatedAt: plan.updatedAt };
       try {
         const synced = await syncPlan(plan);
         await db.paidPlan.update({ where, data: synced });

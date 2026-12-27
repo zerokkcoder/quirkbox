@@ -5,6 +5,8 @@ import { hashPassword } from "../src/features/admin/auth.ts";
 import { db } from "../src/lib/db.ts";
 import { digest, verifyCode } from "../src/features/account/server/auth.ts";
 import { grantsFor, orderFor, ordersFor } from "../src/features/billing/orders.ts";
+import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
+import { proBundle, sandboxMerchant } from "../src/features/billing/pancake.ts";
 import { price } from "../src/features/billing/money.ts";
 
 test("private orders, scoped payment identifiers and independent licenses", async t => {
@@ -38,6 +40,37 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   assert.match(price(data, "en"), /12\.34/);
   assert.match(price({ ...data, currency: "JPY" }, "en"), /1,234/);
   assert.match(price({ ...data, currency: "KWD" }, "en"), /1\.234/);
+  const testMerchant = sandboxMerchant();
+  if (testMerchant) {
+    const startsAt = new Date(Date.now() - 60000);
+    const scoped = { ...scope, merchantId: testMerchant };
+    const fixture = await db.order.create({ data: { ...data, ...scoped, status: "PAID", sku: proBundle.sku, billingPeriod: "monthly",
+      payments: { create: { status: "SUCCEEDED", periodNumber: 1, periodStart: startsAt, periodEnd: expiresAt } },
+      entitlements: { create: { resource: proBundle.resources[0], version: proBundle.version, period: "1", startsAt, expiresAt } },
+    }, include: { entitlements: true } });
+    const id = fixture.entitlements[0].id;
+    const url = "http://localhost:4000/api/billing/downloads/" + id;
+    const download = () => fetch(url, { headers: { cookie: "sr-session=" + token } });
+    const where = { orderId: fixture.id };
+    try {
+      assert.equal((await fetch(url)).status, 401);
+      const archive = await download();
+      assert.equal(archive.status, 200);
+      assert.match(archive.headers.get("cache-control"), /no-store/);
+      assert.equal(Buffer.from(await archive.arrayBuffer()).toString("ascii", 0, 2), "PK");
+      await db.payment.updateMany({ where, data: { periodNumber: 2 } });
+      assert.equal((await download()).status, 404);
+      await db.payment.updateMany({ where, data: { periodNumber: 1, refundedMinor: data.amountMinor } });
+      assert.equal((await download()).status, 404);
+      await db.payment.updateMany({ where, data: { refundedMinor: 0 } });
+      await db.entitlement.update({ where: { id }, data: { revokedAt: new Date() } });
+      assert.equal((await download()).status, 404);
+    } finally {
+      await db.entitlement.deleteMany({ where });
+      await db.payment.deleteMany({ where });
+      await db.order.delete({ where: { id: fixture.id } });
+    }
+  }
   const paid = await db.order.create({ data: { ...data, status: "PAID" } });
   const orderId = paid.id;
   const payment = { ...scope, orderId, status: "SUCCEEDED", providerId: randomUUID() };
@@ -53,6 +86,32 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   const refund = { ...scope, paymentRequestId, amountMinor: 1, operatorId: randomUUID(), reason: "test", refundRequestId: randomUUID() };
   await db.refund.create({ data: refund });
   await assert.rejects(db.refund.create({ data: refund }), duplicate);
+  const originalMerchant = process.env.WAFFO_MERCHANT_ID;
+  process.env.WAFFO_MERCHANT_ID = merchantId;
+  try {
+    const owner = { userId };
+    for (const sku of ["pro-v1", "business-v1"]) {
+      const period = await db.order.create({ data: { ...data, sku, status: "PAID",
+        entitlements: { create: { resource: "seo-unlimited", version: "1", period: "2026-12", expiresAt } } } });
+      assert.equal((await accessFor(owner)).pro, false);
+      await db.payment.create({ data: { ...scope, orderId: period.id, status: "SUCCEEDED" } });
+      for (let i = 0; i < 4; i++) {
+        const access = await consume(owner, randomUUID());
+        assert.equal(access.pro, true);
+        assert.equal(access.remaining, 3);
+        assert.deepEqual(access.proUntil, expiresAt);
+      }
+      await db.entitlement.updateMany({ where: { orderId: period.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
+      assert.equal((await accessFor(owner)).pro, false);
+      await db.entitlement.updateMany({ where: { orderId: period.id }, data: { expiresAt } });
+      await db.order.update({ where: { id: period.id }, data: { status: "REFUNDED" } });
+      assert.equal((await accessFor(owner)).pro, false);
+    }
+    assert.equal((await consume(owner, randomUUID())).remaining, 2);
+  } finally {
+    if (originalMerchant === undefined) delete process.env.WAFFO_MERCHANT_ID;
+    else process.env.WAFFO_MERCHANT_ID = originalMerchant;
+  }
   const grant = { resource: "glass-rain", version: "0.1.0" };
   await db.entitlement.create({ data: { ...grant, orderId } });
   await assert.rejects(db.entitlement.create({ data: { ...grant, orderId } }), duplicate);

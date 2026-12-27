@@ -1,7 +1,26 @@
+import type { Prisma } from "@prisma/client";
 import { db } from "../../lib/db.ts";
 
 const environment = process.env.NODE_ENV === "production" ? "LIVE" : "SANDBOX";
-const summary = { id: true, createdAt: true, status: true, sku: true, currency: true, amountMinor: true } as const;
+
+export function paidSeoOrder(): Prisma.OrderWhereInput {
+  const merchantId = process.env.WAFFO_MERCHANT_ID?.trim();
+  return {
+    environment, status: "PAID", merchantId: { in: merchantId ? [merchantId] : [] },
+    sku: { in: ["pro-v1", "business-v1"] }, payments: { some: { status: "SUCCEEDED" } },
+  };
+}
+
+export function paidSeoPeriod(now: Date) {
+  return { resource: "seo-unlimited", period: { notIn: ["once", ""] }, revokedAt: null, startsAt: { lte: now }, expiresAt: { gt: now } };
+}
+
+const summary = {
+  id: true, createdAt: true, status: true, sku: true, currency: true, amountMinor: true,
+  billingPeriod: true, subscriptionId: true, subscriptionStatus: true, merchantId: true,
+  entitlements: { where: { resource: "seo-unlimited", revokedAt: null }, orderBy: { expiresAt: "desc" },
+    take: 1, select: { expiresAt: true } },
+} as const;
 
 export async function orderFor(userId: string, id: unknown) {
   if (typeof id !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)) return null;
@@ -20,9 +39,9 @@ export async function grantsFor(userId: string) {
   return db.entitlement.findMany({
     where: {
       order: { userId, environment, status: "PAID", payments: { some: { status: "SUCCEEDED" } } },
-      revokedAt: null, startsAt: { lte: now }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      resource: { not: "seo-unlimited" }, revokedAt: null, startsAt: { lte: now }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
     },
-    select: { id: true, resource: true, version: true, expiresAt: true, orderId: true },
+    select: { id: true, resource: true, version: true, expiresAt: true, orderId: true, order: { select: { merchantId: true, sku: true } } },
     orderBy: { id: "desc" },
   });
 }

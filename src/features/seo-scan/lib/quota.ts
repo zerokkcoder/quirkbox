@@ -1,6 +1,7 @@
 import { randomUUID, createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { db } from "../../../lib/db.ts";
+import { paidSeoOrder, paidSeoPeriod } from "../../billing/orders.ts";
 import { trialLimit } from "../../../config/plans.ts";
 
 export const guestToken = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -24,13 +25,18 @@ async function quotaFor(owner: Owner, client: Prisma.TransactionClient) {
   });
   if (!row || (row.expiresAt && row.expiresAt <= now)) return null;
   const grant = row.grants[0];
+  const paid = row.userId ? await client.entitlement.findFirst({
+    where: { ...paidSeoPeriod(now), order: { ...paidSeoOrder(), userId: row.userId } },
+    orderBy: { expiresAt: "desc" }, select: { expiresAt: true },
+  }) : null;
+  const subscription = paid?.expiresAt && (!grant || paid.expiresAt > grant.expiresAt) ? paid.expiresAt : null;
   const access = {
     reference: row.reference,
     remaining: Math.max(0, trialLimit - row.used),
-    pro: Boolean(grant),
-    proUntil: grant?.expiresAt ?? null,
+    pro: Boolean(subscription || grant),
+    proUntil: subscription ?? grant?.expiresAt ?? null,
   };
-  return { access, grant };
+  return { access, grant: subscription ? null : grant };
 }
 
 export async function accessFor(owner: Owner) {
@@ -52,7 +58,7 @@ export async function consume(owner: Owner, requestId: string) {
     const { access, grant } = quota;
     const { reference } = access;
     if (await alreadyUsed(reference, requestId, tx)) return "duplicate";
-    if (!grant) {
+    if (!access.pro) {
       if (!access.remaining) return null;
       await tx.seoQuota.update({ where: { reference }, data: { used: { increment: 1 } } });
       access.remaining--;

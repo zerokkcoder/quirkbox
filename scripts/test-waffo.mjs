@@ -4,7 +4,9 @@ import test from "node:test";
 import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
 import { cents, checkStore, sandboxClient, sandboxOffer, storeId } from "../src/features/billing/pancake.ts";
+import { setRenewal } from "../src/features/billing/renewal.ts";
 import { checkout } from "../src/features/billing/checkout.ts";
+import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
 import { receive } from "../src/features/billing/webhook.ts";
 
 test("Pancake test checkout, signed notifications and account isolation", async t => {
@@ -27,7 +29,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(sandboxClient(), null);
   assert.equal(await sandboxOffer(), null);
   process.env.WAFFO_ENV = "test";
-  const offer = { merchantId, productId, sku: "pro-v1", version: "0.1.0", amountMinor: 1234, currency: "USD", period: "monthly", active: true };
+  const offer = { merchantId, productId, planId: randomUUID(), planRevision: 3, sku: "pro-v1", version: "0.1.0", amountMinor: 1234, currency: "USD", period: "monthly", active: true };
   assert.equal(offer.amountMinor, 1234);
   for (const bad of ["0", "-1", 1, "12.345", "1e3", "42949672.96", " 12", "NaN"]) assert.equal(cents(bad), null);
   const client = sandboxClient();
@@ -50,10 +52,15 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   t.mock.method(globalThis, "fetch", async (url, init) => {
     assert.equal(new URL(url).origin, "https://api.waffo.ai");
     const body = JSON.parse(init.body);
+    if (url.endsWith("/cancel-order") || url.endsWith("/reactivate-order")) {
+      assert.equal(body.orderId, "ORD_1234567890123456789012");
+      const status = url.endsWith("/cancel-order") ? "canceling" : "active";
+      return Response.json({ data: { orderId: body.orderId, status } });
+    }
     assert.ok(init.headers["X-Signature"]);
     let data;
     if (url.endsWith("/graphql")) {
-      data = body.variables ? { subscriptionProduct: { id: productId, storeId, status: "active", billingPeriod: "monthly", prices: [{ currency: "USD", priceInfo: { amount: "12.34" } }] } }
+      data = body.variables ? { subscriptionProduct: { id: productId, storeId, metadata: { planId: offer.planId, revision: "3" }, status: "active", billingPeriod: offer.period, prices: [{ currency: "USD", priceInfo: { amount: "12.34" } }] } }
         : { stores: [{ id: storeId, name: "StarRudder" }] };
     } else if (url.endsWith("/issue-session-token")) {
       assert.equal(body.buyerIdentity, user.id);
@@ -64,7 +71,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
       requests.push(body);
       data = { sessionId: "cs_fixture", checkoutUrl: "https://" + host + "/store/checkout/cs_fixture", expiresAt: expiresAt.toISOString() };
     }
-    return Response.json({ data });
+    return Response.json({ data }, { headers: { "x-waffo-environment": "test" } });
   });
   assert.equal(await checkStore(client, { ...offer, amountMinor: 100 }), false);
   const pay = () => checkout(client, offer, user.id, origin + "/zh/checkout/result");
@@ -76,6 +83,14 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   host = "checkout.waffo.ai.example.invalid";
   await assert.rejects(pay(), /Invalid session/);
   const headers = { cookie: "sr-session=" + token };
+  const renew = (extra, renew = false) => local(origin + "/api/billing/subscriptions", {
+    method: "POST", headers: { origin, "content-type": "application/json", ...extra },
+    body: JSON.stringify({ id: a.orderId, renew }),
+  });
+  assert.equal((await renew({})).status, 401);
+  assert.equal((await renew({ ...headers, origin: "https://example.invalid" })).status, 403);
+  assert.equal((await renew(headers, "false")).status, 400);
+  assert.equal((await renew(headers)).status, 404);
   const status = async () => {
     const response = await local(api + a.orderId, { headers });
     assert.match(response.headers.get("cache-control"), /no-store/);
@@ -86,7 +101,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.deepEqual(await status(), { status: "PENDING" });
   const event = {
     mode: "test", storeId, eventType: "order.completed", eventId: "PAY_abc",
-    data: { paymentId: "PAY_abc", orderId: "ORD_abc", orderStatus: "completed", paymentStatus: "succeeded",
+    data: { paymentId: "PAY_abc", orderId: "ORD_1234567890123456789012", orderStatus: "completed", paymentStatus: "succeeded",
       merchantProvidedBuyerIdentity: user.id, orderMerchantExternalId: a.orderId, orderMetadata: requests[0].metadata,
       currency: "USD", chargedAmount: "12.34", listPrice: { total: "12.34" } },
   };
@@ -108,13 +123,90 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await wrong("PAY_price", { chargedAmount: "0.01" }), 409);
   assert.deepEqual(await status(), { status: "PENDING" });
   assert.equal(await db.entitlement.count({ where: { order: merchant } }), 0);
-  assert.deepEqual(await Promise.all([notify(event), notify(event)]), [200, 200]);
+  assert.equal(await notify(event), 409);
+  const base = { ...event, timestamp: new Date().toISOString() };
+  function charge(n, paymentId = "PAY_sub" + n) {
+    return { ...base, eventType: "subscription.payment_succeeded", eventId: paymentId,
+      data: { ...event.data, paymentId, orderStatus: undefined, periodNumber: n } };
+  }
+  const day = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  function period(n, start, end) {
+    return { ...base, eventType: n === 1 ? "subscription.activated" : "subscription.renewed",
+      eventId: n === 1 ? "ORD_abc" : "ORD_abc-renewed-" + day(end),
+      data: { ...event.data, paymentId: undefined, paymentStatus: undefined, chargedAmount: undefined, listPrice: undefined,
+        orderStatus: "active", periodNumber: n, currentPeriodStart: day(start), currentPeriodEnd: day(end), billingPeriod: "monthly" } };
+  }
+  const owner = { userId: user.id };
+  const failed = charge(1, "PAY_low");
+  failed.data.chargedAmount = "0.01";
+  assert.equal(await notify(failed), 409);
+  assert.equal(await notify(period(1, -31, -1)), 200);
+  assert.equal((await accessFor(owner)).pro, false);
+  assert.deepEqual(await status(), { status: "PENDING" });
+  assert.deepEqual(await Promise.all([notify(charge(1)), notify(charge(1))]), [200, 200]);
   assert.deepEqual(await status(), { status: "PAID" });
   assert.equal((await pay()).checkoutUrl, undefined);
-  const grants = await db.entitlement.findMany({ where: { order: merchant } });
-  assert.deepEqual(grants.map(g => g.resource).sort(), ["cherry-blossoms", "confetti", "fireworks", "glass-rain", "snow", "star-trail"]);
-  assert.equal(await wrong("PAY_second", {}), 409);
-  await db.order.update({ where: { id: a.orderId }, data: { status: "REFUNDED" } });
-  assert.equal(await notify(event), 200);
+  assert.equal((await accessFor(owner)).pro, false);
+  assert.equal(await notify(charge(2)), 200);
+  assert.equal((await accessFor(owner)).pro, false);
+  const renewal = period(2, -1, 29);
+  assert.deepEqual(await Promise.all([notify(renewal), notify(renewal)]), [200, 200]);
+  const grants = await db.entitlement.findMany({ where: { orderId: a.orderId } });
+  assert.equal(grants.length, 14);
+  assert.ok(grants.every(g => g.expiresAt && g.period !== "once"));
+  assert.equal((await consume(owner, randomUUID())).remaining, 3);
+  assert.deepEqual((await accessFor(owner)).proUntil, new Date(day(29)));
+  assert.equal(await setRenewal(randomUUID(), a.orderId, false), 404);
+  assert.equal(await setRenewal(user.id, a.orderId, false), 200);
+  assert.equal(await setRenewal(user.id, a.orderId, false), 200);
+  assert.equal(await setRenewal(user.id, a.orderId, true), 200);
+  const cancel = { ...renewal, timestamp: new Date(Date.now() + 1000).toISOString(), eventType: "subscription.canceling",
+    eventId: "ORD_abc-cancel", data: { ...renewal.data, orderStatus: "canceling" } };
+  assert.equal(await notify(cancel), 200);
+  assert.equal((await accessFor(owner)).pro, true);
+  const refund = (n, amount, id) => ({ ...base, eventType: "refund.succeeded", eventId: "REF_" + id,
+    data: { ...charge(n).data, refundStatus: "succeeded", refundedAmount: amount, originalChargedAmount: "12.34" } });
+  assert.equal(await notify(refund(1, "12.34", 1)), 200);
+  assert.equal((await accessFor(owner)).pro, true);
+  assert.equal(await notify(refund(2, "2.34", 2)), 200);
+  assert.equal(await notify(refund(2, "2.34", 2)), 200);
+  assert.equal(await notify(refund(2, "11.00", 3)), 409);
+  assert.equal((await accessFor(owner)).pro, true);
+  assert.equal(await notify(refund(2, "10.00", 4)), 200);
+  assert.equal((await accessFor(owner)).pro, false);
+  assert.equal(await notify(renewal), 200);
   assert.deepEqual(await status(), { status: "REFUNDED" });
+  assert.equal(await notify(refund(3, "12.34", 5)), 200);
+  assert.equal(await notify(charge(3)), 200);
+  assert.equal(await notify(period(3, 29, 59)), 200);
+  assert.equal(await db.entitlement.count({ where: { orderId: a.orderId, revokedAt: null } }), 0);
+  assert.equal((await pay()).checkoutUrl, undefined);
+  host = "pancake.waffo.ai/store";
+  offer.sku = "business-v1";
+  offer.period = "yearly";
+  const annual = await pay();
+  const annualMeta = requests.at(-1).metadata;
+  const annualEvent = payload => ({ ...payload, data: { ...payload.data, orderId: "ORD_year",
+    orderMerchantExternalId: annual.orderId, orderMetadata: annualMeta } });
+  const annualStart = annualEvent(period(1, -1, 364));
+  annualStart.eventId = "ORD_year";
+  annualStart.data.billingPeriod = "yearly";
+  const annualCharge = annualEvent(charge(1, "PAY_year"));
+  const wrongBuyer = annualEvent(charge(1, "PAY_unauthorized"));
+  wrongBuyer.data.merchantProvidedBuyerIdentity = randomUUID();
+  assert.equal(await notify(wrongBuyer), 409);
+  assert.deepEqual(await Promise.all([notify(annualCharge), notify(annualStart)]), [200, 200]);
+  assert.deepEqual((await accessFor(owner)).proUntil, new Date(day(364)));
+  assert.equal(await db.entitlement.count({ where: { orderId: annual.orderId } }), 7);
+  const annualRefund = annualEvent(refund(1, "12.34", "year"));
+  annualRefund.data.paymentId = "PAY_year";
+  assert.equal(await notify(annualRefund), 200);
+  assert.equal((await accessFor(owner)).pro, false);
+  const legacy = await db.order.create({ data: { ...merchant, environment: "SANDBOX", userId: user.id,
+    status: "PENDING", sku: "pro-v1", priceVersion: productId, termsVersion: "test", amountMinor: 1234, currency: "USD",
+    payments: { create: {} } }, include: { payments: true } });
+  const old = { ...event, eventId: "PAY_once", data: { ...event.data, paymentId: "PAY_once", orderMerchantExternalId: legacy.id,
+    orderMetadata: { ...event.data.orderMetadata, requestId: legacy.payments[0].paymentRequestId } } };
+  assert.equal(await notify(old), 200);
+  assert.equal(await db.entitlement.count({ where: { orderId: legacy.id, period: "once", expiresAt: null } }), 6);
 });

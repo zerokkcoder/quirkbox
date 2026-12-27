@@ -22,7 +22,20 @@
   "commerce": {
     "waiting": "Checking payment status. Please avoid paying twice.",
     "timeout": "Payment is still unconfirmed. Check Orders later or contact support with your order ID.",
-    "sandbox": "Test checkout",
+    "sandbox": "Waffo test checkout · No real charges",
+    "stop": "Turn off renewal",
+    "resume": "Resume renewal",
+    "stopConfirm": "Turn off automatic renewal? Access continues until the paid period ends.",
+    "resumeConfirm": "Resume automatic renewal at the current subscription price?",
+    "renewalError": "Renewal change unconfirmed. Refresh your orders before retrying.",
+    "downloadPreview": "Download test ZIP · Internal preview only",
+    "paidUntil": "Paid period ends",
+    "subscription": {
+      "active": "Subscription active",
+      "canceling": "Renewal off. Access continues through the paid period.",
+      "canceled": "Subscription ended",
+      "past_due": "Renewal payment due"
+    },
     "problem": "Test checkout is unavailable. Check your orders before retrying.",
     "orders": "Orders",
     "downloads": "Downloads",
@@ -112,7 +125,7 @@
     "feature": "Feature",
     "comparison": {
       "effects": ["Self-hosted effects", "4 free effects", "6 licensed versions", "Library access during subscription"],
-      "scan": ["Live SEO scans", "{count} total", "Refill each paid period", "Refill each paid period"],
+      "scan": ["Live SEO scans", "{count} total", "Unlimited while subscribed", "Unlimited while subscribed"],
       "local": ["Pasted HTML checks", "Unlimited", "Unlimited", "Unlimited"],
       "hosting": ["Hosting and multiple sites", "Excluded", "Excluded", "Planned"]
     },
@@ -123,7 +136,7 @@
     "live": "Available now",
     "planned": "Coming soon",
     "browse": "Explore free tools",
-    "preview": "Paid plans are in development. We’ll publish scan allowances and license terms before launch.",
+    "preview": "Paid plans are coming soon. Pro and Business include unlimited live SEO scans throughout each paid period.",
     "free": "No subscription required",
     "monthly": "Monthly subscription",
     "annual": "Annual subscription",
@@ -134,11 +147,11 @@
       "sync": "Shared balance across devices when signed in",
       "download": "Download licensed effects and examples",
       "own": "Use on your own sites without branding",
-      "pack": "SEO scans added each paid period",
+      "pack": "Unlimited live SEO scans while subscribed",
       "offline": "Deploy on your own server",
       "library": "Pro effects during your subscription",
       "clients": "Use in client projects",
-      "renew": "SEO scans added each paid year",
+      "renew": "Unlimited live SEO scans while subscribed",
       "hosting": "Hosted effects, scheduling and site analytics"
     },
     "faq": "Common questions",
@@ -148,8 +161,8 @@
         "body": "Guest usage on this browser counts toward your account. If you used 2 scans before creating an account, you have 1 left. Failed scans don’t count."
       },
       "pro": {
-        "title": "Does a Pro subscription include unlimited live scans?",
-        "body": "Pro includes a limited number of scans per paid period. You can still use the effects during your subscription after running out of scans."
+        "title": "Are live scans limited on Pro or Business?",
+        "body": "Both plans include unlimited live scans during your paid period. Your remaining free scans stay available after the subscription ends."
       },
       "access": {
         "title": "What happens to my existing SEO Pro access?",
@@ -2286,7 +2299,7 @@
     "overview": "Overview",
     "checkInbox": "Check your inbox",
     "freeInfo": "Free tools and SEO trial",
-    "proInfo": "Live scans use no free credits while SEO Pro is active. Pasted HTML is always free.",
+    "proInfo": "Live scans are unlimited while SEO Pro is active and leave your free balance intact. Pasted HTML is always free.",
     "history": "Live scan activity",
     "historyInfo": "Up to 10 recent successful scans since logging began, including guest scans merged at sign-in.",
     "noUsage": "No live scans recorded yet.",

@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   // large dev cache. Sharing the directory forces every commit to delete that
   // cache before rebuilding.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  outputFileTracingExcludes: { "/*": ["./data/private-effects/**/*"] },
   cacheComponents: true,
   partialPrefetching: true,
   async headers() {

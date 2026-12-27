@@ -99,6 +99,9 @@ enum AdminAction {
   DISABLE_ADMIN
   ENABLE_ADMIN
   SAVE_PLAN
+  PUBLISH_PLAN
+  PLAN_PUBLISHED
+  PUBLISH_UNVERIFIED
 }
 
 model AdminAudit {
@@ -106,6 +109,7 @@ model AdminAudit {
   actorId   String      @db.Char(36)
   reference String      @db.Char(36)
   action    AdminAction
+  revision  Int?
   expiresAt DateTime?
   createdAt DateTime    @default(now())
 
@@ -141,8 +145,18 @@ model PaidPlan {
   amountMinor Int      @db.UnsignedInt
   description String   @db.Text
   benefits    String   @db.Text
+  descriptionZh String? @db.Text
+  benefitsZh    String? @db.Text
   productId   String?  @unique @db.VarChar(40)
   remoteState String?  @db.VarChar(16)
+  liveState   String?  @db.VarChar(16)
+  differences String?  @db.VarChar(255)
+  checkedAt   DateTime?
+  seoScans    Int?     @db.UnsignedInt
+  domains     Int?     @db.UnsignedInt
+  effects     Boolean  @default(false)
+  clientSites Boolean  @default(false)
+  hosting     Boolean  @default(false)
   syncState   String   @db.VarChar(16)
   revision    Int      @default(1)
   updatedAt   DateTime @updatedAt
@@ -177,6 +191,12 @@ model Order {
   sku            String             @db.VarChar(80)
   termsVersion   String             @db.VarChar(32)
   priceVersion   String             @db.VarChar(32)
+  planId         String?            @db.Char(36)
+  planRevision   Int?
+  billingPeriod  String?            @db.VarChar(16)
+  subscriptionId String?            @db.VarChar(68)
+  subscriptionStatus String?        @db.VarChar(16)
+  subscriptionUpdatedAt DateTime?
   amountMinor    Int                @db.UnsignedInt
   currency       String             @db.Char(3)
   status         OrderStatus        @default(PENDING)
@@ -188,6 +208,7 @@ model Order {
   entitlements   Entitlement[]
 
   @@unique([id, environment, merchantId])
+  @@unique([environment, merchantId, subscriptionId])
   @@index([userId, createdAt])
 }
 
@@ -200,12 +221,17 @@ model Payment {
   providerId       String?            @db.VarChar(128)
   status           PaymentStatus      @default(PENDING)
   providerStatus   String?            @db.VarChar(64)
+  periodNumber     Int?
+  periodStart      DateTime?
+  periodEnd        DateTime?
+  refundedMinor    Int                @default(0) @db.UnsignedInt
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
   events           PaymentEvent[]
   refunds          Refund[]
   disputes         Dispute[]
 
+  @@unique([orderId, periodNumber])
   @@unique([paymentRequestId, environment, merchantId])
   @@unique([environment, merchantId, providerId])
 }
@@ -218,6 +244,7 @@ model PaymentEvent {
   paymentRequestId String?            @db.Char(36)
   payment          Payment?           @relation(fields: [paymentRequestId, environment, merchantId], references: [paymentRequestId, environment, merchantId], onDelete: Restrict)
   eventType        String             @db.VarChar(64)
+  amountMinor      Int?               @db.UnsignedInt
   providerStatus   String             @db.VarChar(64)
   receivedAt       DateTime           @default(now())
   processedAt      DateTime?

@@ -1,3 +1,4 @@
+import type { PaidPlan } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { PreviewButton } from "@/features/effects/preview-button";
 import { ChevronDown, Droplets, Flower2, PartyPopper, Snowflake, Sparkles, Sun } from "lucide-react";
@@ -8,20 +9,43 @@ type Row = Awaited<ReturnType<typeof records>>["rows"][number];
 const icons = { snow: Snowflake, "cherry-blossoms": Flower2, confetti: PartyPopper, "star-trail": Sparkles, fireworks: Sun, "glass-rain": Droplets };
 const fields = { density: "密度", speed: "速度", size: "尺寸", opacity: "不透明度", seed: "随机种子" };
 
-export function CatalogRow({ item, edit }: { edit?: () => void; item: Extract<Row, { kind: "effect" | "plan" }> }) {
+const liveLabels: Record<string, string> = {
+  blocked: "未开通生产权限", noKey: "未配置生产密钥", ready: "待首次发布",
+  unverified: "已发布，待核对", active: "已启用", inactive: "已停用",
+};
+
+export function CatalogRow({ item, edit, check, publish }: {
+  check?: (plan: PaidPlan) => void; publish?: (plan: PaidPlan) => void; edit?: () => void; item: Extract<Row, { kind: "effect" | "plan" }> }) {
   if (item.kind === "plan") return (
     <article className="grid gap-3 p-5 text-sm lg:grid-cols-[13rem_1fr]">
       <div>
         <h2 className="font-semibold">{item.name} <span className="ml-2 text-xs text-primary">{item.status}</span></h2>
         <p className="mt-1 text-muted-foreground">{item.billing}</p>
-        {item.plan?.productId && <p className="mt-1 break-all text-xs text-muted-foreground">Waffo · 测试<br />{item.plan.productId}</p>}
+        {item.plan?.productId && <p className="mt-1 break-all text-xs text-muted-foreground">Waffo · 版本 {item.plan.revision}<br />{item.plan.productId}</p>}
+        {item.plan?.productId && <div className="mt-3 grid gap-1 text-xs leading-5">
+          <span>生产 · {liveLabels[item.plan.liveState ?? ""] ?? "待核对"}</span>
+          {item.plan.differences && <span className="text-destructive">{item.plan.differences}</span>}
+          {item.plan.checkedAt && <span className="text-muted-foreground">上次核对 {new Date(item.plan.checkedAt).toLocaleString("zh-CN")}</span>}
+          {check && item.editable && <Button className="mt-1" size="sm" variant="outline" onClick={() => check(item.plan!)}>核对版本</Button>}
+          {publish && item.plan.liveState === "ready" && item.plan.syncState === "synced" && item.plan.remoteState === "active" &&
+            <Button size="sm" aria-haspopup="dialog" onClick={() => publish(item.plan!)}>发布到生产</Button>}
+        </div>}
         {edit && <Button className="mt-3" size="sm" variant="outline" aria-haspopup="dialog" onClick={edit}>
           {item.plan ? "编辑套餐" : "配置套餐"}
         </Button>}
       </div>
-      <ul className="grid list-inside list-disc gap-2 marker:text-primary xl:grid-cols-2">
-        {item.features.map(feature => <li key={feature}>{feature}</li>)}
-      </ul>
+      <div className="min-w-0 space-y-3 break-words">
+        <div><h3 className="mb-1 font-medium">商品描述</h3>
+          <p className="whitespace-pre-line leading-6 text-muted-foreground">{item.description}</p>
+        </div>
+        <div><h3 className="mb-2 font-medium">套餐权益</h3>
+          {item.features.length ? <ul className="grid gap-x-5 gap-y-2 xl:grid-cols-2">
+            {item.features.map((feature, i) => <li key={i} className="flex items-start gap-2 leading-6">
+              <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />{feature}
+            </li>)}
+          </ul> : <p className="text-muted-foreground">暂无中文权益，翻译完成后请核对版本。</p>}
+        </div>
+      </div>
     </article>
   );
   const Icon = icons[item.slug];

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { Layers, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import l from "./labels.json";
@@ -9,6 +9,7 @@ import type { PaidPlan } from "@prisma/client";
 import { PlanFields } from "./plan-fields";
 
 export type Operation =
+  | { action: "PUBLISH_PLAN"; plan: PaidPlan; billing: string }
   | { action: "SAVE_PLAN"; plan?: PaidPlan; name?: string }
   | { action: "search" | "password" | "ADD_ADMIN" }
   | { action: "ENABLE_ADMIN" | "DISABLE_ADMIN" | "SIGN_OUT" | "REVOKE" | "GRANT"; reference: string; label: string; grantId?: number };
@@ -23,6 +24,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
   const ref = useRef<HTMLDialogElement>(null);
   const [expiry, setExpiry] = useState("");
   const { action } = operation;
+  const editingPlan = action === "SAVE_PLAN";
   const destructive = action === "REVOKE" || action === "DISABLE_ADMIN" || action === "SIGN_OUT";
   const title = action === "password" ? l.change : l[action];
 
@@ -35,14 +37,20 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
 
   return (
     <dialog ref={ref} aria-labelledby="admin-action-title"
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md rounded-2xl border bg-card p-0 text-foreground shadow-2xl backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm"
+      className={"m-auto max-h-[90dvh] w-[calc(100%-2rem)] rounded-2xl border bg-card p-0 text-foreground shadow-2xl backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm " +
+        (editingPlan ? "max-w-4xl overflow-hidden" : "max-w-md")}
       onCancel={event => { event.preventDefault(); if (!pending) close(); }}>
-      <form name={action} onSubmit={submit} aria-busy={pending}>
-        <header className="flex items-center justify-between border-b px-5 py-4">
-          <h2 id="admin-action-title" className="text-lg font-bold">{title}</h2>
+      <form className={editingPlan ? "flex max-h-[calc(90dvh-2px)] flex-col" : undefined} name={action} onSubmit={submit} aria-busy={pending}>
+        <header className="flex shrink-0 items-center justify-between border-b px-5 py-4">
+          <h2 id="admin-action-title" className="flex items-center gap-2.5 text-lg font-bold">
+            {editingPlan && <Layers aria-hidden className="size-9 rounded-xl bg-primary/10 p-2 text-primary" />}
+            {title}
+          </h2>
           <Button type="button" size="icon" variant="ghost" disabled={pending} onClick={close} aria-label="关闭弹窗"><X /></Button>
         </header>
-        <div className="grid min-w-0 gap-4 p-5 text-sm">
+        <div className={editingPlan
+          ? "scrollbar-hidden grid min-h-0 grid-cols-1 gap-5 overflow-y-auto overscroll-contain p-4 text-sm sm:px-6 sm:py-5"
+          : "grid min-w-0 gap-4 p-5 text-sm"}>
           {"reference" in operation && <>
             <div className="grid gap-1 rounded-xl bg-muted/60 p-3 break-all">
               <strong>{operation.label}</strong>
@@ -50,6 +58,16 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
             </div>
             <input type="hidden" name="reference" value={operation.reference} />
             {(action === "GRANT" || action === "REVOKE") && <input type="hidden" name="grantId" value={operation.grantId ?? ""} />}
+          </>}
+          {operation.action === "PUBLISH_PLAN" && <>
+            <input type="hidden" name="reference" value={operation.plan.id} />
+            <input type="hidden" name="revision" value={operation.plan.revision} />
+            <strong>{operation.plan.name} · {operation.billing}</strong>
+            <p className="break-all text-xs text-muted-foreground">{operation.plan.productId} · 版本 {operation.plan.revision}</p>
+            <p>将当前测试版本首次发布到 Waffo 正式商店，可用于真实交易。发布后无法再次用此操作覆盖。</p>
+            <label className="grid gap-2">输入 {operation.plan.name} 确认发布
+              <Input name="confirm" autoComplete="off" required />
+            </label>
           </>}
           {operation.action === "SAVE_PLAN" && <PlanFields plan={operation.plan} name={operation.name} />}
           {action === "GRANT" && <label className="grid min-w-0 gap-2 font-medium">
@@ -65,10 +83,10 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
           {action === "REVOKE" && <p>该额度下的有效人工及历史 Pro 授权将立即失效。</p>}
           {children}
         </div>
-        <footer className="flex justify-end gap-3 border-t px-5 py-4">
+        <footer className="flex shrink-0 justify-end gap-3 border-t px-5 py-4">
           <Button type="button" className="h-10" variant="outline" disabled={pending} onClick={close}>取消</Button>
           <Button type="submit" className="h-10" variant={destructive ? "destructive" : "default"} disabled={pending}>
-            {pending ? l.loading : action === "search" ? l.search : destructive || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
+            {pending ? l.loading : action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
           </Button>
         </footer>
       </form>
