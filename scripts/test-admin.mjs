@@ -92,7 +92,21 @@ test("independent admin sessions, permission boundaries and audited account oper
   const viewer = (await send("", "login", { username: staff, password })).cookie;
   await send(viewer, "list", filter);
   const catalog = async (view, query = "") => (await send(viewer, "list", { view, query, page: 0 })).data.rows;
-  assert.equal((await catalog("plans")).length, 3);
+  const plans = await catalog("plans");
+  for (const name of ["免费版", "Pro", "Business"]) assert.ok(plans.some(plan => plan.name === name));
+  await send(viewer, "SAVE_PLAN", {}, 403);
+  const draft = { id: "", revision: "0", name: "Plan-" + randomUUID(), amount: "19.00", period: "monthly",
+    description: "Test", benefits: "SEO\nEffects", productId: "", mode: "local" };
+  await send(root, "SAVE_PLAN", { ...draft, amount: "-1" }, 400);
+  await send(root, "SAVE_PLAN", { ...draft, mode: "create", description: "测试内容" }, 400);
+  await send(root, "SAVE_PLAN", draft);
+  t.after(async () => { await db.paidPlan.deleteMany({ where: { name: draft.name } }); await db.$disconnect(); });
+  const saved = (await catalog("plans", draft.name))[0].plan;
+  assert.equal(saved.amountMinor, 1900);
+  const update = { ...draft, id: saved.id, revision: "1", amount: "25" };
+  await send(root, "SAVE_PLAN", update);
+  await send(root, "SAVE_PLAN", update, 409);
+  assert.equal((await catalog("plans", draft.name))[0].plan.amountMinor, 2500);
   assert.equal((await catalog("effects")).length, 6);
   assert.equal((await catalog("effects", "飘雪"))[0].slug, "snow");
   await send(viewer, "GRANT", grant, 403);

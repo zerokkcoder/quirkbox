@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { PreviewButton } from "@/features/effects/preview-button";
 import { ChevronDown, Droplets, Flower2, PartyPopper, Snowflake, Sparkles, Sun } from "lucide-react";
 import { ranges } from "@/features/effects/catalog";
@@ -7,12 +8,16 @@ type Row = Awaited<ReturnType<typeof records>>["rows"][number];
 const icons = { snow: Snowflake, "cherry-blossoms": Flower2, confetti: PartyPopper, "star-trail": Sparkles, fireworks: Sun, "glass-rain": Droplets };
 const fields = { density: "密度", speed: "速度", size: "尺寸", opacity: "不透明度", seed: "随机种子" };
 
-export function CatalogRow({ item }: { item: Extract<Row, { kind: "effect" | "plan" }> }) {
+export function CatalogRow({ item, edit }: { edit?: () => void; item: Extract<Row, { kind: "effect" | "plan" }> }) {
   if (item.kind === "plan") return (
     <article className="grid gap-3 p-5 text-sm lg:grid-cols-[13rem_1fr]">
       <div>
         <h2 className="font-semibold">{item.name} <span className="ml-2 text-xs text-primary">{item.status}</span></h2>
         <p className="mt-1 text-muted-foreground">{item.billing}</p>
+        {item.plan?.productId && <p className="mt-1 break-all text-xs text-muted-foreground">Waffo · 测试<br />{item.plan.productId}</p>}
+        {edit && <Button className="mt-3" size="sm" variant="outline" aria-haspopup="dialog" onClick={edit}>
+          {item.plan ? "编辑套餐" : "配置套餐"}
+        </Button>}
       </div>
       <ul className="grid list-inside list-disc gap-2 marker:text-primary xl:grid-cols-2">
         {item.features.map(feature => <li key={feature}>{feature}</li>)}

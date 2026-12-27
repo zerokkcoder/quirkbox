@@ -4,6 +4,8 @@ import { allow, digest } from "@/features/account/server/auth";
 import { adminLogin, adminSeconds, adminSession, hashPassword, matches, validPassword } from "@/features/admin/auth";
 import { views } from "@/features/admin/views";
 import { overview, records } from "@/features/admin/records";
+import { parsePlan, syncPlan } from "@/features/billing/plan-sync";
+import { sandboxMerchant } from "@/features/billing/pancake";
 import { setManualPro } from "@/features/seo-scan/lib/quota";
 
 const cookie = "sr-admin";
@@ -83,6 +85,41 @@ export async function POST(req: NextRequest) {
       return reply({ identity, ...await records(view, query.trim(), page) });
     }
     if (!actor.superAdmin) return fail("denied", 403);
+    if (action === "SAVE_PLAN") {
+      const input = parsePlan(body);
+      const { id, mode } = body;
+      const revision = Number(body.revision);
+      if (!input || typeof id !== "string" || (id && !uuid.test(id)) || !Number.isSafeInteger(revision) ||
+        !["create", "bind", "sync", "local"].includes(mode) ||
+        Boolean(input.productId) !== (mode === "bind" || mode === "sync")) return fail("invalid");
+      if (mode !== "local" && [input.description, ...input.benefits.split("\n")].some(line =>
+        !/[a-z]/i.test(line) || /\p{Script=Han}/u.test(line))) return fail("englishRequired");
+      if (mode !== "local" && !sandboxMerchant()) return fail("unavailable", 503);
+      const prior = id ? await db.paidPlan.findUnique({ where: { id } }) : null;
+      if ((id && !prior) || (prior?.revision ?? 0) !== revision ||
+        (prior?.syncState === "pending" && prior.updatedAt.getTime() > Date.now() - 360000) ||
+        (prior?.productId && prior.syncState === "synced" && prior.productId !== input.productId) ||
+        (prior && ["Pro", "Business"].includes(prior.name) && prior.name !== input.name) ||
+        (prior && prior.syncState === "review" && mode === "local") ||
+        (mode === "create" && prior && prior.syncState !== "draft")) return fail("stale", 409);
+      const values = { ...input, syncState: mode === "local" ? "draft" : "pending", revision: revision + 1 };
+      const plan = await db.$transaction(async tx => {
+        const saved = prior ? await tx.paidPlan.update({ where: { id, revision }, data: values })
+          : await tx.paidPlan.create({ data: values });
+        await tx.adminAudit.create({ data: { action, actorId, reference: saved.id } });
+        return saved;
+      });
+      if (mode === "local") return reply({ ok: true });
+      const where = { id: plan.id, revision: plan.revision };
+      try {
+        const synced = await syncPlan(plan);
+        await db.paidPlan.update({ where, data: synced });
+        return reply({ ok: true });
+      } catch {
+        await db.paidPlan.update({ where, data: { syncState: "review" } });
+        return fail("syncFailed", 502);
+      }
+    }
     if (action === "ADD_ADMIN") {
       if (typeof body.username !== "string" || !username.test(body.username) || !validPassword(password)) return fail("passwordRule");
       const passwordHash = await hashPassword(password);
@@ -118,7 +155,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (error instanceof Error && error.message === "stale") return fail("stale", 409);
     if (error && typeof error === "object" && "code" in error) {
-      if (error.code === "P2002") return fail("taken", 409);
+      if (error.code === "P2002") return fail(action === "SAVE_PLAN" ? "planConflict" : "taken", 409);
       if (error.code === "P2025") return fail("stale", 409);
     }
     return fail("unavailable", 503);

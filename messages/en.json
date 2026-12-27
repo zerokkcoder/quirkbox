@@ -20,6 +20,10 @@
     "skipToContent": "Skip to content"
   },
   "commerce": {
+    "waiting": "Checking payment status. Please avoid paying twice.",
+    "timeout": "Payment is still unconfirmed. Check Orders later or contact support with your order ID.",
+    "sandbox": "Test checkout",
+    "problem": "Test checkout is unavailable. Check your orders before retrying.",
     "orders": "Orders",
     "downloads": "Downloads",
     "result": "Order status",
@@ -108,7 +112,7 @@
     "feature": "Feature",
     "comparison": {
       "effects": ["Self-hosted effects", "4 free effects", "6 licensed versions", "Library access during subscription"],
-      "scan": ["Live SEO scans", "{count} total", "One-time allowance", "Refill each paid period"],
+      "scan": ["Live SEO scans", "{count} total", "Refill each paid period", "Refill each paid period"],
       "local": ["Pasted HTML checks", "Unlimited", "Unlimited", "Unlimited"],
       "hosting": ["Hosting and multiple sites", "Excluded", "Excluded", "Planned"]
     },
@@ -119,9 +123,9 @@
     "live": "Available now",
     "planned": "Coming soon",
     "browse": "Explore free tools",
-    "preview": "Paid plans are in development. We’ll publish prices, scan allowances and license terms before launch.",
+    "preview": "Paid plans are in development. We’ll publish scan allowances and license terms before launch.",
     "free": "No subscription required",
-    "once": "One-time purchase",
+    "monthly": "Monthly subscription",
     "annual": "Annual subscription",
     "features": {
       "tools": "All current tools without signing in",
@@ -130,8 +134,8 @@
       "sync": "Shared balance across devices when signed in",
       "download": "Download licensed effects and examples",
       "own": "Use on your own sites without branding",
-      "pack": "One-time pack of SEO scans",
-      "offline": "Self-host without a subscription",
+      "pack": "SEO scans added each paid period",
+      "offline": "Deploy on your own server",
       "library": "Pro effects during your subscription",
       "clients": "Use in client projects",
       "renew": "SEO scans added each paid year",
@@ -144,8 +148,8 @@
         "body": "Guest usage on this browser counts toward your account. If you used 2 scans before creating an account, you have 1 left. Failed scans don’t count."
       },
       "pro": {
-        "title": "Does a Pro purchase include unlimited live scans?",
-        "body": "The planned purchase includes a fixed number of scans. You can keep using the licensed versions of your effects after those scans run out."
+        "title": "Does a Pro subscription include unlimited live scans?",
+        "body": "Pro includes a limited number of scans per paid period. You can still use the effects during your subscription after running out of scans."
       },
       "access": {
         "title": "What happens to my existing SEO Pro access?",

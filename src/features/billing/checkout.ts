@@ -1,0 +1,46 @@
+import type { WaffoPancake } from "@waffo/pancake-ts";
+import { db } from "../../lib/db.ts";
+import { siteConfig } from "../../config/site.ts";
+import { checkStore, type Offer } from "./pancake.ts";
+
+export async function checkout(client: WaffoPancake, offer: Offer, userId: string, returnUrl: string) {
+  const { merchantId, sku, version, currency, amountMinor, productId } = offer;
+  if (!await checkStore(client, offer)) throw Error("Product mismatch");
+  const scope = { merchantId, environment: "SANDBOX" as const };
+  const attempt = await db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
+    const where = { ...scope, userId, sku };
+    const paid = await tx.order.findFirst({ where: { ...where, status: "PAID" } });
+    if (paid) return { orderId: paid.id };
+    const existing = await tx.order.findFirst({
+      where: { ...where, status: { in: ["PENDING", "REFUNDING", "DISPUTED"] } },
+      include: { payments: { take: 1, orderBy: { createdAt: "desc" } } },
+    });
+    if (existing) {
+      const payment = existing.payments[0];
+      if (existing.status !== "PENDING" || payment?.status !== "PENDING" ||
+        existing.priceVersion !== productId || existing.amountMinor !== amountMinor || existing.currency !== currency ||
+        Date.now() - existing.createdAt.getTime() >= 30 * 60_000) return { orderId: existing.id };
+      return { orderId: existing.id, requestId: payment.paymentRequestId };
+    }
+    const order = await tx.order.create({ data: {
+      ...where, termsVersion: siteConfig.termsVersion, priceVersion: productId, amountMinor, currency,
+      payments: { create: {} },
+    }, include: { payments: true } });
+    return { orderId: order.id, requestId: order.payments[0].paymentRequestId };
+  });
+
+  const { orderId, requestId } = attempt;
+  if (!requestId) return { orderId };
+  const result = await client.checkout.authenticated.create({
+    productId, currency, buyerIdentity: userId, orderMerchantExternalId: orderId,
+    successUrl: returnUrl + "?order=" + orderId, expiresInSeconds: 1800,
+    metadata: { requestId, sku, version, productId },
+  }, { idempotencyKey: requestId });
+  const url = new URL(result.checkoutUrl);
+  if (url.origin !== "https://checkout.waffo.ai" || url.username || url.password ||
+    !/^cs_[a-zA-Z0-9-]+$/.test(result.sessionId) || !url.pathname.endsWith("/checkout/" + result.sessionId) ||
+    !url.hash.startsWith("#token=") || !result.token || url.hash !== "#token=" + result.token ||
+    !(Date.parse(result.expiresAt) > Date.now())) throw Error("Invalid session");
+  return { orderId, checkoutUrl: url.href };
+}

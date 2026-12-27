@@ -47,7 +47,7 @@ export function AdminConsole() {
     setPending(true);
     setError(undefined);
     setNotice(undefined);
-    const timeout = setTimeout(() => controller.abort("timeout"), 20000);
+    const timeout = setTimeout(() => controller.abort("timeout"), action === "SAVE_PLAN" ? 180000 : 20000);
     const post = async (payload: object) => {
       const response = await fetch("/api/admin", {
         method: "POST", cache: "no-store", signal: controller.signal,
@@ -64,9 +64,10 @@ export function AdminConsole() {
         if (controller.signal.aborted) return;
       }
       if (result.signedOut || (action === "login" && result.ok)) channel.current?.postMessage("changed");
-      if (result.ok) {
+      if (result.ok || result.error === "syncFailed") {
         setOperation(undefined);
-        if (action !== "login") setNotice("created");
+        if (result.error === "syncFailed") setError("syncFailed");
+        else if (action !== "login") setNotice("created");
         result = await post({ action: "list", ...next });
       }
       if (controller.signal.aborted) return;
@@ -244,6 +245,9 @@ export function AdminConsole() {
             {filter.query && <Button variant="secondary" className="max-w-full" disabled={pending} onClick={() => go(filter.view)} aria-label="清除查询">
               <span className="truncate">{filter.query}</span><X aria-hidden />
             </Button>}
+            {filter.view === "plans" && root && <Button className="h-10" disabled={pending} aria-haspopup="dialog" onClick={() => open({ action: "SAVE_PLAN" })}>
+              <Plus aria-hidden />新增收费套餐
+            </Button>}
             {filter.view === "admins" && root && <Button className="h-10" disabled={pending} aria-haspopup="dialog" onClick={() => open({ action: "ADD_ADMIN" })}>
               <Plus aria-hidden />{l.ADD_ADMIN}
             </Button>}
@@ -253,12 +257,16 @@ export function AdminConsole() {
           </div>
           {data?.rows.length === 0 && <p className="grid flex-1 place-items-center p-8 text-sm text-muted-foreground">{l.empty}</p>}
           {data?.rows.map((item, i) => {
-            if (item.kind === "plan" || item.kind === "effect") return <CatalogRow key={i} item={item} />;
+            if (item.kind === "plan" || item.kind === "effect") return <CatalogRow key={i} item={item}
+              edit={root && item.kind === "plan" && item.editable && !pending ? () => open({
+                action: "SAVE_PLAN", plan: item.plan, name: item.fixed ? item.name : undefined,
+              }) : undefined} />;
             if (item.kind === "order") return <div key={item.id} className={rowClass}>
               <div className="min-w-0 flex-1 basis-60"><strong className="break-all">{item.sku} · {item.environment === "LIVE" ? "正式" : "沙箱"}</strong>
                 <p className={small}>{item.id}</p><p className={small}>{item.user?.email ?? "已注销"}</p>
                 {item.payments.map(p => <p key={p.paymentRequestId} className={small}>
                   {{ SUCCEEDED: "收款成功", PENDING: "待确认", FAILED: "失败", CANCELLED: "已取消" }[p.status]} · {p.providerId ?? p.paymentRequestId}
+                  {p.events.length > 0 && <strong className="text-destructive"> · 通知待核对</strong>}
                   {" · 通知 "}{p._count.events} · 退款 {p._count.refunds} · 争议 {p._count.disputes}
                 </p>)}
               </div>

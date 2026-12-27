@@ -5,6 +5,7 @@ import { localizePath } from "@/i18n/navigation";
 import { getMessages } from "@/lib/i18n";
 import { effects } from "../effects/catalog";
 import { grantsFor, orderFor, ordersFor } from "./orders";
+import { OrderRefresh } from "./order-refresh";
 import { price } from "./money";
 
 export type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -30,6 +31,7 @@ export async function Purchases({ locale, userId, downloads, result, search }: {
         {result || downloads ? l.orders : l.downloads}<ArrowUpRight aria-hidden className="size-4" />
       </Link>
     </div>
+    {order?.status === "PENDING" && <OrderRefresh key={order.id} id={order.id} waiting={l.waiting} timeout={l.timeout} />}
     {!orders.length && !grants.length && <div className="rounded-xl bg-muted/50 p-6 text-center">
       <p className="text-sm text-muted-foreground">{result ? l.missing : downloads ? l.none : l.empty}</p>
       {!result && <Link className={link} href={path("/effects")}>{l.browse}</Link>}

@@ -5,7 +5,11 @@ import { Input } from "@/components/ui/input";
 import l from "./labels.json";
 import { timeZoneLabel } from "./time";
 
+import type { PaidPlan } from "@prisma/client";
+import { PlanFields } from "./plan-fields";
+
 export type Operation =
+  | { action: "SAVE_PLAN"; plan?: PaidPlan; name?: string }
   | { action: "search" | "password" | "ADD_ADMIN" }
   | { action: "ENABLE_ADMIN" | "DISABLE_ADMIN" | "SIGN_OUT" | "REVOKE" | "GRANT"; reference: string; label: string; grantId?: number };
 
@@ -47,6 +51,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
             <input type="hidden" name="reference" value={operation.reference} />
             {(action === "GRANT" || action === "REVOKE") && <input type="hidden" name="grantId" value={operation.grantId ?? ""} />}
           </>}
+          {operation.action === "SAVE_PLAN" && <PlanFields plan={operation.plan} name={operation.name} />}
           {action === "GRANT" && <label className="grid min-w-0 gap-2 font-medium">
             {l.expires}
             <Input className="h-11 dark:scheme-dark" type="datetime-local" name="expiresAt" required value={expiry} onChange={e => setExpiry(e.target.value)} />

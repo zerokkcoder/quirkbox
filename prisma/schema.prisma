@@ -98,6 +98,7 @@ enum AdminAction {
   ADD_ADMIN
   DISABLE_ADMIN
   ENABLE_ADMIN
+  SAVE_PLAN
 }
 
 model AdminAudit {
@@ -130,6 +131,21 @@ model AdminSession {
 
   @@index([adminId])
   @@index([expiresAt])
+}
+
+
+model PaidPlan {
+  id          String   @id @default(uuid()) @db.Char(36)
+  name        String   @unique @db.VarChar(64)
+  period      String   @db.VarChar(16)
+  amountMinor Int      @db.UnsignedInt
+  description String   @db.Text
+  benefits    String   @db.Text
+  productId   String?  @unique @db.VarChar(40)
+  remoteState String?  @db.VarChar(16)
+  syncState   String   @db.VarChar(16)
+  revision    Int      @default(1)
+  updatedAt   DateTime @updatedAt
 }
 
 enum BillingEnvironment {

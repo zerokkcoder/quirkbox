@@ -23,5 +23,5 @@ export function sessionChannel() {
 
 export function loginDestination(next: string | null, fallback: string) {
   if (next && effects.some(({ slug }) => next === "/effects/" + slug || next === "/zh/effects/" + slug)) return next;
-  return next && /^\/(zh\/)?(dashboard(\/(billing|security|orders|downloads))?|tools\/[a-z0-9-]+)$/.test(next) ? next : fallback;
+  return next && /^\/(zh\/)?(pricing|dashboard(\/(billing|security|orders|downloads))?|tools\/[a-z0-9-]+)$/.test(next) ? next : fallback;
 }

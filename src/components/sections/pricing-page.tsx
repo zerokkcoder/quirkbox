@@ -31,7 +31,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
         </div>
       </Harbor>
       <div className="mt-6 grid gap-4 md:grid-cols-3">
-        {plans.map(({ name, billing, features }) => {
+        {plans.map(({ name, billing, usd, features }) => {
           const Icon = icons[name];
           const free = billing === "free";
           return (
@@ -48,7 +48,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
               </div>
               <div>
                 <h2 className="font-heading text-2xl font-bold tracking-tight">{name}</h2>
-                <p className="mt-1 text-sm font-medium text-muted-foreground">{copy[billing]}</p>
+                <p className="mt-1 text-sm font-medium text-muted-foreground">{free ? copy[billing] : `USD ${usd} · ${copy[billing]}`}</p>
               </div>
               <ul className="grid gap-3 border-t pt-5 text-sm leading-6">
                 {features.map(key => (

@@ -112,6 +112,15 @@ The migration adds six tables. Roll back to the previous application build while
 
 Run `npm run test:commerce` with the development server on port 4000 and the local database in `.env`. The test creates and removes temporary accounts and transaction records without contacting a provider.
 
+### Waffo Pancake
+
+Pro is a monthly Test subscription. The private Test catalog lives in MySQL (PaidPlan). The live storefront, subscription billing and fulfillment are disabled until paid-period reconciliation is ready. The earlier one-time webhook test does not grant subscription access.
+
+1. Set WAFFO_ENV=test, WAFFO_MERCHANT_ID, WAFFO_STORE_ID and WAFFO_PRIVATE_KEY in the ignored local .env. Use a dedicated Test key in PEM or Base64 PKCS#8 format. Never commit merchant credentials.
+2. Open /admin?view=plans as a super administrator. Save a local draft, bind an existing subscription by product ID or create a new one. Write the description and benefits in English. Saving a binding updates the remote product. Existing media is retained. New products use a local brand cover. Changes to multi-currency prices and trials require separate review.
+3. The pinned development CLI checks the merchant and Test environment before remote writes. Run npm run waffo:check for a read-only SDK comparison of the Pro price, billing period and state. A pending or unverified write must be checked against the merchant dashboard before another creation. Bind the existing ID to resolve an uncertain creation. Updating a product may activate a new Test version. Sync enables automatic description translation (shared across Test and Production) and verifies it without changing the name translation setting. Sync records the returned status without issuing a separate activation or deactivation request.
+4. Run npm run test:admin for local administration checks and npm run test:waffo for SDK tests with mocked outbound HTTP and disposable MySQL records. Neither test creates a remote product.
+
 ### Website effect previews and private builds
 
 Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter six effects and open an editor. The pricing page and admin catalog use the same renderer. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
@@ -136,7 +145,7 @@ The countdown generator keeps its own short, offline celebration inside the expo
 
 ### Administration
 
-Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard](/admin/dashboard) shows the four summary counts. Other views fetch only the selected list. Use the left sidebar or the mobile menu to browse accounts, SEO usage, effect drafts and plan benefits. The catalog is read-only. Super administrators can inspect payment attempts under 订单与收款. The console restores the selected menu from the view query parameter. Run `node --experimental-strip-types scripts/test-admin-menu.mjs` against the local dev server to test menu reloads with simulated admin responses. The public account and the administrator account use separate tables, credentials, cookies and sessions. The public login switch does not control administrator access.
+Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard](/admin/dashboard) shows the four summary counts. Other views fetch only the selected list. Use the left sidebar or the mobile menu to browse accounts, SEO usage, effect drafts and plan benefits. Effect previews are read-only. Super administrators manage Test plans in the plans view. Super administrators can inspect payment attempts under 订单与收款. The console restores the selected menu from the view query parameter. Run `node --experimental-strip-types scripts/test-admin-menu.mjs` against the local dev server to test menu reloads with simulated admin responses. The public account and the administrator account use separate tables, credentials, cookies and sessions. The public login switch does not control administrator access.
 
 After deploying migrations, run `npm run admin:init` once from the project root with a private writable `.env`. On an empty administrator table this creates the super administrator `admin` and appends a random temporary password under `ADMIN_INITIAL_PASSWORD`. Sign in, change the password, then remove that line. The initial value no longer works after the change. Rerunning setup never resets an existing account. Never reuse a development password in production. Use HTTPS and configure NEXT_PUBLIC_SITE_URL before building for production.
 

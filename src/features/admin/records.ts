@@ -1,3 +1,4 @@
+import { periodLabels } from "../billing/plan-sync";
 import { plans, trialLimit } from "../../config/plans.ts";
 import { effects } from "../effects/catalog.ts";
 import { getMessages } from "@/lib/i18n";
@@ -42,6 +43,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
             user: { select: { email: true } },
             payments: { orderBy: { createdAt: "desc" }, select: {
               providerId: true, paymentRequestId: true, status: true,
+              events: { where: { providerStatus: "review" }, take: 1, select: { id: true } },
               _count: { select: { events: true, refunds: true, disputes: true } },
             } },
           },
@@ -52,12 +54,23 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           .slice(paging.skip, paging.skip + paging.take).map(item => ({ kind: "effect" as const, ...item }));
       case "plans": {
         const copy = getMessages("zh").pricing;
-        return plans.filter(item => item.name.toLowerCase().includes(query.toLowerCase()) || copy[item.billing].includes(query))
-          .slice(paging.skip, paging.skip + paging.take).map(item => ({
-            kind: "plan" as const, name: item.name === "Free" ? "免费版" : item.name,
-            billing: copy[item.billing], status: item.billing === "free" ? copy.live : copy.planned,
-            features: item.features.map(key => copy.features[key].replace("{count}", String(trialLimit))),
-          }));
+        const saved = await db.paidPlan.findMany({ orderBy: { name: "asc" } });
+        const names = new Set([...plans.map(p => p.name), ...saved.map(p => p.name)]);
+        return Array.from(names, name => {
+          const base = plans.find(p => p.name === name);
+          const plan = saved.find(p => p.name === name);
+          const linked = plan?.syncState === "synced";
+          const state = linked ? (plan.remoteState === "active" ? "已同步 · 测试启用" : "已同步 · 测试停用")
+            : plan?.syncState === "pending" ? "同步中" : plan?.syncState === "review" ? "待核对" : "本地草稿";
+          return {
+            kind: "plan" as const, name: name === "Free" ? "免费版" : name, fixed: !!base, plan,
+            editable: name !== "Free" && (plan?.syncState !== "pending" || plan.updatedAt.getTime() <= Date.now() - 360000),
+            status: plan ? state : name === "Free" ? copy.live : copy.planned,
+            billing: plan ? periodLabels[plan.period as keyof typeof periodLabels] + " · USD " + (plan.amountMinor / 100).toFixed(2) : copy[base!.billing],
+            features: plan ? plan.benefits.split("\n") : base!.features.map(key => copy.features[key].replace("{count}", String(trialLimit))),
+          };
+        }).filter(row => [row.name, row.billing, row.plan?.productId].some(value => value?.toLowerCase().includes(query.toLowerCase())))
+          .slice(paging.skip, paging.skip + paging.take);
       }
       case "admins":
         return (await db.adminUser.findMany({
