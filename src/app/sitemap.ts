@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import { absoluteUrl } from "@/lib/seo";
+import { effects } from "@/features/effects/catalog";
 
 const routes = [
   "/",
@@ -34,6 +35,9 @@ const routes = [
   "/tools/resume-ats-checker",
   "/tools/seo-scan",
   "/pricing",
+  "/effects",
+  ...effects.map(item => "/effects/" + item.slug),
+  "/docs",
   "/about",
   "/privacy",
   "/terms",

@@ -1,8 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Pause, Play, RotateCcw, X } from "lucide-react";
+import { Monitor, Pause, Play, RotateCcw, Smartphone, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { Messages } from "@/lib/i18n";
+import { restoreSettings } from "./export";
+import { ExportPanel } from "./export-panel";
 import type { Locale } from "@/config/site";
-import { ranges, type effects } from "./catalog";
+import { ranges, type Effect } from "./catalog";
 import { mount, type Settings } from "./runtime";
 import { snowfall } from "./snow";
 import { cherryBlossoms, confetti, starTrail } from "./free";
@@ -11,10 +14,11 @@ import { glassRain } from "./glass-rain";
 
 const renderers = { snow: snowfall, "cherry-blossoms": cherryBlossoms, confetti, "star-trail": starTrail, fireworks, "glass-rain": glassRain };
 
-export default function EffectPreview({ item, locale, close }: {
-  item: typeof effects[number];
+export default function EffectPreview({ item, locale, close, editor }: {
+  item: Effect;
   locale: Locale;
-  close: () => void;
+  close?: () => void;
+  editor?: { labels: Messages["effects"]; source: string };
 }) {
   const zh = locale === "zh";
   const fields = zh ? { density: "密度", speed: "速度", size: "尺寸", opacity: "不透明度", seed: "随机种子" }
@@ -24,13 +28,27 @@ export default function EffectPreview({ item, locale, close }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const instance = useRef<ReturnType<typeof mount> | null>(null);
-  const initial = useRef(defaults);
-  const [settings, setSettings] = useState<Settings>(defaults);
+  const storageKey = "starrudder.effect." + slug;
+  const [settings, setSettings] = useState<Settings>(() => {
+    if (editor) {
+      try { return restoreSettings(item, sessionStorage.getItem(storageKey)); } catch {}
+    }
+    return defaults;
+  });
+  const [phone, setPhone] = useState(false);
+  const [background, setBackground] = useState<"scene" | "dark" | "light">("scene");
+  const initial = useRef(settings);
+  function update(next: Settings) {
+    setSettings(next);
+    if (editor) {
+      try { sessionStorage.setItem(storageKey, JSON.stringify({ slug, version: item.version, settings: next })); } catch {}
+    }
+  }
   const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   useLayoutEffect(() => {
-    const element = dialog.current!;
-    element.showModal();
+    const element = dialog.current;
+    element?.showModal();
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const stop = () => { if (motion.matches) setPaused(true); };
     motion.addEventListener("change", stop);
@@ -39,21 +57,17 @@ export default function EffectPreview({ item, locale, close }: {
     return () => {
       instance.current?.destroy();
       motion.removeEventListener("change", stop);
-      element.close();
+      element?.close();
     };
   }, [slug]);
   useLayoutEffect(() => instance.current?.update(settings), [settings]);
   useLayoutEffect(() => instance.current?.pause(paused), [paused]);
 
-  return (
-    <dialog ref={dialog} aria-labelledby="effect-title" onCancel={event => { event.preventDefault(); close(); }}
-      className="m-auto max-h-[94dvh] w-[calc(100%-1.5rem)] max-w-2xl rounded-2xl border bg-card p-0 text-foreground shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm">
-      <header className="flex items-center justify-between px-4 py-3 sm:px-6">
-        <h2 id="effect-title" className="text-lg font-bold">{item.name[locale]}{zh ? "预览" : " preview"}</h2>
-        <Button variant="ghost" size="icon" aria-label={zh ? "关闭预览" : "Close preview"} onClick={close}><X /></Button>
-      </header>
-      <div ref={scene} className="relative h-[clamp(10rem,32dvh,18rem)] overflow-hidden bg-cover bg-center"
-        style={{ backgroundColor: item.preview, backgroundImage: `url(/data/scenes/${slug}.webp)` }}>
+  const stage = (
+    <div ref={scene} className={"relative overflow-hidden bg-cover bg-center " + (editor ?
+        "w-full " + (phone ? "h-[clamp(17rem,46dvh,29rem)] max-w-[240px] rounded-2xl ring-4 ring-slate-600" : "h-[clamp(10rem,26dvh,16rem)] lg:h-[clamp(15rem,47dvh,31rem)]") :
+        "h-[clamp(10rem,32dvh,18rem)]")}
+        style={background !== "scene" ? { backgroundColor: background === "dark" ? "#101828" : "#f1f5f9" } : { backgroundColor: item.preview, backgroundImage: `url(/data/scenes/${slug}.webp)` }}>
         {slug === "fireworks" && <button type="button" disabled={paused}
           className="absolute inset-0 cursor-crosshair focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
           aria-label={zh ? "燃放烟花" : "Launch fireworks"}
@@ -62,23 +76,63 @@ export default function EffectPreview({ item, locale, close }: {
           {slug === "star-trail" ? (zh ? "移动鼠标或点按画面" : "Move the pointer or tap") : (zh ? "点按画面燃放烟花" : "Tap to launch fireworks")}
         </span>}
       </div>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 sm:gap-x-7 sm:p-6">
+  );
+  const controls = (
+    <div className={"grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:gap-x-7 sm:p-6 " + (editor ? "lg:grid-cols-1" : "")}>
         <label className="flex items-center justify-between gap-2 font-medium">{zh ? "颜色" : "Color"}
           <span className="ml-auto hidden font-mono text-xs text-muted-foreground sm:block">{settings.color}</span>
           <input type="color" className="h-10 w-12 cursor-pointer rounded-lg border p-1" value={settings.color}
-            onChange={e => setSettings({ ...settings, color: e.target.value })} />
+            onChange={e => update({ ...settings, color: e.target.value })} />
         </label>
         {(Object.keys(fields) as (keyof typeof fields)[]).map(key => (
           <label key={key} className="grid min-w-0 gap-1 font-medium">
             <span className="flex justify-between">{fields[key]}<span className="tabular-nums text-primary">{settings[key]}{key === "opacity" && "%"}</span></span>
-            <input type="range" className="h-6 w-full cursor-pointer accent-primary" min={ranges[key][0]} max={ranges[key][1]}
-              value={settings[key]} onChange={e => setSettings({ ...settings, [key]: e.target.valueAsNumber })} />
+            <input type="range" aria-label={fields[key]} className="h-6 w-full cursor-pointer accent-primary" min={ranges[key][0]} max={ranges[key][1]}
+              value={settings[key]} onChange={e => update({ ...settings, [key]: e.target.valueAsNumber })} />
           </label>
         ))}
       </div>
+  );
+
+  if (editor) {
+    const l = editor.labels;
+    return <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section className="min-w-0 overflow-hidden rounded-3xl border bg-card shadow-sm lg:sticky lg:top-20">
+        <div className="flex flex-wrap items-center gap-1 p-3 sm:px-5">
+          <h2 className="mr-auto text-base font-bold">{l.preview}</h2>
+          <Button size="icon" variant={phone ? "ghost" : "secondary"} aria-pressed={!phone} aria-label={l.desktop} onClick={() => setPhone(false)}><Monitor /></Button>
+          <Button size="icon" variant={phone ? "secondary" : "ghost"} aria-pressed={phone} aria-label={l.phone} onClick={() => setPhone(true)}><Smartphone /></Button>
+          <Button variant="outline" className="ml-1 h-9" onClick={() => setPaused(!paused)}>{paused ? <><Play />{l.play}</> : <><Pause />{l.pause}</>}</Button>
+        </div>
+        <div className={"grid place-items-center border-y bg-muted " + (phone ? "p-4" : "")}>{stage}</div>
+        <div className="flex justify-center gap-1 p-3">
+          {(["scene","light","dark"] as const).map(key => <Button key={key} variant={background === key ? "secondary" : "ghost"}
+            aria-pressed={background === key} onClick={() => setBackground(key)}>{l[key]}</Button>)}
+        </div>
+      </section>
+      <section className="min-w-0 rounded-3xl border bg-card shadow-sm">
+        <div className="flex items-center justify-between border-b px-5 py-3">
+          <h2 className="text-base font-bold">{l.controls}</h2>
+          <Button variant="ghost" onClick={() => update(defaults)}><RotateCcw />{l.reset}</Button>
+        </div>
+        {controls}
+        <ExportPanel item={item} locale={locale} labels={l} source={editor.source} settings={settings} />
+      </section>
+    </div>;
+  }
+
+  return (
+    <dialog ref={dialog} aria-labelledby="effect-title" onCancel={event => { event.preventDefault(); close?.(); }}
+      className="m-auto max-h-[94dvh] w-[calc(100%-1.5rem)] max-w-2xl rounded-2xl border bg-card p-0 text-foreground shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm">
+      <header className="flex items-center justify-between px-4 py-3 sm:px-6">
+        <h2 id="effect-title" className="text-lg font-bold">{item.name[locale]}{zh ? "预览" : " preview"}</h2>
+        <Button variant="ghost" size="icon" aria-label={zh ? "关闭预览" : "Close preview"} onClick={close}><X /></Button>
+      </header>
+      {stage}
+      {controls}
       <footer className="sticky bottom-0 flex items-center justify-end gap-2 border-t bg-card px-4 py-3 sm:px-6">
         <span className="mr-auto text-xs text-muted-foreground">{zh ? "仅供预览" : "Preview only"}</span>
-        <Button variant="outline" className="h-10" onClick={() => setSettings(defaults)}><RotateCcw />{zh ? "重置" : "Reset"}</Button>
+        <Button variant="outline" className="h-10" onClick={() => update(defaults)}><RotateCcw />{zh ? "重置" : "Reset"}</Button>
         <Button className="h-10" onClick={() => setPaused(!paused)}>{paused ? <><Play />{zh ? "播放" : "Play"}</> : <><Pause />{zh ? "暂停" : "Pause"}</>}</Button>
       </footer>
     </dialog>

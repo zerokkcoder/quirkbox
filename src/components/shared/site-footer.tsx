@@ -25,6 +25,9 @@ export function SiteFooter({
             </span>
           </div>
           <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:gap-6">
+            <Link href={localizePath(locale, "/docs")} className="text-muted-foreground hover:text-foreground">
+              {messages.nav.docs}
+            </Link>
             {(["privacy", "terms"] as const).map(key => (
               <Link key={key} href={localizePath(locale, "/" + key)} className="text-muted-foreground hover:text-foreground">
                 {messages.legal[key].title}

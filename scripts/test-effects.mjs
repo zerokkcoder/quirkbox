@@ -6,6 +6,27 @@ import { mount } from "../src/features/effects/runtime.ts";
 import { cherryBlossoms, confetti, starTrail } from "../src/features/effects/free.ts";
 import { glassRain } from "../src/features/effects/glass-rain.ts";
 import { fireworks } from "../src/features/effects/fireworks.ts";
+import { freeScript, restoreSettings, validSettings } from "../src/features/effects/export.ts";
+
+test("effect drafts accept only matching versions and complete safe settings", () => {
+  const item = effects[0];
+  const settings = { ...item.defaults, density: 120, seed: 0 };
+  const draft = { slug: item.slug, version: item.version, settings };
+  assert.deepEqual(restoreSettings(item, JSON.stringify(draft)), settings);
+  for (const raw of [null, "", "{", JSON.stringify({ ...draft, version: "9" }), JSON.stringify({ ...draft, slug: "confetti" })]) {
+    assert.equal(restoreSettings(item, raw), item.defaults);
+  }
+  for (const value of [null, [], {}, { ...settings, density: 121 }, { ...settings, size: 0 },
+    { ...settings, seed: 1.5 }, { ...settings, speed: "3" }, { ...settings, color: "</script>" },
+    { ...settings, color: "url(https://example.org)" }, { ...settings, html: "<img>" }]) {
+    assert.equal(validSettings(value), false);
+    assert.equal(restoreSettings(item, JSON.stringify({ ...draft, settings: value })), item.defaults);
+  }
+  const template = (effect) => `/* StarRudder ${effect.slug} v${effect.version} */\n__SETTINGS__`;
+  assert.ok(freeScript(item, template(item), settings).includes('"density":120'));
+  assert.throws(() => freeScript(item, template(item) + "</script>", settings));
+  for (const pro of effects.filter(e => e.tier === "pro")) assert.throws(() => freeScript(pro, template(pro), settings));
+});
 
 for (const [slug, create] of Object.entries({ "cherry-blossoms": cherryBlossoms, confetti, "star-trail": starTrail })) {
   test(slug + " respects seed, pause, size and particle limit", () => {

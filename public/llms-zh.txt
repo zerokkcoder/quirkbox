@@ -32,5 +32,16 @@
 - [简历 ATS 关键词检测](https://starrudder.cc/zh/tools/resume-ats-checker): 粘贴简历与职位描述，查看哪些关键词缺失、哪些重复。纯本地关键词分析——简历永不上传或保存。
 - [SEO、GEO 与 AEO 扫描](https://starrudder.cc/zh/tools/seo-scan): 自动识别 15 种页面类型，检测搜索与 AI 可见性。可免费联网扫描 3 次，粘贴 HTML 免费分析，支持导出与复扫对比。
 
+## 特效
+
+- [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [飘雪](https://starrudder.cc/zh/effects/snow): 雪粒随风轻轻偏移，远近层次适合冬季活动页与节日横幅。
+- [樱花](https://starrudder.cc/zh/effects/cherry-blossoms): 花瓣随阵风翻转，柔和的光影适合春季上新和邀请函。
+- [庆祝彩带](https://starrudder.cc/zh/effects/confetti): 彩纸与缎带从两侧抛起，适合庆典、发布会与成功提示。
+- [鼠标星光](https://starrudder.cc/zh/effects/star-trail): 星光跟随指针渐隐，手机上轻点画面即可定位。
+- [互动烟花](https://starrudder.cc/zh/effects/fireworks): 夜空中烟花升空绽放，点按画面可在指定位置燃放。
+- [玻璃雨滴](https://starrudder.cc/zh/effects/glass-rain): 水珠在玻璃上凝聚、汇合与滑落，适合营造雨夜氛围。
+- [网站特效安装指南](https://starrudder.cc/zh/docs): 从特效库选择免费模板，调好参数后复制代码或下载 JS。以下示例使用有明确高度的容器，避免影响页面其他区域。
+
 - [套餐与定价](https://starrudder.cc/zh/pricing)
 - [关于](https://starrudder.cc/zh/about)

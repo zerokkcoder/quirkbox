@@ -6,7 +6,8 @@ import type { Locale } from "@/config/site";
 import type { effects } from "./catalog";
 import { Button } from "@/components/ui/button";
 
-const Preview = dynamic(() => import("./effect-preview"), {
+export const Preview = dynamic(() => import("./effect-preview"), {
+  ssr: false,
   loading: () => <span role="status" className="block size-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />,
 });
 

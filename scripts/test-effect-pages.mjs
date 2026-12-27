@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import { setTimeout as wait } from "node:timers/promises";
+import { effects } from "../src/features/effects/catalog.ts";
+import { base, withChrome } from "./chrome.mjs";
+
+await withChrome(async send => {
+  async function evaluate(expression) {
+    const result = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    if (result.exceptionDetails) throw Error(result.exceptionDetails.exception.description);
+    return result.result.value;
+  }
+  async function ready(condition) {
+    for (let n = 0; n < 180; n++) {
+      if (await evaluate("Boolean(" + condition + ")")) return;
+      await wait(100);
+    }
+    throw Error("Timed out waiting for " + condition);
+  }
+  async function visit(path, selector) {
+    await send("Page.navigate", { url: base.origin + path });
+    await ready(`location.pathname === "${path}" && document.readyState === "complete" && document.querySelector("${selector}")`);
+    await wait(450);
+  }
+
+  await send("Page.enable");
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+    const originalFetch = window.fetch;
+    window.fetch = (url, options) => {
+      if (url === "/api/auth/request-code" || url === "/api/auth/verify") return Promise.resolve(Response.json({ ok: true }));
+      if (url === "/api/seo-scan") return Promise.resolve(Response.json({ signedIn: true }));
+      return originalFetch(url, options);
+    };
+    window.control = label => [...document.querySelectorAll("main button")].find(b => b.innerText.trim() === label || b.ariaLabel === label);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => {window.copied = text} } });
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function() {
+      if (this.download) window.download = fetch(this.href).then(response => response.text());
+      else click.call(this);
+    };
+  ` });
+  await visit("/effects", "main article");
+  await evaluate('document.querySelector("main input[type=checkbox]").click()');
+  await ready('document.querySelectorAll("main article").length === 4');
+  await evaluate('control("Nature").click()');
+  await ready('document.querySelectorAll("main article").length === 2');
+  await evaluate('control("Preview").click()');
+  await ready('document.querySelector("dialog[open] canvas")');
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await ready('!document.querySelector("canvas")');
+
+  for (const item of effects) {
+    const path = "/effects/" + item.slug;
+    await visit(path, "main canvas");
+    await evaluate('control("Phone").click(); control("Dark").click()');
+    await ready('document.querySelector("canvas").clientWidth <= 240');
+    await evaluate(`const slider = document.querySelector("input[type=range]");
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(slider,93);
+      slider.dispatchEvent(new Event("input",{bubbles:true}))`);
+    await ready('document.querySelector("main").innerText.includes("93")');
+    if (item.slug === "snow") {
+      await evaluate('document.querySelector("header a[href^=\'/login\']").click()');
+      await ready('location.pathname === "/login" && document.querySelector("main input[type=email]")');
+      for (const [selector, value] of [["[type=email]", "editor@example.invalid"], ["[autocomplete=one-time-code]", "123456"]]) {
+        await ready(`document.querySelector("main input${selector}")`);
+        await evaluate(`{
+          const input = document.querySelector("main input${selector}");
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"${value}");
+          input.dispatchEvent(new Event("input",{bubbles:true}));
+          input.form.querySelector("input[type=checkbox]")?.click();
+          input.form.requestSubmit();
+        }`);
+      }
+      await ready(`location.pathname === "${path}" && document.querySelector("main input[type=range]")?.value === "93"`);
+    }
+    if (item.tier === "pro") {
+      assert.equal(await evaluate('document.querySelector("main textarea")'), null);
+      assert.equal(await evaluate('!!control("Download JS")'), false);
+    } else {
+      await evaluate('control("Copy embed code").click()');
+      await ready('window.copied && window.copied.includes(\'"density":93\')');
+      await evaluate('navigator.clipboard.writeText=async()=>{throw Error()};control("Copy embed code").click()');
+      await ready('document.querySelector("main details[open] textarea")?.value === window.copied');
+      await evaluate('control("Download JS").click()');
+      assert.ok(await evaluate("download.then(js => copied.includes(js) && !js.includes('glassRain') && !js.includes('fireworks'))"));
+      await evaluate('control("Download offline HTML").click(); window.demo=document.createElement("iframe"); document.body.append(demo); true');
+      await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+      try {
+        await evaluate("download.then(html => { demo.srcdoc = html })");
+        await ready('demo.contentDocument.querySelector("canvas")');
+        assert.equal(await evaluate("demo.contentWindow.performance.getEntriesByType('resource').length"), 0);
+        await evaluate('demo.contentDocument.querySelector("button").click()');
+        await ready('demo.contentDocument.querySelector("button").textContent === "Play"');
+      } finally {
+        await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      }
+    }
+    await visit("/zh" + path, "main canvas");
+    assert.equal(await evaluate('document.querySelector("main input[type=range]").value'), "93");
+    await evaluate('control("重置").click()');
+    await ready('document.querySelector("main input[type=range]").value === "' + item.defaults.density + '"');
+    console.log("PASS", item.slug);
+  }
+});

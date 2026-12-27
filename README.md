@@ -106,13 +106,17 @@ The release command stops on the first failing test, translation key, model or O
 
 ### Website effect previews and private builds
 
-Open [/pricing#effects](/pricing#effects) or [/zh/pricing#effects](/zh/pricing#effects) to preview all six effects. The admin catalog opens the same renderer. Only the selected animation runs. The demo does not grant permission to download or redistribute a template.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter six effects and open an editor. The pricing page and admin catalog use the same renderer. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+
+The four free editors export a transparent embed script, external JS and an offline HTML demo. See [/docs](/docs) or [/zh/docs](/zh/docs) for installation and CSP guidance. The demo background is separate from the exported overlay. Pro editors only offer previews.
+
+`npm run dev` and `npm run build` generate the free scripts in `build/free`. Run `npm run predev` before invoking Next directly or after editing the renderers during development. With a local server running, use `node --experimental-strip-types scripts/test-effect-pages.mjs http://127.0.0.1:4000` to check filtering, simulated login return, clipboard fallback and offline playback in Chrome.
 
 The project uses original Canvas 2D drawings and procedural WebP scenery in `public/data/scenes`. The backgrounds were generated locally from seeded noise, gradients and geometry with NumPy and Pillow. The thumbnails combine those backgrounds with the paused first frame. No external photos, fonts, textures, audio or third-party animation code are included in the effect modules. The page UI and its icons stay in the application.
 
 Run `npm run build:effects` to compile each Pro renderer as standalone browser ES modules under `build/effects/<slug>/<version>/`. Serve the entire version directory locally for testing. Import `mount` from `index.js`, pass an element with a nonzero size and optional settings, then call `update(partialSettings)`, `pause(true)`, `pause(false)` or `destroy()` on the returned instance. The glass overlay simulates highlights and water flow without capturing the page behind it. Use a dedicated decorative host behind text and controls when contrast matters.
 
-These are private staging builds. Public demo code is visible in the browser. Keep staging files outside the public web root. Commercial license scope, release packaging, checkout and authenticated downloads remain pending.
+Each private build also produces a ZIP with configuration, an example, instructions and an internal preview license. Serve the extracted directory over HTTP and open `example.html`. Public demo code is visible in the browser. Keep staging files outside the public web root. Commercial license scope, checkout and authenticated downloads remain pending.
 
 ### Effect performance checks
 

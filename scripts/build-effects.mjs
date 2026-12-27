@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { createZip } from "../src/features/image-studio/lib/zip.ts";
 
 // Keep the standalone entry and its installation API out of the preview bundle.
 for (const item of effects.filter(item => item.tier === "pro")) {
@@ -44,8 +45,39 @@ export function mount(host, options = {}) {
 }
 `);
   const { mount } = await import(pathToFileURL(`${dir}/index.js`));
+  await writeFile(`${dir}/config.js`, `export default ${JSON.stringify(item.defaults, null, 2)};\n`);
+  await writeFile(`${dir}/example.html`, `<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarRudder · ${item.name.en}</title><link rel="stylesheet" href="./example.css">
+<main></main><button type="button">Pause</button><script type="module" src="./example.js"></script></html>`);
+  await writeFile(`${dir}/example.css`, `body{margin:0;background:radial-gradient(ellipse at bottom,${item.preview},#0a1126)}
+main{height:100dvh}button{position:fixed;bottom:1rem;left:1rem;padding:.75rem 1.25rem;border-radius:2rem;border:0}`);
+  await writeFile(`${dir}/example.js`, `import { mount } from "./index.js";
+import config from "./config.js";
+const fx = mount(document.querySelector("main"), config);
+const button = document.querySelector("button");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+function pause(value) {
+  fx.pause(value);
+  button.textContent = value ? "Play" : "Pause";
+  button.onclick = () => pause(!value);
+}
+pause(motion.matches);
+motion.onchange = () => { if (motion.matches) pause(true); };
+`);
+  await writeFile(`${dir}/README.md`, `# ${item.name.en} · ${item.name.zh} v${item.version}
+
+Serve this folder over HTTP or HTTPS and open example.html. Keep the ES modules together. Edit config.js and call mount(host, config) on a sized element. Use pause(true), pause(false), update(changes) and destroy() on the returned instance. Allow same-origin scripts and styles in your CSP.
+
+用 HTTP 或 HTTPS 提供此目录并打开 example.html。保留所有模块的相对路径，在 config.js 设置参数。容器需要有尺寸。挂载后可暂停、恢复、更新参数，卸载时调用 destroy()。请在 CSP 中允许同源脚本和样式。
+`);
+  await writeFile(`${dir}/LICENSE.txt`, "Internal preview only. Commercial terms pending approval.\n内部预览构建，正式商用许可待确认。\n");
   assert.equal(typeof mount, "function");
   assert.throws(() => mount(null, { density: 121 }), RangeError);
   assert.throws(() => mount(null, { color: "url(x)" }), RangeError);
+  const files = ["index.js", "config.js", "runtime.js", "catalog.js", "particles.js", item.slug + ".js",
+    "example.html", "example.js", "example.css", "README.md", "LICENSE.txt"];
+  const entries = await Promise.all(files.map(async name => ({ name, data: await readFile(`${dir}/${name}`) })));
+  await writeFile(`${dir}/${item.slug}-${item.version}.zip`, createZip(entries));
   console.log(dir);
 }

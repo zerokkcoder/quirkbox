@@ -99,7 +99,7 @@
 - [x] B05 [樱花、庆祝彩带、鼠标星光](src/features/effects/free.ts)与飘雪共用后台预览弹窗。星光默认沿曲线演示，鼠标移动跟随，触屏点按定位，不拦截滚动。Chrome 159 使用示例目录验证 1366、390、320px 下的暂停、重置、种子、减少动效和关闭清理，已保存四款桌面及移动截图。
   - 免费特效复检已调整景深与阵风、花瓣翻面光影、彩带阻力及星光停留淡出。六款均使用原创场景与静帧封面，按需加载预览。桌面和窄屏检查覆盖弹窗、暂停、播放、关闭及输入交互。
 - [x] B06 [互动烟花](src/features/effects/fireworks.ts)支持自动升空、点按与键盘触发、余烬下坠。[玻璃雨滴](src/features/effects/glass-rain.ts)模拟凝结、汇合、滑落、尾迹和高光，不采集底层网页。公开入口为 /pricing#effects 和 /zh/pricing#effects，后台复用同一预览组件。
-  - [独立构建](scripts/build-effects.mjs)使用 npm run build:effects 在 build/effects 下分别产出两个版本化 ES 模块目录，已在独立本地页面验证。见 [素材来源及构建说明](README.md#website-effect-previews-and-private-builds)。预览代码对浏览器可见。A04 商用条款、C05 完整交付包及 F01 受权下载仍待完成。
+  - [独立构建](scripts/build-effects.mjs)使用 npm run build:effects 在 build/effects 下分别产出两个版本化 ES 模块目录，已在独立本地页面验证。见 [素材来源及构建说明](README.md#website-effect-previews-and-private-builds)。预览代码对浏览器可见。A04 商用条款、C05 正式许可文件及 F01 受权下载仍待完成。
 - [x] B07 [倒计时导出](src/features/countdown-timer-generator/lib/generate.ts)内置一次性烟花和彩带，预览、复制与独立 HTML 共用。后台到期恢复后播放，已过期重载不重播。同一容器重复嵌入相同配置去重，保留无动画、隐藏和减少动效。跨时区验收使用上海截止时间与纽约浏览器。
 - [x] B08 [性能脚本](scripts/bench-effects.mjs)覆盖六款特效在空白页和真实定价页的体积、主线程、帧率、内存与重复挂载。降级阈值见 B04。
 
@@ -123,17 +123,22 @@
 
 ## C · 网站、编辑器、导出与文档
 
-- [ ] C01 新增 /effects、/effects/[slug]、/pricing、/docs 及对应 /zh 路径。同步 [proxy.ts](src/proxy.ts) 的 publicRoots、isKnownPrefixedPath 与精确 slug 校验。逐条检查 dev 和生产构建中的有效链接 200、无效链接 404、/en 规范跳转。
-- [ ] C02 复用站点导航、页脚和工具卡片，新增主题搜索、一级分类、免费筛选及演示入口。列表仅加载当前可见的预览，移动端避免全部动画同时运行。
-- [ ] C03 复用[生成器界面](src/features/countdown-timer-generator/components/countdown-timer-generator-tool.tsx)的隔离预览、手机切换和下载操作。支持实时调参、重置、暂停、深浅背景、复制成功提示与手动复制。
-- [ ] C04 参数使用白名单校验。文本安全序列化，禁止任意脚本、远程代码或未验证的 HTML。覆盖恶意标签、极值、空值和不兼容版本。
+- [x] C01 新增 /effects、/effects/[slug]、/pricing、/docs 及对应 /zh 路径。同步 [proxy.ts](src/proxy.ts) 的 publicRoots、isKnownPrefixedPath 与精确 slug 校验。逐条检查 dev 和生产构建中的有效链接 200、无效链接 404、/en 规范跳转。
+- [x] C02 复用站点导航、页脚和工具卡片，新增主题搜索、一级分类、免费筛选及演示入口。列表仅加载当前可见的预览，移动端避免全部动画同时运行。
+- [x] C03 复用[生成器界面](src/features/countdown-timer-generator/components/countdown-timer-generator-tool.tsx)的隔离预览、手机切换和下载操作。支持实时调参、重置、暂停、深浅背景、复制成功提示与手动复制。
+- [x] C04 参数使用白名单校验。文本安全序列化，禁止任意脚本、远程代码或未验证的 HTML。覆盖恶意标签、极值、空值和不兼容版本。
+  - [特效库和详情页](src/features/effects/pages.tsx)已完成中英文入口、静态封面、单实例预览和手机视图。开发与本机生产环境均验证有效路由、错误路径及 /en 重定向。参数校验和导出边界见 [单元测试](scripts/test-effects.mjs)。
 - [ ] C05 Free 提供可复制脚本与可离线演示的 HTML。Pro 提供版本化 JS、配置、示例 HTML、许可和安装说明。用独立站点验证解包运行、严格 CSP 下的外部脚本方案和断网行为。
+  - 四款免费特效已可复制、下载 JS 和离线 HTML。两款 Pro 的 0.1.0 内部 ZIP 各 11 个文件解包比对通过。独立站点限制脚本和样式为同源、禁止联网请求，六款均能运行。免费 HTML 已断网播放。正式许可仍待 A04，内部 ZIP 不公开。
 - [ ] C06 定价页逐项对比权益，按钮支持未开售、未登录、已购买、支付中和失败重试。登录往返恢复选中主题与配置，回跳限制为本站允许的路径。
   - 已完成 [中英文定价页](src/components/sections/pricing-page.tsx)的未开售状态。导航、个人中心可进入，Free 可直接使用工具，Pro 与 Business 仅预告拟议权益。A01 批准前不展示建议价或购买按钮。[方案配置](src/config/plans.ts)与服务端共用免费联网次数。人工 SEO Pro 仍按原到期日生效。
-- [ ] C07 编写 HTML、Next.js、WordPress、Shopify、Webflow、Wix、Squarespace、Framer 安装说明，标注自定义代码套餐限制、缓存、卸载、暂停与排错。逐项标记真机验证范围。
-- [ ] C08 更新 messages/en.json、messages/zh.json、页面标题、描述、OG、canonical、hreflang、[站点地图](src/app/sitemap.ts)和 scripts/generate-llms.mjs。运行 npm run llms:update。账户与交易页面不收录。
-  - 定价页已同步元数据、站点地图和四份 llms 文本。开发及本机生产构建验证 /pricing 与 /zh/pricing 返回 200，错误子路径返回 404，/en/pricing 返回 308。生产构建中英文各 33 条公开路由通过 [verify-locales](scripts/verify-locales.mjs)。Chrome 159 检查 320、390、640、768、860、1366px，覆盖明暗主题、移动导航和 FAQ。
-- [ ] C09 新特效库与现有工具目录分开，保留 26 个工具现有入口。若增加工具入口，同步检查 tools-catalog、geo-content、trial.html、scripts/test-tools.mjs 和路由测试。
+  - 已增加方案对比表。Chrome 模拟登录后回到飘雪详情页并保留密度参数，六款均验证同一标签页跨语言恢复。已购买、支付中及失败重试待 D/E 阶段。
+- [x] C07 编写 HTML、Next.js、WordPress、Shopify、Webflow、Wix、Squarespace、Framer 安装说明，标注自定义代码套餐限制、缓存、卸载、暂停与排错。逐项标记真机验证范围。
+  - /docs 和 /zh/docs 已标注平台适用范围。已测本地 HTML、外部 JS 和本站 Next.js 预览，其余建站平台未做实站测试。
+- [x] C08 更新 messages/en.json、messages/zh.json、页面标题、描述、OG、canonical、hreflang、[站点地图](src/app/sitemap.ts)和 scripts/generate-llms.mjs。运行 npm run llms:update。账户与交易页面不收录。
+  - 定价页已同步元数据、站点地图和四份 llms 文本。开发及本机生产构建验证 /pricing 与 /zh/pricing 返回 200，错误子路径返回 404，/en/pricing 返回 308。加入特效库、六个详情页和安装指南后，生产构建中英文各 41 条公开路由通过 [verify-locales](scripts/verify-locales.mjs)。Chrome 159 检查 320、390、640、768、860、1366px，覆盖明暗主题、移动导航和 FAQ。
+- [x] C09 新特效库与现有工具目录分开，保留 27 个工具现有入口。若增加工具入口，同步检查 tools-catalog、geo-content、trial.html、scripts/test-tools.mjs 和路由测试。
+  - 本机生产构建生成 164 个页面。Chrome 159 通过 27/27 工具、trial.html 和 27/27 中文移动端 FAQ 键盘检查。中英文各 1820 个文案键校验通过。
 
 ## D · 账户、数据和访问控制
 
@@ -219,6 +224,7 @@
 - [ ] H01 补充 scripts/test-effects.mjs、scripts/test-billing.mjs 并接入 npm test。以脱敏夹具覆盖参数、价格精度、权限、退款、状态流转和账期。沙箱测试单独运行，默认 CI 不访真实支付接口。
 - [ ] H02 在 scripts/verify-locales.mjs 更新公开路由和 sitemap 预期。跑 npm run verify:release，启动生产构建后执行 npm run verify:routes 与 npm run test:tools，保留中英文结果及回归日志。
 - [ ] H03 增加特效和结账浏览器测试。覆盖桌面、390px 手机、键盘、读屏、深色主题、减少动效、禁用存储和无第三方 Cookie。Safari、Chrome、Firefox 记录实际版本及未测项。
+  - [Chrome 159 特效回归](scripts/test-effect-pages.mjs)覆盖筛选、Esc、手机视图、深色预览、模拟登录回跳、剪贴板失败、断网演示和 Pro 导出限制。特效库、樱花和玻璃雨滴在 320、390、640、768、860、1366px 无横向溢出。读屏、禁用存储、第三方 Cookie 限制、Safari、Firefox 和结账仍待测。
 - [ ] H04 按下表在 [Waffo 沙箱](https://waffo.com/docs/en/developer-docs/getting-started/sandbox)验收。平台无法触发的场景用本地夹具补足并标记，留存脱敏的订单引用、前后状态和断言。
 - [ ] H05 配置订单积压、无效签名、回调失败、已付未发货、退款失败、对账差异和脚本异常告警。指定接收人，演练查单、修复、重放和数据库恢复。
 - [ ] H06 发布顺序为向后兼容迁移 → 回调与查单 → 权益与下载 → 页面 → 开放结账。分别控制免费展示、买断、订阅和托管发布开关。上线前核对生产商户、域名、价格、条款和退款联系人。

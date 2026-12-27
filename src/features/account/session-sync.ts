@@ -1,3 +1,5 @@
+import { effects } from "../effects/catalog.ts";
+
 export const guestHistoryKey = "starrudder.seo-scan.history.v1";
 
 export function clearAccountHistory(reference?: string) {
@@ -20,5 +22,6 @@ export function sessionChannel() {
 }
 
 export function loginDestination(next: string | null, fallback: string) {
+  if (next && effects.some(({ slug }) => next === "/effects/" + slug || next === "/zh/effects/" + slug)) return next;
   return next && /^\/(zh\/)?(dashboard(\/(billing|security))?|tools\/[a-z0-9-]+)$/.test(next) ? next : fallback;
 }

@@ -66,8 +66,28 @@ export function PricingPage({ locale }: { locale: Locale }) {
         })}
       </div>
       <p className="mt-4 text-center text-sm leading-6 text-muted-foreground">{copy.preview}</p>
+      <details className="mt-5 rounded-2xl border bg-card px-4 sm:px-6">
+        <summary className="cursor-pointer py-4 font-semibold">{copy.compare}</summary>
+        <div className="mb-4 overflow-x-auto">
+          <table className="w-full min-w-[36rem] text-left text-sm">
+            <thead><tr><th scope="col" className="py-3">{copy.feature}</th>
+              {plans.map(plan => <th scope="col" className="px-3" key={plan.name}>{plan.name}</th>)}
+            </tr></thead>
+            <tbody>{Object.values(copy.comparison).map(([label, ...cells]) =>
+              <tr key={label} className="border-t">
+                <th scope="row" className="py-3 font-medium">{label}</th>
+                {cells.map((cell, i) => <td key={i} className="px-3 py-3 text-muted-foreground">{cell.replace("{count}", String(trialLimit))}</td>)}
+              </tr>)}</tbody>
+          </table>
+        </div>
+      </details>
       <section id="effects" className="mt-10 scroll-mt-24">
-        <h2 className="text-xl font-bold">{copy.effects}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">{copy.effects}</h2>
+          <Link href={localizePath(locale, "/effects")} className="flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+            {messages.effects.library}<ArrowRight size={16} />
+          </Link>
+        </div>
         <p className="mt-1 text-sm text-muted-foreground">{copy.tryEffects}</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {effects.map(item => <PreviewButton key={item.slug} item={item} locale={locale} />)}

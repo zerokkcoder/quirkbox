@@ -4,6 +4,7 @@ import { writeFileSync } from "node:fs";
 import en from "../messages/en.json" with { type: "json" };
 import zh from "../messages/zh.json" with { type: "json" };
 import geo from "../src/lib/geo-content.json" with { type: "json" };
+import { effects } from "../src/features/effects/catalog.ts";
 
 const origin = "https://starrudder.cc";
 
@@ -42,6 +43,14 @@ function lines(arr) {
   return `${arr.join("\n")}\n`;
 }
 
+function effectPages(locale, m) {
+  return [
+    ["/effects", m.effects.title, m.effects.description],
+    ...effects.map(item => ["/effects/" + item.slug, item.name[locale], m.effects.descriptions[item.slug]]),
+    ["/docs", m.effects.docs, m.effects.intro],
+  ];
+}
+
 function short(locale, m) {
   const site = locale === "zh" ? origin + "/zh" : origin;
   const out = [
@@ -56,6 +65,8 @@ function short(locale, m) {
     const tool = m[key];
     out.push(`- [${tool.title}](${site}/tools/${slug}): ${tool.description || tool.intro}`);
   }
+  out.push("", "## " + m.nav.effects, "");
+  for (const [path, title, description] of effectPages(locale, m)) out.push(`- [${title}](${site}${path}): ${description}`);
   out.push("", `- [${m.pricing.title}](${site}/pricing)`, `- [${m.nav.about}](${site}/about)`);
   return lines(out);
 }
@@ -83,6 +94,7 @@ function full(locale, m) {
       out.push("");
     }
   }
+  for (const [path, title, description] of effectPages(locale, m)) out.push("## " + title, "", "URL: " + site + path, "", description, "");
   out.push(`## ${m.pricing.title}`, "", `URL: ${site}/pricing`, "", m.pricing.description, "", m.pricing.preview, "");
   return lines(out);
 }

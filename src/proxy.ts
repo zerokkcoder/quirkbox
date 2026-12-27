@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { siteConfig, type Locale } from "@/config/site";
+import { effects } from "@/features/effects/catalog";
 
 // These are real first-level routes that must never be treated as a bad locale.
 const publicRoots = new Set([
@@ -8,6 +9,8 @@ const publicRoots = new Set([
   "admin",
   "about",
   "pricing",
+  "effects",
+  "docs",
   "privacy",
   "terms",
   "brand.svg",
@@ -135,6 +138,9 @@ function isKnownPrefixedPath(segments: string[]) {
   if (segments.length === 1) return true;
 
   const [, second, third] = segments;
+  if (second === "docs") return segments.length === 2;
+  if (second === "effects") return segments.length === 2 ||
+    (segments.length === 3 && effects.some(item => item.slug === third));
   if (second === "dashboard") return segments.length === 2 || (segments.length === 3 && ["security", "billing"].includes(third));
   if (second === "login" || second === "about" || second === "pricing" || second === "privacy" || second === "terms") return segments.length === 2;
   if (second === "tools") {
@@ -156,6 +162,9 @@ export function proxy(request: NextRequest) {
   const segment = segments[0];
 
   if (!segment) return NextResponse.next();
+  if ((segment === "effects" || segment === "docs") && !isKnownPrefixedPath(["en", ...segments])) {
+    return notFoundResponse("en");
+  }
 
   // Known static-file roots continue; unknown dotted paths still get a real
   // single-language 404 instead of Next's streaming fallback.

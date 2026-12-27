@@ -26,6 +26,7 @@ export function absoluteUrl(pathname: string) {
 /** File-based OG images live on the unprefixed routes; point localized pages at them. */
 function socialImagePath(pathname: string) {
   if (pathname === "/about") return "/about/opengraph-image";
+  if (pathname.startsWith("/effects/")) return "/data/scenes/" + pathname.slice(9) + "-preview.webp";
   if (/^\/tools\/[^/]+$/.test(pathname)) return `${pathname}/opengraph-image`;
   return "/opengraph-image";
 }
@@ -40,7 +41,8 @@ export function buildMetadata({
   const canonical = localizePath(locale, pathname);
   const zhAlternate = localizePath("zh", pathname);
   const brand = locale === "zh" ? siteConfig.nameZh : siteConfig.name;
-  const images = [{ url: socialImagePath(pathname), width: 1200, height: 630, alt: title }];
+  const images = [{ url: socialImagePath(pathname), ...(pathname.startsWith("/effects/") ?
+    { width: 800, height: 400 } : { width: 1200, height: 630 }), alt: title }];
 
   return {
     title: title.includes(brand) ? title : `${title} | ${brand}`,

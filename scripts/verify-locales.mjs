@@ -6,7 +6,8 @@ const base = process.argv[2] ?? "http://127.0.0.1:4000";
 const slugs = readdirSync("src/app/tools", { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && existsSync(`src/app/tools/${entry.name}/page.tsx`))
   .map((entry) => entry.name);
-const routes = ["/", "/pricing", "/about", "/privacy", "/terms", "/tools", ...slugs.map((slug) => "/tools/" + slug)];
+const effectPaths = ["/effects", ...effects.map(item => "/effects/" + item.slug), "/docs"];
+const routes = ["/", "/pricing", ...effectPaths, "/about", "/privacy", "/terms", "/tools", ...slugs.map((slug) => "/tools/" + slug)];
 assert(slugs.length >= 20, "Expected at least the 20 published tools");
 
 async function get(path) {
@@ -34,6 +35,17 @@ assert(!urls.includes(origin + "/zh/admin"));
 const legacy = await fetch(new URL("/zh/admin", base), { redirect: "manual" });
 assert.equal(legacy.status, 404);
 assert.equal(legacy.headers.get("location"), null);
+for (const path of [...effectPaths, "/pricing"]) {
+  const res = await fetch(new URL("/en" + path, base), { redirect: "manual" });
+  assert.equal(res.status, 308);
+  assert.equal(new URL(res.headers.get("location"), base).pathname, path);
+}
+for (const prefix of ["", "/zh"]) {
+  for (const path of ["/effects/missing", "/effects/snow/extra", "/docs/extra", "/pricing/extra"]) {
+    const res = await fetch(new URL(prefix + path, base), { redirect: "manual" });
+    assert.equal(res.status, 404, prefix + path);
+  }
+}
 
 for (const locale of ["en", "zh"]) {
   const suffix = locale === "zh" ? "-zh" : "";
@@ -55,6 +67,11 @@ for (const locale of ["en", "zh"]) {
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
     assert(title?.trim() && !titles.has(title), current + " missing or duplicate title");
     titles.add(title);
+    if (effectPaths.includes(path)) {
+      const url = "https://starrudder.cc" + current;
+      assert(short.includes("(" + url + ")") && sections.some(part => part.includes("\nURL: " + url + "\n")), url);
+      assert(html.includes('property="og:title"'), current);
+    }
     assert(/<meta name="description" content="[^"]+"/.test(html), current + " description");
     assert.equal(html.match(/<h1\b/g)?.length, 1, current + " heading");
     assert(html.includes(`lang="${locale}"`), current + " language");

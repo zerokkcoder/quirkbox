@@ -32,5 +32,16 @@
 - [Resume ATS Checker](https://starrudder.cc/tools/resume-ats-checker): Paste your resume and a job description to see which keywords are missing and what overlaps. Purely local keyword analysis — your resume is never uploaded or stored.
 - [SEO, GEO & AEO Scanner](https://starrudder.cc/tools/seo-scan): Detect 15 page types and check search and AI visibility. Get 3 free live scans, unlimited local HTML analysis, exports and comparisons.
 
+## Effects
+
+- [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Snowfall](https://starrudder.cc/effects/snow): Snowflakes drift through shifting winds at different depths for winter events and holiday banners.
+- [Cherry blossoms](https://starrudder.cc/effects/cherry-blossoms): Petals catch the light as they turn in the breeze, ideal for spring launches and invitations.
+- [Confetti](https://starrudder.cc/effects/confetti): Colorful ribbons and paper fly in from both sides for celebrations and launches.
+- [Star trail](https://starrudder.cc/effects/star-trail): Stars follow the pointer and fade away. Tap to place the trail on a touchscreen.
+- [Interactive fireworks](https://starrudder.cc/effects/fireworks): Fireworks rise and bloom. Tap the sky to launch a burst where you choose.
+- [Rain on glass](https://starrudder.cc/effects/glass-rain): Drops gather, merge and slide down glass to create the mood of a rainy evening.
+- [Website effect installation guide](https://starrudder.cc/docs): Choose a free effect, adjust its settings and copy the code or download the JS file. Give your target container a height to keep the effect in its own area.
+
 - [Plans and pricing](https://starrudder.cc/pricing)
 - [About](https://starrudder.cc/about)

@@ -25,10 +25,11 @@ export function SiteHeader({
   loginEnabled: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const next = pathname.includes("/tools/") ? "?next=" + encodeURIComponent(pathname) : "";
+  const next = pathname.includes("/tools/") || pathname.includes("/effects/") ? "?next=" + encodeURIComponent(pathname) : "";
   const accountLabel = signedIn ? messages.account.dashboard : messages.account.login;
   const links = [
     { href: "/tools", label: messages.nav.tools },
+    { href: "/effects", label: messages.nav.effects },
     { href: "/pricing", label: messages.nav.pricing },
     { href: "/about", label: messages.nav.about },
   ];
@@ -65,7 +66,7 @@ export function SiteHeader({
               {siteConfig.name}
             </span>
           </Link>
-          <nav aria-label={messages.nav.main} className="me-auto ms-4 hidden items-center gap-1 text-sm sm:flex">
+          <nav aria-label={messages.nav.main} className="me-auto ms-4 hidden items-center gap-1 text-sm md:flex">
             {links.map((item) => {
               const href = localizePath(locale, item.href);
               const active = isActive(href);
@@ -103,7 +104,7 @@ export function SiteHeader({
               aria-controls="mobile-nav"
               aria-label={messages.nav.menu}
               onClick={() => setMenuOpen((open) => !open)}
-              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/70 bg-background/70 text-muted-foreground transition-colors duration-150 ease-[var(--ease-out)] hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 sm:hidden"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/70 bg-background/70 text-muted-foreground transition-colors duration-150 ease-[var(--ease-out)] hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 md:hidden"
             >
               {menuOpen ? <XIcon aria-hidden className="size-4" /> : <MenuIcon aria-hidden className="size-4" />}
             </button>
@@ -123,7 +124,7 @@ export function SiteHeader({
           <nav
             id="mobile-nav"
             aria-label={messages.nav.main}
-            className="flex flex-col gap-1 border-t border-border/60 py-3 sm:hidden"
+            className="flex flex-col gap-1 border-t border-border/60 py-3 md:hidden"
           >
             {links.map((item) => {
               const href = localizePath(locale, item.href);
