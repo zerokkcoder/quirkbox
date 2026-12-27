@@ -78,7 +78,7 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
 
   const overview = tab === "dashboard";
   const w = messages.workspace;
-  const labels = { dashboard: l.overview, sites: l.sites, effects: w.library, billing: l.billing,
+  const labels = { dashboard: l.overview, sites: l.sites, billing: l.billing,
     licenses: messages.commerce.licenses, orders: messages.commerce.orders, security: l.security };
   const showUsage = overview || tab === "billing";
   const plans = showUsage || tab === "sites" ? await sitePlans(userId) : [];
@@ -91,9 +91,12 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
   });
   const planName = plans.length ? [...new Set(plans.map(plan => plan.name))].join(" + ") : expired ? w.inactive : l.trial;
   const link = "inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline";
-  const nextStep = !plans.length ? w.start : !sites.length ? w.add : verified < sites.length ? w.check : w.ready;
+  const connected = sites.filter(site => site.connectedAt && !site.paused).length;
+  const stage = !sites.length ? 0 : verified < sites.length ? 1 : sites.some(site => !site.revision) ? 2 :
+    connected < sites.length ? 3 : 4;
+  const nextStep = !plans.length ? w.start : sites.some(site => site.paused) ? messages.sites.paused :
+    [w.add, w.check, w.ready, w.waiting, w.complete][stage];
   const steps = [messages.sites.add, messages.sites.verify, w.choose, w.install];
-  const stage = !sites.length ? 0 : verified < sites.length ? 1 : 2;
   const query = await search;
   const suffix = result && typeof query?.order === "string" && /^[a-f0-9-]{36}$/.test(query.order)
     ? "?order=" + query.order : tab === "orders" && typeof query?.page === "string" && /^[1-9]\d{0,4}$/.test(query.page)
@@ -134,7 +137,7 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
                 <Link prefetch={false} href={path("/dashboard/sites")} className={panel + " hover:border-primary/40 max-sm:gap-2 max-sm:p-3"}>
                   <h2 className="flex items-center gap-2 text-sm font-semibold"><Globe className="size-5 text-teal-600 dark:text-teal-300" aria-hidden />{messages.sites.limit}</h2>
                   <p className="text-xl font-bold tabular-nums">{sites.length} <span className="text-base text-muted-foreground">/ {limit}</span></p>
-                  <p className="text-xs leading-5 text-muted-foreground">{messages.sites.verified} {verified} · {messages.sites.pending} {sites.length - verified}</p>
+                  <p className="text-xs leading-5 text-muted-foreground">{messages.sites.verified} {verified} · {messages.sites.connected} {connected}</p>
                 </Link>
                 <Link href={path("/tools/seo-scan")} className={panel + " hover:border-primary/40 max-sm:gap-2 max-sm:p-3"}>
                   <h2 className="flex items-center gap-2 text-sm font-semibold"><ScanSearch className="size-5 text-violet-600 dark:text-violet-300" aria-hidden />{w.quota}</h2>
@@ -153,11 +156,11 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
                       (i === stage ? "bg-primary text-primary-foreground" : i < stage ? "bg-teal-500/15 text-teal-700 dark:text-teal-300" : "bg-muted")}>
                       {i < stage ? "✓" : i + 1}
                     </span>
-                    <span>{step}{i === 3 && <span className="block text-xs text-muted-foreground">{w.later}</span>}</span>
+                    <span>{step}</span>
                   </li>)}
                 </ol>
-                <Link className={link + " mt-auto"} href={path(!plans.length ? "/pricing" : stage === 2 ? "/effects" : "/dashboard/sites")}>
-                  {!plans.length ? messages.sites.plans : steps[stage]}<ArrowUpRight aria-hidden className="size-4" />
+                <Link className={link + " mt-auto"} href={path(!plans.length ? "/pricing" : "/dashboard/sites")}>
+                  {!plans.length ? messages.sites.plans : stage >= 3 ? w.manage : steps[stage]}<ArrowUpRight aria-hidden className="size-4" />
                 </Link>
               </section>}
               {access && <section className={panel}>

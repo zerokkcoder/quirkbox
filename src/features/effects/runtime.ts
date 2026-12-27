@@ -9,7 +9,7 @@ export type Draw = {
 
 const mounted = new WeakMap<HTMLElement, () => void>();
 
-export function mount(host: HTMLElement, draw: Draw, settings: Settings) {
+export function mount(host: HTMLElement, draw: Draw, settings: Settings, events = host) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D unavailable");
@@ -86,16 +86,16 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings) {
     const y = (event.clientY - rect.top) / rect.height;
     if (x >= 0 && x <= 1 && y >= 0 && y <= 1) (draw.burst ?? draw.pointer)?.(x, y);
   }
-  if (draw.pointer) host.addEventListener("pointermove", point, { passive: true });
-  if (draw.pointer || draw.burst) host.addEventListener("pointerdown", point, { passive: true });
+  if (draw.pointer) events.addEventListener("pointermove", point, { passive: true });
+  if (draw.pointer || draw.burst) events.addEventListener("pointerdown", point, { passive: true });
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", sync);
   function destroy() {
     if (mounted.get(host) !== destroy) return;
     mounted.delete(host);
     observer.disconnect();
-    if (draw.pointer) host.removeEventListener("pointermove", point);
-    if (draw.pointer || draw.burst) host.removeEventListener("pointerdown", point);
+    if (draw.pointer) events.removeEventListener("pointermove", point);
+    if (draw.pointer || draw.burst) events.removeEventListener("pointerdown", point);
     motion.removeEventListener("change", reduceMotion);
     window.removeEventListener("resize", resize);
     document.removeEventListener("visibilitychange", sync);

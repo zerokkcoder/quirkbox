@@ -91,11 +91,39 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal(plan.sites.length, 1);
       assert.deepEqual(await sitePlans(randomUUID(), fixture.id), []);
       const site = plan.sites[0];
+      const publish = { action: "publish", key: site.key, revision: 0, effect: proBundle.resources[0] };
+      assert.equal(await postSite(publish), 409);
       assert.equal(await verifySite(site, { resolveTxt: async () => [["starrudder=wrong"]] }), false);
       assert.equal(await verifySite(site, { resolveTxt: async name => {
         assert.equal(name, "_starrudder." + site.domain + ".");
         return [["starrudder=", site.key]];
       } }), true);
+      const origin = "https://" + site.domain;
+      const endpoint = base + "/api/embed/" + site.key;
+      const load = (revision = 0, method = "GET") => fetch(endpoint + (revision ? "?revision=" + revision : ""), {
+        method, headers: { origin },
+      });
+      assert.equal(await postSite({ ...publish, effect: "fireworks" }), 400);
+      assert.equal(await postSite(publish), 204);
+      assert.equal(await postSite(publish), 409);
+      assert.equal((await fetch(endpoint)).status, 404);
+      assert.equal((await fetch(endpoint, { headers: { origin: origin + ".example.org" } })).status, 404);
+      const config = await load();
+      assert.equal(config.headers.get("access-control-allow-origin"), origin);
+      assert.match(config.headers.get("cache-control"), /no-store/);
+      assert.deepEqual(Object.keys(await config.json()).sort(), ["confirm", "revision", "ttl"]);
+      assert.equal((await load(2)).status, 404);
+      assert.match(await (await load(1)).text(), /export default host/);
+      assert.equal((await load(1, "POST")).status, 204);
+      assert.ok((await sitePlans(userId, fixture.id))[0].sites[0].connectedAt);
+      assert.equal((await (await load()).json()).confirm, false);
+      assert.equal(await postSite({ action: "pause", key: site.key, revision: 1 }), 204);
+      assert.equal((await load(1)).status, 404);
+      assert.equal(await postSite({ action: "resume", key: site.key, revision: 1 }), 204);
+      assert.equal((await load()).status, 200);
+      await db.payment.updateMany({ where, data: { refundedMinor: data.amountMinor } });
+      assert.equal((await load(1)).status, 404);
+      await db.payment.updateMany({ where, data: { refundedMinor: 0 } });
       for (const prefix of ["/zh", ""]) {
         const overview = await fetch(base + prefix + "/dashboard", { headers: { cookie: "sr-session=" + token } });
         assert.match(overview.headers.get("cache-control"), /no-store/);
@@ -104,12 +132,16 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         assert.ok(home.includes(prefix ? "测试订阅" : "Test subscription"));
         assert.ok(home.includes(prefix + "/dashboard/sites"));
         assert.ok(!home.includes(site.key));
+        for (const [nav] of home.matchAll(/<(?:aside|dialog)\b[\s\S]*?<\/(?:aside|dialog)>/g)) {
+          assert.ok(!nav.includes('href="' + prefix + '/effects"'));
+        }
         const page = await fetch(base + prefix + "/dashboard/sites", { headers: { cookie: "sr-session=" + token } });
         assert.match(page.headers.get("cache-control"), /no-store/);
         assert.ok((await page.text()).includes(site.key));
       }
       assert.equal(await postSite({ action: "remove", key: site.key }), 204);
       assert.equal(await postSite({ action: "verify", key: site.key }), 404);
+      assert.equal((await load()).status, 404);
       await db.order.update({ where: { id: fixture.id }, data: { sku: "business-v1", billingPeriod: "yearly" } });
       for (const domain of ["one.example.com", "two.example.com", "three.example.com"]) {
         assert.equal(await postSite({ domain }), 201);

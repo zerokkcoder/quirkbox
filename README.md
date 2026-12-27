@@ -108,7 +108,7 @@ The release command stops on the first failing test, translation key, model or O
 
 ### Orders and entitlements
 
-Signed-in users can open `/dashboard/orders`, `/dashboard/licenses` and `/checkout/result?order=<uuid>` in both languages. The result page reads the current user's order from MySQL. URL parameters cannot confirm payment. Development reads sandbox orders and production reads live orders. Test subscription checkout is available from the Orders page for signed-in users. It never charges real money. In Test, the order owner can stop or resume renewal and review active effect licenses. The old downloads page redirects to licenses. Production sales and hosted installation remain disabled.
+Signed-in users can open `/dashboard/orders`, `/dashboard/licenses` and `/checkout/result?order=<uuid>` in both languages. The result page reads the current user's order from MySQL. URL parameters cannot confirm payment. Development reads sandbox orders and production reads live orders. Test subscription checkout is available from the Orders page for signed-in users. It never charges real money. In Test, the order owner can stop or resume renewal and review active effect licenses. The old downloads page redirects to licenses. Production sales remain disabled. The Test embed is for local evaluation.
 
 The migration adds six tables. Roll back to the previous application build while keeping these tables and migration history intact. Account deletion detaches orders. Resolve unfinished transactions, disputes and active subscriptions before deletion.
 
@@ -116,9 +116,13 @@ Run `npm run test:commerce` with the development server on port 4000 and the loc
 
 ### Waffo Pancake
 
-The bilingual workspace at `/dashboard` and `/zh/dashboard` separates website subscriptions from SEO access. It shows domain verification, the three most recent scans and the next setup step. The usage page keeps ten scans. Desktop navigation collapses during client navigation. Mobile navigation opens in a dialog. Site analytics and hosted installation are pending.
+The bilingual workspace at `/dashboard` and `/zh/dashboard` separates website subscriptions from SEO access. It shows domain verification, the three most recent scans and the next setup step. The usage page keeps ten scans. Desktop navigation collapses during client navigation. Mobile navigation opens in a dialog. Site analytics are pending. The effect picker is part of My websites.
 
 The `202612270011_effect_sites` migration adds per-order website slots. Open `/dashboard/sites` or `/zh/dashboard/sites` with a paid test subscription. Each hostname uses one slot, including www. Publish the displayed TXT record at `_starrudder.<hostname>` and verify it after propagation. The site key is public and cannot authorize account changes. Unlinking frees the slot. DNS verification does not indicate the hosted script is installed.
+
+Migration `202612270012_effect_releases` adds revision history, pause and first-load state. After verification, preview and publish an entitled effect in My websites. Paste the generated script once before the closing body tag. Allow the StarRudder origin in both `script-src` and `connect-src`. Open the site and check the connection. Connected means the current revision reported its first mount, not continuous uptime. A rollback publishes the previous effect as a new revision. Pausing or changing the effect takes up to a minute under normal network conditions. Remove the script to uninstall.
+
+The Test snippet targets localhost port 4000. Install production scripts only after public HTTPS and DNS acceptance. The loader uses the browser Origin to match the registered hostname. The public key and browser origin are not account credentials. A load confirmation is informational and cannot grant access or change a release. The script requests no analytics and sends no page path. Keep `build/hosted` alongside the server and outside the public web root.
 
 The incremental `202612270010_order_delivery` migration adds optional checkout language, confirmation state and next check time. Regenerate Prisma Client and restart the server after migrating. Existing purchases do not trigger retroactive emails.
 
@@ -159,7 +163,7 @@ The project uses original Canvas 2D drawings and procedural WebP scenery in `pub
 
 Run `npm run build:effects` to compile each Pro renderer as standalone browser ES modules under `build/effects/<slug>/<version>/`. Serve the entire version directory locally for testing. Import `mount` from `index.js`, pass an element with a nonzero size and optional settings, then call `update(partialSettings)`, `pause(true)`, `pause(false)` or `destroy()` on the returned instance. The glass overlay simulates highlights and water flow without capturing the page behind it. Use a dedicated decorative host behind text and controls when contrast matters.
 
-Paid effects are hosted online only. Pro covers one owned domain. Business covers up to three domains including client sites. Authorization and hosting end at expiry. The build directory is for internal tests only. The old paid ZIP endpoint has been removed. Keep historical archives outside the web root. Free exports remain available.
+Paid effects are hosted online only. Pro covers one owned domain. Business covers up to three domains including client sites. Authorization and hosting end at expiry. The server reads the six hosted modules from `build/hosted` after checking domain, release, order and current payment. The old paid ZIP endpoint has been removed. Keep historical archives outside the web root. Free exports remain available.
 
 ### Effect performance checks
 

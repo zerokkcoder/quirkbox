@@ -283,7 +283,7 @@ export function AdminConsole() {
                   </div>
                 </details>}
                 {item.sites.map(site => <p key={site.domain} className={small}>
-                  {site.domain} · {site.verifiedAt ? "域名已验证" : "域名待验证"}
+                  {site.domain} · {site.paused ? "已暂停" : site.connectedAt ? "已连接" : site.revision ? "待连接" : site.verifiedAt ? "域名已验证" : "域名待验证"}{site.revision > 0 && " · v" + site.revision}
                 </p>)}
                 {item.payments.map(p => <div key={p.paymentRequestId} className={small}>
                   {p.periodNumber && <>第 {p.periodNumber} 期 · {p.periodStart && p.periodEnd && <>{date(p.periodStart)} 至 {date(p.periodEnd)} · </>}</>}

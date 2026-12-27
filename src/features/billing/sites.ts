@@ -14,18 +14,27 @@ export function siteDomain(value: unknown) {
   return host.split(".").every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ? host : null;
 }
 
+export function hostedGrant(grant: Awaited<ReturnType<typeof grantsFor>>[number]) {
+  const { order } = grant;
+  return grant.expiresAt && order.merchantId && order.merchantId === process.env.WAFFO_MERCHANT_ID?.trim() &&
+    ((order.sku === proBundle.sku && order.billingPeriod === "monthly") ||
+      (order.sku === "business-v1" && order.billingPeriod === "yearly")) &&
+    grant.version === proBundle.version && proBundle.resources.includes(grant.resource);
+}
+
 export async function sitePlans(userId: string, orderId?: string) {
-  const plans = new Map<string, { id: string; name: string; limit: number; expiresAt: Date }>();
+  const plans = new Map<string, { id: string; name: string; limit: number; expiresAt: Date; effects: string[] }>();
   for (const grant of await grantsFor(userId, orderId)) {
     const { order } = grant;
     const business = order.sku === "business-v1";
-    if (!grant.expiresAt || !order.merchantId || order.merchantId !== process.env.WAFFO_MERCHANT_ID?.trim() ||
-      (!business && order.sku !== proBundle.sku) || order.billingPeriod !== (business ? "yearly" : "monthly") ||
-      grant.version !== proBundle.version || !proBundle.resources.includes(grant.resource)) continue;
-    plans.set(grant.orderId, { id: grant.orderId, name: business ? "Business" : "Pro",
+    if (!grant.expiresAt || !hostedGrant(grant)) continue;
+    const current = plans.get(grant.orderId);
+    if (current) current.effects.push(grant.resource);
+    else plans.set(grant.orderId, { effects: [grant.resource], id: grant.orderId, name: business ? "Business" : "Pro",
       limit: business ? 3 : 1, expiresAt: grant.expiresAt });
   }
-  const sites = await db.effectSite.findMany({ where: { orderId: { in: [...plans.keys()] } }, orderBy: { slot: "asc" } });
+  const sites = await db.effectSite.findMany({ where: { orderId: { in: [...plans.keys()] } }, orderBy: { slot: "asc" },
+    include: { releases: { orderBy: { revision: "desc" }, take: 2 } } });
   return Array.from(plans.values(), plan => ({ ...plan, sites: sites.filter(site => site.orderId === plan.id) }));
 }
 

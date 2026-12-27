@@ -14,6 +14,7 @@ const publicRoots = new Set([
   "docs",
   "privacy",
   "terms",
+  "embed",
   "brand.svg",
   "api",
   "data",

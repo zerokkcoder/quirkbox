@@ -47,7 +47,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
               { refunds: { some: { OR: [{ refundRequestId: query }, { providerId: query }] } } }] } } },
           ] } : {},
           select: {
-            sites: { select: { domain: true, verifiedAt: true }, orderBy: { slot: "asc" } },
+            sites: { select: { domain: true, verifiedAt: true, revision: true, paused: true, connectedAt: true }, orderBy: { slot: "asc" } },
             receiptStatus: true, receiptAt: true, checkoutLocale: true, nextCheckAt: true,
             merchantId: true, billingPeriod: true, id: true, createdAt: true, environment: true, sku: true, subscriptionId: true, subscriptionStatus: true, status: true, currency: true, amountMinor: true,
             user: { select: { email: true } },

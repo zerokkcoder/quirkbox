@@ -297,10 +297,25 @@ model EffectSite {
   domain     String    @db.VarChar(240)
   slot       Int       @db.UnsignedTinyInt
   verifiedAt DateTime?
+  revision   Int       @default(0) @db.UnsignedInt
+  paused     Boolean   @default(false)
+  connectedAt DateTime?
+  releases   EffectRelease[]
   createdAt  DateTime  @default(now())
 
   @@unique([orderId, domain])
   @@unique([orderId, slot])
+}
+
+model EffectRelease {
+  siteKey   String     @db.Char(36)
+  site      EffectSite @relation(fields: [siteKey], references: [key], onDelete: Cascade)
+  revision  Int        @db.UnsignedInt
+  effect    String     @db.VarChar(80)
+  version   String     @db.VarChar(32)
+  createdAt DateTime   @default(now())
+
+  @@id([siteKey, revision])
 }
 
 model Entitlement {

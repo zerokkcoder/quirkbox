@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ArrowUpRight, BadgeCheck, ChartNoAxesColumn, Globe, LayoutDashboard, PackageOpen, PanelLeftClose, PanelLeftOpen, ScanSearch, ShieldCheck, Sparkles, X } from "lucide-react";
+import { BadgeCheck, ChartNoAxesColumn, Globe, LayoutDashboard, PackageOpen, PanelLeftClose, PanelLeftOpen, ScanSearch, ShieldCheck, X } from "lucide-react";
 import { localizePath } from "@/i18n/navigation";
 import type { Locale } from "@/config/site";
 import type { Messages } from "@/lib/i18n";
 import { AccountLinkStatus } from "./account-actions";
 
-const icons = { dashboard: LayoutDashboard, sites: Globe, effects: Sparkles, billing: ScanSearch,
+const icons = { dashboard: LayoutDashboard, sites: Globe, billing: ScanSearch,
   licenses: BadgeCheck, orders: PackageOpen, security: ShieldCheck };
 type Item = keyof typeof icons;
-const groups = [["dashboard", "sites", "effects", "billing"], ["licenses", "orders", "security"]] as const;
+const groups = [["dashboard", "sites", "billing"], ["licenses", "orders", "security"]] as const;
 const toggle = "grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl hover:bg-muted";
 
 // Keep the layout for client navigations without storing an account preference.
@@ -36,13 +36,12 @@ export function WorkspaceNav({ locale, tab, email, joined, labels, copy: w, busy
         <p className={small ? "sr-only" : "px-3 pb-1 text-xs font-semibold text-muted-foreground"}>{i ? w.account : w.workspace}</p>
         {group.map(key => {
           const Icon = icons[key];
-          const path = key === "effects" ? "/effects" : key === "dashboard" ? "/dashboard" : "/dashboard/" + key;
+          const path = key === "dashboard" ? "/dashboard" : "/dashboard/" + key;
           return <Link key={key} href={localizePath(locale, path)} prefetch={false}
             title={small ? labels[key] : undefined} aria-current={tab === key ? "page" : undefined}
             onNavigate={() => drawer.current?.close()}
             className={"relative flex min-h-11 items-center gap-3 rounded-xl text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary " + (small ? "justify-center" : "px-3")}>
             <Icon aria-hidden className="size-[18px]" /><span className={small ? "sr-only" : undefined}>{labels[key]}</span>
-            {key === "effects" && !small && <ArrowUpRight aria-hidden className="ml-auto size-4" />}
             <AccountLinkStatus label={busy} />
           </Link>;
         })}

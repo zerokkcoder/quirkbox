@@ -3,6 +3,7 @@ import { siteConfig } from "@/config/site";
 import { db } from "@/lib/db";
 import { allow, session } from "@/features/account/server/auth";
 import { readBody } from "@/features/billing/body";
+import { proBundle } from "@/features/billing/pancake";
 import { siteDomain, sitePlans, verifySite } from "@/features/billing/sites";
 
 export async function POST(request: NextRequest) {
@@ -37,10 +38,26 @@ export async function POST(request: NextRequest) {
       return reply(204);
     }
     if (body.action === "verify") return reply(await verifySite(site) ? 204 : 422);
+    if (!site.verifiedAt || body.revision !== site.revision) return reply(409);
+    const where = { key: site.key, orderId: plan.id, revision: site.revision, paused: site.paused };
+    if (body.action === "publish") {
+      if (!plan.effects.includes(body.effect)) return reply(400);
+      if (site.releases[0]?.effect === body.effect) return reply(409);
+      const revision = site.revision + 1;
+      await db.effectSite.update({ where, data: { revision, connectedAt: null, paused: false,
+        releases: { create: { effect: body.effect, version: proBundle.version, revision } } } });
+      return reply(204);
+    }
+    if (site.revision && (body.action === "pause" || body.action === "resume")) {
+      const paused = body.action === "pause";
+      if (paused === site.paused) return reply(409);
+      await db.effectSite.update({ where, data: { paused, connectedAt: null } });
+      return reply(204);
+    }
     return reply(400);
   } catch (error) {
     if (error instanceof SyntaxError) return reply(400);
-    if (error instanceof Error && "code" in error && error.code === "P2002") return reply(409);
+    if (error instanceof Error && "code" in error && (error.code === "P2002" || error.code === "P2025")) return reply(409);
     return reply(503);
   }
 }

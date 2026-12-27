@@ -6,7 +6,9 @@ import { useState, useTransition } from "react";
 import { Globe, Plus } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { Locale } from "@/config/site";
+import { effects } from "@/features/effects/catalog";
+import { PreviewButton } from "@/features/effects/preview-button";
+import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
 import type { sitePlans } from "./sites";
@@ -25,18 +27,76 @@ function CopyValue({ value, l }: { value: string; l: Labels }) {
   </div>;
 }
 
+type Site = Plans[number]["sites"][number];
+type Action = "add" | "verify" | "remove" | "publish" | "pause" | "resume";
+
+function Installation({ site, allowed, locale, l, busy, change }: {
+  site: Site; allowed: string[]; locale: Locale; l: Labels; busy: boolean;
+  change: (action: Action, key: string, effect?: string) => void;
+}) {
+  const router = useRouter();
+  const [checking, check] = useTransition();
+  const [checked, setChecked] = useState(false);
+  const [live, previous] = site.releases;
+  const options = effects.filter(item => allowed.includes(item.slug));
+  const [slug, setSlug] = useState(live?.effect);
+  const selected = options.find(item => item.slug === slug) ?? options[0];
+  const restore = options.find(item => item.slug === previous?.effect);
+  const origin = process.env.NODE_ENV === "production" ? new URL(siteConfig.url).origin : "http://localhost:4000";
+  const snippet = `<script defer src="${origin}/embed/v1.js" data-site="${site.key}" referrerpolicy="no-referrer"></script>`;
+  if (!selected) return <p>{l.problem}</p>;
+  return <>
+    <div className="flex min-w-0 flex-wrap items-end gap-2">
+      <label className="grid min-w-0 flex-1 basis-44 gap-1.5 font-medium">{l.choose}
+        <select className="h-10 min-w-0 rounded-xl border bg-background px-3" value={selected.slug}
+          onChange={e => setSlug(e.target.value)}>
+          {options.map(item => <option value={item.slug} key={item.slug}>{item.name[locale]}</option>)}
+        </select>
+      </label>
+      <PreviewButton item={selected} locale={locale}>{l.preview}</PreviewButton>
+      <Button className="h-10" disabled={busy || selected.slug === live?.effect}
+        onClick={() => change("publish", site.key, selected.slug)}>{l.publish}</Button>
+    </div>
+    {live && <>
+      <div className="flex flex-wrap items-center gap-2">
+        <strong className="mr-auto">{l.live} · v{live.revision} · {effects.find(e => e.slug === live.effect)?.name[locale]}</strong>
+        {restore && <Button variant="outline" disabled={busy} onClick={() => change("publish", site.key, restore.slug)}>
+          {l.rollback} · {restore.name[locale]}
+        </Button>}
+        <Button variant="outline" disabled={busy} onClick={() => change(site.paused ? "resume" : "pause", site.key)}>
+          {site.paused ? l.resume : l.pause}
+        </Button>
+      </div>
+      <p className="text-xs leading-5 text-muted-foreground">{l.delay}</p>
+      {!site.paused && <>
+        <p className="leading-6">{l.embed} {process.env.NODE_ENV !== "production" && l.testing}</p>
+        <CopyValue l={l} value={snippet} />
+        {site.connectedAt ? <p className="text-xs text-muted-foreground">{l.first} · {new Intl.DateTimeFormat(locale,
+          { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(site.connectedAt)} UTC</p> :
+          <div className="flex flex-wrap items-center gap-3">
+            <Button disabled={checking || busy} onClick={() => check(() => { setChecked(true); router.refresh(); })}>
+              {checking ? l.busy : l.check}
+            </Button>
+            {checked && !checking && <p role="status" className="text-xs text-muted-foreground">{l.missingConnection}</p>}
+          </div>}
+      </>}
+    </>}
+    <details><summary className="cursor-pointer text-xs text-muted-foreground">{l.key}</summary><CopyValue l={l} value={site.key} /></details>
+  </>;
+}
+
 function PlanSites({ plan, locale, l }: { plan: Plans[number]; locale: Locale; l: Labels }) {
   const router = useRouter();
   const [busy, start] = useTransition();
   const [notice, setNotice] = useState("");
-  function change(action: "add" | "verify" | "remove", value: string) {
+  function change(action: Action, value: string, effect?: string) {
     if (action === "remove" && !window.confirm(l.confirm)) return;
     setNotice("");
     start(async () => {
       try {
         const response = await fetch("/api/me/sites", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ orderId: plan.id, action, [action === "add" ? "domain" : "key"]: value }),
+          body: JSON.stringify({ orderId: plan.id, action, effect, revision: plan.sites.find(s => s.key === value)?.revision, [action === "add" ? "domain" : "key"]: value }),
         });
         setNotice(response.ok ? l.done : response.status === 400 ? l.invalid :
           response.status === 409 ? l.conflict : response.status === 422 ? l.missing : l.problem);
@@ -64,9 +124,9 @@ function PlanSites({ plan, locale, l }: { plan: Plans[number]; locale: Locale; l
     {plan.sites.map(site => <div key={site.key} className="grid min-w-0 gap-3 rounded-xl bg-muted/50 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong className="break-all">{site.domain}</strong>
-        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{site.verifiedAt ? l.verified : l.pending}</span>
+        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{site.paused ? l.paused : site.connectedAt ? l.connected : site.revision ? l.waiting : site.verifiedAt ? l.verified : l.pending}</span>
       </div>
-      {site.verifiedAt ? <><p>{l.key}</p><CopyValue l={l} value={site.key} /></> : <>
+      {site.verifiedAt ? <Installation key={site.revision} site={site} allowed={plan.effects} locale={locale} l={l} busy={busy} change={change} /> : <>
         <p className="leading-6 text-muted-foreground">{l.dns}</p>
         <CopyValue l={l} value={"_starrudder." + site.domain} />
         <CopyValue l={l} value={"starrudder=" + site.key} />
