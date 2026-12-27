@@ -5,6 +5,8 @@ import { db } from "../../lib/db.ts";
 import { grantsFor, paidSeoOrder } from "./orders.ts";
 import { proBundle } from "./pancake.ts";
 
+export const hostingEnabled = () => process.env.EFFECT_HOSTING_ENABLED !== "false";
+
 export function siteDomain(value: unknown) {
   if (typeof value !== "string") return null;
   const input = value.trim().replace(/^https?:\/\//i, "").replace(/\/$/, "");

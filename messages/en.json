@@ -70,6 +70,7 @@
     "sites": "Websites and effects"
   },
   "sites": {
+    "hostingPaused": "Hosted effects are temporarily paused. You can still manage your sites. The latest published settings will apply when hosting resumes.",
     "managePlan": "Manage subscription",
     "analytics": "Site analytics",
     "on": "On",

@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { plans, trialLimit } from "@/config/plans";
 import { effects } from "@/features/effects/catalog";
 import { PreviewButton } from "@/features/effects/preview-button";
-import type { Locale } from "@/config/site";
+import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import { getMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -102,7 +102,7 @@ export async function PricingPage({ locale }: { locale: Locale }) {
           </table>
         </div>
       </details>
-      <section id="effects" className="mt-10 scroll-mt-24">
+      {siteConfig.effectsGallery && <section id="effects" className="mt-10 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold">{copy.effects}</h2>
           <Link href={localizePath(locale, "/effects")} className="flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
@@ -113,7 +113,7 @@ export async function PricingPage({ locale }: { locale: Locale }) {
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {effects.map(item => <PreviewButton key={item.slug} item={item} locale={locale} />)}
         </div>
-      </section>
+      </section>}
       <section className="mx-auto mt-10 w-full max-w-3xl">
         <h2 className="mb-3 text-xl font-bold">{copy.faq}</h2>
         {Object.values(copy.questions).map(({ title, body }) => (

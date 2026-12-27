@@ -16,7 +16,7 @@ import { trialLimit } from "@/config/plans";
 import { accessFor } from "@/features/seo-scan/lib/quota";
 import { SiteAnalytics } from "@/features/billing/site-analytics";
 import { SiteManager } from "@/features/billing/site-manager";
-import { expiredSitePlans, sitePlans } from "@/features/billing/sites";
+import { expiredSitePlans, hostingEnabled, sitePlans } from "@/features/billing/sites";
 import { effects } from "@/features/effects/catalog";
 import { Purchases, type Search } from "@/features/billing/purchases";
 import { WorkspaceNav } from "@/features/account/workspace-nav";
@@ -112,9 +112,9 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
             <div className="md:w-1/2">
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{w.overview}</h1>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{w.intro}</p>
-              <Link href={path(plans.length || expired ? "/dashboard/sites" : "/effects")} className={buttonVariants({ className: "mt-4 h-10 rounded-xl" })}>
+              {(plans.length > 0 || expired || siteConfig.effectsGallery) && <Link href={path(plans.length || expired ? "/dashboard/sites" : "/effects")} className={buttonVariants({ className: "mt-4 h-10 rounded-xl" })}>
                 {expired ? w.history : plans.length ? w.manage : messages.commerce.browse}<ArrowUpRight aria-hidden />
-              </Link>
+              </Link>}
             </div>
           </Harbor> : <h1 className="text-2xl font-bold tracking-tight">{commerce ? l.orders : tab === "sites" ? w.workspace : labels[tab as keyof typeof labels]}</h1>}
           <div className="grid min-w-0 gap-4 md:grid-cols-2">
@@ -125,6 +125,7 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
               <SiteAnalytics plans={plans} locale={locale} l={messages.siteStats} />
             </section>}
             {tab === "sites" && !expired && <section className={panel + " md:col-span-2"}>
+              {!hostingEnabled() && <p role="status" className="mb-4 rounded-xl bg-muted p-4 text-sm">{messages.sites.hostingPaused}</p>}
               <SiteManager plans={plans} locale={locale} labels={messages.sites} />
             </section>}
             {tab === "sites" && history.length > 0 && <section className={panel + " md:col-span-2"}>

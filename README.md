@@ -84,6 +84,18 @@ Use Node 24, MySQL 8.0 (InnoDB) and a private `.env` based on `.env.example`. UR
 
 To pause new sign-ins and registrations, set `LOGIN_ENABLED=false` in the server environment and restart Node. No rebuild is required. Both login code requests and verification stop. Existing sessions, account management, sign-out and anonymous tools stay available. Set it back to `true` (the default) and restart to resume.
 
+### Effect and checkout rollout
+
+The following settings default to enabled for existing installations. Each controls a separate part of the release. Production payments remain blocked by the Test-only integration. There is no one-time purchase checkout.
+
+| Setting | How to pause | What stays available |
+| --- | --- | --- |
+| `NEXT_PUBLIC_EFFECTS_GALLERY` | Set to `false` before building and deploy the resulting build. Both language versions of the gallery and details return 404. Public links, pricing previews and sitemap entries disappear. | Documentation, site management and existing embeds |
+| `SUBSCRIPTION_CHECKOUT_ENABLED` | Set to `false` and restart Node. The order page hides Test offers and new checkout requests return 503. | Existing payment links until provider expiry, callbacks, order lookups, renewal management, refunds and grants |
+| `EFFECT_HOSTING_ENABLED` | Set to `false` and restart Node. Embed GET and POST return uncached 404 responses. Existing script leases last at most 60 seconds. | Licenses and site configuration. Review changes made during the pause before resuming delivery. |
+
+Set each switch back to `true` using the same release procedure. Apply compatible migrations first. Verify callback processing and reconciliation, then grants and hosting, then public pages. Open checkout last. For a rollback, close checkout first and keep the payment handlers and database intact. Never use a Test checkout switch to authorize production charges.
+
 Email login merges the browser's trial usage into the account once. Three successful network scans are free. Pasted HTML stays free. To grant manual SEO Pro, use the latest reference from the contact email and run `npm run seo:pro -- REFERENCE YYYY-MM-DDTHH:mm:ssZ`. Replace the timestamp with `revoke` to revoke. A guest grant still depends on its one-year cookie until sign-in. Online payments are disabled.
 
 Setting an expiry replaces the current manual and legacy grants. Revocation marks those grants as revoked and keeps their history until deletion of the owning quota. Use the current account reference after sign-in. Do not roll back to a build that reads proUntil without reconciling grants and revocations first.

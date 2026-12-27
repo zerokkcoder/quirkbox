@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { after } from "next/server";
 import { recordFailure } from "@/lib/service-failures";
 import { db } from "@/lib/db";
-import { hostedGrant } from "@/features/billing/sites";
+import { hostedGrant, hostingEnabled } from "@/features/billing/sites";
 import { grantsFor } from "@/features/billing/orders";
 
 async function deliver(request: Request, context: RouteContext<"/api/embed/[key]">) {
@@ -11,7 +11,7 @@ async function deliver(request: Request, context: RouteContext<"/api/embed/[key]
   const origin = request.headers.get("origin");
   const headers = new Headers({ "Cache-Control": "private, no-store", Vary: "Origin" });
   const fail = (status = 404) => new Response(null, { status, headers });
-  if (!origin || !/^https?:\/\/[a-z0-9.-]+(:\d+)?$/.test(origin) ||
+  if (!hostingEnabled() || !origin || !/^https?:\/\/[a-z0-9.-]+(:\d+)?$/.test(origin) ||
     !/^[a-f0-9-]{36}$/.test(key)) return fail();
   try {
     const site = await db.effectSite.findUnique({ where: { key },

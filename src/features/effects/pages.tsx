@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { SiteShell } from "@/components/shared/site-shell";
 import { buttonVariants } from "@/components/ui/button";
-import type { Locale } from "@/config/site";
+import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import { getMessages } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
@@ -18,6 +18,7 @@ export function effectsMetadata(locale: Locale) {
 }
 
 export function EffectsPage({ locale }: { locale: Locale }) {
+  if (!siteConfig.effectsGallery) notFound();
   const messages = getMessages(locale);
   const l = messages.effects;
   return <SiteShell locale={locale} messages={messages} pathname={localizePath(locale, "/effects")}>
@@ -37,7 +38,7 @@ type Props = { params: Promise<{ locale?: string; slug: string }> };
 async function detail({ params }: Props) {
   const { locale = "en", slug } = await params;
   const item = effects.find(effect => effect.slug === slug);
-  if (!item || (locale !== "en" && locale !== "zh")) notFound();
+  if (!siteConfig.effectsGallery || !item || (locale !== "en" && locale !== "zh")) notFound();
   return { item, locale, pathname: "/effects/" + item.slug } as const;
 }
 
@@ -90,7 +91,7 @@ export function DocsPage({ locale }: { locale: Locale }) {
       </div>
       <p className="text-sm leading-6">{l.maintenance}</p>
       <p className="text-sm leading-6 text-muted-foreground">{l.scope}</p>
-      <Link className={buttonVariants({ className: "h-11" })} href={localizePath(locale, "/effects")}>{l.library}</Link>
+      {siteConfig.effectsGallery && <Link className={buttonVariants({ className: "h-11" })} href={localizePath(locale, "/effects")}>{l.library}</Link>}
     </article>
   </SiteShell>;
 }

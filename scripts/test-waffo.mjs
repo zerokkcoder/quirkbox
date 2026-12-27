@@ -18,6 +18,12 @@ import { receive } from "../src/features/billing/webhook.ts";
 
 test("Pancake test checkout, signed notifications and account isolation", async t => {
   assert.notEqual(process.env.NODE_ENV, "production");
+  const originalCheckout = process.env.SUBSCRIPTION_CHECKOUT_ENABLED;
+  t.after(() => {
+    if (originalCheckout === undefined) delete process.env.SUBSCRIPTION_CHECKOUT_ENABLED;
+    else process.env.SUBSCRIPTION_CHECKOUT_ENABLED = originalCheckout;
+  });
+  process.env.SUBSCRIPTION_CHECKOUT_ENABLED = "true";
   const merchantId = "MER_" + randomUUID().replaceAll("-", "").slice(0, 22);
   const productId = "PROD_1234567890123456789012";
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -186,6 +192,8 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.deepEqual(await Promise.all([notify(charge(1)), notify(charge(1))]), [200, 200]);
   assert.deepEqual(await status(), { status: "PAID" });
   assert.equal((await pay()).checkoutUrl, undefined);
+  process.env.SUBSCRIPTION_CHECKOUT_ENABLED = "false";
+  await assert.rejects(pay(), /Checkout paused/);
   assert.equal((await accessFor(owner)).pro, false);
   const renewal = period(2, -1, 29);
   const due = { ...renewal, eventType: "subscription.past_due", eventId: "ORD_abc-due",
@@ -257,6 +265,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await notify(charge(3)), 200);
   assert.equal(await notify(period(3, 29, 59)), 200);
   assert.equal(await db.entitlement.count({ where: { orderId: a.orderId, revokedAt: null } }), 0);
+  process.env.SUBSCRIPTION_CHECKOUT_ENABLED = "true";
   assert.equal((await pay()).checkoutUrl, undefined);
   host = "pancake.waffo.ai/store";
   offer.sku = "business-v1";

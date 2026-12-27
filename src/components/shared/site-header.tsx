@@ -29,7 +29,7 @@ export function SiteHeader({
   const accountLabel = signedIn ? messages.account.dashboard : messages.account.login;
   const links = [
     { href: "/tools", label: messages.nav.tools },
-    { href: "/effects", label: messages.nav.effects },
+    ...(siteConfig.effectsGallery ? [{ href: "/effects", label: messages.nav.effects }] : []),
     { href: "/pricing", label: messages.nav.pricing },
     { href: "/about", label: messages.nav.about },
   ];

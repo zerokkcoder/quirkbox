@@ -79,8 +79,11 @@ test("sign-out clears only the current account's scan history", t => {
 
 test("login returns only to local tool and account paths without user input", () => {
   const fallback = "/zh/dashboard";
-  for (const path of ["/zh/tools/seo-scan", "/tools/json-toolkit", "/dashboard/security", "/zh/dashboard/billing", "/pricing", "/zh/pricing", "/dashboard/orders", "/zh/dashboard/sites", "/dashboard/sites", "/dashboard/analytics", "/zh/dashboard/analytics", "/zh/dashboard/licenses", "/zh/dashboard/downloads", "/effects/snow", "/zh/effects/glass-rain"]) {
+  for (const path of ["/zh/tools/seo-scan", "/tools/json-toolkit", "/dashboard/security", "/zh/dashboard/billing", "/pricing", "/zh/pricing", "/dashboard/orders", "/zh/dashboard/sites", "/dashboard/sites", "/dashboard/analytics", "/zh/dashboard/analytics", "/zh/dashboard/licenses", "/zh/dashboard/downloads"]) {
     assert.equal(loginDestination(path, fallback), path);
+  }
+  for (const path of ["/effects/snow", "/zh/effects/glass-rain"]) {
+    assert.equal(loginDestination(path, fallback), process.env.NEXT_PUBLIC_EFFECTS_GALLERY === "false" ? fallback : path);
   }
   for (const path of [null, "//example.org", "https://example.org", "/tools/../login", "/tools/a?url=b", "/tools/a#html", "/tools/%2f", "/effects/fake", "/effects/snow#html", "/zh/effects/../admin"]) {
     assert.equal(loginDestination(path, fallback), fallback);

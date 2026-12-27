@@ -7,6 +7,7 @@ import { effects } from "../effects/catalog";
 import { grantsFor, orderFor, ordersFor } from "./orders";
 import { RenewalButton } from "./renewal-button";
 import { TestCheckout } from "./test-checkout";
+import { checkoutEnabled } from "./checkout";
 import { proBundle, sandboxOffer, sandboxMerchant } from "./pancake";
 import { OrderRefresh } from "./order-refresh";
 import { price } from "./money";
@@ -20,7 +21,7 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
   const page = typeof params?.page === "string" && /^[1-9]\d{0,4}$/.test(params.page) ? Number(params.page) - 1 : 0;
   const { commerce: l, pricing } = getMessages(locale);
   const merchant = sandboxMerchant();
-  const offers = !licenses && !result && !page && merchant
+  const offers = !licenses && !result && !page && merchant && checkoutEnabled()
     ? await Promise.all([sandboxOffer(), sandboxOffer("business-v1")]) : [];
   const path = (value: string) => localizePath(locale, value);
   const order = result ? await orderFor(userId, params?.order) : null;
@@ -51,7 +52,7 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
     {order?.status === "PENDING" && <OrderRefresh key={order.id} id={order.id} waiting={l.waiting} timeout={l.timeout} />}
     {!orders.length && !grants.length && <div className="rounded-xl bg-muted/50 p-6 text-center">
       <p className="text-sm text-muted-foreground">{result ? l.missing : licenses ? l.none : l.empty}</p>
-      {!result && <Link className={link} href={path("/effects")}>{l.browse}</Link>}
+      {!result && siteConfig.effectsGallery && <Link className={link} href={path("/effects")}>{l.browse}</Link>}
     </div>}
     <ul className="divide-y text-sm">
       {orders.slice(0, 10).map(row => {

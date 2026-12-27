@@ -4,7 +4,10 @@ import { siteConfig } from "../../config/site.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
 import { checkStore, type Offer } from "./pancake.ts";
 
+export const checkoutEnabled = () => process.env.SUBSCRIPTION_CHECKOUT_ENABLED !== "false";
+
 export async function checkout(client: WaffoPancake, offer: Offer, userId: string, returnUrl: string) {
+  if (!checkoutEnabled()) throw Error("Checkout paused");
   const { merchantId, sku, version, currency, amountMinor, productId } = offer;
   if (!await checkStore(client, offer)) throw Error("Product mismatch");
   const scope = { merchantId, environment: "SANDBOX" as const };
