@@ -214,9 +214,9 @@ model Order {
   planId         String?            @db.Char(36)
   planRevision   Int?
   billingPeriod  String?            @db.VarChar(16)
-  subscriptionId String?            @db.VarChar(68)
-  subscriptionStatus String?        @db.VarChar(16)
-  subscriptionUpdatedAt DateTime?
+  providerOrderId String?            @map("subscriptionId") @db.VarChar(68)
+  legacyStatus String?               @map("subscriptionStatus") @db.VarChar(16) @ignore
+  legacyUpdatedAt DateTime?          @map("subscriptionUpdatedAt") @ignore
   checkoutLocale String?            @db.VarChar(2)
   receiptStatus  String?            @db.VarChar(16)
   receiptAt      DateTime?
@@ -233,7 +233,7 @@ model Order {
   sites          EffectSite[]
 
   @@unique([id, environment, merchantId])
-  @@unique([environment, merchantId, subscriptionId])
+  @@unique([environment, merchantId, providerOrderId], map: "Order_environment_merchantId_subscriptionId_key")
   @@index([environment, merchantId, nextCheckAt])
   @@index([userId, createdAt])
 }

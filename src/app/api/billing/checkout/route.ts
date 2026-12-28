@@ -1,6 +1,6 @@
 import { type NextRequest } from "next/server";
 import { allow, session } from "@/features/account/server/auth";
-import { checkout, checkoutEnabled, renewalQuote } from "@/features/billing/checkout";
+import { checkout, checkoutEnabled, purchaseQuote } from "@/features/billing/checkout";
 import { transactionOffer } from "@/features/billing/pancake";
 import { billingOrigin, readBody } from "@/features/billing/body";
 
@@ -18,11 +18,11 @@ export async function POST(request: NextRequest) {
     if (raw === null) return fail(413);
     const body = JSON.parse(raw);
     if (typeof body?.sku !== "string" || !["en","zh"].includes(body.locale) ||
-      typeof body.acceptRenewal !== "string" || Object.keys(body).length !== 3) return fail(400);
+      typeof body.acceptPurchase !== "string" || Object.keys(body).length !== 3) return fail(400);
     if (!await allow("checkout:" + active.userId, 6, 60)) return fail(429);
     const offer = await transactionOffer(body.sku);
     if (!offer?.active) return fail(503);
-    if (body.acceptRenewal !== renewalQuote(offer, active.userId)) return fail(409);
+    if (body.acceptPurchase !== purchaseQuote(offer, active.userId)) return fail(409);
     const url = origin + (body.locale === "zh" ? "/zh" : "") + "/checkout/result";
     return Response.json(await checkout(offer, active.userId, url), { headers });
   } catch (error) {

@@ -24,7 +24,7 @@ if (paid) {
   await check("WAFFO_ENV=production", () => assert.equal(env.WAFFO_ENV, "production"));
   await check("LOGIN_ENABLED 开启登录", () => assert.ok(loginEnabled()));
   if (env.WAFFO_PRO_TEST_USER_ID) {
-    await check("WAFFO_PRO_TEST_USER_ID 对应一个注册用户，Pro 将按 USD 1/月真实扣款", async () => {
+    await check("WAFFO_PRO_TEST_USER_ID 对应一个注册用户，Pro 将按 USD 1 一次性真实扣款", async () => {
       const id = env.WAFFO_PRO_TEST_USER_ID;
       assert.match(id, /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
       assert.equal((await db.user.findUnique({ where: { id }, select: { id: true } }))?.id, id);
@@ -33,15 +33,15 @@ if (paid) {
   for (const key of ["WAFFO_LIVE_PROCESSING_ENABLED", "EFFECT_HOSTING_ENABLED", "NEXT_PUBLIC_EFFECTS_GALLERY"]) {
     await check(key + "=true", () => assert.equal(env[key], "true"));
   }
-  await check("SUBSCRIPTION_CHECKOUT_ENABLED 必须为 false 或 true，首次接入填 false",
-    () => assert.ok(["false", "true"].includes(env.SUBSCRIPTION_CHECKOUT_ENABLED)));
+  await check("CHECKOUT_ENABLED 必须为 false 或 true，首次接入填 false",
+    () => assert.ok(["false", "true"].includes(env.CHECKOUT_ENABLED)));
   for (const key of ["WAFFO_TEST_RECEIPT_TO", "WAFFO_WEBHOOK_PUBLIC_KEY",
     "WAFFO_WEBHOOK_TEST_PUBLIC_KEY", "WAFFO_WEBHOOK_PROD_PUBLIC_KEY"]) {
     await check(key + " 留空或删除", () => assert.ok(!env[key]));
   }
 } else {
   await check("首版关闭新结账，停用 Waffo Test 和测试收件人", () => {
-    assert.equal(env.SUBSCRIPTION_CHECKOUT_ENABLED, "false");
+    assert.equal(env.CHECKOUT_ENABLED, "false");
     assert.ok(!env.WAFFO_ENV && !env.WAFFO_TEST_RECEIPT_TO);
   });
   await check("首版停用正式交易处理 WAFFO_LIVE_PROCESSING_ENABLED=false", () => {
@@ -61,7 +61,7 @@ await check("MySQL 已应用当前源码全部迁移，无未完成迁移", asyn
 await check("Free、Pro、Business 套餐价格及周期与定价页一致", async () => {
   const catalog = await db.paidPlan.findMany({ select: { name: true, period: true, amountMinor: true } });
   for (const { name, billing, usd } of plans) {
-    const period = billing === "annual" ? "yearly" : billing;
+    const period = billing;
     assert.ok(catalog.some(p => p.name === name && p.period === period && p.amountMinor === usd * 100));
   }
 });

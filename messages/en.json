@@ -30,14 +30,12 @@
     "analytics": "Site analytics",
     "hosting": "Website plan",
     "history": "Expired plans and websites",
-    "historyHint": "Effects stop when access expires. Saved settings are read-only. Renewing the same order preserves your setup. A new purchase requires linking your websites again and replacing the script.",
+    "historyHint": "Effects stop when access expires. After a new purchase, reconnect your sites and replace the script.",
     "expiredAt": "Access ended",
     "unpublished": "Not published",
-    "paymentDue": "Renewal payment is due. Check your original order before subscribing again.",
     "reviewOrder": "View original order",
-    "subscribeAgain": "Choose a new plan",
-    "inactive": "Subscription expired",
-    "test": "Test subscription",
+    "inactive": "Access expired",
+    "test": "Test order",
     "unlimited": "Unlimited",
     "manage": "Manage websites",
     "recent": "Recent scans",
@@ -54,12 +52,13 @@
     "balance": "Free scans left",
     "intro": "Manage websites, effect licenses and SEO scans.",
     "waiting": "Embed the script on the verified site, visit the page and check the connection.",
-    "complete": "Your sites have loaded their effects. Switch or pause them at any time."
+    "complete": "Your sites have loaded their effects. Switch or pause them at any time.",
+    "chooseAgain": "Choose a new plan"
   },
   "siteStats": {
     "title": "Impressions in the last 30 days",
     "note": "Daily totals use UTC and include only consented views. Each version counts once per page load. Reloading can count again. Impressions are not unique visitors.",
-    "upgrade": "Site analytics require an active annual Business subscription.",
+    "upgrade": "Site analytics require an active Business pass.",
     "plans": "View plans",
     "manage": "Manage websites",
     "none": "Add and verify a website to enable analytics in My websites.",
@@ -71,7 +70,7 @@
   },
   "sites": {
     "hostingPaused": "Hosted effects are temporarily paused. You can still manage your sites. The latest published settings will apply when hosting resumes.",
-    "managePlan": "Manage subscription",
+    "managePlan": "View order",
     "analytics": "Site analytics",
     "on": "On",
     "off": "Off",
@@ -136,36 +135,20 @@
     "waiting": "Checking payment status. Please avoid paying twice.",
     "timeout": "Payment is still unconfirmed. Check Orders later or contact support with your order ID.",
     "retryStatus": "Check again",
-    "liveCheckout": "Waffo subscriptions · Choose a plan to confirm automatic renewal",
-    "liveTestPrice": "Live payment for this account only. Pro renews automatically at USD 1 per month. Check the total at checkout and cancel renewal in Orders after testing.",
+    "liveCheckout": "One-time payment with no automatic charges. WeChat Pay and Alipay availability is shown at checkout.",
+    "liveTestPrice": "Pro costs USD 1 for 30 days for this account. Verify the amount before paying.",
     "activeLicense": "Active hosted effects license",
     "manageSites": "Manage licensed sites",
-    "confirmRenewal": "Do you accept the purchase terms and agree to automatic renewal at the price and interval shown above? Checkout shows taxes and the final total. Cancel renewal in Orders at any time. Access continues until the end of the paid period.",
     "sandbox": "Waffo test checkout · No real charges",
-    "stop": "Turn off renewal",
-    "resume": "Resume renewal",
-    "stopConfirm": "Turn off automatic renewal? Access continues until the paid period ends.",
-    "resumeConfirm": "Resume automatic renewal at the current subscription price?",
-    "renewalError": "Renewal change unconfirmed. Refresh your orders before retrying.",
     "previewLicense": "Internal preview license",
     "previewScope": "Test orders are for internal preview only and grant no commercial rights. Paid effects require an internet connection and are hosted by StarRudder.",
     "termsVersion": "Terms version",
     "purchaseNotice": "Digital purchases are generally non-refundable, except where required by law.",
     "purchaseTerms": "View purchase terms",
-    "refundPeriod": "Billing period {n}",
-    "nextCharge": "Estimated next charge",
     "expiredAt": "Access ended",
-    "paymentDue": "Renewal payment failed. Check your payment method or contact support before subscribing again.",
-    "awaitingRenewal": "The next payment is unconfirmed. Access resumes after payment is confirmed.",
     "paidUntil": "Paid period ends",
-    "periodHeld": "Access for this period is paused during payment review. Renewal settings are unchanged.",
-    "disputeRevoked": "Access for this period was revoked after chargeback review. Renewal settings are unchanged.",
-    "subscription": {
-      "active": "Subscription active",
-      "canceling": "Renewal off. Access continues through the paid period.",
-      "canceled": "Subscription ended",
-      "past_due": "Renewal payment due"
-    },
+    "periodHeld": "Access is paused during payment review.",
+    "disputeRevoked": "Access was revoked after chargeback review.",
     "problem": "Checkout is unavailable. Check your orders, then refresh to confirm the price.",
     "orders": "Orders",
     "licenses": "Effect licenses",
@@ -185,7 +168,8 @@
     "CANCELLED": "Cancelled",
     "REFUNDING": "Refund pending",
     "REFUNDED": "Refunded",
-    "DISPUTED": "Under review"
+    "DISPUTED": "Under review",
+    "confirmPurchase": "Do you agree to the purchase terms and a one-time payment? Access starts on payment confirmation and expires automatically. Check the total and taxes at checkout."
   },
   "effects": {
     "title": "Website effects",
@@ -224,7 +208,7 @@
     "js": "Download JS",
     "install": "Installation guide",
     "embed": "Paste the snippet just before the closing tag of your container. It adds a transparent layer. The scene background is only for previews.",
-    "planned": "Preview and adjust this effect for free. Site use requires an active subscription and internet access.",
+    "planned": "Preview and adjust this effect for free. Site use requires a valid license and internet access.",
     "plans": "Compare plans",
     "docs": "Website effect installation guide",
     "intro": "Choose a free effect, adjust its settings and copy the code or download the JS file. Give your target container a height to keep the effect in its own area.",
@@ -254,11 +238,36 @@
     "compare": "Compare plan features",
     "feature": "Feature",
     "comparison": {
-      "effects": ["Website effects", "4 free effects", "6 hosted effects", "6 hosted effects"],
-      "license": ["Commercial use of paid effects", "Excluded", "One domain you own", "Three domains including client sites"],
-      "scan": ["Live SEO scans", "{count} total", "Unlimited while subscribed", "Unlimited while subscribed"],
-      "local": ["Pasted HTML checks", "Unlimited", "Unlimited", "Unlimited"],
-      "hosting": ["Online hosting", "Excluded", "Included", "Included"]
+      "effects": [
+        "Website effects",
+        "4 free effects",
+        "6 hosted effects",
+        "6 hosted effects"
+      ],
+      "license": [
+        "Commercial use of paid effects",
+        "Excluded",
+        "One domain you own",
+        "Three domains including client sites"
+      ],
+      "scan": [
+        "Live SEO scans",
+        "{count} total",
+        "Unlimited during paid access",
+        "Unlimited during paid access"
+      ],
+      "local": [
+        "Pasted HTML checks",
+        "Unlimited",
+        "Unlimited",
+        "Unlimited"
+      ],
+      "hosting": [
+        "Online hosting",
+        "Excluded",
+        "Included",
+        "Included"
+      ]
     },
     "effects": "Website effect previews",
     "tryEffects": "Choose an effect to adjust its color, speed and density. Try every demo without signing in.",
@@ -266,13 +275,9 @@
     "description": "Keep using the tools for free. Compare SEO scan limits and upcoming website effects for site owners and teams.",
     "live": "Available now",
     "planned": "Coming soon",
-    "subscribe": "Choose a plan in Orders",
-    "renewal": "Pro renews monthly and Business annually. Cancel renewal in Orders at any time. Access continues through the paid period.",
     "browse": "Explore free tools",
     "preview": "Paid plans are coming soon. Pro and Business include unlimited live SEO scans throughout each paid period.",
-    "free": "No subscription required",
-    "monthly": "Monthly subscription",
-    "annual": "Annual subscription",
+    "free": "Free to use",
     "features": {
       "tools": "All current tools without signing in",
       "trial": "{count} free live SEO scans in total",
@@ -280,12 +285,12 @@
       "sync": "Shared balance across devices when signed in",
       "libraryAccess": "Access all six hosted effects",
       "own": "Commercial use on one domain you own, without branding",
-      "pack": "Unlimited live SEO scans while subscribed",
+      "pack": "Unlimited live SEO scans during paid access",
       "embed": "Embed a StarRudder-hosted script. Internet required",
-      "library": "Access all six hosted effects while subscribed",
+      "library": "Access all six hosted effects during paid access",
       "clients": "Commercial use on up to three domains, including client sites",
-      "renew": "Unlimited live SEO scans while subscribed",
-      "hosting": "Online hosting, scheduling and site analytics"
+      "hosting": "Online hosting, scheduling and site analytics",
+      "unlimited": "Unlimited live SEO scans during paid access"
     },
     "faq": "Common questions",
     "questions": {
@@ -295,17 +300,21 @@
       },
       "pro": {
         "title": "Are live scans limited on Pro or Business?",
-        "body": "Both plans include unlimited live scans during your paid period. Your remaining free scans stay available after the subscription ends."
+        "body": "Both plans include unlimited live scans during your paid period. Your remaining free scans stay available after the access expires."
       },
       "expiry": {
-        "title": "Can paid effects run offline or after expiry?",
-        "body": "Paid effects load online through a StarRudder-hosted script. No offline package is provided. Canceling renewal preserves access until the paid period ends. Paid effects stop loading at expiry. Free effects are unaffected."
+        "title": "Can I use effects offline? What happens when access expires?",
+        "body": "Paid effects require an internet connection and a hosted script. They stop loading at expiry. Free effects remain available."
       },
       "access": {
         "title": "What happens to my existing SEO Pro access?",
         "body": "Your current SEO Pro access continues through its original expiry date. Live scans leave your free balance intact during that time. You can check the expiry date in your dashboard."
       }
-    }
+    },
+    "purchase": "Buy in Orders",
+    "validity": "Pay once for 30 days of Pro or 365 days of Business. No automatic charges.",
+    "days30": "One-time · 30 days",
+    "days365": "One-time · 365 days"
   },
   "share": {
     "action": "Share to X",
@@ -2383,7 +2392,7 @@
         },
         "controls": {
           "title": "Managing and deleting your account",
-          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Cancel renewal and wait for subscriptions to end and transactions, refunds and disputes to settle before deletion. Deletion unlinks orders and removes linked sites, releases and site statistics. Transaction records remain for reconciliation and disputes. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately. We retain a separate audit log of administrative actions with the action, administrator and target IDs, time and grant expiry. It excludes email addresses, scanned URLs and reports."
+          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Wait for paid access to expire and transactions, refunds and disputes to settle before deletion. Deletion unlinks orders and removes linked sites, releases and site statistics. Transaction records remain for reconciliation and disputes. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately. We retain a separate audit log of administrative actions with the action, administrator and target IDs, time and grant expiry. It excludes email addresses, scanned URLs and reports."
         },
         "storage": {
           "title": "Data on this device",
@@ -2395,7 +2404,7 @@
         },
         "payments": {
           "title": "Payments and downloads",
-          "body": "Waffo processes payment information at checkout. We record orders, payment and refund status, subscription periods, access rights and downloads to deliver purchases, reconcile transactions and resolve order issues. When you delete your account, we unlink your orders and retain transaction records."
+          "body": "Waffo processes payment information at checkout. We record orders, payment and refund status, access periods, access rights and downloads to deliver purchases, reconcile transactions and resolve order issues. When you delete your account, we unlink your orders and retain transaction records."
         },
         "sharing": {
           "title": "Links and external services",
@@ -2431,13 +2440,13 @@
           "title": "Digital products and refunds",
           "body": "Digital purchases are generally non-refundable. Mandatory rights under applicable law still apply. For duplicate charges, missing access or download issues, email us at the address below with your order ID and a description of the issue. Never send verification codes or full card details."
         },
-        "subscription": {
-          "title": "Subscriptions and cancellation",
-          "body": "Subscriptions renew automatically at the interval confirmed at checkout. You can turn off renewal in Orders in your dashboard. This stops the next charge. Access continues until the paid period ends. Cancellation does not automatically refund past payments."
+        "access-period": {
+          "title": "One-time purchases and duration",
+          "body": "Pay once for 30 days of Pro or 365 days of Business. No automatic charges. Access starts upon payment confirmation. Purchase again after expiry to continue."
         },
         "commercial-license": {
           "title": "Commercial license for website effects",
-          "body": "Only paid, non-test orders grant commercial use. Pro covers one domain you own. Business covers up to three domains in total, including client sites. Neither plan requires branding. Turning off renewal preserves access through the paid period. When your subscription expires, the license and hosting for paid effects end on all covered domains."
+          "body": "Only paid, non-test orders grant commercial use. Pro covers one domain you own. Business covers up to three domains in total, including client sites. Neither plan requires branding. When access expires, the license and hosting for paid effects end on all covered domains."
         },
         "delivery": {
           "title": "Delivery and licensing",
@@ -2508,9 +2517,7 @@
     "reauth": "Sign in again",
     "plan": "Your plan",
     "orders": "Orders & licenses",
-    "unsettled": "An order, refund, dispute or subscription benefit is still open. Review your orders and try again once everything has settled.",
-    "renewing": "Your subscription may renew. Cancel renewal in Orders and wait for the subscription to end before deleting your account.",
-    "ending": "Renewal cancellation has been requested. Wait for the subscription to end before deleting your account.",
+    "unsettled": "An order, refund, dispute or paid benefit is still open. Review your orders and try again once everything has settled.",
     "support": "Contact support",
     "contact": "Ask about Pro",
     "busy": "Working…",

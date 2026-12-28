@@ -89,7 +89,6 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
   const verified = sites.filter(site => site.verifiedAt).length;
   const history = tab === "sites" || (showUsage && !plans.length) ? await expiredSitePlans(userId) : [];
   const expired = !plans.length && history.length > 0;
-  const canResubscribe = expired && history.every(plan => !plan.status || plan.status === "canceled");
   const planName = plans.length ? [...new Set(plans.map(plan => plan.name))].join(" + ") : expired ? w.inactive : l.trial;
   const link = "inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline";
   const connected = sites.filter(site => site.connectedAt && !site.paused).length;
@@ -149,12 +148,11 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
                     </li>;
                   })}
                 </ul>
-                {plan.status === "past_due" && <p className="text-sm text-amber-700 dark:text-amber-300">{w.paymentDue}</p>}
                 <div className="flex flex-wrap items-center gap-x-5">
                   <Link prefetch={false} href={path("/checkout/result") + "?order=" + plan.id} className={link}>{w.reviewOrder}<ArrowUpRight aria-hidden className="size-4" /></Link>
-                  {canResubscribe && plan === history[0] &&
+                  {expired && plan === history[0] &&
                     <Link prefetch={false} href={path(process.env.NODE_ENV === "production" ? "/pricing" : "/dashboard/orders")} className={link}>
-                      {process.env.NODE_ENV === "production" ? messages.sites.plans : w.subscribeAgain}<ArrowUpRight aria-hidden className="size-4" />
+                      {process.env.NODE_ENV === "production" ? messages.sites.plans : w.chooseAgain}<ArrowUpRight aria-hidden className="size-4" />
                     </Link>}
                 </div>
               </article>)}
@@ -184,7 +182,7 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
               </div>
               {overview && expired && <section className={panel}>
                 <h2 className="font-semibold">{w.inactive}</h2>
-                <p className="text-sm leading-6 text-muted-foreground">{history[0].status === "past_due" ? w.paymentDue : w.historyHint}</p>
+                <p className="text-sm leading-6 text-muted-foreground">{w.historyHint}</p>
                 <Link className={link + " mt-auto"} href={path("/dashboard/sites")}>{w.history}<ArrowUpRight aria-hidden className="size-4" /></Link>
               </section>}
               {overview && !expired && <section className={panel}>

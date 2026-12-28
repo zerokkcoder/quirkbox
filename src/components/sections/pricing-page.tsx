@@ -76,13 +76,13 @@ export async function PricingPage({ locale }: { locale: Locale }) {
                 ))}
               </ul>
               {(free || selling) && <Link href={localizePath(locale, free ? "/tools" : "/dashboard/orders")} className={buttonVariants({ className: "mt-auto h-11 rounded-xl" })}>
-                {free ? copy.browse : copy.subscribe}<ArrowRight aria-hidden />
+                {free ? copy.browse : copy.purchase}<ArrowRight aria-hidden />
               </Link>}
             </section>
           );
         })}
       </div>
-      <p className="mt-4 text-center text-sm leading-6 text-muted-foreground">{selling ? copy.renewal : copy.preview}</p>
+      <p className="mt-4 text-center text-sm leading-6 text-muted-foreground">{selling ? copy.validity : copy.preview}</p>
       <p className="mt-2 text-center text-sm leading-6 text-muted-foreground">
         {messages.commerce.purchaseNotice}{" "}
         <Link className="font-medium text-primary underline underline-offset-4" href={localizePath(locale, "/terms#digital-products")}>

@@ -68,7 +68,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   if (testMerchant) {
     const startsAt = new Date(Date.now() - 60000);
     const scoped = { ...scope, merchantId: testMerchant };
-    const fixture = await db.order.create({ data: { ...data, ...scoped, status: "PAID", sku: proBundle.sku, billingPeriod: "monthly", subscriptionId: randomUUID(),
+    const fixture = await db.order.create({ data: { ...data, ...scoped, status: "PAID", sku: proBundle.sku, billingPeriod: "days30", providerOrderId: randomUUID(),
       payments: { create: { status: "SUCCEEDED", periodNumber: 1, periodStart: startsAt, periodEnd: expiresAt } },
       entitlements: { create: { resource: proBundle.resources[0], version: proBundle.version, period: "1", startsAt, expiresAt } },
     }, include: { entitlements: true } });
@@ -171,7 +171,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         assert.match(overview.headers.get("cache-control"), /no-store/);
         const home = await overview.text();
         assert.ok(home.includes('data-testid="account-quota"'));
-        assert.ok(home.includes(prefix ? "测试订阅" : "Test subscription"));
+        assert.ok(home.includes(prefix ? "测试订单" : "Test order"));
         assert.ok(home.includes(prefix + "/dashboard/sites"));
         assert.ok(!home.includes(site.key));
         for (const [nav] of home.matchAll(/<(?:aside|dialog)\b[\s\S]*?<\/(?:aside|dialog)>/g)) {
@@ -184,7 +184,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal(await postSite({ action: "remove", key: site.key }), 204);
       assert.equal(await postSite({ action: "verify", key: site.key }), 404);
       assert.equal((await load()).status, 404);
-      await db.order.update({ where: { id: fixture.id }, data: { sku: "business-v1", billingPeriod: "yearly" } });
+      await db.order.update({ where: { id: fixture.id }, data: { sku: "business-v1", billingPeriod: "days365" } });
       for (const domain of ["one.example.com", "two.example.com", "three.example.com"]) {
         assert.equal(await postSite({ domain }), 201);
       }
@@ -259,15 +259,12 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal((await fetch(moduleUrl, { headers })).status, 404);
       assert.equal((await fetch(moduleUrl, { headers, method: "POST" })).status, 404);
       assert.equal((await download()).status, 404);
-      const renewal = await db.payment.create({ data: { ...scoped, ...where, status: "PENDING",
+      const replacement = await db.payment.create({ data: { ...scoped, ...where, status: "PENDING",
         periodNumber: 2, periodStart: boundary, periodEnd: expiresAt } });
-      const renewed = await db.entitlement.create({ data: { ...where, resource: publish.effect, version: proBundle.version,
+      const replacementGrant = await db.entitlement.create({ data: { ...where, resource: publish.effect, version: proBundle.version,
         period: "2", startsAt: boundary, expiresAt } });
-      await db.order.update({ where: { id: fixture.id }, data: { subscriptionStatus: "past_due" } });
-      const due = await workspace("/dashboard/sites");
-      assert.ok(due.includes(">Renewal payment is due") && !due.includes(">Choose a new plan<"));
       assert.equal((await fetch(tracking, { headers })).status, 404);
-      await db.payment.update({ where: { paymentRequestId: renewal.paymentRequestId }, data: { status: "SUCCEEDED" } });
+      await db.payment.update({ where: { paymentRequestId: replacement.paymentRequestId }, data: { status: "SUCCEEDED" } });
       assert.deepEqual(await expiredSitePlans(userId), []);
       assert.ok((await workspace("/dashboard/sites")).includes(tracked.key));
       const restored = await fetch(tracking, { headers });
@@ -275,7 +272,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal((await restored.json()).revision, 1);
       assert.equal((await fetch(moduleUrl, { headers })).status, 200);
       assert.equal((await download()).status, 404);
-      assert.equal((await grantsFor(userId, fixture.id))[0].id, renewed.id);
+      assert.equal((await grantsFor(userId, fixture.id))[0].id, replacementGrant.id);
       assert.equal((await totals())[0].views, 2);
       assert.equal(await postSite({ action: "remove", key: tracked.key }), 204);
       assert.deepEqual(await totals(), []);
@@ -310,7 +307,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
     for (const sku of ["pro-v1", "business-v1"]) {
       const startsAt = new Date(Date.now() - 60000);
       const period = await db.order.create({ data: { ...data, sku, status: "PAID",
-        subscriptionId: randomUUID(), billingPeriod: sku === "pro-v1" ? "monthly" : "yearly",
+        providerOrderId: randomUUID(), billingPeriod: sku === "pro-v1" ? "days30" : "days365",
         entitlements: { create: { resource: "seo-unlimited", version: proBundle.version, period: "2", startsAt, expiresAt } } } });
       assert.equal((await accessFor(owner)).pro, false);
       const charge = { ...scope, orderId: period.id, status: "SUCCEEDED", periodStart: startsAt, periodEnd: expiresAt };
@@ -367,7 +364,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   };
   const alerts = async () => (await list("", "dashboard")).alerts.orders;
   const before = await alerts();
-  const monitor = await db.order.create({ data: { ...data, sku: proBundle.sku, billingPeriod: "monthly",
+  const monitor = await db.order.create({ data: { ...data, sku: proBundle.sku, billingPeriod: "days30",
     createdAt: new Date(Date.now() - 31 * 60000), payments: { create: {
       status: "SUCCEEDED", periodNumber: 1, periodStart: past, periodEnd: expiresAt,
     } } }, include: { payments: true } });
@@ -393,8 +390,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   await db.order.update({ where: { id: monitor.id }, data: { status: "REFUNDED" } });
   await db.paymentEvent.create({ data: { ...event, eventId: randomUUID(), eventType: "reconcile.review", providerStatus: "payment" } });
   await db.paymentEvent.create({ data: { ...event, eventId: randomUUID(), providerStatus: "review" } });
-  await db.order.update({ where: { id: orderId }, data: { subscriptionStatus: "past_due" } });
-  for (const query of [email, payment.providerId, orderId, "对账差异", "异常通知", "续费待付款", caseId, "拒付记录", "待结案", "退款处理中", "退款失败", "近期支付失败", "近期退款失败"]) {
+  for (const query of [email, payment.providerId, orderId, "对账差异", "异常通知", caseId, "拒付记录", "待结案", "退款处理中", "退款失败", "近期支付失败", "近期退款失败"]) {
     const row = (await list(query)).rows.find(item => item.id === orderId);
     assert.equal(row.payments.length, 3);
     const disputed = row.payments.find(p => p.paymentRequestId === paymentRequestId);
@@ -440,9 +436,6 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   }
   assert.ok(!(await request(other)).includes("fixture"));
   assert.ok(!(await request(orderId, randomUUID())).includes("fixture"));
-  await db.order.updateMany({ where: { merchantId, subscriptionId: { not: null } }, data: { subscriptionStatus: "canceled" } });
-  const setStatus = subscriptionStatus => db.order.update({ where: { id: orderId }, data: { subscriptionStatus } });
-  await setStatus("canceled");
   const challenge = { email, binding, purpose: "delete" };
   await db.emailCode.create({ data: { email, purpose: "delete", sentAt: new Date(), expiresAt, digest: digest(token + binding + "123456") } });
   await assert.rejects(verifyCode(challenge, token, "123456"), /unsettled/);
@@ -457,26 +450,11 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   await db.refund.update({ where: { refundRequestId: refund.refundRequestId }, data: { status: "PENDING" } });
   await assert.rejects(verifyCode(challenge, token, "123456"), /unsettled/);
   await db.refund.update({ where: { refundRequestId: refund.refundRequestId }, data: { status: "FAILED" } });
-  await db.order.update({ where: { id: orderId }, data: { subscriptionId: randomUUID() } });
-  await setStatus(null);
-  await assert.rejects(verifyCode(challenge, token, "123456"), /unsettled/);
   const site = await db.effectSite.create({ data: { orderId, slot: 1, domain: "deletion.example.com",
     releases: { create: { revision: 1, effect: "snow", version: proBundle.version } },
     views: { create: { day: new Date(), effect: "snow" } },
   } });
-  for (const subscriptionStatus of ["active", "past_due", "canceling"]) {
-    await setStatus(subscriptionStatus);
-    const error = subscriptionStatus === "canceling" ? "ending" : "renewing";
-    const response = await fetch(origin + "/api/auth/request-code", {
-      method: "POST", headers: { origin, "content-type": "application/json", cookie: "sr-session=" + token },
-      body: JSON.stringify({ purpose: "delete" }),
-    });
-    assert.equal(response.status, 409);
-    assert.equal((await response.json()).error, error);
-    await assert.rejects(verifyCode(challenge, token, "123456"), { message: error });
-  }
   assert.equal(await db.effectSite.count({ where: { key: site.key } }), 1);
-  await setStatus("canceled");
   assert.deepEqual(await verifyCode(challenge, token, "123456"), { token: null });
   assert.equal((await db.order.findUniqueOrThrow({ where: { id: orderId } })).userId, null);
   assert.equal(await db.payment.count({ where: { paymentRequestId } }), 1);

@@ -5,7 +5,7 @@ import { price } from "../src/features/billing/money.ts";
 // Node's test runner isolates this file from the database-backed suites.
 process.env.WAFFO_STORE_ID = "STO_14zmvV0Fbo5KTNi9GOo3DJ";
 const { cents, sandboxMerchant } = await import("../src/features/billing/pancake.ts");
-const { applyPeriod } = await import("../src/features/billing/subscription.ts");
+const { applyPeriod } = await import("../src/features/billing/fulfillment.ts");
 
 test("USD prices retain cents and reject invalid or overflowing amounts", () => {
   for (const [input, expected] of [["19", 1900], ["49.00", 4900], ["0.01", 1], ["1.1", 110], ["42949672.95", 4294967295]]) {

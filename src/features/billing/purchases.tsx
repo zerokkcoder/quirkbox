@@ -5,9 +5,8 @@ import { localizePath } from "@/i18n/navigation";
 import { getMessages } from "@/lib/i18n";
 import { effects } from "../effects/catalog";
 import { grantsFor, orderFor, ordersFor } from "./orders";
-import { RenewalButton } from "./renewal-button";
 import { CheckoutButton } from "./checkout-button";
-import { checkoutAmount, checkoutEnabled, renewalQuote } from "./checkout";
+import { checkoutAmount, checkoutEnabled, purchaseQuote } from "./checkout";
 import { proBundle, transactionOffer, transactionScope } from "./pancake";
 import { OrderRefresh } from "./order-refresh";
 import { hostedGrant } from "./sites";
@@ -53,10 +52,10 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
         const amountMinor = checkoutAmount(offer, userId);
         const special = amountMinor !== offer.amountMinor;
         const label = [offer.sku === "pro-v1" ? "Pro" : "Business", price({ currency: offer.currency, amountMinor }, locale),
-          offer.period === "monthly" ? pricing.monthly : pricing.annual].join(" · ");
+          offer.period === "days30" ? pricing.days30 : pricing.days365].join(" · ");
         return <div key={offer.sku}>
-          <CheckoutButton quote={renewalQuote(offer, userId)} sku={offer.sku} locale={locale} problem={l.problem} label={label}
-            confirmation={special ? l.liveTestPrice + "\n\n" + l.confirmRenewal : l.confirmRenewal} />
+          <CheckoutButton quote={purchaseQuote(offer, userId)} sku={offer.sku} locale={locale} problem={l.problem} label={label}
+            confirmation={special ? l.liveTestPrice + "\n\n" + l.confirmPurchase : l.confirmPurchase} />
           {special && <p className="mt-2 text-sm leading-6 font-medium">{l.liveTestPrice}</p>}
         </div>;
       })}
@@ -69,26 +68,17 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
     <ul className="divide-y text-sm">
       {orders.slice(0, 10).map(row => {
         const revokedEnd = row.payments.find(p => p.disputes.length && p.periodEnd && p.periodEnd > now)?.periodEnd;
-        const end = row.status === "PAID" && row.subscriptionId ? revokedEnd ?? row.entitlements[0]?.expiresAt : null;
-        const renewal = end && end > now && row.subscriptionStatus === "active";
+        const end = row.status === "PAID" && row.providerOrderId ? revokedEnd ?? row.entitlements[0]?.expiresAt : null;
         return <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
         <div className="min-w-0 space-y-1">
-          <strong className="break-all">{row.billingPeriod
-            ? row.sku === "pro-v1" ? "Pro · " + pricing.monthly : "Business · " + pricing.annual
+          <strong className="break-all">{["days30", "days365"].includes(row.billingPeriod ?? "")
+            ? row.sku === "pro-v1" ? "Pro · " + pricing.days30 : "Business · " + pricing.days365
             : row.sku}</strong>
-          {row.status === "PAID" && row.subscriptionStatus && !(end && end <= now && row.subscriptionStatus !== "past_due") &&
-            <p className="text-xs font-medium text-primary">
-            {l.subscription[row.subscriptionStatus as keyof typeof l.subscription]}
-          </p>}
           {end && <div className="my-2 grid gap-1 rounded-lg bg-muted/60 p-3 text-xs leading-5">
             <p>{end <= now ? l.expiredAt : l.paidUntil} · {date.format(end)} UTC</p>
             {!revokedEnd && end > now && row.entitlements[0]?.suspended && <p className="font-medium text-amber-700 dark:text-amber-300">{l.periodHeld}</p>}
-            {renewal && <p className="font-medium text-primary">{l.nextCharge} · {date.format(end)} UTC · {price(row, locale)}</p>}
-            {row.subscriptionStatus === "past_due" && <p className="text-amber-700 dark:text-amber-300">{l.paymentDue}</p>}
-            {end <= now && row.subscriptionStatus === "active" && <p>{l.awaitingRenewal}</p>}
           </div>}
           {row.payments.map(p => <p className="text-xs" key={p.periodNumber}>
-            {p.periodNumber && <>{l.refundPeriod.replace("{n}", String(p.periodNumber))} · </>}
             {p.disputes.length > 0 && <span>{l.disputeRevoked} </span>}
             {p.refundedMinor > 0 && <>{l.REFUNDED} {price({ currency: row.currency, amountMinor: p.refundedMinor }, locale)}</>}
             {p.refunds.map((r, i) => <span key={i}> {l.REFUNDING} {price({ currency: row.currency, ...r }, locale)}</span>)}
@@ -99,12 +89,6 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
         <div className="flex flex-wrap items-center gap-3">
           <strong>{price(row, locale)}</strong>
           <span className="rounded-lg bg-primary/10 px-2 py-1 text-primary">{l[row.status]}</span>
-          {scope && row.merchantId === scope.merchantId && row.subscriptionId && row.subscriptionStatus &&
-            ["PAID", "REFUNDED"].includes(row.status) && ["active", "canceling", "past_due"].includes(row.subscriptionStatus) &&
-            !(row.subscriptionStatus === "canceling" && end && end <= now) &&
-            <RenewalButton id={row.id} renew={row.subscriptionStatus === "canceling"}
-              label={row.subscriptionStatus === "canceling" ? l.resume : l.stop}
-              confirmation={row.subscriptionStatus === "canceling" ? l.resumeConfirm : l.stopConfirm} problem={l.renewalError} />}
           {!result && <Link prefetch={false} className={link} href={path("/checkout/result") + "?order=" + row.id}>{l.result}</Link>}
         </div>
         {result && <div className="w-full border-t pt-3 text-muted-foreground">

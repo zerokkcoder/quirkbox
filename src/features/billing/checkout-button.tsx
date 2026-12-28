@@ -14,7 +14,7 @@ export function CheckoutButton({ sku, locale, label, problem, confirmation, quot
     setState("busy");
     try {
       const response = await fetch("/api/billing/checkout", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sku, locale, acceptRenewal: quote }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sku, locale, acceptPurchase: quote }),
       });
       if (response.status === 401) return location.assign(prefix + "/login?next=" + encodeURIComponent(location.pathname));
       if (!response.ok) throw Error();

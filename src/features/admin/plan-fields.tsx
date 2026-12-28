@@ -41,10 +41,9 @@ export function PlanFields({ plan, name }: { plan?: PaidPlan; name?: string }) {
       <label className="col-span-2 grid gap-1.5 md:col-span-1">套餐名称
         <Input className="h-10 read-only:bg-muted/50" required name="name" maxLength={64} defaultValue={plan?.name ?? name} readOnly={!!name} />
       </label>
-      <label className="grid gap-1.5">订阅周期
-        <select className={select} name="period" defaultValue={plan?.period ?? (name === "Business" ? "yearly" : "monthly")}>
-          <option value="monthly">按月</option><option value="quarterly">按季</option>
-          <option value="yearly">按年</option><option value="weekly">按周</option>
+      <label className="grid gap-1.5">授权期限
+        <select className={select} name="period" defaultValue={plan?.period ?? (name === "Business" ? "days365" : "days30")}>
+          <option value="days30">30 天</option><option value="days365">365 天</option>
         </select>
       </label>
       <label className="grid gap-1.5">价格（USD）
@@ -58,7 +57,7 @@ export function PlanFields({ plan, name }: { plan?: PaidPlan; name?: string }) {
       </fieldset>
       <div className="grid min-w-0 gap-4">
         <fieldset className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border p-3">
-          <legend className="font-semibold">订阅权益</legend>
+          <legend className="font-semibold">购买权益</legend>
           <div className="grid grid-cols-2 gap-3">
             {name === "Pro" || name === "Business" ? <div>SEO 联网扫描<p className="pt-2 font-semibold text-primary">付费期内不限次</p></div> : <label>SEO 扫描次数<Input type="number" min="1" max="999999999" name="seoScans" placeholder="未设定" defaultValue={plan?.seoScans ?? ""} /></label>}
             <label>授权域名数<Input type="number" min="1" max="999999999" name="domains" placeholder="未设定" defaultValue={plan?.domains ?? ""} /></label>
@@ -76,8 +75,8 @@ export function PlanFields({ plan, name }: { plan?: PaidPlan; name?: string }) {
           <select aria-label="同步方式" name="mode" className={select} value={mode} onChange={e => setMode(e.target.value)}>
             {plan?.productId && plan.syncState === "synced" ? <option value="sync">更新已绑定商品</option> : <>
               {(!plan || plan.syncState === "draft") && <option value="local">只保存本地草稿</option>}
-              <option value="bind">绑定并更新已有订阅商品</option>
-              {(!plan || plan.syncState === "draft") && <option value="create">同步创建订阅商品</option>}
+              <option value="bind">绑定并更新已有一次性商品</option>
+              {(!plan || plan.syncState === "draft") && <option value="create">同步创建一次性商品</option>}
             </>}
           </select>
           {mode === "bind" || mode === "sync" ? <label className="grid gap-1.5">商品 ID

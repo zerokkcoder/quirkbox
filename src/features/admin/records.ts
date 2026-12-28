@@ -1,5 +1,5 @@
 import initialPlans from "../../../prisma/plans.json";
-import { receipt, subscriptionNotice } from "../billing/delivery";
+import { receipt } from "../billing/delivery";
 import { proBundle, sandboxMerchant, transactionScope } from "../billing/pancake";
 import { checkoutSeconds } from "../billing/reconcile";
 import { paidSeoPeriods } from "../billing/orders";
@@ -58,7 +58,6 @@ function alertFilters(now: Date): Record<string, Prisma.OrderWhereInput> {
     近期退款失败: { payments: { some: { refunds: { some: { status: "FAILED", updatedAt: { gte: since } } } } } },
     对账差异: { payments: { some: { events: { some: { eventType: "reconcile.review", processedAt: null } } } } },
     异常通知: { payments: { some: { events: { some: { providerStatus: "review", processedAt: null } } } } },
-    续费待付款: { subscriptionStatus: "past_due" },
     待结案: { payments: { some: { disputes: { some: { decision: null } } } } },
   };
 }
@@ -69,7 +68,7 @@ function missingGrants(now: Date) {
   return Prisma.sql`
     FROM \`Order\` o
     WHERE o.status IN ('PAID', 'PENDING') AND o.userId IS NOT NULL
-      AND o.sku IN (${proBundle.sku}, 'business-v1') AND o.billingPeriod IS NOT NULL
+      AND o.sku IN (${proBundle.sku}, 'business-v1') AND o.billingPeriod IN ('days30', 'days365')
       AND EXISTS (
         SELECT 1 FROM Payment p WHERE p.orderId = o.id AND p.status = 'SUCCEEDED'
           AND p.periodNumber > 0 AND p.refundedMinor < o.amountMinor
@@ -133,7 +132,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
               status: query === "退款处理中" ? "PENDING" : "FAILED",
             } } } } } :
             query ? { OR: [
-            { id: query }, { sites: { some: { domain: query } } }, { subscriptionId: query }, { userId: query }, { user: { email: query } }, ...(status ? [{ status }] : []),
+            { id: query }, { sites: { some: { domain: query } } }, { providerOrderId: query }, { userId: query }, { user: { email: query } }, ...(status ? [{ status }] : []),
             { payments: { some: { OR: [{ providerId: query }, { paymentRequestId: query },
               { disputes: { some: { providerId: query } } },
               { refunds: { some: { OR: [{ refundRequestId: query }, { providerId: query }] } } }] } } },
@@ -142,15 +141,15 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
             entitlements: { select: { period: true, resource: true, revokedAt: true, suspended: true, startsAt: true, expiresAt: true } },
             sites: { select: { domain: true, verifiedAt: true, revision: true, paused: true, connectedAt: true }, orderBy: { slot: "asc" } },
             receiptStatus: true, receiptAt: true, checkoutLocale: true, nextCheckAt: true,
-            merchantId: true, billingPeriod: true, id: true, createdAt: true, environment: true, sku: true, subscriptionId: true, subscriptionStatus: true, status: true, currency: true, amountMinor: true,
+            merchantId: true, billingPeriod: true, id: true, createdAt: true, environment: true, sku: true, providerOrderId: true, status: true, currency: true, amountMinor: true,
             user: { select: { email: true } },
             payments: { orderBy: { periodNumber: "desc" }, select: {
               periodNumber: true, periodStart: true, periodEnd: true, refundedMinor: true,
               providerId: true, paymentRequestId: true, status: true,
               refunds: { orderBy: { createdAt: "desc" }, select: { refundRequestId: true, operatorId: true,
                 reason: true, amountMinor: true, status: true, createdAt: true, providerId: true } },
-              events: { where: { OR: [{ providerStatus: "review" }, { eventType: { startsWith: "reconcile." } }, { eventType: { startsWith: "notice." } },
-                { eventType: { in: ["chargeback.filed", "chargeback.updated", "refund.succeeded", "refund.failed", "subscription.past_due", "subscription.recovered", "subscription.payment_succeeded"] } }] }, orderBy: newest,
+              events: { where: { OR: [{ providerStatus: "review" }, { eventType: { startsWith: "reconcile." } },
+                { eventType: { in: ["chargeback.filed", "chargeback.updated", "refund.succeeded", "refund.failed", "order.completed"] } }] }, orderBy: newest,
                 select: { id: true, eventType: true, eventId: true, amountMinor: true, receivedAt: true, processedAt: true, providerStatus: true } },
               disputes: { orderBy: { reportedAt: "desc" }, select: {
                 providerId: true, amountMinor: true, status: true, respondBy: true, reportedAt: true,
@@ -172,19 +171,16 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
               resource: g.resource === "seo-unlimited" ? "SEO 不限次数" : effects.find(effect => effect.slug === g.resource)?.name.zh ?? g.resource,
               state: g.revokedAt ? "已撤销" : g.expiresAt && g.expiresAt <= now ? "已到期" : g.suspended ? "已暂停" : g.startsAt > now ? "未生效" : "有效",
             })),
-            activePayment: item.environment === "SANDBOX" && merchantId === sandboxMerchant() && !!item.user && !!item.subscriptionId &&
+            activePayment: item.environment === "SANDBOX" && merchantId === sandboxMerchant() && !!item.user && !!item.providerOrderId &&
               item.status === "PAID" && p.status === "SUCCEEDED" && p.refundedMinor < item.amountMinor &&
               !!p.periodNumber && !!p.periodStart && p.periodStart <= now && !!p.periodEnd && p.periodEnd > now,
             canReplay: !p.disputes.length &&
               !p.refunds.some(r => r.status === "PENDING") &&
               !item.payments.some(other => other.events.some(e => e.eventType === "reconcile.review" && !e.processedAt)),
-            events: p.events.filter(e => !e.eventType.startsWith("notice.")),
-            notices: p.events.flatMap(e => e.eventType.startsWith("notice.") && p.periodEnd
-              ? [{ id: e.id, at: e.receivedAt, status: e.providerStatus, ...subscriptionNotice(item, p.periodEnd, e.eventType) }] : []),
           })),
           preview: item.receiptStatus && current ? receipt(item) : null,
-          canReconcile: !!billingPeriod && current && ["PENDING", "PAID", "REFUNDED"].includes(item.status),
-          statusLabel: labels[item.status], subscriptionLabel: labels.subscription[item.subscriptionStatus as keyof typeof labels.subscription] };
+          canReconcile: ["days30", "days365"].includes(billingPeriod ?? "") && current && ["PENDING", "PAID", "REFUNDED"].includes(item.status),
+          statusLabel: labels[item.status] };
         });
       }
       case "effects":
@@ -193,7 +189,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
       case "plans": {
         const copy = getMessages("zh").pricing;
         const saved = await db.paidPlan.findMany({ orderBy: { name: "asc" } });
-        const liveCheckoutSwitch = process.env.NODE_ENV === "production" && process.env.SUBSCRIPTION_CHECKOUT_ENABLED === "true";
+        const liveCheckoutSwitch = process.env.NODE_ENV === "production" && process.env.CHECKOUT_ENABLED === "true";
         const names = new Set([...plans.map(p => p.name), ...saved.map(p => p.name)]);
         return Array.from(names, name => {
           const base = plans.find(p => p.name === name);
@@ -249,7 +245,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           SELECT o.userId, MAX(e.expiresAt) AS expiresAt ${paidSeoPeriods(now)}
           AND o.userId IN (${Prisma.join(ids)}) GROUP BY o.userId` : [];
         return quotas.map(item => ({ kind: "quota" as const, ...item,
-          subscriptionUntil: paid.find(p => p.userId === item.user?.id)?.expiresAt }));
+          paidUntil: paid.find(p => p.userId === item.user?.id)?.expiresAt }));
       }
     }
   }

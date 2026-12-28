@@ -55,7 +55,7 @@ const id = randomUUID();
 const userId = randomUUID();
 const paymentRequestId = randomUUID();
 const providerId = "PAY_" + randomUUID().replaceAll("-", "");
-const eventType = "subscription.payment_succeeded";
+const eventType = "order.completed";
 const amountMinor = 1900;
 const startsAt = new Date(Date.now() - 60000);
 const expiresAt = new Date(Date.now() + 600000);
@@ -66,7 +66,7 @@ try {
     await tx.user.create({ data: { id: userId, email: userId + "@example.invalid", termsVersion: "test" } });
     await tx.order.create({ data: { id, userId, environment: "SANDBOX", merchantId: sandboxMerchant(),
       sku: proBundle.sku, termsVersion: "test", priceVersion: "test", amountMinor, currency: "USD",
-      status: "PAID", billingPeriod: "monthly", subscriptionId: "SUB_" + id,
+      status: "PAID", billingPeriod: "days30", providerOrderId: "ORD_" + id,
       payments: { create: { paymentRequestId, providerId, status: "SUCCEEDED", periodNumber: 1,
         periodStart: startsAt, periodEnd: expiresAt, events: { create: { eventType, amountMinor,
           eventId: [storeId, eventType, providerId].join(":"), providerStatus: "succeeded", processedAt: startsAt } } } },

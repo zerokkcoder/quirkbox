@@ -105,9 +105,9 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
               </fieldset>
               {decision === "lostRevoked" && <label className="grid gap-2 text-destructive">撤销不可恢复，请输入完整案件号确认
                 <Input required name="confirmCase" pattern={operation.disputeRef} autoComplete="off" /></label>}
-              <p>结案后无法改判。其他案件的暂停仍然有效。不会退款、扣款或更改续费设置。</p>
+              <p>结案后无法改判。其他案件的暂停仍然有效。不会退款、扣款。</p>
             </> : <p>{action === "EXPORT_EVIDENCE" ? "仅下载本案交付快照和渠道记录。请核对文件后自行提交申诉。" :
-              action === "HOLD_PERIOD" ? "本期托管特效和不限次 SEO 将暂停，续费设置保持不变。" :
+              action === "HOLD_PERIOD" ? "本期托管特效和不限次 SEO 将暂停。" :
               "仅解除本案的限制。其他案件仍可暂停本期权益，已撤销的权益不会恢复。"}</p>}
             <label className="flex items-start gap-2"><input type="checkbox" name="confirm" value="yes" required className="mt-1" />
               已在 Waffo 核实案件状态及对应账期，确认执行。</label>
@@ -130,7 +130,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
             <label className="grid gap-2">退款原因（买家可见）
               <Input name="reason" required maxLength={255} autoComplete="off" />
             </label>
-            <p>{operation.live ? "正式订单，提交后会申请真实退款。" : "沙箱订单，不涉及真实退款。"}全额退款成功后撤销该期权益，部分退款保留权益。退款不会停止续费。</p>
+            <p>{operation.live ? "正式订单，提交后会申请真实退款。" : "沙箱订单，不涉及真实退款。"}全额退款成功后撤销该期权益，部分退款保留权益。</p>
             {operation.live && <label><input type="checkbox" required name="confirm" value="yes" /> 已核对付款编号和金额，确认申请真实退款。</label>}
           </>}
           {action === "RECONCILE" && <p>将查询对应环境的 Waffo 订单。已付款订单会同步当前账期、退款和权益。超过 30 分钟且平台没有付款记录的待支付订单将请求取消。此操作不会发起退款。</p>}

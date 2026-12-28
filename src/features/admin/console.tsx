@@ -24,7 +24,7 @@ const panel = "rounded-2xl border bg-card shadow-xs";
 const rowClass = "flex flex-wrap items-center gap-x-5 gap-y-2 p-4 text-sm sm:px-6";
 const small = "text-xs leading-5 text-muted-foreground break-all";
 const control = "h-11 rounded-xl";
-const orderFilters = ["对账差异", "异常通知", "续费待付款", "退款处理中", "退款失败", "拒付记录", "待结案"];
+const orderFilters = ["对账差异", "异常通知", "退款处理中", "退款失败", "拒付记录", "待结案"];
 const deliveryStates: Record<string, string> = { queued: "待处理", sending: "投递中", preview: "仅预览",
   sent: "已提交邮件服务器", unconfirmed: "投递结果待核实", skipped: "已跳过" };
 
@@ -234,7 +234,7 @@ export function AdminConsole() {
   );
   const root = identity.superAdmin;
   const placeholders: Partial<Record<View, string>> = {
-    orders: "订单号、域名、订阅号、支付号、退款申请号、工单号、邮箱或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
+    orders: "订单号、域名、平台订单号、支付号、退款申请号、工单号、邮箱或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
   };
   function go(view: View, query = "", page = 0) {
     const next = { view, query, page };
@@ -290,7 +290,7 @@ export function AdminConsole() {
             if (item.kind === "order") return <div key={item.id} className={rowClass}>
               <div className="min-w-0 flex-1 basis-60"><strong className="break-all">{item.sku} · {item.environment === "LIVE" ? "正式" : "沙箱"}</strong>
                 <p className={small}>{item.id}</p><p className={small}>{item.user?.email ?? "已注销"}</p>
-                {item.subscriptionId && <p className={small}>{item.subscriptionLabel} · {item.subscriptionId}</p>}
+                {item.providerOrderId && <p className={small}>平台订单 · {item.providerOrderId}</p>}
                 {item.canReconcile && item.nextCheckAt && <p className={small}>下次自动核对 · {date(item.nextCheckAt)}</p>}
                 {item.preview && <details className={small}>
                   <summary className="min-h-9 cursor-pointer py-2 text-primary">
@@ -341,13 +341,6 @@ export function AdminConsole() {
                     <summary className="cursor-pointer text-primary">本期权益（{p.grants.length}）</summary>
                     {p.grants.map(g => <p key={g.resource}>{g.resource} · {g.state}</p>)}
                   </details>}
-                  {p.notices.map(n => <details key={n.id} className="mt-2">
-                    <summary className="cursor-pointer font-medium text-primary">订阅提醒 · {date(n.at)} · {
-                      deliveryStates[n.status]
-                    }</summary>
-                    <strong>{n.subject}</strong>
-                    <p className="whitespace-pre-wrap">{n.text}</p>
-                  </details>)}
                   {p.refunds.map(r => <details key={r.refundRequestId} className="mt-1">
                     <summary className="cursor-pointer font-medium">退款 {price({ currency: item.currency, amountMinor: r.amountMinor }, "zh")} ·
                       {{ SUCCEEDED: "已完成", PENDING: "处理中，待核对", FAILED: "失败", CANCELLED: "已取消" }[r.status]}</summary>
@@ -357,17 +350,14 @@ export function AdminConsole() {
                     <p>原因 · {r.reason}</p>
                   </details>)}
                   {p.events.length > 0 && <details className="mt-1">
-                    <summary className="cursor-pointer text-primary">对账、订阅与退款记录（{p.events.length}）</summary>
+                    <summary className="cursor-pointer text-primary">对账、购买与退款记录（{p.events.length}）</summary>
                     {p.events.map(e => <p key={e.id} className="mt-1 border-l-2 pl-2">
                       {date(e.receivedAt)} · {e.eventType.startsWith("chargeback.") ?
                         (e.eventType === "chargeback.filed" ? "拒付立案" : "拒付更新") + " · " + e.providerStatus :
                         e.providerStatus === "review" ? "异常通知" :
                         e.eventType === "reconcile.review" ? (e.processedAt ? "复核通过 · " : "待复核 · ") + differences[e.providerStatus] :
-                        e.eventType === "subscription.payment_succeeded" ? "订阅扣款成功" :
-                        e.eventType === "subscription.past_due" ? "续费扣款失败" :
-                        e.eventType === "reconcile.past_due" ? "查单确认下期扣款失败" :
-                        e.eventType === "subscription.recovered" ? "平台通知订阅恢复" :
-                        e.eventType === "reconcile.closed" ? (e.providerStatus === "failed" ? "首扣失败，订单已关闭" : "已关闭未付款订单") :
+                        e.eventType === "order.completed" ? "付款成功" :
+                        e.eventType === "reconcile.closed" ? (e.providerStatus === "failed" ? "付款失败，订单已关闭" : "已关闭未付款订单") :
                         e.eventType === "reconcile.checked" ? "已核对账期" :
                         e.eventType === "reconcile.refund" ? "查单补记退款" : e.eventType === "refund.failed" ? "退款失败" : "退款成功"}
                       {e.amountMinor !== null && <> · {price({ currency: item.currency, amountMinor: e.amountMinor }, "zh")}</>}
@@ -375,7 +365,7 @@ export function AdminConsole() {
                         ? <> · {e.eventId.includes(":checkout:") ? "重新结账" :
                           e.eventId.includes(":scheduler:") ? "自动对账" : e.eventId.includes(":sandbox-validation:") ? "沙箱验收" : "操作员 " + e.eventId.split(":")[1]}</>
                         : <> · {e.eventId.split(":").at(-1)}</>}
-                      {root && p.activePayment && p.canReplay && e.eventType === "subscription.payment_succeeded" && e.processedAt && e.providerStatus === "succeeded" &&
+                      {root && p.activePayment && p.canReplay && e.eventType === "order.completed" && e.processedAt && e.providerStatus === "succeeded" &&
                         <Button variant="outline" disabled={pending} className="mt-2 flex h-10" aria-haspopup="dialog"
                           onClick={() => open({ action: "REPLAY_GRANTS", reference: item.id, eventId: e.id, requestId: crypto.randomUUID(),
                             label: "第 " + p.periodNumber + " 期 · 事件 #" + e.id + " · " + p.providerId })}>{l.REPLAY_GRANTS}</Button>}
@@ -412,14 +402,14 @@ export function AdminConsole() {
             </div>;
             if (item.kind === "grant" || item.kind === "usage") return <div className={rowClass} key={i}>
               <div className="min-w-0 flex-1 basis-52">
-                <strong>{item.kind === "grant" ? l[item.source] + " #" + item.id : item.pro ? item.grantId ? "SEO Pro #" + item.grantId : "订阅期内不限次" : "免费版"}</strong>
+                <strong>{item.kind === "grant" ? l[item.source] + " #" + item.id : item.pro ? item.grantId ? "SEO Pro #" + item.grantId : "授权期内不限次" : "免费版"}</strong>
                 <p className={small}>{item.reference}</p>
               </div>
               {item.kind === "grant" && <span>{item.revokedAt ? l.revoked : new Date(item.expiresAt) <= new Date() ? l.ended : l.active} · {l.expires} {date(item.expiresAt)}</span>}
               <time>{date(item.createdAt)}</time>
             </div>;
             const grant = item.grants[0];
-            const paid = item.subscriptionUntil;
+            const paid = item.paidUntil;
             return <details key={item.reference} className="group">
               <summary className={rowClass + " cursor-pointer list-none hover:bg-muted/50"}>
                 <div className="min-w-0 flex-1 basis-60">
@@ -433,7 +423,7 @@ export function AdminConsole() {
               <div className="grid gap-4 bg-muted/30 p-4 text-sm sm:px-6">
                 {item.user && <p className="break-all">{l.joined} · {date(item.user.createdAt)} · {l.sessions} {item.user._count.sessions} · ID {item.user.id}</p>}
                 {item.expiresAt && <p>{l.guest} · {l.expires} {date(item.expiresAt)}</p>}
-                {paid && <p>订阅期内不限次 · {l.expires} {date(paid)}</p>}
+                {paid && <p>授权期内不限次 · {l.expires} {date(paid)}</p>}
                 {grant && <p>SEO Pro · {l.expires} {date(grant.expiresAt)}</p>}
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" disabled={pending} onClick={() => go("usage", item.reference)}>{l.usage}</Button>

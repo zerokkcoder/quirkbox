@@ -6,7 +6,7 @@ import { adminLogin, adminSeconds, adminSession, hashPassword, matches, validPas
 import { views } from "@/features/admin/views";
 import { exportEvidence, exportReviews, monitoring, overview, records } from "@/features/admin/records";
 import { resendReceipt } from "@/features/billing/delivery";
-import { replayGrants, reviewPeriod } from "@/features/billing/subscription";
+import { replayGrants, reviewPeriod } from "@/features/billing/fulfillment";
 import { checkPlan, parsePlan, syncPlan } from "@/features/billing/plan-sync";
 import { requestRefund } from "@/features/billing/refund";
 import { reconcile } from "@/features/billing/reconcile";

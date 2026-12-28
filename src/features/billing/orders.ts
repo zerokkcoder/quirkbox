@@ -11,7 +11,7 @@ export function paidSeoOrder(): Prisma.OrderWhereInput {
   };
 }
 
-// Match the exact charge, including its dates. A previous renewal cannot cover this period.
+// Match the exact charge, including its dates.
 export function paidSeoPeriods(now: Date) {
   return Prisma.sql`FROM Entitlement e
     JOIN \`Order\` o ON o.id = e.orderId
@@ -19,7 +19,7 @@ export function paidSeoPeriods(now: Date) {
       AND p.periodStart = e.startsAt AND p.periodEnd = e.expiresAt
     WHERE o.environment = ${environment} AND o.merchantId = ${process.env.WAFFO_MERCHANT_ID?.trim() || null}
       AND o.status = 'PAID' AND o.subscriptionId IS NOT NULL
-      AND ((o.sku = 'pro-v1' AND o.billingPeriod = 'monthly') OR (o.sku = 'business-v1' AND o.billingPeriod = 'yearly'))
+      AND ((o.sku = 'pro-v1' AND o.billingPeriod = 'days30') OR (o.sku = 'business-v1' AND o.billingPeriod = 'days365'))
       AND p.periodNumber > 0 AND p.status = 'SUCCEEDED' AND p.refundedMinor < o.amountMinor
       AND e.resource = 'seo-unlimited' AND e.revokedAt IS NULL AND e.suspended = FALSE
       AND e.startsAt <= ${now} AND e.expiresAt > ${now}`;
@@ -27,7 +27,7 @@ export function paidSeoPeriods(now: Date) {
 
 const summary = {
   id: true, createdAt: true, status: true, sku: true, currency: true, amountMinor: true,
-  billingPeriod: true, subscriptionId: true, subscriptionStatus: true, merchantId: true,
+  billingPeriod: true, providerOrderId: true, merchantId: true,
   payments: { where: { OR: [{ refundedMinor: { gt: 0 } }, { refunds: { some: { status: "PENDING" } } },
     { disputes: { some: { decision: "lostRevoked" } } }] },
     orderBy: { periodNumber: "desc" }, select: { periodNumber: true, periodEnd: true, refundedMinor: true,

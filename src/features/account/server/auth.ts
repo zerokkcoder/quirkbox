@@ -58,17 +58,12 @@ export async function issueCode(input: Challenge, ip: string, zh: boolean, deliv
 export async function checkDeletion(userId: string, client: Prisma.TransactionClient = db) {
   const open = await client.order.findFirst({ where: { userId, OR: [
     { status: { in: ["PENDING", "REFUNDING", "DISPUTED"] } },
-    { subscriptionStatus: { in: ["active", "past_due", "canceling"] } },
-    { subscriptionId: { not: null }, subscriptionStatus: null },
     { payments: { some: { refunds: { some: { status: "PENDING" } } } } },
     { payments: { some: { disputes: { some: { decision: null } } } } },
     { status: "PAID", entitlements: { some: { period: { not: "once" }, revokedAt: null,
       OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] } } },
-  ] }, select: { subscriptionStatus: true } });
-  if (!open) return;
-  if (open.subscriptionStatus === "active" || open.subscriptionStatus === "past_due") throw Error("renewing");
-  if (open.subscriptionStatus === "canceling") throw Error("ending");
-  throw Error("unsettled");
+  ] }, select: { id: true } });
+  if (open) throw Error("unsettled");
 }
 
 export async function verifyCode(input: Challenge, token: string, code: string, current?: string) {

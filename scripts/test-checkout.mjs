@@ -58,7 +58,7 @@ try {
       const { nodes } = await send("Accessibility.getFullAXTree");
       assert.ok(nodes.some(node => node.role?.value === "button" && node.name?.value.startsWith(name + " ·")));
       await evaluate(button + ".click()");
-      assert.match(await evaluate("question"), /automatic renewal|自动续费/);
+      assert.match(await evaluate("question"), /one-time|一次性/i);
       assert.deepEqual(await evaluate("attempts"), []);
       await evaluate("window.accept = true");
       for (const status of [503, 200]) {
@@ -68,9 +68,9 @@ try {
         }
         await ready(button + ".disabled");
         await evaluate(button + ".click()");
-        const acceptRenewal = await evaluate("attempts[0].acceptRenewal");
-        assert.ok(acceptRenewal.startsWith("SANDBOX/" + sku + "/"));
-        assert.deepEqual(await evaluate("attempts"), Array(status === 503 ? 1 : 2).fill({ sku, locale, acceptRenewal }));
+        const acceptPurchase = await evaluate("attempts[0].acceptPurchase");
+        assert.ok(acceptPurchase.startsWith("SANDBOX/" + sku + "/"));
+        assert.deepEqual(await evaluate("attempts"), Array(status === 503 ? 1 : 2).fill({ sku, locale, acceptPurchase }));
         await evaluate("respond(" + status + ")");
         if (status === 503) await ready('document.querySelector("main [role=alert]") && !' + button + ".disabled");
       }

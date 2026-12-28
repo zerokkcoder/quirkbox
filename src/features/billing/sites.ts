@@ -19,8 +19,8 @@ export function siteDomain(value: unknown) {
 export function hostedGrant(grant: Awaited<ReturnType<typeof grantsFor>>[number]) {
   const { order } = grant;
   return grant.expiresAt && order.merchantId && order.merchantId === process.env.WAFFO_MERCHANT_ID?.trim() &&
-    ((order.sku === proBundle.sku && order.billingPeriod === "monthly") ||
-      (order.sku === "business-v1" && order.billingPeriod === "yearly")) &&
+    ((order.sku === proBundle.sku && order.billingPeriod === "days30") ||
+      (order.sku === "business-v1" && order.billingPeriod === "days365")) &&
     grant.version === proBundle.version && proBundle.resources.includes(grant.resource);
 }
 
@@ -44,11 +44,11 @@ export async function expiredSitePlans(userId: string) {
   const now = new Date();
   const orders = await db.order.findMany({
     where: { ...paidSeoOrder(), userId, OR: [
-      { sku: proBundle.sku, billingPeriod: "monthly" }, { sku: "business-v1", billingPeriod: "yearly" },
+      { sku: proBundle.sku, billingPeriod: "days30" }, { sku: "business-v1", billingPeriod: "days365" },
     ], payments: { some: { status: "SUCCEEDED", periodEnd: { lte: now } },
       none: { status: "SUCCEEDED", periodEnd: { gt: now } } } },
     select: {
-      id: true, sku: true, amountMinor: true, subscriptionStatus: true,
+      id: true, sku: true, amountMinor: true,
       payments: { where: { status: "SUCCEEDED" }, orderBy: { periodNumber: "desc" }, take: 1,
         select: { periodNumber: true, periodStart: true, periodEnd: true, refundedMinor: true } },
       entitlements: { where: { resource: { in: proBundle.resources }, revokedAt: null, expiresAt: { lte: now } },
@@ -64,7 +64,7 @@ export async function expiredSitePlans(userId: string) {
       grant.period !== String(payment.periodNumber) || +grant.startsAt !== payment.periodStart?.getTime() ||
       +grant.expiresAt !== payment.periodEnd?.getTime()) return [];
     return [{ id: order.id, name: order.sku === proBundle.sku ? "Pro" : "Business", expiresAt: grant.expiresAt,
-      status: order.subscriptionStatus, sites: order.sites }];
+      sites: order.sites }];
   }).sort((a, b) => +b.expiresAt - +a.expiresAt);
 }
 

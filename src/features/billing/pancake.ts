@@ -31,7 +31,7 @@ export function transactionScope() {
   return null;
 }
 
-// The first sandbox checkout accepts only a single explicitly configured USD price.
+// Convert USD display strings to cents without rounding.
 export function cents(value: unknown) {
   if (typeof value !== "string" || !/^(0|[1-9]\d{0,7})(\.\d{1,2})?$/.test(value)) return null;
   const [whole, fraction = ""] = value.split(".");
@@ -46,7 +46,7 @@ export async function transactionOffer(sku = proBundle.sku) {
   if (!name) return null;
   const plan = await db.paidPlan.findUnique({ where: { name } });
   if (!plan?.productId || !plan.effects || plan.syncState !== "synced" ||
-    plan.period !== (name === "Pro" ? "monthly" : "yearly")) return null;
+    plan.period !== (name === "Pro" ? "days30" : "days365")) return null;
   if (scope.environment === "LIVE" && (plan.liveState !== "active" || !plan.checkedAt || plan.differences)) return null;
   return { ...scope, productId: plan.productId, amountMinor: plan.amountMinor, period: plan.period,
     active: plan.remoteState === "active", sku, planId: plan.id, planRevision: plan.revision, version: proBundle.version, currency: "USD" };
@@ -86,12 +86,11 @@ function client(merchantId: string | null, key: string | undefined, environment?
       fetch: async (url, init) => {
         const response = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(10000), cache: "no-store" });
         const actual = response.headers.get("x-waffo-environment");
-        // Buyer actions use the verified session token and can omit the merchant response header.
         const headers = new Headers(init?.headers);
-        const buyerAction = actual === null && headers.get("authorization")?.startsWith("Bearer ") &&
+        const buyerCancel = actual === null && headers.get("authorization")?.startsWith("Bearer ") &&
           headers.get("x-environment") === environment &&
-          /^https:\/\/api\.waffo\.ai\/v1\/actions\/subscription-order\/(cancel|reactivate)-order$/.test(String(url));
-        if (environment && actual !== environment && !buyerAction) throw Error("Wrong Waffo environment");
+          String(url) === "https://api.waffo.ai/v1/actions/onetime-order/cancel-order";
+        if (environment && actual !== environment && !buyerCancel) throw Error("Wrong Waffo environment");
         return response;
       },
     });
@@ -108,15 +107,15 @@ export async function checkStore(client: WaffoPancake, offer: Offer | null) {
     (offer?.environment !== "LIVE" || s.prodEnabled === true))) return false;
   if (!offer) return true;
   const product = await client.graphql.query<{
-    subscriptionProduct: { id: string; storeId: string; billingPeriod: string; status: string; metadata: string | Record<string, unknown>; prices: { currency: string; priceInfo: { amount: string; trialAmount?: string; taxCategory: TaxCategory } }[] };
+    onetimeProduct: { id: string; storeId: string; status: string; metadata: string | Record<string, unknown>; prices: { currency: string; priceInfo: { amount: string; taxCategory: TaxCategory } }[] };
   }>({
-    query: "query ($id: String!) { subscriptionProduct(id: $id) { id storeId billingPeriod status metadata prices { currency priceInfo { amount trialAmount taxCategory } } } }",
+    query: "query ($id: String!) { onetimeProduct(id: $id) { id storeId status metadata prices { currency priceInfo { amount taxCategory } } } }",
     variables: { id: offer.productId },
   });
-  const item = product.data?.subscriptionProduct;
+  const item = product.data?.onetimeProduct;
   const metadata = typeof item?.metadata === "string" ? JSON.parse(item.metadata) : item?.metadata;
-  return !product.errors?.length && item?.id === offer.productId && item.storeId === storeId && item.billingPeriod === offer.period && (item.status === "active") === offer.active &&
+  return !product.errors?.length && item?.id === offer.productId && item.storeId === storeId && metadata?.period === offer.period && (item.status === "active") === offer.active &&
     metadata?.planId === offer.planId && metadata?.revision === String(offer.planRevision) && !metadata.trialDays &&
-    item.prices.length === 1 && item.prices[0].priceInfo.trialAmount == null && item.prices[0].currency === offer.currency &&
+    item.prices.length === 1 && item.prices[0].currency === offer.currency &&
     cents(item.prices[0].priceInfo.amount) === offer.amountMinor && item.prices[0].priceInfo;
 }

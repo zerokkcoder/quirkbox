@@ -29,14 +29,14 @@ async function quotaFor(owner: Owner, client: Prisma.TransactionClient, details 
   const paid = row.userId ? await client.$queryRaw<{ source: "Pro" | "Business"; expiresAt: Date }[]>`
     SELECT IF(o.sku = 'pro-v1', 'Pro', 'Business') AS source, MAX(e.expiresAt) AS expiresAt
     ${paidSeoPeriods(now)} AND o.userId = ${row.userId} GROUP BY o.sku ORDER BY expiresAt DESC` : [];
-  const subscription = paid[0] && (!grant || paid[0].expiresAt > grant.expiresAt) ? paid[0].expiresAt : null;
+  const paidUntil = paid[0] && (!grant || paid[0].expiresAt > grant.expiresAt) ? paid[0].expiresAt : null;
   const access = {
     reference: row.reference,
     remaining: Math.max(0, trialLimit - row.used),
-    pro: Boolean(subscription || grant),
-    proUntil: subscription ?? grant?.expiresAt ?? null,
+    pro: Boolean(paidUntil || grant),
+    proUntil: paidUntil ?? grant?.expiresAt ?? null,
   };
-  return { access, grant: subscription ? null : grant, sources: details ? [...paid, ...row.grants] : [] };
+  return { access, grant: paidUntil ? null : grant, sources: details ? [...paid, ...row.grants] : [] };
 }
 
 export async function billingFor(userId: string) {

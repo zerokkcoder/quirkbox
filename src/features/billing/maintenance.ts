@@ -1,5 +1,5 @@
 import { db } from "../../lib/db.ts";
-import { deliverReceipts, deliverSubscriptionNotices } from "./delivery.ts";
+import { deliverReceipts } from "./delivery.ts";
 import { proBundle, transactionScope } from "./pancake.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
 
@@ -8,13 +8,13 @@ export async function maintainOrders() {
   if (!scope) return;
   const now = new Date();
   const rows = await db.order.findMany({
-    where: { ...scope, userId: { not: null }, planId: { not: null },
+    where: { ...scope, userId: { not: null }, planId: { not: null }, billingPeriod: { in: ["days30", "days365"] },
       sku: { in: [proBundle.sku, "business-v1"] },
       OR: [{ nextCheckAt: null }, { nextCheckAt: { lte: now } }],
       AND: [{ OR: [
         { status: "PENDING", createdAt: { lte: new Date(+now - checkoutSeconds * 1000) } },
-        { status: { in: ["PAID", "REFUNDED"] }, subscriptionId: { not: null },
-          OR: [{ subscriptionStatus: { not: "canceled" } }, { payments: { some: { refunds: { some: { status: "PENDING" } } } } }] },
+        { status: { in: ["PAID", "REFUNDED"] }, providerOrderId: { not: null },
+          payments: { some: { refunds: { some: { status: "PENDING" } } } } },
       ] }],
     },
     orderBy: [{ nextCheckAt: "asc" }, { id: "asc" }], take: 20,
@@ -31,7 +31,6 @@ export async function maintainOrders() {
       if (result === "orderReview") counts.review++;
       else if (result === "orderClosed") counts.closed++;
       else counts.checked++;
-      if (result === "orderPastDue") continue;
       await db.order.updateMany({ where: { id: row.id, nextCheckAt: retry },
         data: { nextCheckAt: new Date(Date.now() + 86400000) } });
     } catch {
@@ -39,6 +38,5 @@ export async function maintainOrders() {
     }
   }
   await deliverReceipts();
-  await deliverSubscriptionNotices();
   return counts;
 }

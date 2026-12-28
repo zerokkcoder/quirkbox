@@ -1,7 +1,7 @@
 import { verifyWebhook, WebhookEventType, type WebhookEventData } from "@waffo/pancake-ts";
 import { db } from "../../lib/db.ts";
 import { cents, proBundle, storeId, transactionScope } from "./pancake.ts";
-import { subscriptionEvent } from "./subscription.ts";
+import { applyPeriod, chargeback, durationMs } from "./fulfillment.ts";
 import { readBody } from "./body.ts";
 
 export async function receive(request: Request) {
@@ -21,53 +21,69 @@ export async function receive(request: Request) {
   }
   if (event?.mode !== environment || event.storeId !== storeId) return 403;
   const { eventType, data } = event;
-  if (eventType !== WebhookEventType.OrderCompleted) {
-    try {
-      return await subscriptionEvent(event, scope);
-    } catch (error) {
-      // MySQL rolled back the whole transaction. Retry once with the same verified event.
-      if (error && typeof error === "object" && "code" in error && error.code === "P2034") return subscriptionEvent(event, scope);
-      throw error;
-    }
-  }
-  if (scope.environment === "LIVE") return 403;
+  if (eventType === "chargeback.filed" || eventType === "chargeback.updated") return chargeback(event, scope);
+  const sale = eventType === WebhookEventType.OrderCompleted;
+  const failed = eventType === "refund.failed";
+  if (!sale && !failed && eventType !== "refund.succeeded") return 422;
   const meta = data?.orderMetadata;
   const requestId = meta?.requestId;
-  if (typeof requestId !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(requestId) ||
-    typeof data.paymentId !== "string" || !/^PAY_[a-zA-Z0-9]{1,64}$/.test(data.paymentId) ||
-    event.eventId !== data.paymentId || typeof data.orderId !== "string" || !/^ORD_[a-zA-Z0-9]{1,64}$/.test(data.orderId)) return 422;
+  const orderId = data?.orderMerchantExternalId;
+  const providerOrderId = data?.orderId;
+  const providerId = data?.paymentId;
+  if (typeof requestId !== "string" || !/^[a-f0-9-]{36}$/.test(requestId) ||
+    typeof orderId !== "string" || !/^[a-f0-9-]{36}$/.test(orderId) ||
+    typeof providerId !== "string" || !/^PAY_[a-zA-Z0-9]{1,64}$/.test(providerId) ||
+    typeof providerOrderId !== "string" || !/^ORD_[a-zA-Z0-9]{1,64}$/.test(providerOrderId) ||
+    (sale ? event.eventId !== providerId : !/^REF_[a-zA-Z0-9]{1,64}$/.test(event.eventId))) return 422;
 
-  const eventId = [storeId, eventType, data.paymentId].join(":");
-  const providerId = data.paymentId;
-  return db.$transaction(async tx => {
-    await tx.$queryRaw`SELECT orderId FROM Payment WHERE paymentRequestId = ${requestId} FOR UPDATE`;
-    const payment = await tx.payment.findFirst({
-      where: { ...scope, paymentRequestId: requestId }, include: { order: true },
-    });
+  const eventId = [storeId, eventType, event.eventId].join(":");
+  const amount = cents(sale ? data.chargedAmount : data.refundedAmount);
+  const processEvent = () => db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${orderId} FOR UPDATE`;
+    const payment = await tx.payment.findFirst({ where: { ...scope, orderId, paymentRequestId: requestId, periodNumber: 1 },
+      include: { order: true } });
     if (!payment) return 409;
     const { order } = payment;
     const seen = await tx.paymentEvent.findFirst({ where: { ...scope, eventId } });
-    if (seen) return seen.paymentRequestId === requestId && seen.processedAt ? 200 : 409;
-    const valid = !order.billingPeriod && order.sku === proBundle.sku && order.status === "PENDING" && payment.status === "PENDING" && !payment.providerId &&
-      order.userId && data.merchantProvidedBuyerIdentity === order.userId && data.orderMerchantExternalId === order.id &&
-      meta?.sku === order.sku && meta.version === proBundle.version && meta.productId === order.priceVersion &&
-      data.orderStatus === "completed" && data.paymentStatus === "succeeded" &&
-      order.currency === "USD" && data.currency === order.currency && cents(data.chargedAmount) === order.amountMinor &&
-      cents(data.listPrice?.total) === order.amountMinor;
+    if (seen) return seen.paymentRequestId === requestId && seen.processedAt &&
+      payment.providerId === providerId && order.providerOrderId === providerOrderId ? 200 : 409;
+    const duration = durationMs(order.sku, order.billingPeriod);
     const now = new Date();
+    const valid = duration && order.planId && order.userId && order.id === orderId &&
+      (!order.providerOrderId || order.providerOrderId === providerOrderId) &&
+      (!payment.providerId || payment.providerId === providerId) &&
+      ["PENDING", "PAID", "REFUNDED"].includes(order.status) &&
+      data.merchantProvidedBuyerIdentity === order.userId && meta?.sku === order.sku &&
+      meta.version === proBundle.version && meta.productId === order.priceVersion &&
+      meta.planId === order.planId && meta.revision === String(order.planRevision) &&
+      order.currency === "USD" && data.currency === order.currency && amount &&
+      (sale ? data.orderStatus === "completed" && data.paymentStatus === "succeeded" &&
+        amount === order.amountMinor && cents(data.listPrice?.total) === amount :
+        data.refundStatus === (failed ? "failed" : "succeeded") &&
+        cents(data.originalChargedAmount) === order.amountMinor &&
+        (failed || payment.refundedMinor + amount <= order.amountMinor));
     await tx.paymentEvent.create({ data: {
-      ...scope, eventType, eventId, paymentRequestId: requestId,
-      providerStatus: valid ? "succeeded" : "review", processedAt: valid ? now : null,
+      ...scope, eventType, eventId, paymentRequestId: requestId, amountMinor: amount,
+      providerStatus: valid ? failed ? "failed" : "succeeded" : "review", processedAt: valid ? now : null,
     } });
-    if (!valid) return 409;
-    const changed = await tx.order.updateMany({ where: { id: order.id, status: "PENDING" }, data: { status: "PAID" } });
-    if (!changed.count) throw Error("Concurrent order change");
-    await tx.payment.update({ where: { paymentRequestId: requestId }, data: {
-      status: "SUCCEEDED", providerStatus: "succeeded", providerId,
+    if (!valid || !amount) return 409;
+    if (!sale && data.refundTicketMerchantExternalId) {
+      await tx.refund.updateMany({ where: { ...scope, paymentRequestId: requestId, amountMinor: amount,
+        refundRequestId: data.refundTicketMerchantExternalId, status: "PENDING" },
+        data: { status: failed ? "FAILED" : "SUCCEEDED" } });
+    }
+    const paid = await tx.payment.update({ where: { paymentRequestId: requestId }, data: {
+      providerId, ...(sale ? { status: "SUCCEEDED", providerStatus: "succeeded",
+        periodStart: payment.periodStart ?? now, periodEnd: payment.periodEnd ?? new Date(+now + duration) }
+        : failed ? {} : { refundedMinor: payment.refundedMinor + amount }),
     } });
-    await tx.entitlement.createMany({ data: proBundle.resources.map(resource => ({
-      orderId: order.id, resource, version: proBundle.version,
-    })) });
+    const status = await applyPeriod(tx, order, paid, sale, now);
+    await tx.order.update({ where: { id: orderId }, data: { status, providerOrderId } });
     return 200;
   });
+  try { return await processEvent(); }
+  catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "P2034") return processEvent();
+    throw error;
+  }
 }

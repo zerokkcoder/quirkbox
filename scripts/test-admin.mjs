@@ -125,9 +125,9 @@ test("independent admin sessions, permission boundaries and audited account oper
   const freeInput = { id, revision, description, benefits, descriptionZh, benefitsZh, mode: "free" };
   await send(root, "SAVE_PLAN", { ...freeInput, productId: "PROD_1234567890123456789012" }, 400);
   await send(root, "SAVE_PLAN", { ...freeInput, revision: 0 }, 409);
-  await send(root, "SAVE_PLAN", { ...freeInput, name: "Fake", amount: "10", period: "monthly", productId: "", mode: "local" }, 409);
-  await send(root, "SAVE_PLAN", { ...freeInput, id: "", name: "Business", amount: "49", period: "yearly", productId: "", mode: "local", seoScans: "5" }, 400);
-  const draft = { id: "", revision: "0", name: "Plan-" + randomUUID(), amount: "19.00", period: "monthly",
+  await send(root, "SAVE_PLAN", { ...freeInput, name: "Fake", amount: "10", period: "days30", productId: "", mode: "local" }, 409);
+  await send(root, "SAVE_PLAN", { ...freeInput, id: "", name: "Business", amount: "49", period: "days365", productId: "", mode: "local", seoScans: "5" }, 400);
+  const draft = { id: "", revision: "0", name: "Plan-" + randomUUID(), amount: "19.00", period: "days30",
     description: "Test", benefits: "SEO\nEffects", productId: "", mode: "local" };
   await send(root, "SAVE_PLAN", { ...draft, amount: "-1" }, 400);
   await send(root, "SAVE_PLAN", { ...draft, mode: "create", description: "测试内容" }, 400);

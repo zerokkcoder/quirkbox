@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
-import { BillingPeriod, TaxCategory, type WaffoPancake } from "@waffo/pancake-ts";
+import { TaxCategory, type WaffoPancake } from "@waffo/pancake-ts";
 import type { PaidPlan } from "@prisma/client";
 import { cents, catalogClient, storeId } from "./pancake.ts";
 
-export const periodLabels = { monthly: "月订阅", yearly: "年订阅", quarterly: "季订阅", weekly: "周订阅" };
+export const periodLabels = { days30: "30 天", days365: "365 天" };
 
 export function parsePlan(body: Record<string, unknown>) {
   const { name, period, description, benefits, productId } = body;
@@ -27,16 +27,16 @@ export function parsePlan(body: Record<string, unknown>) {
 }
 
 type Remote = {
-  id: string; storeId: string; name: string; description: string; status: string; autoTranslate: boolean; billingPeriod: string;
+  id: string; storeId: string; name: string; description: string; status: string; autoTranslate: boolean;
   texts: { language: string; description: string | null; status: string }[];
   hasProdVersion: boolean; store: { prodEnabled: boolean };
   media: { type: string; url: string }[]; metadata: string | Record<string, unknown>; successUrl: string;
-  prices: { currency: string; priceInfo: { amount: string; taxCategory: TaxCategory; trialAmount: string | null } }[];
+  prices: { currency: string; priceInfo: { amount: string; taxCategory: TaxCategory } }[];
 };
 
 async function readProduct(client: WaffoPancake, id: string) {
   const { data, errors } = await client.graphql.query<{ product: Remote }>({
-    query: "query ($id: String!) { product: subscriptionProduct(id: $id) { id storeId name description status autoTranslate texts { language description status } hasProdVersion store { prodEnabled } media { type url } successUrl metadata billingPeriod prices { currency priceInfo { amount taxCategory trialAmount } } } }",
+    query: "query ($id: String!) { product: onetimeProduct(id: $id) { id storeId name description status autoTranslate texts { language description status } hasProdVersion store { prodEnabled } media { type url } successUrl metadata prices { currency priceInfo { amount taxCategory } } } }",
     variables: { id },
   });
   const item = data?.product;
@@ -67,11 +67,10 @@ const successUrl = "https://starrudder.cc/dashboard/orders";
 async function productFields(plan: PaidPlan, current?: Remote) {
   const prices = current?.prices ?? [];
   const usd = prices.find(p => p.currency === "USD");
-  if (current && (!usd || prices.length !== 1 || usd.priceInfo.trialAmount != null)) throw Error("Unsupported pricing");
-  const billingPeriod = Object.values(BillingPeriod).find(p => p === plan.period);
-  if (!billingPeriod) throw Error("Invalid billing period");
+  if (current && (!usd || prices.length !== 1)) throw Error("Unsupported pricing");
+  if (!Object.hasOwn(periodLabels, plan.period)) throw Error("Invalid billing period");
   const fields = {
-    name: plan.name, billingPeriod, description: description(plan), successUrl,
+    name: plan.name, description: description(plan), successUrl,
     prices: { USD: { amount: (plan.amountMinor / 100).toFixed(2), taxCategory: usd?.priceInfo.taxCategory ?? TaxCategory.DigitalGoods } },
   };
   const metadata = current && metadataOf(current);
@@ -82,7 +81,7 @@ async function productFields(plan: PaidPlan, current?: Remote) {
     url: "data:image/jpeg;base64," + (await readFile(`public/data/${cover}-cover.jpg`)).toString("base64"),
   }] };
   // SDK 0.30 forwards autoTranslate but omits it from the parameter types.
-  return { ...fields, ...media, autoTranslate: true, metadata: { ...metadata, planId: plan.id, revision: String(plan.revision), platform: "StarRudder" } };
+  return { ...fields, ...media, autoTranslate: true, metadata: { ...metadata, planId: plan.id, revision: String(plan.revision), period: plan.period, platform: "StarRudder" } };
 }
 
 function chineseCopy(item: Remote) {
@@ -100,10 +99,10 @@ function differences(plan: PaidPlan, item: Remote) {
   const meta = metadataOf(item);
   if (meta?.planId !== plan.id || meta?.revision !== String(plan.revision)) changes.push("套餐版本");
   if (item.name !== plan.name) changes.push("名称");
-  if (item.billingPeriod !== plan.period) changes.push("周期");
+  if (meta?.period !== plan.period) changes.push("周期");
   const [price] = item.prices;
   if (item.prices.length !== 1 || price.currency !== "USD" || cents(price.priceInfo.amount) !== plan.amountMinor) changes.push("价格");
-  if (meta?.trialDays || price?.priceInfo.trialAmount != null) changes.push("试用");
+  if (meta?.trialDays) changes.push("试用");
   if (item.description !== description(plan)) changes.push("描述与权益");
   if (!item.autoTranslate) changes.push("自动翻译");
   if (!item.media.length) changes.push("封面");
@@ -117,15 +116,15 @@ export async function syncPlan(plan: PaidPlan) {
   const current = plan.productId ? await readProduct(test, plan.productId) : undefined;
   if (!current) await verifyStore(test);
   const fields = await productFields(plan, current);
-  const options = { idempotencyKey: plan.id + "-" + plan.revision };
+  const options = { idempotencyKey: "once-" + plan.id + "-" + plan.revision };
   const { product } = current
-    ? await test.subscriptionProducts.update({ ...fields, id: current.id }, options)
-    : await test.subscriptionProducts.create({ ...fields, storeId }, options);
+    ? await test.onetimeProducts.update({ ...fields, id: current.id }, options)
+    : await test.onetimeProducts.create({ ...fields, storeId }, options);
   if (!/^PROD_[a-zA-Z0-9]{22}$/.test(product.id) || (current && current.id !== product.id)) throw Error("Wrong ID");
   let saved = await readProduct(test, product.id);
   if (saved.autoTranslate === false) {
     const settings = { id: product.id, autoTranslate: true };
-    await test.subscriptionProducts.update(settings, { idempotencyKey: options.idempotencyKey + "-translate" });
+    await test.onetimeProducts.update(settings, { idempotencyKey: options.idempotencyKey + "-translate" });
     saved = await readProduct(test, product.id);
   }
   if (differences(plan, saved).length) throw Error("Verify product");
@@ -151,7 +150,7 @@ export async function checkPlan(plan: PaidPlan, publish = false) {
     if (!live) return { ...result, liveState: "noKey" };
     if ((await verifyStore(live)).prodEnabled !== true) throw Error("Production unavailable");
     if (!publish) return { ...result, liveState: "ready" };
-    const response = await live.subscriptionProducts.publish({ id }, { idempotencyKey: "publish-" + id });
+    const response = await live.onetimeProducts.publish({ id }, { idempotencyKey: "publish-" + id });
     if (response.product.id !== id) throw Error("Wrong published product");
   }
   if (!live) return { ...result, liveState: "unverified" };

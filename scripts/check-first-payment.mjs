@@ -1,3 +1,4 @@
+import { durationMs } from "../src/features/billing/fulfillment.ts";
 import { db } from "../src/lib/db.ts";
 import { catalogClient, cents, proBundle, storeId, transactionScope } from "../src/features/billing/pancake.ts";
 import { amount, readInquiry } from "../src/features/billing/reconcile.ts";
@@ -14,36 +15,29 @@ export async function firstPayment(id) {
   if (!first || order.payments.length !== 1 || first.periodNumber !== 1) throw Error("Expected first period");
   const client = catalogClient("prod");
   if (!client) throw Error("Missing production key");
-  const { subscriptionOrders, payments } = await readInquiry(client, id);
-  const [sub] = subscriptionOrders;
+  const { onetimeOrders, payments } = await readInquiry(client, id);
+  const [remote] = onetimeOrders;
   const charges = payments.filter(p => p.status === "succeeded");
   const [charge] = charges;
   const now = new Date();
   const granted = resource => order.entitlements.some(g => g.resource === resource && g.version === proBundle.version &&
     !g.revokedAt && !g.suspended && +g.startsAt === +first.periodStart && +g.expiresAt === +first.periodEnd);
-  const delivered = (eventType, status) => first.events.some(e => e.eventType === eventType &&
-    e.processedAt && e.providerStatus === status && (status === "active" || e.amountMinor === order.amountMinor));
   return {
-    "正式订阅、购买账号和商品匹配": subscriptionOrders.length === 1 && sub.testMode === false &&
-      sub.storeId === storeId && sub.orderMerchantExternalId === id && !!order.userId &&
-      sub.merchantProvidedBuyerIdentity === order.userId && !!order.subscriptionId && sub.id === order.subscriptionId &&
-      sub.subscriptionProduct?.id === order.priceVersion && sub.billingPeriod === order.billingPeriod &&
-      ((order.sku === proBundle.sku && order.billingPeriod === "monthly") ||
-        (order.sku === "business-v1" && order.billingPeriod === "yearly")),
-    "首期有效且续费状态一致": sub?.currentPeriodNumber === 1 && sub.status === order.subscriptionStatus &&
-      ["active", "canceling"].includes(sub.status) && sub.willRenew === (sub.status === "active") &&
-      first.periodStart && first.periodEnd && first.periodStart <= now && first.periodEnd > now &&
-      +first.periodStart === Date.parse(sub.currentPeriodStart?.slice(0, 10)) &&
-      +first.periodEnd === Date.parse(sub.currentPeriodEnd?.slice(0, 10)),
+    "正式订单、购买账号和商品匹配": onetimeOrders.length === 1 && remote.testMode === false &&
+      remote.storeId === storeId && remote.orderMerchantExternalId === id && !!order.userId &&
+      remote.merchantProvidedBuyerIdentity === order.userId && !!order.providerOrderId && remote.id === order.providerOrderId &&
+      remote.onetimeProduct?.id === order.priceVersion && remote.status === "completed",
+    "授权期限有效": first.periodStart && first.periodEnd && first.periodStart <= now && first.periodEnd > now &&
+      +first.periodEnd - +first.periodStart === durationMs(order.sku, order.billingPeriod),
     "唯一成功扣款与订单金额一致": order.status === "PAID" && first.status === "SUCCEEDED" &&
-      payments.length < 100 && charges.length === 1 && charge.testMode === false && charge.periodNumber === 1 &&
-      charge.orderMerchantExternalId === id && charge.orderId === order.subscriptionId &&
-      !!first.providerId && charge.id === first.providerId && sub?.currency === "USD" && order.currency === "USD" &&
+      payments.length < 100 && charges.length === 1 && charge.testMode === false &&
+      charge.orderMerchantExternalId === id && charge.orderId === order.providerOrderId &&
+      !!first.providerId && charge.id === first.providerId && remote?.currency === "USD" && order.currency === "USD" &&
       amount(charge) === order.amountMinor && cents(charge.snapshotAmountDetails?.total) === order.amountMinor,
     "无退款或争议记录": first.refundedMinor === 0 && !first._count.refunds && !first._count.disputes &&
       charge?.refunds?.length === 0 && /^0(?:\.0{1,2})?$/.test(charge.refundedAmount?.display),
-    "付款回调已处理": delivered("subscription.payment_succeeded", "succeeded"),
-    "激活回调已处理": delivered("subscription.activated", "active"),
+    "付款回调已处理": first.events.some(e => e.eventType === "order.completed" && e.processedAt &&
+      e.providerStatus === "succeeded" && e.amountMinor === order.amountMinor && e.eventId === [storeId, e.eventType, first.providerId].join(":")),
     "无待处理事件": first.events.every(e => e.processedAt),
     "六项特效授权与账期一致": proBundle.resources.every(granted),
     "SEO 不限次授权与账期一致": granted("seo-unlimited"),
@@ -60,7 +54,7 @@ if (import.meta.filename === process.argv[1]) {
       if (!ok) process.exitCode = 1;
     }
   } catch {
-    console.error("无法核验。请检查 ORDER_ID、正式环境与私钥、首期订单、数据库及 Waffo 连接。");
+    console.error("无法核验。请检查 ORDER_ID、正式环境与私钥、一次性订单、数据库及 Waffo 连接。");
     process.exitCode = 1;
   } finally {
     await db.$disconnect();

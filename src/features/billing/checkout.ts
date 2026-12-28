@@ -7,17 +7,17 @@ import { catalogClient, checkStore, proBundle, transactionScope, type Offer } fr
 export function checkoutEnabled() {
   const scope = transactionScope();
   if (!scope) return false;
-  if (scope.environment === "SANDBOX") return process.env.SUBSCRIPTION_CHECKOUT_ENABLED !== "false";
-  return process.env.SUBSCRIPTION_CHECKOUT_ENABLED === "true" && process.env.EFFECT_HOSTING_ENABLED === "true" &&
+  if (scope.environment === "SANDBOX") return process.env.CHECKOUT_ENABLED !== "false";
+  return process.env.CHECKOUT_ENABLED === "true" && process.env.EFFECT_HOSTING_ENABLED === "true" &&
     !process.env.WAFFO_WEBHOOK_PUBLIC_KEY && process.env.NEXT_PUBLIC_SITE_URL === "https://starrudder.cc" && !!catalogClient("prod");
 }
 
 export function checkoutAmount(offer: Offer, userId: string) {
-  return offer.environment === "LIVE" && offer.sku === proBundle.sku && offer.period === "monthly" &&
+  return offer.environment === "LIVE" && offer.sku === proBundle.sku && offer.period === "days30" &&
     offer.currency === "USD" && userId && userId === process.env.WAFFO_PRO_TEST_USER_ID ? 100 : offer.amountMinor;
 }
 
-export function renewalQuote(offer: Offer, userId: string) {
+export function purchaseQuote(offer: Offer, userId: string) {
   return [offer.environment, offer.sku, offer.productId, offer.planRevision, offer.currency,
     checkoutAmount(offer, userId), offer.period, siteConfig.termsVersion].join("/");
 }
@@ -44,9 +44,8 @@ export async function checkout(offer: Offer, userId: string, returnUrl: string) 
 
   const attempt = await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
-    const paid = await tx.order.findFirst({ where: { ...where, status: { in: ["PAID", "REFUNDED"] },
-      OR: [{ subscriptionStatus: null }, { subscriptionStatus: { not: "canceled" } },
-        { entitlements: { some: { revokedAt: null, expiresAt: { gt: new Date() } } } }],
+    const paid = await tx.order.findFirst({ where: { ...where, status: "PAID",
+      entitlements: { some: { revokedAt: null, expiresAt: { gt: new Date() } } },
     } });
     if (paid) return { orderId: paid.id };
     const existing = await tx.order.findFirst({
@@ -56,7 +55,7 @@ export async function checkout(offer: Offer, userId: string, returnUrl: string) 
     if (existing) {
       const payment = existing.payments[0];
       if (existing.status !== "PENDING" || payment?.status !== "PENDING" ||
-        existing.subscriptionId || existing.termsVersion !== siteConfig.termsVersion || existing.planRevision !== offer.planRevision || existing.priceVersion !== productId ||
+        existing.providerOrderId || existing.termsVersion !== siteConfig.termsVersion || existing.planRevision !== offer.planRevision || existing.priceVersion !== productId ||
         existing.amountMinor !== amountMinor || existing.currency !== currency ||
         Date.now() - existing.createdAt.getTime() >= checkoutSeconds * 1000) return { orderId: existing.id };
       return { orderId: existing.id, requestId: payment.paymentRequestId };
