@@ -575,6 +575,24 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Liquid glass
+
+URL: https://starrudder.cc/effects/liquid-glass
+
+Guide a soft glass lens across the page and tap to send a wobble through its shining rim.
+
+## Magnetic buttons
+
+URL: https://starrudder.cc/effects/magnetic-buttons
+
+Move near the arrow to pull it off center as the field lines converge. Tap for a springy rebound.
+
+## Text scramble
+
+URL: https://starrudder.cc/effects/text-scramble
+
+A field of shifting symbols resolves into your phrase, one character at a time. Tap to replay.
+
 ## Stage spotlight
 
 URL: https://starrudder.cc/effects/spotlight
@@ -912,7 +930,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 54 effects and every future paid effect and tool
+All 57 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

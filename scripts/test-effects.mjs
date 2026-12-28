@@ -3,6 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { liquidGlass } from "../src/features/effects/liquid-glass.ts";
+import { magneticButtons } from "../src/features/effects/magnetic-buttons.ts";
+import { textScramble } from "../src/features/effects/text-scramble.ts";
 import { spotlight } from "../src/features/effects/spotlight.ts";
 import { pageDoodle } from "../src/features/effects/page-doodle.ts";
 import { customCursor } from "../src/features/effects/custom-cursor.ts";
@@ -232,13 +235,15 @@ test("snow is reproducible, moves over time and caps the particle count", t => {
   assert.equal(frame(0, { density: 100000 }).length, ranges.density[1]);
 });
 
-test("only bunting accepts short plain text and preserves literal replacement tokens", () => {
+test("bunting and text scramble accept short plain text and preserve literal replacement tokens", () => {
   const item = effects.find(e => e.slug === "bunting");
   const settings = { ...item.defaults, label: "生日快乐 $&" };
   assert.ok(validSettings(settings, item.slug));
+  assert.ok(validSettings(settings, "text-scramble"));
   assert.ok(!validSettings(settings, "sparkler"));
   for (const label of [null, 42, "</script>", "a".repeat(17)]) {
     assert.ok(!validSettings({ ...settings, label }, item.slug));
+    assert.ok(!validSettings({ ...settings, label }, "text-scramble"));
   }
   const template = "/* StarRudder bunting v" + item.version + " */\n__SETTINGS__";
   assert.ok(freeScript(item, template, settings, "pro").includes(settings.label));
@@ -261,6 +266,7 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["liquid-glass", liquidGlass], ["magnetic-buttons", magneticButtons], ["text-scramble", textScramble],
     ["spotlight", spotlight], ["page-doodle", pageDoodle], ["custom-cursor", customCursor],
     ["black-hole", blackHole], ["glitch", glitch], ["parallax", parallax],
     ["origami", origami], ["tiny-builders", tinyBuilders], ["moon-explorer", moonExplorer],
@@ -275,6 +281,7 @@ test("interactive scene taps change motion and paused redraws keep the same pose
       const transforms = [];
       draw({
         save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {},
+        fillText(glyph,x,y) { transforms.push(glyph.codePointAt(0),x,y); },
         fillRect(x,y,w,h) { transforms.push(x,y,w,h); },
         createRadialGradient: () => ({ addColorStop() {} }),
         createLinearGradient: () => ({ addColorStop() {} }),

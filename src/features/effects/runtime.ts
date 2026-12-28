@@ -3,7 +3,9 @@ import type { ranges } from "./catalog.ts";
 export type Settings = { color: string; label?: string } & Record<keyof typeof ranges, number>;
 export type Draw = {
   (ctx: CanvasRenderingContext2D, width: number, height: number, seconds: number, settings: Settings): void;
-  pointer?: (x: number, y: number, pressed?: boolean) => void;
+  pointer?: (x: number, y: number, pressed?: boolean, event?: PointerEvent) => void;
+  reset?: () => void;
+  eventOnly?: boolean;
   burst?: (x: number, y: number) => void;
 };
 
@@ -61,10 +63,11 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
     frame = requestAnimationFrame(tick);
   }
   function sync() {
+    draw.reset?.();
     cancelAnimationFrame(frame);
     last = 0;
     frames = 0;
-    if (!paused && !document.hidden && width && height) frame = requestAnimationFrame(tick);
+    if (!draw.eventOnly && !paused && !document.hidden && width && height) frame = requestAnimationFrame(tick);
   }
   function resize() {
     width = host.clientWidth;
@@ -86,7 +89,7 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
     const y = (event.clientY - rect.top) / rect.height;
     if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return;
     if (event.type === "pointerdown" && draw.burst) draw.burst(x, y);
-    else draw.pointer?.(x, y, (event.buttons & 1) !== 0);
+    else draw.pointer?.(x, y, (event.buttons & 1) !== 0, event);
   }
   if (draw.pointer) events.addEventListener("pointermove", point, { passive: true });
   if (draw.pointer || draw.burst) events.addEventListener("pointerdown", point, { passive: true });
@@ -101,6 +104,7 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
     motion.removeEventListener("change", reduceMotion);
     window.removeEventListener("resize", resize);
     document.removeEventListener("visibilitychange", sync);
+    draw.reset?.();
     cancelAnimationFrame(frame);
     canvas.remove();
     if (staticHost && host.style.position === "relative") host.style.position = position;

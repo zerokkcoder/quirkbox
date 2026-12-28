@@ -35,6 +35,9 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Liquid glass](https://starrudder.cc/effects/liquid-glass): Guide a soft glass lens across the page and tap to send a wobble through its shining rim.
+- [Magnetic buttons](https://starrudder.cc/effects/magnetic-buttons): Move near the arrow to pull it off center as the field lines converge. Tap for a springy rebound.
+- [Text scramble](https://starrudder.cc/effects/text-scramble): A field of shifting symbols resolves into your phrase, one character at a time. Tap to replay.
 - [Stage spotlight](https://starrudder.cc/effects/spotlight): A beam sweeps through floating dust. Guide its pool of light across the stage and tap to widen it.
 - [Page doodle](https://starrudder.cc/effects/page-doodle): Draw in color and watch the ink fade. Your first mark clears the sample heart.
 - [Crystal cursor](https://starrudder.cc/effects/custom-cursor): A faceted arrow follows your pointer, surrounded by orbiting stars that scatter with a ripple on click.

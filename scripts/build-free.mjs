@@ -21,7 +21,7 @@ for (const item of effects) {
   const overlay = ["local-sky", "mesh-gradient"].includes(item.slug) ? { ...item.defaults, opacity: 18 } : item.defaults;
   // Composite dense scenes once so overlapping strokes cannot obscure the host page.
   const translucent = ["black-hole", "glitch", "parallax", "spotlight"].includes(item.slug);
-  const waitForInput = ["page-doodle", "custom-cursor"].includes(item.slug);
+  const waitForInput = ["page-doodle", "custom-cursor", "text-scramble", "magnetic-buttons"].includes(item.slug);
   const hosted = `${sources.join("\n")}
 export default host => {
   const layer = mount(host, ${factory}(${waitForInput ? "false" : ""}), ${JSON.stringify(overlay)}, document.documentElement);

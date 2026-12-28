@@ -37,6 +37,9 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { liquidGlass } from "./liquid-glass";
+import { magneticButtons } from "./magnetic-buttons";
+import { textScramble } from "./text-scramble";
 import { spotlight } from "./spotlight";
 import { pageDoodle } from "./page-doodle";
 import { customCursor } from "./custom-cursor";
@@ -65,6 +68,9 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "liquid-glass": liquidGlass,
+  "magnetic-buttons": magneticButtons,
+  "text-scramble": textScramble,
   "spotlight": spotlight,
   "page-doodle": pageDoodle,
   "custom-cursor": customCursor,
@@ -181,9 +187,9 @@ export default function EffectPreview({ item, locale, close, editor }: {
   );
   const controls = (
     <div className={"grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:gap-x-7 sm:p-6 " + (editor ? "md:grid-cols-3" : "")}>
-        {slug === "bunting" && <label className="col-span-full grid gap-1 font-medium">
-          {zh ? "旗帜文字（最多 16 字）" : "Pennant text (up to 16 characters)"}
-          <input className="h-10 rounded-xl border bg-background px-3" maxLength={16} placeholder={zh ? "生日快乐" : "HAPPY BIRTHDAY"}
+        {(slug === "bunting" || slug === "text-scramble") && <label className="col-span-full grid gap-1 font-medium">
+          {slug === "text-scramble" ? (zh ? "扰动文字（最多 16 字）" : "Scramble text (up to 16 characters)") : zh ? "旗帜文字（最多 16 字）" : "Pennant text (up to 16 characters)"}
+          <input className="h-10 rounded-xl border bg-background px-3" maxLength={16} placeholder={slug === "text-scramble" ? "STARRUDDER" : zh ? "生日快乐" : "HAPPY BIRTHDAY"}
             value={settings.label ?? ""} onChange={e => update({ ...settings, label: e.target.value.replace(/[<>]/g, "") })} />
         </label>}
         <label className="flex items-center justify-between gap-2 font-medium">{zh ? "颜色" : "Color"}

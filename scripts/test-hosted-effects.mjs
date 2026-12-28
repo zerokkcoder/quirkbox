@@ -22,7 +22,7 @@ const server = createServer((req, res) => {
   res.setHeader("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce}' 'strict-dynamic'; connect-src ${connect}; base-uri 'none'`);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   const tag = req.url === "/removed" ? "" :
-    `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
+    `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
   res.end(`<!doctype html><button>Host page</button><script nonce="${nonce}">
     window.violations = [];
     document.addEventListener("securitypolicyviolation", e => violations.push(e.effectiveDirective));
@@ -98,6 +98,25 @@ try {
         await move(300, 0);
         await ready(pixel(150));
         assert.equal(await read(pixel(250)), 0);
+      }
+      if (item.slug === "liquid-glass") {
+        await ready('getComputedStyle(document.querySelector("canvas")).backdropFilter.includes("blur")');
+        assert.ok(await read('getComputedStyle(document.querySelector("canvas")).maskImage.startsWith("radial-gradient")'));
+      }
+      if (item.slug === "magnetic-buttons") {
+        const move = x => send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y: 18 });
+        await move(22);
+        assert.equal(await read('document.querySelector("button").getAnimations().length'), 0);
+        await read('document.querySelector("button").dataset.srMagnet = ""');
+        await move(25);
+        await ready('document.querySelector("button").getAnimations().length === 1');
+        await clickHost();
+        await ready('document.querySelector("button").getAnimations().length === 0');
+      }
+      if (item.slug === "text-scramble") {
+        assert.equal(await read('document.querySelector("canvas").parentElement.dataset.scramble'), "星舵");
+        await clickHost();
+        await ready('document.querySelector("canvas").getContext("2d").getImageData(0,0,300,180).data.some(v=>v)');
       }
       if (item.slug === "bunting") assert.equal(await read('document.querySelector("canvas").parentElement.dataset.bunting'), "生日快乐");
       await clickHost();

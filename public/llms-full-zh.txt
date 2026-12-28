@@ -575,6 +575,24 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 液态玻璃
+
+URL: https://starrudder.cc/zh/effects/liquid-glass
+
+一枚柔软的玻璃透镜随指针滑动，光泽沿边缘移动，轻触时弹性变形。
+
+## 磁吸按钮
+
+URL: https://starrudder.cc/zh/effects/magnetic-buttons
+
+靠近箭头按钮，周围的线条向内聚拢，按钮随指针偏移，点按时回弹。
+
+## 文字扰动
+
+URL: https://starrudder.cc/zh/effects/text-scramble
+
+闪烁的符号从左到右逐字解码成自定义短句，点按重新播放。
+
 ## 舞台聚光灯
 
 URL: https://starrudder.cc/zh/effects/spotlight
@@ -912,7 +930,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 54 款特效，以及未来新增的付费特效和工具
+全部 57 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

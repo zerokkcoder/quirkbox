@@ -35,6 +35,9 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [液态玻璃](https://starrudder.cc/zh/effects/liquid-glass): 一枚柔软的玻璃透镜随指针滑动，光泽沿边缘移动，轻触时弹性变形。
+- [磁吸按钮](https://starrudder.cc/zh/effects/magnetic-buttons): 靠近箭头按钮，周围的线条向内聚拢，按钮随指针偏移，点按时回弹。
+- [文字扰动](https://starrudder.cc/zh/effects/text-scramble): 闪烁的符号从左到右逐字解码成自定义短句，点按重新播放。
 - [舞台聚光灯](https://starrudder.cc/zh/effects/spotlight): 光束穿过浮尘，舞台上的暖色光池跟随指针移动，点按时短暂扩张。
 - [页面涂鸦](https://starrudder.cc/zh/effects/page-doodle): 按住拖动画出彩色笔迹，松手后线条逐渐淡去。第一笔会清除示范爱心。
 - [星晶光标](https://starrudder.cc/zh/effects/custom-cursor): 棱晶箭头跟随指针，星芒环绕，点按时绽开一圈涟漪。

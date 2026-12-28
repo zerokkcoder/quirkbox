@@ -8,6 +8,18 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "liquid-glass", category: "interactive", name: { zh: "液态玻璃", en: "Liquid glass" }, tier: "pro", version: "0.1.0",
+    preview: "#403887", defaults: { color: "#9dfaff", density: 56, speed: 24, size: 25, opacity: 100, seed: 61 },
+  },
+  {
+    slug: "magnetic-buttons", category: "interactive", name: { zh: "磁吸按钮", en: "Magnetic buttons" }, tier: "pro", version: "0.1.0",
+    preview: "#271932", defaults: { color: "#ffce4d", density: 88, speed: 26, size: 25, opacity: 100, seed: 62 },
+  },
+  {
+    slug: "text-scramble", category: "interactive", name: { zh: "文字扰动", en: "Text scramble" }, tier: "pro", version: "0.1.0",
+    preview: "#041a21", defaults: { color: "#59ffbb", density: 54, speed: 26, size: 23, opacity: 100, seed: 63 },
+  },
+  {
     slug: "spotlight", category: "interactive", name: { zh: "舞台聚光灯", en: "Stage spotlight" }, tier: "pro", version: "0.1.0",
     preview: "#17132e", defaults: { color: "#ffcd78", density: 86, speed: 25, size: 24, opacity: 100, seed: 43 },
   },
