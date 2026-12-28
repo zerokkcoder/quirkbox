@@ -25,6 +25,10 @@ const server = createServer((req, res) => {
   const tag = req.url === "/removed" ? "" :
     `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-love-note="见字如面" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
   const fixture = {
+    "/newsletter-slide": '<form hidden data-sr-newsletter><input type="email"></form>',
+    "/link-preview": '<a data-sr-preview="Lake walks" href="#lake">Guide</a><a data-sr-preview="External" href="https://example.invalid/">External</a>',
+    "/footnotes": '<a data-sr-note href="#fn" aria-describedby="extra">1</a><span id="fn">&lt;b&gt;Note&lt;/b&gt;</span>',
+    "/form-autosave": '<form data-sr-autosave="sample"><textarea data-sr-draft name="message"></textarea><input data-sr-draft type="password" name="pw" value="excluded"><input data-sr-draft name="cc" autocomplete="cc-number" value="excluded"><input name="private" value="excluded"></form>',
     "/lightbox": ["First", "Second"].map(alt => `<button type="button" data-sr-lightbox><img alt="${alt}" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="></button>`).join(""),
     "/cart-timer": '<div data-sr-cart-timer="300" data-sr-cart-key="sample"></div>',
     "/count-up": '<span data-sr-count>2,400</span><span data-sr-count>invalid</span>',
@@ -97,6 +101,7 @@ try {
       await read("window.clicked = false");
     }
     await send("Network.enable");
+    await send("Emulation.setFocusEmulationEnabled", { enabled: true });
     for (const [i, item] of paid.entries()) {
       const revision = i + 1;
       const endsAt = i === paid.length - 1 ? new Date(Date.now() + 6500) : null;
@@ -113,6 +118,46 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "newsletter-slide") {
+        assert.equal(await read('document.querySelector("form").hidden'), true);
+        await read('document.body.style.height="250vh";scrollTo(0,innerHeight)');
+        await ready('document.querySelector("aside form")?.hidden === false');
+        await read('document.querySelector("aside button").click();scrollTo(0,0)');
+        assert.equal(await read('document.querySelector("form").hidden'), true);
+        await visit("/newsletter-slide");
+        await ready('document.querySelector("[data-sr-widget]")');
+        await read('document.body.style.height="250vh";scrollTo(0,innerHeight)');
+        await wait(150);
+        assert.equal(await read('!!document.querySelector("aside")'), false);
+        await read('scrollTo(0,0)');
+      }
+      if (item.slug === "link-preview") {
+        await read('document.querySelector("[data-sr-preview]").focus()');
+        await ready('document.querySelector("[role=tooltip]")?.innerText.includes("Lake walks")');
+        await read('document.querySelector("[data-sr-preview]").click()');
+        await ready('location.hash === "#lake"');
+        await read('document.querySelectorAll("[data-sr-preview]")[1].focus()');
+        await ready('document.querySelector("[role=tooltip]").hidden');
+      }
+      if (item.slug === "footnotes") {
+        await read('document.querySelector("[data-sr-note]").click()');
+        assert.equal(await read('location.hash'), "");
+        assert.equal(await read('document.querySelector("[role=tooltip] div div").textContent'), "<b>Note</b>");
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
+        await ready('document.querySelector("[role=tooltip]").hidden');
+        assert.equal(await read('document.querySelector("[data-sr-note]").getAttribute("aria-describedby")'), "extra");
+      }
+      if (item.slug === "form-autosave") {
+        await read('document.querySelector("input[type=password]").type="text";document.querySelector("textarea").value="Draft";document.querySelector("textarea").dispatchEvent(new Event("input"))');
+        assert.equal(await read('JSON.stringify(localStorage).includes("excluded")'), false);
+        await visit("/form-autosave");
+        await ready('document.querySelector("form button")?.hidden === false');
+        assert.equal(await read('document.querySelector("textarea").value'), "");
+        await read('document.querySelector("form button").click()');
+        assert.equal(await read('document.querySelector("textarea").value'), "Draft");
+        await read('document.querySelector("form").dispatchEvent(new Event("sr:submitted"))');
+        assert.equal(await read('JSON.stringify(localStorage).includes("Draft")'), false);
+      }
       if (item.slug === "lightbox") {
         await read('document.querySelector("[data-sr-lightbox]").click()');
         await ready('document.querySelector("dialog[open] img")?.naturalWidth === 1');
@@ -402,7 +447,7 @@ try {
         else await read('document.querySelector("script[data-site]").starRudderEffect.destroy()');
         assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 0);
         if (item.category === "website") {
-          assert.equal(await read('document.querySelectorAll("dialog,button[aria-label],[role=timer],[role=region],[data-sr-rating][hidden],[data-sr-reading] div,[data-sr-hours] div,[data-sr-history] div").length'), 0);
+          assert.equal(await read('document.querySelectorAll("dialog,button[aria-label],[role=tooltip],[role=timer],[role=region],[data-sr-rating][hidden],[data-sr-reading] div,[data-sr-hours] div,[data-sr-history] div").length'), 0);
         }
         if (widget) {
           assert.equal(await read('document.querySelector("[data-sr-target]").getAnimations({subtree:true}).length'), 0);

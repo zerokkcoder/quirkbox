@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "newsletter-slide", category: "website", name: { zh: "邮件订阅侧栏", en: "Newsletter slide" }, tier: "pro", version: "0.1.0",
+    preview: "#243c54", defaults: { color: "#97f2cc", density: 24, speed: 25, size: 24, opacity: 100, seed: 141 },
+  },
+  {
+    slug: "link-preview", category: "website", name: { zh: "链接预览", en: "Link preview" }, tier: "pro", version: "0.1.0",
+    preview: "#17354b", defaults: { color: "#83dcca", density: 26, speed: 25, size: 24, opacity: 100, seed: 142 },
+  },
+  {
+    slug: "footnotes", category: "website", name: { zh: "脚注", en: "Footnotes" }, tier: "pro", version: "0.1.0",
+    preview: "#54314b", defaults: { color: "#ffd38d", density: 20, speed: 25, size: 24, opacity: 100, seed: 143 },
+  },
+  {
+    slug: "form-autosave", category: "website", name: { zh: "表单自动保存", en: "Form autosave" }, tier: "pro", version: "0.1.0",
+    preview: "#242748", defaults: { color: "#beb0ff", density: 25, speed: 25, size: 24, opacity: 100, seed: 144 },
+  },
+  {
     slug: "lightbox", category: "website", name: { zh: "图片灯箱", en: "Lightbox" }, tier: "pro", version: "0.1.0",
     preview: "#192d4f", defaults: { color: "#8cebd7", density: 24, speed: 25, size: 24, opacity: 100, seed: 137 },
   },

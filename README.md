@@ -272,11 +272,29 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 106 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 110 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Newsletter slide. Mark your existing signup form and keep its real endpoint. -->
+<form hidden data-sr-newsletter action="/newsletter" method="post">
+  <label>Email <input type="email" name="email" required></label>
+  <button type="submit">Subscribe</button>
+</form>
+
+<!-- Link preview. The same-origin image is optional. -->
+<a href="/guide" data-sr-preview="Walks by the lake" data-sr-image-src="/lake.webp">Guide</a>
+
+<!-- Footnotes -->
+<a href="#note-1" data-sr-note>[1]</a>
+<p id="note-1">Source and context</p>
+
+<!-- Form autosave. Only mark non-sensitive fields. -->
+<form data-sr-autosave="trip-notes">
+  <label>Notes <textarea name="notes" data-sr-draft></textarea></label>
+</form>
+
 <!-- Lightbox -->
 <button type="button" data-sr-lightbox><img src="/lake.webp" alt="Mountain lake"></button>
 <button type="button" data-sr-lightbox><img src="/peak.webp" alt="Snow peak"></button>
@@ -338,6 +356,10 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+The newsletter card opens after one third of the available scroll distance. Dismissal lasts for the tab session if session storage is available. StarRudder does not send email or provide a subscription endpoint. Link previews use supplied metadata and only load the optional image on demand. Footnotes show the text of a same-page target.
+
+Autosave stores named text inputs and textareas marked with `data-sr-draft` in this browser's local storage, keyed by pathname and form ID. Give each field a distinct name. Drafts persist across visits and are readable by other scripts on the same origin. Avoid shared devices and private or sensitive fields. Returning visitors can restore empty fields or discard the draft. Reset clears it. After a successful submission, dispatch `form.dispatchEvent(new Event("sr:submitted"))` before leaving the page. A failed submission should keep the draft.
 
 The lightbox groups marked buttons and uses the current image sources and alt text. Cart timers accept 1–86400 seconds and persist the first deadline in this tab's session storage. Use a new key for a new hold. Storage must be available. The timer only displays a deadline. Enforce inventory and expiry on your server. Count up uses plain text with optional comma groups and up to six decimal places. Section dots follow marked sections in document order.
 

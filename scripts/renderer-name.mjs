@@ -3,6 +3,7 @@ export function rendererDependencies(item) {
 }
 
 export function rendererSource(item) {
+  if (item.slug === "link-preview" || item.slug === "footnotes") return "reading-cards";
   if (["page-asteroids", "page-breakout", "page-gravity"].includes(item.slug)) return "page-play";
   if (item.slug === "page-snap" || item.slug === "page-burn") return "page-wipe";
   return item.tier === "free" && item.slug !== "snow" ? "free" : item.slug;

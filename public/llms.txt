@@ -35,6 +35,10 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Newsletter slide](https://starrudder.cc/effects/newsletter-slide): Invite readers to sign up after scrolling a third of the page. Dismiss once per tab session.
+- [Link preview](https://starrudder.cc/effects/link-preview): Hover or focus a same-site link to preview its title, summary and image before navigating.
+- [Footnotes](https://starrudder.cc/effects/footnotes): Read notes beside their references without losing your place. Use a tap or keyboard focus and press Escape to close.
+- [Form autosave](https://starrudder.cc/effects/form-autosave): Keep a text draft in this browser and choose whether to restore or discard it on return. The demo uses memory only.
 - [Lightbox](https://starrudder.cc/effects/lightbox): Open photos in a gallery, swipe or use arrow keys to browse, then return focus to the thumbnail.
 - [Cart timer](https://starrudder.cc/effects/cart-timer): Display the time left on a cart hold. The deadline survives navigation and reloads in the same tab.
 - [Count up](https://starrudder.cc/effects/count-up): Count from zero on entry into view, preserving thousands separators, decimal places, currency signs and percentages.

@@ -7,6 +7,9 @@ import { isOpen, openNow } from "../src/features/effects/open-now.ts";
 import { recentlyViewed } from "../src/features/effects/recently-viewed.ts";
 import { readingMinutes, readingTime } from "../src/features/effects/reading-time.ts";
 import { pagePreloader } from "../src/features/effects/page-preloader.ts";
+import { newsletterSlide } from "../src/features/effects/newsletter-slide.ts";
+import { linkPreview, footnotes } from "../src/features/effects/reading-cards.ts";
+import { formAutosave } from "../src/features/effects/form-autosave.ts";
 import { lightbox } from "../src/features/effects/lightbox.ts";
 import { cartTimer } from "../src/features/effects/cart-timer.ts";
 import { countFormat, countUp } from "../src/features/effects/count-up.ts";
@@ -367,6 +370,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["recently-viewed", recentlyViewed],
     ["reading-time", readingTime],
     ["page-preloader", pagePreloader],
+    ["newsletter-slide", newsletterSlide],
+    ["link-preview", linkPreview],
+    ["footnotes", footnotes],
+    ["form-autosave", formAutosave],
     ["lightbox", lightbox],
     ["cart-timer", cartTimer],
     ["count-up", countUp],
