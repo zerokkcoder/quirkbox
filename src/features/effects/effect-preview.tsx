@@ -37,6 +37,9 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { blackHole } from "./black-hole";
+import { glitch } from "./glitch";
+import { parallax } from "./parallax";
 import { origami } from "./origami";
 import { tinyBuilders } from "./tiny-builders";
 import { moonExplorer } from "./moon-explorer";
@@ -59,6 +62,9 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "black-hole": blackHole,
+  "glitch": glitch,
+  "parallax": parallax,
   "origami": origami,
   "tiny-builders": tinyBuilders,
   "moon-explorer": moonExplorer,

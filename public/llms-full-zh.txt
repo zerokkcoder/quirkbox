@@ -575,6 +575,24 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 黑洞引力
+
+URL: https://starrudder.cc/zh/effects/black-hole
+
+炽热的吸积盘环绕暗色核心，星尘沿螺旋轨迹向内坠落。移动指针引导黑洞，点按加速吸入。
+
+## 故障艺术
+
+URL: https://starrudder.cc/zh/effects/glitch
+
+霓虹落日分裂成错位的扫描线，青红色边缘在透视网格上滑动。点按触发一阵信号干扰。
+
+## 鼠标视差
+
+URL: https://starrudder.cc/zh/effects/parallax
+
+移动指针，远山、松林和近处的萤火会以不同速度错开。点按画面，让萤火向四周散开。
+
 ## 折纸世界
 
 URL: https://starrudder.cc/zh/effects/origami
@@ -876,7 +894,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 48 款特效，以及未来新增的付费特效和工具
+全部 51 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

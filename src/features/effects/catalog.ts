@@ -8,6 +8,18 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "black-hole", category: "interactive", name: { zh: "黑洞引力", en: "Black hole" }, tier: "pro", version: "0.1.0",
+    preview: "#0d0c24", defaults: { color: "#ff8843", density: 86, speed: 28, size: 25, opacity: 100, seed: 56 },
+  },
+  {
+    slug: "glitch", category: "interactive", name: { zh: "故障艺术", en: "Glitch art" }, tier: "pro", version: "0.1.0",
+    preview: "#1a1038", defaults: { color: "#ff408e", density: 62, speed: 27, size: 24, opacity: 100, seed: 31 },
+  },
+  {
+    slug: "parallax", category: "interactive", name: { zh: "鼠标视差", en: "Forest parallax" }, tier: "pro", version: "0.1.0",
+    preview: "#565499", defaults: { color: "#ffdd92", density: 55, speed: 27, size: 25, opacity: 100, seed: 15 },
+  },
+  {
     slug: "origami", category: "interactive", name: { zh: "折纸世界", en: "Origami world" }, tier: "pro", version: "0.1.0",
     preview: "#ca7580", defaults: { color: "#ea4856", density: 51, speed: 27, size: 24, opacity: 100, seed: 37 },
   },

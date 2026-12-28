@@ -35,6 +35,9 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Black hole](https://starrudder.cc/effects/black-hole): A glowing accretion disk curls around a dark core as stardust spirals inward. Guide it with your pointer and tap to pull the dust in faster.
+- [Glitch art](https://starrudder.cc/effects/glitch): A neon sun breaks into misaligned scan lines above a moving perspective grid. Tap for a burst of chromatic interference.
+- [Forest parallax](https://starrudder.cc/effects/parallax): Move your pointer to shift distant peaks, pine trees and nearby fireflies at different speeds. Tap to scatter the lights.
 - [Origami world](https://starrudder.cc/effects/origami): Folded cranes glide over the hills, their paper wings catching the light. Tap to release another crane.
 - [Tiny builders](https://starrudder.cc/effects/tiny-builders): A tower crane carries prefabricated floors above two tiny builders. Tap to add a story and watch the windows light up at the top.
 - [Moon explorer](https://starrudder.cc/effects/moon-explorer): A rover rolls across lunar ridges on articulated wheels. Tap for a low-gravity leap and a spray of moon dust on landing.

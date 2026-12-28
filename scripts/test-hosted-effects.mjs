@@ -78,6 +78,9 @@ try {
         releases: { create: { revision, effect: item.slug, version: item.version, endsAt } } } });
       await visit("/" + item.slug);
       await ready('document.querySelector("canvas")?.clientWidth === innerWidth');
+      if (["black-hole", "glitch", "parallax"].includes(item.slug)) {
+        assert.equal(await read('getComputedStyle(document.querySelector("canvas")).opacity'), "0.18");
+      }
       assert.deepEqual(await read("violations"), []);
       assert.equal(await read('document.querySelectorAll("canvas").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');

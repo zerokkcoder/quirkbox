@@ -35,6 +35,9 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [黑洞引力](https://starrudder.cc/zh/effects/black-hole): 炽热的吸积盘环绕暗色核心，星尘沿螺旋轨迹向内坠落。移动指针引导黑洞，点按加速吸入。
+- [故障艺术](https://starrudder.cc/zh/effects/glitch): 霓虹落日分裂成错位的扫描线，青红色边缘在透视网格上滑动。点按触发一阵信号干扰。
+- [鼠标视差](https://starrudder.cc/zh/effects/parallax): 移动指针，远山、松林和近处的萤火会以不同速度错开。点按画面，让萤火向四周散开。
 - [折纸世界](https://starrudder.cc/zh/effects/origami): 纸鹤在山间舒展折翼，纸面随角度变换明暗。点按画面放飞新的纸鹤。
 - [迷你建筑工](https://starrudder.cc/zh/effects/tiny-builders): 塔吊沿横梁运送预制楼层，两位建筑工在地面指挥。点按加盖一层，封顶后亮起灯光。
 - [月球探索](https://starrudder.cc/zh/effects/moon-explorer): 月球车驶过起伏的月面，车轮随地形升降。点按让它低重力腾跃，着陆时扬起月尘。

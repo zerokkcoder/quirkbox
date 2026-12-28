@@ -19,8 +19,14 @@ for (const item of effects) {
     sources.push(outputText.replace(/^import .* from "\.\/(catalog|particles)\.ts";$/gm, "").replace(/^export function /gm, "function "));
   }
   const overlay = ["local-sky", "mesh-gradient"].includes(item.slug) ? { ...item.defaults, opacity: 18 } : item.defaults;
+  // Composite dense scenes once so overlapping strokes cannot obscure the host page.
+  const translucent = ["black-hole", "glitch", "parallax"].includes(item.slug);
   const hosted = `${sources.join("\n")}
-export default host => mount(host, ${factory}(), ${JSON.stringify(overlay)}, document.documentElement);`;
+export default host => {
+  const layer = mount(host, ${factory}(), ${JSON.stringify(overlay)}, document.documentElement);
+  ${translucent ? 'host.lastElementChild.style.opacity = "0.18";' : ""}
+  return layer;
+};`;
   await writeFile(`build/hosted/${item.slug}-${item.version}.mjs`, hosted);
   const body = `/* StarRudder ${item.slug} v${item.version} */
 (() => {

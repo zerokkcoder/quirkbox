@@ -575,6 +575,24 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Black hole
+
+URL: https://starrudder.cc/effects/black-hole
+
+A glowing accretion disk curls around a dark core as stardust spirals inward. Guide it with your pointer and tap to pull the dust in faster.
+
+## Glitch art
+
+URL: https://starrudder.cc/effects/glitch
+
+A neon sun breaks into misaligned scan lines above a moving perspective grid. Tap for a burst of chromatic interference.
+
+## Forest parallax
+
+URL: https://starrudder.cc/effects/parallax
+
+Move your pointer to shift distant peaks, pine trees and nearby fireflies at different speeds. Tap to scatter the lights.
+
 ## Origami world
 
 URL: https://starrudder.cc/effects/origami
@@ -876,7 +894,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 48 effects and every future paid effect and tool
+All 51 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

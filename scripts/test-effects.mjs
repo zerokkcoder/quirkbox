@@ -3,6 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { blackHole } from "../src/features/effects/black-hole.ts";
+import { glitch } from "../src/features/effects/glitch.ts";
+import { parallax } from "../src/features/effects/parallax.ts";
 import { origami } from "../src/features/effects/origami.ts";
 import { tinyBuilders } from "../src/features/effects/tiny-builders.ts";
 import { moonExplorer } from "../src/features/effects/moon-explorer.ts";
@@ -236,6 +239,7 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["black-hole", blackHole], ["glitch", glitch], ["parallax", parallax],
     ["origami", origami], ["tiny-builders", tinyBuilders], ["moon-explorer", moonExplorer],
     ["tiny-train", tinyTrain], ["living-garden", livingGarden], ["claw-machine", clawMachine],
     ["santa-sleigh", santaSleigh], ["spider", spider],
@@ -249,6 +253,8 @@ test("interactive scene taps change motion and paused redraws keep the same pose
       draw({
         save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {},
         fillRect(x,y,w,h) { transforms.push(x,y,w,h); },
+        createRadialGradient: () => ({ addColorStop() {} }),
+        createLinearGradient: () => ({ addColorStop() {} }),
         ellipse() {}, roundRect() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {},
         rotate(a) { transforms.push(a); },
         scale(x,y) { transforms.push(x,y); },
