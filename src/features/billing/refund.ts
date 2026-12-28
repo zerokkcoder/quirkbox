@@ -1,22 +1,23 @@
 import { createHash, sign } from "node:crypto";
 import { db } from "../../lib/db.ts";
-import { cents, merchantKey, sandboxMerchant } from "./pancake.ts";
+import { cents, merchantKey, transactionScope } from "./pancake.ts";
 import { reconcile } from "./reconcile.ts";
 
 export async function requestRefund(paymentRequestId: string, operatorId: string, display: unknown, input: unknown) {
-  const merchantId = sandboxMerchant();
-  const key = merchantKey(process.env.WAFFO_PRIVATE_KEY);
+  const scope = transactionScope();
+  if (!scope) return "refundInvalid";
+  const environment = scope.environment === "LIVE" ? "prod" : "test";
+  const key = merchantKey(environment === "prod" ? process.env.WAFFO_PROD_PRIVATE_KEY : process.env.WAFFO_PRIVATE_KEY);
   const amountMinor = cents(display);
   const reason = typeof input === "string" ? input.trim() : "";
-  if (!merchantId || !key || !amountMinor || !reason || reason.length > 255) return "refundInvalid";
-  const scope = { merchantId, environment: "SANDBOX" as const };
+  if (!key || !amountMinor || !reason || reason.length > 255) return "refundInvalid";
   const where = { ...scope, paymentRequestId, status: "SUCCEEDED" as const, disputes: { none: {} } };
   const payment = await db.payment.findFirst({ where });
   if (!payment?.providerId || !payment.periodNumber || !/^PAY_[a-zA-Z0-9]{22}$/.test(payment.providerId)) return "refundInvalid";
   const periodNumber = payment.periodNumber;
   const paymentId = payment.providerId;
   const orderId = payment.orderId;
-  // Verify the Test environment and current charge before signing any merchant write.
+  // Verify the merchant environment and current charge before reserving a refund.
   if (await reconcile(orderId, operatorId) !== "orderChecked") return "refundReview";
   const refund = await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${orderId} FOR UPDATE`;
@@ -40,10 +41,10 @@ export async function requestRefund(paymentRequestId: string, operatorId: string
   try {
     const response = await fetch("https://api.waffo.ai" + path, {
       method: "POST", body, redirect: "error", signal: AbortSignal.timeout(10000), cache: "no-store",
-      headers: { "Content-Type": "application/json", "X-Merchant-Id": merchantId, "X-Timestamp": timestamp,
+      headers: { "Content-Type": "application/json", "X-Merchant-Id": scope.merchantId, "X-Timestamp": timestamp,
         "X-Signature": signature, "X-Idempotency-Key": ref },
     });
-    if (response.headers.get("x-waffo-environment") !== "test") return "refundReview";
+    if (response.headers.get("x-waffo-environment") !== environment) return "refundReview";
     if (!response.ok) {
       if ([400, 401, 403, 404, 422].includes(response.status)) {
         await db.refund.updateMany({ where: { refundRequestId: ref, status: "PENDING" }, data: { status: "FAILED" } });

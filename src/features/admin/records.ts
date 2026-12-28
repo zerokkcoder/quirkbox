@@ -1,6 +1,6 @@
 import initialPlans from "../../../prisma/plans.json";
 import { receipt, subscriptionNotice } from "../billing/delivery";
-import { proBundle, sandboxMerchant } from "../billing/pancake";
+import { proBundle, sandboxMerchant, transactionScope } from "../billing/pancake";
 import { checkoutSeconds } from "../billing/reconcile";
 import { paidSeoPeriods } from "../billing/orders";
 import { periodLabels } from "../billing/plan-sync";
@@ -119,6 +119,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
   async function fetchRows() {
     switch (view) {
       case "orders": {
+        const scope = transactionScope();
         const labels = getMessages("zh").commerce;
         const status = Object.values(OrderStatus).find(s => labels[s] === query || s === query.toUpperCase());
         const filters = alertFilters(now);
@@ -157,10 +158,12 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
               } },
             } },
           },
-        })).map(({ merchantId, billingPeriod, entitlements, ...item }) => ({ kind: "order" as const, ...item,
-          previewOnly: !process.env.WAFFO_TEST_RECEIPT_TO?.trim(),
+        })).map(({ merchantId, billingPeriod, entitlements, ...item }) => {
+          const current = scope?.merchantId === merchantId && scope.environment === item.environment;
+          return { kind: "order" as const, ...item,
+          previewOnly: item.environment === "SANDBOX" && !process.env.WAFFO_TEST_RECEIPT_TO?.trim(),
           reviewable: item.environment === "SANDBOX" && merchantId === sandboxMerchant(),
-          canResend: item.status === "PAID" && !!item.user && ["en", "zh"].includes(item.checkoutLocale ?? "") &&
+          canResend: current && item.status === "PAID" && !!item.user && ["en", "zh"].includes(item.checkoutLocale ?? "") &&
             [proBundle.sku, "business-v1"].includes(item.sku) &&
             ["preview", "sent", "unconfirmed"].includes(item.receiptStatus ?? "") &&
             item.payments.some(p => p.periodNumber === 1 && p.status === "SUCCEEDED" && p.refundedMinor < item.amountMinor),
@@ -176,12 +179,13 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
               !p.refunds.some(r => r.status === "PENDING") &&
               !item.payments.some(other => other.events.some(e => e.eventType === "reconcile.review" && !e.processedAt)),
             events: p.events.filter(e => !e.eventType.startsWith("notice.")),
-            notices: p.events.flatMap(e => e.eventType.startsWith("notice.") && p.periodEnd && item.environment === "SANDBOX"
+            notices: p.events.flatMap(e => e.eventType.startsWith("notice.") && p.periodEnd
               ? [{ id: e.id, at: e.receivedAt, status: e.providerStatus, ...subscriptionNotice(item, p.periodEnd, e.eventType) }] : []),
           })),
-          preview: item.receiptStatus && item.environment === "SANDBOX" && merchantId === sandboxMerchant() ? receipt(item) : null,
-          canReconcile: !!billingPeriod && merchantId === sandboxMerchant() && item.environment === "SANDBOX" &&
-            ["PENDING", "PAID", "REFUNDED"].includes(item.status), statusLabel: labels[item.status], subscriptionLabel: labels.subscription[item.subscriptionStatus as keyof typeof labels.subscription] }));
+          preview: item.receiptStatus && current ? receipt(item) : null,
+          canReconcile: !!billingPeriod && current && ["PENDING", "PAID", "REFUNDED"].includes(item.status),
+          statusLabel: labels[item.status], subscriptionLabel: labels.subscription[item.subscriptionStatus as keyof typeof labels.subscription] };
+        });
       }
       case "effects":
         return effects.filter(item => item.name.zh.includes(query) || item.slug.includes(query))

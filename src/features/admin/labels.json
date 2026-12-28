@@ -1,10 +1,10 @@
 {
   "dashboard": "仪表盘",
-  "REFUND": "沙箱退款",
+  "REFUND": "申请退款",
   "refundInvalid": "无法退款，请检查实付金额、退款原因和现有退款记录。",
   "refundReview": "退款状态尚未确认，请核对订单及 Waffo 工单，切勿重复提交。",
   "refundRejected": "Waffo 未受理本次退款，请核对交易和商户权限。",
-  "refundSubmitted": "已提交测试退款，到账结果以 Waffo 通知或查单为准。",
+  "refundSubmitted": "已提交退款申请，到账结果以 Waffo 通知或查单为准。",
   "RECONCILE": "核对订单",
   "EXPORT_REVIEWS": "导出对账差异",
   "REPLAY_GRANTS": "重放权益发放",

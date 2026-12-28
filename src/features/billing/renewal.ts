@@ -1,12 +1,14 @@
 import { db } from "../../lib/db.ts";
-import { sandboxClient, sandboxMerchant, storeId } from "./pancake.ts";
+import { catalogClient, transactionScope, storeId } from "./pancake.ts";
 
 export async function setRenewal(userId: string, id: string, renew: boolean) {
-  const client = sandboxClient();
-  const merchantId = sandboxMerchant();
-  if (!client || !merchantId || !storeId) return 503;
+  const scope = transactionScope();
+  if (!scope || !storeId) return 503;
+  const environment = scope.environment === "LIVE" ? "prod" : "test";
+  const client = catalogClient(environment);
+  if (!client) return 503;
   const order = await db.order.findFirst({
-    where: { id, userId, merchantId, environment: "SANDBOX", status: { in: ["PAID", "REFUNDED"] } },
+    where: { id, userId, ...scope, status: { in: ["PAID", "REFUNDED"] } },
     select: { subscriptionId: true, subscriptionStatus: true, subscriptionUpdatedAt: true },
   });
   if (!order?.subscriptionId || !order.subscriptionUpdatedAt) return 404;
@@ -14,7 +16,7 @@ export async function setRenewal(userId: string, id: string, renew: boolean) {
   if (current === (renew ? "active" : "canceling") || (!renew && current === "canceled")) return 200;
   if (renew ? current !== "canceling" : current !== "active" && current !== "past_due") return 409;
   const { token } = await client.auth.issueSessionToken({ storeId, buyerIdentity: userId });
-  const customer = client.customer(token, { environment: "test" });
+  const customer = client.customer(token, { environment });
   const params = { orderId: order.subscriptionId };
   const options = { idempotencyKey: [id, current, +order.subscriptionUpdatedAt].join("-") };
   const result = renew ? await customer.reactivateSubscription(params, options) : await customer.cancelSubscription(params, options);

@@ -86,8 +86,10 @@ function client(merchantId: string | null, key: string | undefined, environment?
       fetch: async (url, init) => {
         const response = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(10000), cache: "no-store" });
         const actual = response.headers.get("x-waffo-environment");
-        // Buyer actions use the verified Test session token and omit the merchant response header.
-        const buyerAction = environment === "test" && actual === null &&
+        // Buyer actions use the verified session token and can omit the merchant response header.
+        const headers = new Headers(init?.headers);
+        const buyerAction = actual === null && headers.get("authorization")?.startsWith("Bearer ") &&
+          headers.get("x-environment") === environment &&
           /^https:\/\/api\.waffo\.ai\/v1\/actions\/subscription-order\/(cancel|reactivate)-order$/.test(String(url));
         if (environment && actual !== environment && !buyerAction) throw Error("Wrong Waffo environment");
         return response;

@@ -302,7 +302,7 @@ export function AdminConsole() {
                     <p className="mt-2 whitespace-pre-wrap">{item.preview.text}</p>
                     {root && item.canResend && <Button className="mt-3 h-10" variant="outline" disabled={pending} aria-haspopup="dialog"
                       onClick={() => open({ action: "RESEND_RECEIPT", reference: item.id, label: item.preview!.subject,
-                        requestId: crypto.randomUUID(), previewOnly: item.previewOnly })}>{l.RESEND_RECEIPT}</Button>}
+                        requestId: crypto.randomUUID(), live: item.environment === "LIVE", previewOnly: item.previewOnly })}>{l.RESEND_RECEIPT}</Button>}
                   </div>
                 </details>}
                 {item.sites.map(site => <p key={site.domain} className={small}>
@@ -384,12 +384,12 @@ export function AdminConsole() {
                 </div>)}
               </div>
               <span>{price(item, "zh")} · {item.statusLabel}</span><time>{date(item.createdAt)}</time>
-              {root && item.canReconcile && actionButton("RECONCILE", item.id, item.sku + " · " + price(item, "zh"))}
+              {root && item.canReconcile && actionButton("RECONCILE", item.id, (item.environment === "LIVE" ? "正式" : "沙箱") + " · " + item.sku + " · " + price(item, "zh"))}
               {root && item.canReconcile && item.status === "PAID" && item.payments.slice(0, 1).map(p =>
                 p.status === "SUCCEEDED" && p.providerId && p.periodNumber && !p.refundedMinor && !p.disputes.length &&
                 !p.refunds.some(r => r.status === "PENDING" || r.status === "SUCCEEDED") &&
                 <Button key={p.paymentRequestId} variant="outline" size="sm" className="h-9 text-destructive"
-                  aria-haspopup="dialog" disabled={pending} onClick={() => open({ action: "REFUND", reference: p.paymentRequestId,
+                  aria-haspopup="dialog" disabled={pending} onClick={() => open({ action: "REFUND", reference: p.paymentRequestId, live: item.environment === "LIVE",
                     label: item.sku + " · 第 " + p.periodNumber + " 期 · " + p.providerId, amount: (item.amountMinor / 100).toFixed(2) })}>{l.REFUND}</Button>)}
             </div>;
             if (item.kind === "admin") return <div className={rowClass} key={item.id}>

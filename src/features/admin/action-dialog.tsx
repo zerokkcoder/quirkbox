@@ -11,12 +11,12 @@ import { PlanFields } from "./plan-fields";
 export type Operation =
   | { action: "HOLD_PERIOD" | "RELEASE_PERIOD" | "CLOSE_DISPUTE" | "EXPORT_EVIDENCE"; reference: string; label: string; requestId: string; disputeRef: string; updatedAt: Date; canRevoke: boolean }
   | { action: "REPLAY_GRANTS"; reference: string; label: string; requestId: string; eventId: number }
-  | { action: "RESEND_RECEIPT"; reference: string; label: string; requestId: string; previewOnly: boolean }
+  | { action: "RESEND_RECEIPT"; reference: string; label: string; requestId: string; previewOnly: boolean; live: boolean }
   | { action: "EXPORT_REVIEWS" }
   | { action: "PUBLISH_PLAN"; plan: PaidPlan; billing: string }
   | { action: "SAVE_PLAN"; plan?: PaidPlan; name?: string }
   | { action: "search" | "password" | "ADD_ADMIN" }
-  | { action: "REFUND"; reference: string; label: string; amount: string }
+  | { action: "REFUND"; reference: string; label: string; amount: string; live: boolean }
   | { action: "RECONCILE" | "ENABLE_ADMIN" | "DISABLE_ADMIN" | "SIGN_OUT" | "REVOKE" | "GRANT"; reference: string; label: string; grantId?: number };
 
 export function ActionDialog({ operation, pending, close, submit, children }: {
@@ -79,7 +79,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
           {operation.action === "EXPORT_REVIEWS" && <p>导出全部未解决的对账差异，每条记录一行。包含订单号和订单金额，不含买家邮箱或回调原文。请妥善保管文件。</p>}
           {operation.action === "RESEND_RECEIPT" && <>
             <input type="hidden" name="requestId" value={operation.requestId} />
-            <p>{operation.previewOnly ? "当前仅生成预览，不会发送邮件。" : "仅向配置的测试收件箱补发，不会发送给订单买家。"}</p>
+            <p>{operation.live ? "正式订单将补发到购买账号当前绑定的邮箱。" : operation.previewOnly ? "当前仅生成预览，不会发送邮件。" : "仅向配置的测试收件箱补发，不会发送给订单买家。"}</p>
             <label className="flex items-start gap-2"><input type="checkbox" name="confirm" value="yes" required className="mt-1" />
               已核对原投递记录和补发原因，确认继续。</label>
           </>}
@@ -130,9 +130,10 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
             <label className="grid gap-2">退款原因（买家可见）
               <Input name="reason" required maxLength={255} autoComplete="off" />
             </label>
-            <p>仅限 Waffo 测试订单。提交后会直接申请退款。全额退款成功后撤销该期权益，部分退款保留权益。退款不会停止续费。</p>
+            <p>{operation.live ? "正式订单，提交后会申请真实退款。" : "沙箱订单，不涉及真实退款。"}全额退款成功后撤销该期权益，部分退款保留权益。退款不会停止续费。</p>
+            {operation.live && <label><input type="checkbox" required name="confirm" value="yes" /> 已核对付款编号和金额，确认申请真实退款。</label>}
           </>}
-          {action === "RECONCILE" && <p>将查询 Waffo 沙箱。已付款订单会同步当前账期、退款和权益。超过 30 分钟且平台没有付款记录的待支付订单将请求取消。此操作不会发起退款。</p>}
+          {action === "RECONCILE" && <p>将查询对应环境的 Waffo 订单。已付款订单会同步当前账期、退款和权益。超过 30 分钟且平台没有付款记录的待支付订单将请求取消。此操作不会发起退款。</p>}
           {action === "DISABLE_ADMIN" && <p>该管理员将立即退出，重新启用前无法登录。</p>}
           {action === "ENABLE_ADMIN" && <p>重新启用后，该管理员可使用原密码登录。</p>}
           {action === "SIGN_OUT" && <p>该用户所有设备上的登录会话将立即失效。</p>}

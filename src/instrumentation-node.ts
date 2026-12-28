@@ -1,6 +1,7 @@
 import { db } from "./lib/db";
 import { cleanExpired } from "./features/account/server/cleanup";
 import { feishuMonitor } from "./features/admin/feishu";
+import { transactionScope } from "./features/billing/pancake";
 
 async function sweep() {
   try {
@@ -15,9 +16,9 @@ async function check() {
   try {
     const { maintainOrders } = await import("./features/billing/maintenance");
     const counts = await maintainOrders();
-    if (counts?.failed || counts?.review) console.warn("Waffo Test orders need attention", counts);
+    if (counts?.failed || counts?.review) console.warn("Waffo orders need attention", counts);
   } catch {
-    console.error("Waffo Test order check failed.");
+    console.error("Waffo order check failed.");
   }
 }
 
@@ -32,7 +33,7 @@ if (webhook) {
   void poll();
   setInterval(poll, 5 * 60000).unref();
 }
-if (process.env.WAFFO_ENV === "test" && process.env.NODE_ENV !== "production") {
+if (transactionScope()) {
   void check();
   setInterval(check, 5 * 60000).unref();
 }

@@ -6,8 +6,9 @@ import { readBody } from "@/features/billing/body";
 export async function POST(request: NextRequest) {
   const reply = (status: number) => new Response(null, { status, headers: { "Cache-Control": "private, no-store" } });
   const origin = request.headers.get("origin");
-  if (origin !== "http://" + request.headers.get("host") ||
-    !["http://localhost:4000", "http://127.0.0.1:4000"].includes(origin)) return reply(403);
+  const production = process.env.NODE_ENV === "production";
+  const allowed = production ? ["https://starrudder.cc"] : ["http://localhost:4000", "http://127.0.0.1:4000"];
+  if (!origin || !allowed.includes(origin) || new URL(origin).host !== request.headers.get("host")) return reply(403);
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return reply(415);
   try {
     const active = await session(request.cookies.get("sr-session")?.value);

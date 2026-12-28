@@ -10,7 +10,7 @@ import { replayGrants, reviewPeriod } from "@/features/billing/subscription";
 import { checkPlan, parsePlan, syncPlan } from "@/features/billing/plan-sync";
 import { requestRefund } from "@/features/billing/refund";
 import { reconcile } from "@/features/billing/reconcile";
-import { catalogClient } from "@/features/billing/pancake";
+import { catalogClient, transactionScope } from "@/features/billing/pancake";
 import { setManualPro } from "@/features/seo-scan/lib/quota";
 
 const cookie = "sr-admin";
@@ -124,6 +124,7 @@ export async function POST(req: NextRequest) {
     }
     if (action === "REFUND") {
       if (typeof reference !== "string" || !uuid.test(reference)) return fail("invalid");
+      if (transactionScope()?.environment === "LIVE" && body.confirm !== "yes") return fail("invalid");
       if (!await allow("admin-refund:" + actorId, 6, 60)) return fail("limited", 429);
       const notice = await requestRefund(reference, actorId, body.amount, body.reason);
       return reply({ ok: true, notice });

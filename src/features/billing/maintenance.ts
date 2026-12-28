@@ -1,14 +1,14 @@
 import { db } from "../../lib/db.ts";
 import { deliverReceipts, deliverSubscriptionNotices } from "./delivery.ts";
-import { proBundle, sandboxMerchant } from "./pancake.ts";
+import { proBundle, transactionScope } from "./pancake.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
 
 export async function maintainOrders() {
-  const merchantId = sandboxMerchant();
-  if (!merchantId) return;
+  const scope = transactionScope();
+  if (!scope) return;
   const now = new Date();
   const rows = await db.order.findMany({
-    where: { merchantId, environment: "SANDBOX", userId: { not: null }, planId: { not: null },
+    where: { ...scope, userId: { not: null }, planId: { not: null },
       sku: { in: [proBundle.sku, "business-v1"] },
       OR: [{ nextCheckAt: null }, { nextCheckAt: { lte: now } }],
       AND: [{ OR: [

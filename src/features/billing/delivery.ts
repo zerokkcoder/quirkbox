@@ -3,15 +3,26 @@ import { siteConfig } from "../../config/site.ts";
 import { db } from "../../lib/db.ts";
 import { sendMail } from "../account/server/mail.ts";
 import { price } from "./money.ts";
-import { proBundle, sandboxMerchant } from "./pancake.ts";
+import { proBundle, transactionScope } from "./pancake.ts";
 
-type Receipt = Pick<Order, "id" | "checkoutLocale" | "sku" | "currency" | "amountMinor">;
+type Receipt = Pick<Order, "id" | "environment" | "checkoutLocale" | "sku" | "currency" | "amountMinor">;
+
+function resultUrl(order: Receipt) {
+  const origin = order.environment === "LIVE" ? "https://starrudder.cc" : siteConfig.url;
+  return new URL((order.checkoutLocale === "zh" ? "/zh" : "") + "/checkout/result?order=" + order.id, origin);
+}
 
 export function receipt(order: Receipt) {
   const zh = order.checkoutLocale === "zh";
   const plan = order.sku === proBundle.sku ? "Pro" : "Business";
-  const url = new URL((zh ? "/zh" : "") + "/checkout/result?order=" + order.id, siteConfig.url);
+  const url = resultUrl(order);
   const amount = price(order, zh ? "zh" : "en");
+  if (order.environment === "LIVE") return {
+    subject: zh ? "星舵工坊 · " + plan + " 订阅已确认" : "StarRudder · " + plan + " subscription confirmed",
+    text: [zh ? plan + " 订阅付款 " + amount + " 已确认。" : "Your " + plan + " payment of " + amount + " was confirmed.",
+      zh ? "请登录购买账号查看订单、权益和续费设置。" : "Sign in to review your order, benefits and renewal settings.",
+      url.href, siteConfig.contact].join("\n\n"),
+  };
   return {
     subject: zh ? "星舵工坊 · " + plan + " 测试订阅已确认" : "StarRudder · " + plan + " test subscription confirmed",
     text: [zh ? plan + " 测试付款 " + amount + " 已确认，未实际扣款。"
@@ -22,11 +33,16 @@ export function receipt(order: Receipt) {
   };
 }
 
-async function deliverTest(message: { subject: string; text: string }) {
-  const to = process.env.WAFFO_TEST_RECEIPT_TO?.trim();
-  if (!to) return "preview";
+async function deliver(order: Receipt, message: { subject: string; text: string }) {
+  const scope = transactionScope();
+  if (!scope || order.environment !== scope.environment) return "unconfirmed";
   try {
-    if (!/^[^\s,;<>@]+@[^\s,;<>@]+\.[^\s,;<>@]+$/.test(to)) throw Error("Invalid Test recipient");
+    const to = order.environment === "LIVE"
+      ? (await db.order.findFirst({ where: { ...scope, id: order.id, status: "PAID" },
+          select: { user: { select: { email: true } } } }))?.user?.email
+      : process.env.WAFFO_TEST_RECEIPT_TO?.trim();
+    if (!to && order.environment === "SANDBOX") return "preview";
+    if (!to || !/^[^\s,;<>@]+@[^\s,;<>@]+\.[^\s,;<>@]+$/.test(to)) return "unconfirmed";
     await sendMail(to, message.subject, message.text);
     return "sent";
   } catch {
@@ -36,11 +52,11 @@ async function deliverTest(message: { subject: string; text: string }) {
 }
 
 export async function deliverReceipts() {
-  const merchantId = sandboxMerchant();
-  if (!merchantId) return;
-  const where = { merchantId, environment: "SANDBOX" as const, receiptStatus: "queued" };
+  const scope = transactionScope();
+  if (!scope) return;
+  const where = { ...scope, receiptStatus: "queued" };
   const orders = await db.order.findMany({ where, orderBy: { createdAt: "asc" }, take: 20,
-    select: { id: true, sku: true, currency: true, amountMinor: true, checkoutLocale: true } });
+    select: { id: true, environment: true, sku: true, currency: true, amountMinor: true, checkoutLocale: true } });
   for (const order of orders) {
     const now = new Date();
     const claimed = await db.order.updateMany({ where: { ...where, id: order.id, status: "PAID", userId: { not: null },
@@ -54,21 +70,21 @@ export async function deliverReceipts() {
       continue;
     }
 
-    const receiptStatus = await deliverTest(receipt(order));
+    const receiptStatus = await deliver(order, receipt(order));
     await db.order.update({ where: { id: order.id, receiptStatus: "sending" }, data: { receiptStatus, receiptAt: new Date() } });
   }
 }
 
 export async function resendReceipt(reference: string, actorId: string, requestId: string, reason: string) {
-  const merchantId = sandboxMerchant();
-  if (!merchantId) return null;
+  const scope = transactionScope();
+  if (!scope) return null;
   const claimed = await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${reference} FOR UPDATE`;
     const order = await tx.order.findFirst({
-      where: { id: reference, merchantId, environment: "SANDBOX", status: "PAID", userId: { not: null },
+      where: { id: reference, ...scope, status: "PAID", userId: { not: null },
         sku: { in: [proBundle.sku, "business-v1"] }, checkoutLocale: { in: ["en", "zh"] },
         receiptStatus: { in: ["preview", "sent", "unconfirmed"] } },
-      select: { id: true, sku: true, checkoutLocale: true, currency: true, amountMinor: true,
+      select: { id: true, environment: true, sku: true, checkoutLocale: true, currency: true, amountMinor: true,
         payments: { where: { periodNumber: 1, status: "SUCCEEDED" }, select: { refundedMinor: true } } },
     });
     if (!order || !order.payments.length || order.payments[0].refundedMinor >= order.amountMinor) return null;
@@ -81,7 +97,7 @@ export async function resendReceipt(reference: string, actorId: string, requestI
     return { order, id: audit.id };
   });
   if (!claimed) return null;
-  const result = await deliverTest(receipt(claimed.order));
+  const result = await deliver(claimed.order, receipt(claimed.order));
   await db.adminAudit.update({ where: { id: claimed.id }, data: { result } });
   return result;
 }
@@ -91,7 +107,7 @@ export function subscriptionNotice(order: Receipt, end: Date, kind: string) {
   const plan = order.sku === proBundle.sku ? "Pro" : "Business";
   const date = end.toISOString().slice(0, 10) + " UTC";
   const amount = price(order, zh ? "zh" : "en");
-  const url = new URL((zh ? "/zh" : "") + "/checkout/result?order=" + order.id, siteConfig.url);
+  const url = resultUrl(order);
   const [title, body] = kind === "notice.renewal"
     ? (zh ? ["即将续费", `预计在 ${date} 续费，金额 ${amount}。如需停止续费，请提前在订单中关闭。`]
       : ["Upcoming renewal", `Estimated charge on ${date}: ${amount}. Turn off renewal in your order before then to stop it.`])
@@ -103,6 +119,10 @@ export function subscriptionNotice(order: Receipt, end: Date, kind: string) {
           : ["Access ending soon", `Renewal is off. Access ends on ${date}.`])
         : (zh ? ["授权已到期", `本订单授权已于 ${date} 到期。请先查看订单状态，再决定是否重新订阅。`]
           : ["Access expired", `Access for this order ended on ${date}. Check your order before subscribing again.`]);
+  if (order.environment === "LIVE") return {
+    subject: (zh ? "星舵工坊 · " : "StarRudder · ") + plan + " · " + title,
+    text: [body, url.href, siteConfig.contact].join("\n\n"),
+  };
   return {
     subject: (zh ? "星舵工坊 · 测试 " : "StarRudder · Test ") + plan + " · " + title,
     text: [body, zh ? "测试订阅不会实际扣款。" : "Test subscriptions do not incur real charges.", url.href, siteConfig.contact].join("\n\n"),
@@ -110,9 +130,8 @@ export function subscriptionNotice(order: Receipt, end: Date, kind: string) {
 }
 
 export async function deliverSubscriptionNotices(now = new Date()) {
-  const merchantId = sandboxMerchant();
-  if (!merchantId) return;
-  const scope = { merchantId, environment: "SANDBOX" as const };
+  const scope = transactionScope();
+  if (!scope) return;
   const yesterday = new Date(+now - 86400000);
   const soon = new Date(+now + 3 * 86400000);
   const orders = await db.order.findMany({
@@ -120,7 +139,7 @@ export async function deliverSubscriptionNotices(now = new Date()) {
       checkoutLocale: { in: ["zh", "en"] }, sku: { in: [proBundle.sku, "business-v1"] },
       OR: [{ payments: { some: { status: "SUCCEEDED", periodEnd: { gte: yesterday, lte: soon } } } },
         { subscriptionStatus: "past_due", subscriptionUpdatedAt: { gte: yesterday } }] },
-    select: { id: true, updatedAt: true, checkoutLocale: true, sku: true, currency: true, amountMinor: true,
+    select: { id: true, environment: true, updatedAt: true, checkoutLocale: true, sku: true, currency: true, amountMinor: true,
       subscriptionStatus: true, subscriptionUpdatedAt: true,
       payments: { where: { status: "SUCCEEDED" }, orderBy: { periodNumber: "desc" }, take: 1,
         select: { paymentRequestId: true, periodNumber: true, periodEnd: true, refundedMinor: true,
@@ -152,7 +171,7 @@ export async function deliverSubscriptionNotices(now = new Date()) {
       return result.count === 1;
     });
     if (!claimed) continue;
-    const providerStatus = await deliverTest(subscriptionNotice(order, end, kind));
+    const providerStatus = await deliver(order, subscriptionNotice(order, end, kind));
     await db.paymentEvent.updateMany({ where: { ...scope, eventId, providerStatus: "sending" },
       data: { providerStatus, processedAt: new Date() } });
   }

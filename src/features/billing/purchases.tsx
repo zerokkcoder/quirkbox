@@ -8,7 +8,7 @@ import { grantsFor, orderFor, ordersFor } from "./orders";
 import { RenewalButton } from "./renewal-button";
 import { TestCheckout } from "./test-checkout";
 import { checkoutEnabled } from "./checkout";
-import { proBundle, transactionOffer, sandboxMerchant } from "./pancake";
+import { proBundle, transactionOffer, transactionScope } from "./pancake";
 import { OrderRefresh } from "./order-refresh";
 import { price } from "./money";
 
@@ -20,7 +20,8 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
   const params = await search;
   const page = typeof params?.page === "string" && /^[1-9]\d{0,4}$/.test(params.page) ? Number(params.page) - 1 : 0;
   const { commerce: l, pricing } = getMessages(locale);
-  const merchant = sandboxMerchant();
+  const scope = transactionScope();
+  const merchant = scope?.environment === "SANDBOX" ? scope.merchantId : null;
   const offers = !licenses && !result && !page && merchant && checkoutEnabled()
     ? await Promise.all([transactionOffer(), transactionOffer("business-v1")]) : [];
   const path = (value: string) => localizePath(locale, value);
@@ -87,7 +88,7 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
         <div className="flex flex-wrap items-center gap-3">
           <strong>{price(row, locale)}</strong>
           <span className="rounded-lg bg-primary/10 px-2 py-1 text-primary">{l[row.status]}</span>
-          {merchant && row.merchantId === merchant && row.subscriptionId && row.subscriptionStatus &&
+          {scope && row.merchantId === scope.merchantId && row.subscriptionId && row.subscriptionStatus &&
             ["PAID", "REFUNDED"].includes(row.status) && ["active", "canceling", "past_due"].includes(row.subscriptionStatus) &&
             !(row.subscriptionStatus === "canceling" && end && end <= now) &&
             <RenewalButton id={row.id} renew={row.subscriptionStatus === "canceling"}

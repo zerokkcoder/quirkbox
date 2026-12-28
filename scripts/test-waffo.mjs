@@ -78,7 +78,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
       assert.deepEqual(body.requestedAmount, { amount: "12.34", currency: "USD" });
       tickets.push(body);
       return Response.json({ data: { ticket: { subjectId: body.paymentId, id: "TKT_" + String(tickets.length).repeat(22),
-        refundTicketMerchantExternalId: body.refundTicketMerchantExternalId } } }, { headers: { "x-waffo-environment": "test" } });
+        refundTicketMerchantExternalId: body.refundTicketMerchantExternalId } } }, { headers: { "x-waffo-environment": responseMode } });
     }
     if (body.query?.includes("query Reconcile")) {
       assert.equal(body.variables.ref, inquiry.subscriptionOrders[0].orderMerchantExternalId);
@@ -89,6 +89,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
       return Response.json({ data: { orderId: body.orderId, status: "canceled" } }, { headers: { "x-waffo-environment": "test" } });
     }
     if (url.endsWith("/cancel-order") || url.endsWith("/reactivate-order")) {
+      assert.equal(init.headers["X-Environment"], responseMode);
       assert.equal(body.orderId, "ORD_1234567890123456789012");
       const status = url.endsWith("/cancel-order") ? "canceling" : "active";
       return Response.json({ data: { orderId: body.orderId, status } });
@@ -294,7 +295,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   t.mock.method(nodemailer, "createTransport", () => ({
     async sendMail(message) {
       mail.push(message);
-      if (mail.length > 1) throw Error("SMTP timeout");
+      if (responseMode === "test" && mail.length > 1) throw Error("SMTP timeout");
     },
   }));
   await Promise.all([deliverReceipts(), deliverReceipts()]);
@@ -636,6 +637,35 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await db.entitlement.count({ where: { orderId } }), 7);
   assert.equal(await db.payment.count({ where: { ...merchant, providerId: paid.id } }), 2);
   assert.equal((await db.order.findFirstOrThrow({ where: liveOrder })).status, "PAID");
+  const beforeLive = mail.length;
+  process.env.WAFFO_TEST_RECEIPT_TO = "preview@example.invalid";
+  await db.order.update({ where: liveOrder, data: { nextCheckAt: null } });
+  assert.equal((await maintainOrders()).checked, 1);
+  assert.equal((await maintainOrders()).checked, 0);
+  assert.equal(await receiptState(orderId), "sent");
+  assert.equal(mail.length, beforeLive + 1);
+  assert.equal(await resendReceipt(orderId, actorId, randomUUID(), "模拟正式补发"), "sent");
+  assert.equal(await resendReceipt(preview.id, actorId, randomUUID(), "跨环境"), null);
+  await Promise.all([remind(), remind()]);
+  assert.equal(mail.length, beforeLive + 3);
+  for (const message of mail.slice(beforeLive)) {
+    assert.equal(message.to, user.email);
+    assert.ok(message.text.includes(resultUrl + "?order=" + orderId));
+    assert.doesNotMatch(message.subject + message.text, /test|测试|未实际扣款/i);
+  }
+  assert.match(mail.at(-1).subject, /Upcoming renewal/);
+  assert.equal(await setRenewal(user.id, a.orderId, false), 404);
+  assert.equal(await setRenewal(user.id, orderId, false), 200);
+  assert.equal(await setRenewal(user.id, orderId, true), 200);
+  assert.equal(await requestRefund(missing.payments[0].paymentRequestId, actorId, "12.34", "跨环境"), "refundInvalid");
+  const liveRefund = () => requestRefund(metadata.requestId, actorId, "12.34", "模拟正式退款");
+  const beforeRefund = tickets.length;
+  assert.equal(await liveRefund(), "refundSubmitted");
+  assert.equal(await liveRefund(), "refundInvalid");
+  assert.equal(tickets.length, beforeRefund + 1);
+  const reservation = await db.refund.findUniqueOrThrow({ where: { refundRequestId: tickets.at(-1).refundTicketMerchantExternalId } });
+  assert.equal(reservation.environment, "LIVE");
+  assert.equal(reservation.status, "PENDING");
   process.env.NODE_ENV = "test";
   process.env.WAFFO_ENV = "test";
   assert.equal(await notify({ ...liveCharge, mode: "test" }), 409);
