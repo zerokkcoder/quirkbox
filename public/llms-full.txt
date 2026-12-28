@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Exit popup
+
+URL: https://starrudder.cc/effects/exit-popup
+
+Show a dismissible offer when the pointer leaves through the top edge or a mobile reader rapidly scrolls back up.
+
+## Shipping bar
+
+URL: https://starrudder.cc/effects/shipping-bar
+
+Show how much more qualifies a cart for free shipping and confirm when the threshold is reached.
+
+## Age gate
+
+URL: https://starrudder.cc/effects/age-gate
+
+Reveal the marked content after visitors confirm they meet the age requirement. Remember confirmation for this tab session.
+
+## Lite video
+
+URL: https://starrudder.cc/effects/lite-video
+
+Show a poster first and load the YouTube player only on click. The demo plays a local animation.
+
 ## Page feedback
 
 URL: https://starrudder.cc/effects/page-feedback
@@ -1272,7 +1296,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 114 effects and every future paid effect and tool
+All 118 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

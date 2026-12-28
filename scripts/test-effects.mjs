@@ -7,6 +7,10 @@ import { isOpen, openNow } from "../src/features/effects/open-now.ts";
 import { recentlyViewed } from "../src/features/effects/recently-viewed.ts";
 import { readingMinutes, readingTime } from "../src/features/effects/reading-time.ts";
 import { pagePreloader } from "../src/features/effects/page-preloader.ts";
+import { exitPopup } from "../src/features/effects/exit-popup.ts";
+import { shippingAmounts, shippingBar } from "../src/features/effects/shipping-bar.ts";
+import { ageGate } from "../src/features/effects/age-gate.ts";
+import { liteVideo, youtubeEmbed } from "../src/features/effects/lite-video.ts";
 import { pageFeedback } from "../src/features/effects/page-feedback.ts";
 import { anchorLinks } from "../src/features/effects/anchor-links.ts";
 import { offlineNotice } from "../src/features/effects/offline-notice.ts";
@@ -374,6 +378,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["recently-viewed", recentlyViewed],
     ["reading-time", readingTime],
     ["page-preloader", pagePreloader],
+    ["exit-popup", exitPopup],
+    ["shipping-bar", shippingBar],
+    ["age-gate", ageGate],
+    ["lite-video", liteVideo],
     ["page-feedback", pageFeedback],
     ["anchor-links", anchorLinks],
     ["offline-notice", offlineNotice],
@@ -592,4 +600,20 @@ test("count up keeps the original precision, grouping, signs and suffixes", () =
     assert.equal(format(1), text);
   }
   for (const text of ["", "1,23", "5.2.0", "3–5", "123456789123456789"]) assert.equal(countFormat(text), undefined);
+});
+
+test("shipping uses nonnegative integer minor units and caps progress", () => {
+  assert.deepEqual(shippingAmounts("5000", "3200"), { remaining: 1800, progress: .64 });
+  assert.deepEqual(shippingAmounts("5000", "5000"), { remaining: 0, progress: 1 });
+  assert.deepEqual(shippingAmounts("5000", "6000"), { remaining: 0, progress: 1 });
+  assert.deepEqual(shippingAmounts("1", "0"), { remaining: 1, progress: 0 });
+  assert.equal(shippingAmounts("0", "100"), undefined);
+  for (const value of [undefined, "", "-1", "3.5", "1e3", "9007199254740992"]) {
+    assert.equal(shippingAmounts("5000", value), undefined);
+  }
+});
+
+test("lite video accepts only a single YouTube ID on the privacy-enhanced host", () => {
+  assert.equal(youtubeEmbed("abcdefgh_-1"), "https://www.youtube-nocookie.com/embed/abcdefgh_-1?autoplay=1");
+  for (const id of ["short", "../abcdefgh", "abcd?abcde1", "https://example.org"]) assert.equal(youtubeEmbed(id), undefined);
 });

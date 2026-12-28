@@ -41,6 +41,10 @@ import { openNow } from "./open-now";
 import { recentlyViewed } from "./recently-viewed";
 import { readingTime } from "./reading-time";
 import { pagePreloader } from "./page-preloader";
+import { exitPopup } from "./exit-popup";
+import { shippingBar } from "./shipping-bar";
+import { ageGate } from "./age-gate";
+import { liteVideo } from "./lite-video";
 import { pageFeedback } from "./page-feedback";
 import { anchorLinks } from "./anchor-links";
 import { offlineNotice } from "./offline-notice";
@@ -125,6 +129,10 @@ const renderers = {
   "recently-viewed": recentlyViewed,
   "reading-time": readingTime,
   "page-preloader": pagePreloader,
+  "exit-popup": exitPopup,
+  "shipping-bar": shippingBar,
+  "age-gate": ageGate,
+  "lite-video": liteVideo,
   "page-feedback": pageFeedback,
   "anchor-links": anchorLinks,
   "offline-notice": offlineNotice,

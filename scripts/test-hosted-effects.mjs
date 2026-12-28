@@ -19,12 +19,17 @@ const expiresAt = new Date(Date.now() + 600000);
 const server = createServer((req, res) => {
   const nonce = randomUUID();
   const connect = req.url === "/blocked" ? "'none'" : base.origin;
-  const images = req.url === "/lightbox" ? "img-src data:;" : "";
-  res.setHeader("Content-Security-Policy", `default-src 'none'; ${images} script-src 'nonce-${nonce}' 'strict-dynamic'; connect-src ${connect}; base-uri 'none'`);
+  const media = req.url === "/lightbox" ? "img-src data:;" :
+    req.url === "/lite-video" ? "frame-src https://www.youtube-nocookie.com;" : "";
+  res.setHeader("Content-Security-Policy", `default-src 'none'; ${media} script-src 'nonce-${nonce}' 'strict-dynamic'; connect-src ${connect}; base-uri 'none'`);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   const tag = req.url === "/removed" ? "" :
     `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-love-note="见字如面" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
   const fixture = {
+    "/exit-popup": '<div hidden data-sr-exit>Before you go</div>',
+    "/shipping-bar": '<div data-sr-shipping="5000" data-sr-cart="3200" data-sr-currency="USD"></div>',
+    "/age-gate": '<div hidden data-sr-age="18">Restricted</div>',
+    "/lite-video": '<button type="button" data-sr-youtube="abcdefgh_-1">Watch</button><button type="button" data-sr-youtube="../bad">Ignore</button>',
     "/page-feedback": '<form method="post" data-sr-feedback><input type="hidden" name="page" value="guide"></form>',
     "/anchor-links": '<h2 id="lake trail">Guide</h2><h3>Skip</h3>',
     "/contact-button": '<a hidden data-sr-contact href="mailto:demo@example.invalid">Email</a><a hidden data-sr-contact href="data:text/plain,skip">Skip</a>',
@@ -110,6 +115,7 @@ try {
       const endsAt = i === paid.length - 1 ? new Date(Date.now() + 6500) : null;
       await db.effectSite.update({ where: { key: id }, data: { revision, connectedAt: null,
         releases: { create: { revision, effect: item.slug, version: item.version, endsAt } } } });
+      if (item.slug === "lite-video") await send("Network.setBlockedURLs", { urls: ["*youtube-nocookie.com*"] });
       await visit("/" + item.slug);
       const widget = item.category === "website" || ["glass-nav","glass-toasts","dynamic-island","page-transitions","secret-code","marker-highlight","page-snap","page-burn","page-asteroids","page-breakout","page-gravity"].includes(item.slug);
       await ready(widget ? 'document.querySelector("[data-sr-widget]")?.clientWidth === document.documentElement.clientWidth'
@@ -121,6 +127,40 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "exit-popup") {
+        const leave = 'document.documentElement.dispatchEvent(new PointerEvent("pointerleave",{pointerType:"mouse",clientY:0}))';
+        await read(leave);
+        await ready('document.querySelector("dialog[open] [data-sr-exit]")?.hidden === false');
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", windowsVirtualKeyCode: 27 });
+        await ready('!document.querySelector("dialog") && document.querySelector("[data-sr-exit]").hidden');
+        await visit("/exit-popup");
+        await ready('document.querySelector("[data-sr-widget]")');
+        await read(leave);
+        assert.equal(await read('!!document.querySelector("dialog")'), false);
+      }
+      if (item.slug === "shipping-bar") {
+        await ready('document.querySelector("[role=status]")?.textContent.includes("$18.00")');
+        await read('document.querySelector("[data-sr-cart]").dataset.srCart="5000"');
+        await ready('document.querySelector("[role=status]").textContent === "Free shipping unlocked"');
+        await read('document.querySelector("[data-sr-cart]").dataset.srCart="-1"');
+        await ready('!document.querySelector("[role=status]")');
+        await read('document.querySelector("[data-sr-cart]").dataset.srCart="0"');
+        await ready('document.querySelector("[role=status]")?.textContent.includes("$50.00")');
+      }
+      if (item.slug === "age-gate") {
+        await read('document.querySelector("[aria-label=No]").click()');
+        assert.equal(await read('document.querySelector("[data-sr-age]").hidden'), true);
+        await read('document.querySelector("button[aria-label]").click();document.querySelector("[aria-label=Yes]").click()');
+        assert.equal(await read('document.querySelector("[data-sr-age]").hidden'), false);
+        await visit("/age-gate");
+        await ready('document.querySelector("[data-sr-widget]") && !document.querySelector("[data-sr-age]").hidden');
+      }
+      if (item.slug === "lite-video") {
+        await read('document.querySelectorAll("[data-sr-youtube]")[1].click()');
+        assert.equal(await read('!!document.querySelector("iframe")'), false);
+        await read('document.querySelector("[data-sr-youtube]").click()');
+        assert.equal(await read('document.querySelector("iframe").src'), "https://www.youtube-nocookie.com/embed/abcdefgh_-1?autoplay=1");
+      }
       if (item.slug === "page-feedback") {
         await read(`document.querySelector("form").onsubmit = e => {
           e.preventDefault();
@@ -483,6 +523,12 @@ try {
         if (endsAt) await ready('!document.querySelector("canvas,[data-sr-widget]")');
         else await read('document.querySelector("script[data-site]").starRudderEffect.destroy()');
         assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 0);
+        if (item.slug === "age-gate") assert.equal(await read('document.querySelector("[data-sr-age]").hidden'), true);
+        if (item.slug === "lite-video") {
+          assert.equal(await read('document.querySelectorAll("[data-sr-youtube]").length'), 2);
+          assert.equal(await read('!!document.querySelector("iframe")'), false);
+          await send("Network.setBlockedURLs", { urls: [] });
+        }
         if (item.category === "website") {
           assert.equal(await read('document.querySelectorAll("dialog,button[aria-label],[role=tooltip],[role=timer],[role=region],[data-sr-rating][hidden],[data-sr-reading] div,[data-sr-hours] div,[data-sr-history] div").length'), 0);
         }

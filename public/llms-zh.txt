@@ -35,6 +35,10 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [退出弹窗](https://starrudder.cc/zh/effects/exit-popup): 鼠标移向页面顶部之外，或手机快速向上回滚时，展示一次可关闭的提示。
+- [免邮进度条](https://starrudder.cc/zh/effects/shipping-bar): 根据购物车金额展示距离免邮还差多少，达到门槛时提示免邮。
+- [年龄确认](https://starrudder.cc/zh/effects/age-gate): 访客确认达到年龄要求后显示指定内容，本次标签页会话记住确认结果。
+- [轻量视频播放器](https://starrudder.cc/zh/effects/lite-video): 先展示封面，访客点播放后才加载 YouTube 播放器。演示使用本地动画。
 - [页面反馈](https://starrudder.cc/zh/effects/page-feedback): 在文末询问内容是否有帮助。选择没有帮助时，可以补充缺少的信息。
 - [锚点链接](https://starrudder.cc/zh/effects/anchor-links): 点标题旁的井号复制段落地址，方便读者直接分享指定内容。
 - [离线提醒](https://starrudder.cc/zh/effects/offline-notice): 断网时提示访客，网络恢复后短暂显示重新连接的消息。

@@ -35,6 +35,10 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Exit popup](https://starrudder.cc/effects/exit-popup): Show a dismissible offer when the pointer leaves through the top edge or a mobile reader rapidly scrolls back up.
+- [Shipping bar](https://starrudder.cc/effects/shipping-bar): Show how much more qualifies a cart for free shipping and confirm when the threshold is reached.
+- [Age gate](https://starrudder.cc/effects/age-gate): Reveal the marked content after visitors confirm they meet the age requirement. Remember confirmation for this tab session.
+- [Lite video](https://starrudder.cc/effects/lite-video): Show a poster first and load the YouTube player only on click. The demo plays a local animation.
 - [Page feedback](https://starrudder.cc/effects/page-feedback): Ask readers whether the page helped and let them explain what was missing.
 - [Anchor links](https://starrudder.cc/effects/anchor-links): Copy a direct link to a section using the hash beside its heading.
 - [Offline notice](https://starrudder.cc/effects/offline-notice): Notify visitors when the browser goes offline and briefly confirm when it reconnects.

@@ -272,11 +272,29 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 114 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 118 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Exit popup. Supply your own message and link. -->
+<div hidden data-sr-exit>
+  <h2>Before you go</h2>
+  <a href="/guide">Read the guide</a>
+</div>
+
+<!-- Shipping bar. USD 32 in the cart, USD 50 threshold. -->
+<div data-sr-shipping="5000" data-sr-cart="3200" data-sr-currency="USD"></div>
+
+<!-- Age gate. Only the marked block is hidden. -->
+<section hidden data-sr-age="18">Age-restricted content</section>
+
+<!-- Lite video. Replace VIDEO_ID_11 with your 11-character YouTube ID. -->
+<button type="button" data-sr-youtube="VIDEO_ID_11" aria-label="Play trail video">
+  <img src="/trail.webp" alt="Trail video poster">
+  Play
+</button>
+
 <!-- Page feedback. Replace the action with your own endpoint. -->
 <form method="post" action="/feedback" data-sr-feedback>
   <input type="hidden" name="page" value="guide">
@@ -368,6 +386,10 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+The exit popup shows one hidden block when a pointer leaves at the top or a touch gesture scrolls back up quickly. It keeps the original links and does not intercept navigation. It runs once per tab session when session storage is available, otherwise once per installation. Shipping uses a positive threshold and a nonnegative total in integer minor units. Update `data-sr-cart` when the eligible subtotal changes. The store still calculates shipping at checkout.
+
+Age confirmation is a self-declaration. The hidden block is present in the HTML and stays hidden without the script. Enforce actual restrictions on the server. Only a positive answer is remembered for the age threshold in this tab session. No birth date is collected. Lite video uses your poster button and creates a YouTube privacy-enhanced iframe on click. Host the poster locally and allow `https://www.youtube-nocookie.com` in your site's frame-src policy. Provide a separate fallback link if needed.
 
 Page feedback needs a dedicated POST form. Keep the existing page identifier, validation and CSRF protection. Yes posts `helpful=yes` immediately. No reveals a comment box and posts `helpful=no` plus an optional `comment` of up to 1,000 characters on confirmation. StarRudder does not collect the response. Anchor links use the IDs already on h2–h4 headings, omit query strings and allow manual copying. The demo copies example.org URLs.
 

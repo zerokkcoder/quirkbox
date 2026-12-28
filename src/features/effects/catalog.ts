@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "exit-popup", category: "website", name: { zh: "退出弹窗", en: "Exit popup" }, tier: "pro", version: "0.1.0",
+    preview: "#243252", defaults: { color: "#ffd186", density: 22, speed: 25, size: 24, opacity: 100, seed: 149 },
+  },
+  {
+    slug: "shipping-bar", category: "website", name: { zh: "免邮进度条", en: "Shipping bar" }, tier: "pro", version: "0.1.0",
+    preview: "#143952", defaults: { color: "#80eacb", density: 24, speed: 25, size: 24, opacity: 100, seed: 150 },
+  },
+  {
+    slug: "age-gate", category: "website", name: { zh: "年龄确认", en: "Age gate" }, tier: "pro", version: "0.1.0",
+    preview: "#332853", defaults: { color: "#c9adff", density: 18, speed: 25, size: 24, opacity: 100, seed: 151 },
+  },
+  {
+    slug: "lite-video", category: "website", name: { zh: "轻量视频播放器", en: "Lite video" }, tier: "pro", version: "0.1.0",
+    preview: "#133450", defaults: { color: "#9bf0ec", density: 20, speed: 25, size: 24, opacity: 100, seed: 152 },
+  },
+  {
     slug: "page-feedback", category: "website", name: { zh: "页面反馈", en: "Page feedback" }, tier: "pro", version: "0.1.0",
     preview: "#203a51", defaults: { color: "#91e9c4", density: 28, speed: 25, size: 24, opacity: 100, seed: 145 },
   },
