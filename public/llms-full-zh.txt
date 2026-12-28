@@ -575,6 +575,30 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 礼物包装
+
+URL: https://starrudder.cc/zh/effects/gift-wrap
+
+金色蝴蝶结随礼盒轻轻摇摆，点按揭开盒盖，星星从盒中跃出。
+
+## 香槟庆祝
+
+URL: https://starrudder.cc/zh/effects/champagne
+
+点按弹出瓶塞，金色气泡从瓶口喷出，沿着弧线落下。
+
+## 迪斯科球
+
+URL: https://starrudder.cc/zh/effects/disco-ball
+
+镜面球缓缓转动，彩色光斑划过背景，点按时加速旋转。
+
+## 表情爆发
+
+URL: https://starrudder.cc/zh/effects/emoji-burst
+
+点按任意位置，让爱心眼、眨眼和笑脸向四周弹开，再轻轻落下。
+
 ## 滚动雪人
 
 URL: https://starrudder.cc/zh/effects/scroll-snowman
@@ -990,7 +1014,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 67 款特效，以及未来新增的付费特效和工具
+全部 71 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

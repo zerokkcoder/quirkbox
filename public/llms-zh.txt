@@ -35,6 +35,10 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [礼物包装](https://starrudder.cc/zh/effects/gift-wrap): 金色蝴蝶结随礼盒轻轻摇摆，点按揭开盒盖，星星从盒中跃出。
+- [香槟庆祝](https://starrudder.cc/zh/effects/champagne): 点按弹出瓶塞，金色气泡从瓶口喷出，沿着弧线落下。
+- [迪斯科球](https://starrudder.cc/zh/effects/disco-ball): 镜面球缓缓转动，彩色光斑划过背景，点按时加速旋转。
+- [表情爆发](https://starrudder.cc/zh/effects/emoji-burst): 点按任意位置，让爱心眼、眨眼和笑脸向四周弹开，再轻轻落下。
 - [滚动雪人](https://starrudder.cc/zh/effects/scroll-snowman): 戴着礼帽的雪人随页面滚动，围巾迎风摆动，点按时跳起来挥手。
 - [浪漫情书](https://starrudder.cc/zh/effects/love-note): 爱心在信封四周升起，点按可收起或展开写有自定义短句的信纸。
 - [圣诞帽](https://starrudder.cc/zh/effects/santa-hat): 雪花绣纹和白色绒边装点帽檐，点按让帽子歪向一边，绒球跟着弹动。

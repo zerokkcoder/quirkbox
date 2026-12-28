@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Gift wrap
+
+URL: https://starrudder.cc/effects/gift-wrap
+
+A gold bow sways on a wrapped present. Tap to lift the lid and release a shower of stars.
+
+## Champagne
+
+URL: https://starrudder.cc/effects/champagne
+
+Pop the cork with a tap and watch golden bubbles spray from the bottle in a sparkling arc.
+
+## Disco ball
+
+URL: https://starrudder.cc/effects/disco-ball
+
+A rotating mirror ball casts drifting spots of color. Tap to speed up its spin.
+
+## Emoji burst
+
+URL: https://starrudder.cc/effects/emoji-burst
+
+Tap anywhere to scatter heart eyes, winks and grins that bounce out and fall away.
+
 ## Scroll snowman
 
 URL: https://starrudder.cc/effects/scroll-snowman
@@ -990,7 +1014,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 67 effects and every future paid effect and tool
+All 71 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

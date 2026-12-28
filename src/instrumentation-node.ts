@@ -25,11 +25,11 @@ async function check() {
 void sweep();
 setInterval(sweep, 24 * 60 * 60 * 1000).unref();
 const webhook = process.env.FEISHU_WEBHOOK_URL?.trim();
-if (webhook) {
-  const poll = feishuMonitor(webhook, async () => {
-    const { monitoring } = await import("./features/admin/records");
-    return monitoring();
-  });
+const poll = webhook && feishuMonitor(webhook, async environment => {
+  const { monitoring } = await import("./features/admin/records");
+  return monitoring(environment);
+});
+if (poll) {
   void poll();
   setInterval(poll, 5 * 60000).unref();
 }

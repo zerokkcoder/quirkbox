@@ -1,6 +1,7 @@
 import type { monitoring } from "./records";
 
 export function feishuMonitor(webhook: string, read: typeof monitoring) {
+  if (process.env.NODE_ENV !== "production") return;
   const sent = new Map<string, number>();
   let busy = false;
   return async function poll() {
@@ -12,7 +13,7 @@ export function feishuMonitor(webhook: string, read: typeof monitoring) {
         return;
       }
       const now = Date.now();
-      const summary = await read().catch(() => null);
+      const summary = await read("LIVE").catch(() => null);
       const counts: Record<string, number> = summary ? {
         ...summary.orders,
         签名缺失或无效: summary.failures.signature,
@@ -31,8 +32,8 @@ export function feishuMonitor(webhook: string, read: typeof monitoring) {
         }
       }
       if (!lines.length) return;
-      const text = ["StarRudder 运营告警 · " + (process.env.NODE_ENV === "production" ? "生产运行" : "开发运行"),
-        ...lines, "含 Test 和正式订单，详情见后台仪表盘 /admin/dashboard"].join("\n");
+      const text = ["StarRudder 运营告警 · 生产运行",
+        ...lines, "订单仅统计正式环境，后台仪表盘含测试订单 /admin/dashboard"].join("\n");
       const response = await fetch(webhook, {
         method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
         headers: { "Content-Type": "application/json" },

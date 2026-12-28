@@ -62,7 +62,7 @@ test -f .env || cp .env.example .env
 chmod 600 .env
 ```
 
-在服务器面板编辑根目录 `.env`。填写服务器自己的 DATABASE_URL 和 SMTP 参数。数据库账号和密码中的特殊字符按 URL 编码。SMTP 使用 465 隐式 TLS 或 587 STARTTLS。飞书只填写 FEISHU_WEBHOOK_URL，留空关闭通知。不要复制开发库、测试商户凭据或本地管理员密码。面板环境变量和其他 Next.js 环境文件中不要重复定义这些值。
+在服务器面板编辑根目录 `.env`。填写服务器自己的 DATABASE_URL 和 SMTP 参数。数据库账号和密码中的特殊字符按 URL 编码。SMTP 使用 465 隐式 TLS 或 587 STARTTLS。飞书只填写 FEISHU_WEBHOOK_URL，留空关闭通知。仅生产进程推送，订单告警只统计正式订单，后台保留全部订单。服务异常与监控查询失败仍会告警。不要复制开发库、测试商户凭据或本地管理员密码。面板环境变量和其他 Next.js 环境文件中不要重复定义这些值。
 
 ```dotenv
 NEXT_PUBLIC_SITE_URL=https://starrudder.cc

@@ -37,6 +37,10 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { giftWrap } from "./gift-wrap";
+import { champagne } from "./champagne";
+import { discoBall } from "./disco-ball";
+import { emojiBurst } from "./emoji-burst";
 import { scrollSnowman } from "./scroll-snowman";
 import { loveNote } from "./love-note";
 import { santaHat } from "./santa-hat";
@@ -78,6 +82,10 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "gift-wrap": giftWrap,
+  "champagne": champagne,
+  "disco-ball": discoBall,
+  "emoji-burst": emojiBurst,
   "scroll-snowman": scrollSnowman,
   "love-note": loveNote,
   "santa-hat": santaHat,

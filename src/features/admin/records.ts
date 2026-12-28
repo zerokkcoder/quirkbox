@@ -65,11 +65,12 @@ function alertFilters(now: Date): Record<string, Prisma.OrderWhereInput> {
 }
 
 // Match the payment and its own period. Another paid period cannot cover a missing grant.
-function missingGrants(now: Date) {
+function missingGrants(now: Date, environment?: "LIVE") {
   const resources = [...proBundle.resources, "seo-unlimited"];
   return Prisma.sql`
     FROM \`Order\` o
     WHERE o.status IN ('PAID', 'PENDING') AND o.userId IS NOT NULL
+      ${environment ? Prisma.sql`AND o.environment = ${environment}` : Prisma.empty}
       AND o.sku IN (${proBundle.sku}, 'business-v1', 'all-access-v1') AND o.billingPeriod IN ('days30', 'days365', 'lifetime')
       AND EXISTS (
         SELECT 1 FROM Payment p WHERE p.orderId = o.id AND p.status = 'SUCCEEDED'
@@ -85,13 +86,13 @@ function missingGrants(now: Date) {
       )`;
 }
 
-export async function monitoring() {
+export async function monitoring(environment?: "LIVE") {
   const now = new Date();
   const start = new Date(+now - 23 * 3600000);
   start.setUTCMinutes(0, 0, 0);
   const [counts, [missing], failures] = await Promise.all([
-    Promise.all(Object.entries(alertFilters(now)).map(async ([label, where]) => [label, await db.order.count({ where })] as const)),
-    db.$queryRaw<{ total: bigint }[]>`SELECT COUNT(*) AS total ${missingGrants(now)}`,
+    Promise.all(Object.entries(alertFilters(now)).map(async ([label, where]) => [label, await db.order.count({ where: { ...where, environment } })] as const)),
+    db.$queryRaw<{ total: bigint }[]>`SELECT COUNT(*) AS total ${missingGrants(now, environment)}`,
     db.serviceFailure.groupBy({ by: ["kind"], where: { hour: { gte: start, lte: now } }, _sum: { count: true } }),
   ]);
   return { orders: Object.fromEntries([...counts, ["权益缺失", Number(missing.total)] as const]),

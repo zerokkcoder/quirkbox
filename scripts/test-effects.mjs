@@ -3,6 +3,10 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { giftWrap } from "../src/features/effects/gift-wrap.ts";
+import { champagne } from "../src/features/effects/champagne.ts";
+import { discoBall } from "../src/features/effects/disco-ball.ts";
+import { emojiBurst } from "../src/features/effects/emoji-burst.ts";
 import { scrollSnowman } from "../src/features/effects/scroll-snowman.ts";
 import { loveNote } from "../src/features/effects/love-note.ts";
 import { santaHat } from "../src/features/effects/santa-hat.ts";
@@ -305,6 +309,7 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["gift-wrap", giftWrap], ["champagne", champagne], ["disco-ball", discoBall], ["emoji-burst", emojiBurst],
     ["scroll-snowman", scrollSnowman], ["love-note", loveNote], ["santa-hat", santaHat], ["advent-calendar", adventCalendar],
     ["lion-dance", lionDance], ["four-seasons", fourSeasons], ["cupids-arrow", cupidsArrow],
     ["snow-globe", snowGlobe], ["snowball-fight", snowballFight], ["frosted-window", frostedWindow],

@@ -35,6 +35,10 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Gift wrap](https://starrudder.cc/effects/gift-wrap): A gold bow sways on a wrapped present. Tap to lift the lid and release a shower of stars.
+- [Champagne](https://starrudder.cc/effects/champagne): Pop the cork with a tap and watch golden bubbles spray from the bottle in a sparkling arc.
+- [Disco ball](https://starrudder.cc/effects/disco-ball): A rotating mirror ball casts drifting spots of color. Tap to speed up its spin.
+- [Emoji burst](https://starrudder.cc/effects/emoji-burst): Tap anywhere to scatter heart eyes, winks and grins that bounce out and fall away.
 - [Scroll snowman](https://starrudder.cc/effects/scroll-snowman): A snowman rolls with the page, scarf fluttering. Tap to make it jump and wave.
 - [Love note](https://starrudder.cc/effects/love-note): Hearts rise around a sealed envelope. Tap to fold away your message or reveal it again.
 - [Santa hat](https://starrudder.cc/effects/santa-hat): An embroidered snowflake sits above a fluffy brim. Tap to tilt the hat and bounce the pom-pom.

@@ -4,6 +4,16 @@ import { feishuMonitor } from "../src/features/admin/feishu.ts";
 
 test("Feishu sends unsigned aggregate alerts, retries rejected deliveries and throttles each category", async t => {
   const hook = "https://open.feishu.cn/open-apis/bot/v2/hook/test-only";
+  const previous = process.env.NODE_ENV;
+  t.after(() => {
+    if (previous === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous;
+  });
+  for (const mode of ["development", "test"]) {
+    process.env.NODE_ENV = mode;
+    assert.equal(feishuMonitor(hook, async () => assert.fail("unexpected monitoring query")), undefined);
+  }
+  process.env.NODE_ENV = "production";
   t.mock.timers.enable({ apis: ["Date"], now: 1800000000000 });
   const errors = t.mock.method(console, "error", () => {});
   const requests = [];
@@ -14,7 +24,8 @@ test("Feishu sends unsigned aggregate alerts, retries rejected deliveries and th
   const orders = { 权益缺失: 0 };
   const failures = {};
   let unavailable = false;
-  const read = async () => {
+  const read = async environment => {
+    assert.equal(environment, "LIVE");
     if (unavailable) throw Error("private details");
     return { orders, failures };
   };
@@ -34,6 +45,8 @@ test("Feishu sends unsigned aggregate alerts, retries rejected deliveries and th
   const body = JSON.parse(requests[1].body);
   assert.deepEqual(Object.keys(body).sort(), ["content", "msg_type"]);
   assert.match(body.content.text, /权益缺失 × 2/);
+  assert.match(body.content.text, /生产运行/);
+  assert.match(body.content.text, /订单仅统计正式环境/);
   failures.embed = 1;
   await poll();
   assert.match(requests[2].body, /托管脚本服务异常/);

@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "gift-wrap", category: "celebration", name: { zh: "礼物包装", en: "Gift wrap" }, tier: "pro", version: "0.1.0",
+    preview: "#462448", defaults: { color: "#f23c65", density: 62, speed: 24, size: 24, opacity: 100, seed: 101 },
+  },
+  {
+    slug: "champagne", category: "celebration", name: { zh: "香槟庆祝", en: "Champagne" }, tier: "pro", version: "0.1.0",
+    preview: "#112f30", defaults: { color: "#ffd35e", density: 85, speed: 26, size: 24, opacity: 100, seed: 102 },
+  },
+  {
+    slug: "disco-ball", category: "celebration", name: { zh: "迪斯科球", en: "Disco ball" }, tier: "pro", version: "0.1.0",
+    preview: "#190e42", defaults: { color: "#76e4ff", density: 58, speed: 23, size: 26, opacity: 100, seed: 103 },
+  },
+  {
+    slug: "emoji-burst", category: "celebration", name: { zh: "表情爆发", en: "Emoji burst" }, tier: "pro", version: "0.1.0",
+    preview: "#5032a0", defaults: { color: "#ffd23b", density: 21, speed: 26, size: 24, opacity: 100, seed: 104 },
+  },
+  {
     slug: "scroll-snowman", category: "interactive", name: { zh: "滚动雪人", en: "Scroll snowman" }, tier: "pro", version: "0.1.0",
     preview: "#2466a1", defaults: { color: "#e83354", density: 55, speed: 25, size: 23, opacity: 100, seed: 91 },
   },
