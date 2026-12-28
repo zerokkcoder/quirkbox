@@ -78,13 +78,23 @@ try {
         releases: { create: { revision, effect: item.slug, version: item.version, endsAt } } } });
       await visit("/" + item.slug);
       await ready('document.querySelector("canvas")?.clientWidth === innerWidth');
-      if (["black-hole", "glitch", "parallax", "spotlight"].includes(item.slug)) {
+      if (["black-hole", "glitch", "parallax", "spotlight", "frosted-window"].includes(item.slug)) {
         assert.equal(await read('getComputedStyle(document.querySelector("canvas")).opacity'), "0.18");
       }
       assert.deepEqual(await read("violations"), []);
       assert.equal(await read('document.querySelectorAll("canvas").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "frosted-window") {
+        const alpha = `(() => {
+          const c = document.querySelector("canvas");
+          return c.getContext("2d").getImageData(c.width/2,c.height/2,1,1).data[3];
+        })()`;
+        assert.ok(await read(alpha) > 25);
+        const [x,y] = await read("[innerWidth/2,innerHeight/2]");
+        await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+        await ready(alpha + " < 8");
+      }
       if (item.slug === "page-doodle") {
         const move = (x, buttons) => send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y: 120, buttons });
         const pixel = x => `(() => {

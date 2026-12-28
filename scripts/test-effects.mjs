@@ -3,6 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { snowGlobe } from "../src/features/effects/snow-globe.ts";
+import { snowballFight } from "../src/features/effects/snowball-fight.ts";
+import { frostedWindow } from "../src/features/effects/frosted-window.ts";
 import { liquidGlass } from "../src/features/effects/liquid-glass.ts";
 import { magneticButtons } from "../src/features/effects/magnetic-buttons.ts";
 import { textScramble } from "../src/features/effects/text-scramble.ts";
@@ -266,6 +269,7 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["snow-globe", snowGlobe], ["snowball-fight", snowballFight], ["frosted-window", frostedWindow],
     ["liquid-glass", liquidGlass], ["magnetic-buttons", magneticButtons], ["text-scramble", textScramble],
     ["spotlight", spotlight], ["page-doodle", pageDoodle], ["custom-cursor", customCursor],
     ["black-hole", blackHole], ["glitch", glitch], ["parallax", parallax],
@@ -280,7 +284,7 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     function pose(draw, dt) {
       const transforms = [];
       draw({
-        save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {},
+        save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {}, clip() {},
         fillText(glyph,x,y) { transforms.push(glyph.codePointAt(0),x,y); },
         fillRect(x,y,w,h) { transforms.push(x,y,w,h); },
         createRadialGradient: () => ({ addColorStop() {} }),

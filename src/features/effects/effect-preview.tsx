@@ -37,6 +37,9 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { snowGlobe } from "./snow-globe";
+import { snowballFight } from "./snowball-fight";
+import { frostedWindow } from "./frosted-window";
 import { liquidGlass } from "./liquid-glass";
 import { magneticButtons } from "./magnetic-buttons";
 import { textScramble } from "./text-scramble";
@@ -68,6 +71,9 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "snow-globe": snowGlobe,
+  "snowball-fight": snowballFight,
+  "frosted-window": frostedWindow,
   "liquid-glass": liquidGlass,
   "magnetic-buttons": magneticButtons,
   "text-scramble": textScramble,

@@ -35,6 +35,9 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [雪景水晶球](https://starrudder.cc/zh/effects/snow-globe): 雪松和暖灯小屋藏在水晶球里，点按摇动底座，让雪花重新飞旋。
+- [雪球大战](https://starrudder.cc/zh/effects/snowball-fight): 两只戴毛线帽的雪人隔空抛接雪球，轻触指定落点，看雪球沿弧线飞来，碎成一片雪粉。
+- [冰霜窗](https://starrudder.cc/zh/effects/frosted-window): 六角冰晶沿窗边生长，滑过或轻触擦出一片清晰的视野，再看霜花慢慢合拢。
 - [液态玻璃](https://starrudder.cc/zh/effects/liquid-glass): 一枚柔软的玻璃透镜随指针滑动，光泽沿边缘移动，轻触时弹性变形。
 - [磁吸按钮](https://starrudder.cc/zh/effects/magnetic-buttons): 靠近箭头按钮，周围的线条向内聚拢，按钮随指针偏移，点按时回弹。
 - [文字扰动](https://starrudder.cc/zh/effects/text-scramble): 闪烁的符号从左到右逐字解码成自定义短句，点按重新播放。

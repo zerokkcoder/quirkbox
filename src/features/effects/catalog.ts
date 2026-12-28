@@ -8,6 +8,18 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "snow-globe", category: "nature", name: { zh: "雪景水晶球", en: "Snow globe" }, tier: "pro", version: "0.1.0",
+    preview: "#192947", defaults: { color: "#518aca", density: 93, speed: 24, size: 24, opacity: 100, seed: 71 },
+  },
+  {
+    slug: "snowball-fight", category: "nature", name: { zh: "雪球大战", en: "Snowball fight" }, tier: "pro", version: "0.1.0",
+    preview: "#31558d", defaults: { color: "#e63159", density: 63, speed: 28, size: 25, opacity: 100, seed: 72 },
+  },
+  {
+    slug: "frosted-window", category: "nature", name: { zh: "冰霜窗", en: "Frosted window" }, tier: "pro", version: "0.1.0",
+    preview: "#204579", defaults: { color: "#9adfff", density: 92, speed: 23, size: 24, opacity: 100, seed: 73 },
+  },
+  {
     slug: "liquid-glass", category: "interactive", name: { zh: "液态玻璃", en: "Liquid glass" }, tier: "pro", version: "0.1.0",
     preview: "#403887", defaults: { color: "#9dfaff", density: 56, speed: 24, size: 25, opacity: 100, seed: 61 },
   },
