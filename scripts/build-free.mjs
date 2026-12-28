@@ -7,6 +7,7 @@ const factories = { snow: "snowfall", "cherry-blossoms": "cherryBlossoms", confe
 await mkdir("build/free", { recursive: true });
 await mkdir("build/hosted", { recursive: true });
 for (const item of effects) {
+  if (item.tier === "demo") continue;
   const factory = factories[item.slug];
   if (!factory) throw Error(item.slug);
   const sources = [`const ranges = ${JSON.stringify(ranges)};`];

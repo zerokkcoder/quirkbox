@@ -65,7 +65,7 @@ export function CatalogRow({ item, edit, check, publish }: {
       </div>
     </details>
   );
-  const Icon = icons[item.slug];
+  const Icon = item.tier === "demo" ? Sparkles : icons[item.slug];
   return (
     <details className="group text-sm">
       <summary className={rowClass}>
@@ -75,7 +75,7 @@ export function CatalogRow({ item, edit, check, publish }: {
           </span>
           <div><strong>{item.name.zh}</strong><p className="mt-1 text-xs text-muted-foreground">{item.slug}</p></div>
         </div>
-        <span className={badge}>{item.tier === "free" ? "免费版" : "Pro"}</span>
+        <span className={badge}>{item.tier === "demo" ? "仅演示" : item.tier === "free" ? "免费版" : "Pro"}</span>
         <span>v{item.version}</span>
         {expand}
       </summary>

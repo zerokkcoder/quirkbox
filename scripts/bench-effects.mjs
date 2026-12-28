@@ -4,8 +4,10 @@ import { cpus } from "node:os";
 import { setTimeout as wait } from "node:timers/promises";
 import { gzipSync } from "node:zlib";
 import ts from "typescript";
-import { effects } from "../src/features/effects/catalog.ts";
+import { effects as catalog } from "../src/features/effects/catalog.ts";
 import { base, withChrome } from "./chrome.mjs";
+
+const effects = catalog.filter(item => item.tier !== "demo");
 
 function modules(item) {
   const pro = item.tier === "pro";
@@ -80,7 +82,7 @@ await withChrome(async send => {
         assert.equal(await evaluate("location.href"), url);
         if (url === "about:blank") {
           await evaluate('document.head.innerHTML = \'<meta name="viewport" content="width=device-width,initial-scale=1">\'');
-        } else assert.equal(await evaluate('document.querySelectorAll("#effects button").length'), effects.length);
+        } else assert.equal(await evaluate('document.querySelectorAll("#effects article").length'), effects.length);
         assert.equal(await evaluate("innerWidth"), width);
         const sources = item ? modules(item) : {};
         const bytes = Object.values(sources).reduce((n, source) => n + gzipSync(source).length, 0);

@@ -12,7 +12,29 @@ import { cherryBlossoms, confetti, starTrail } from "./free";
 import { fireworks } from "./fireworks";
 import { glassRain } from "./glass-rain";
 
-const renderers = { snow: snowfall, "cherry-blossoms": cherryBlossoms, confetti, "star-trail": starTrail, fireworks, "glass-rain": glassRain };
+import { aurora } from "./aurora";
+import { shootingStars } from "./shooting-stars";
+import { waves } from "./waves";
+import { fog } from "./fog";
+import { lunarDisc } from "./moon-phase";
+import { localSky } from "./local-sky";
+import { constellation } from "./constellation";
+import { bubblePop } from "./bubble-pop";
+import { lanterns } from "./lanterns";
+import { meshGradient } from "./mesh-gradient";
+
+const renderers = {
+  "aurora": aurora,
+  "shooting-stars": shootingStars,
+  "waves": waves,
+  "fog": fog,
+  "moon-phase": lunarDisc,
+  "local-sky": localSky,
+  "constellation": constellation,
+  "bubble-pop": bubblePop,
+  "lanterns": lanterns,
+  "mesh-gradient": meshGradient,
+  snow: snowfall, "cherry-blossoms": cherryBlossoms, confetti, "star-trail": starTrail, fireworks, "glass-rain": glassRain };
 
 export default function EffectPreview({ item, locale, close, editor }: {
   item: Effect;
@@ -112,7 +134,7 @@ export default function EffectPreview({ item, locale, close, editor }: {
             aria-pressed={background === key} onClick={() => setBackground(key)}>{l[key]}</Button>)}
         </div>
       </section>
-      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[1fr_22rem]">
+      <div className={"grid min-w-0 items-start gap-5 " + (item.tier === "demo" ? "" : "lg:grid-cols-[1fr_22rem]")}>
       <section className="min-w-0 rounded-3xl border bg-card shadow-sm">
         <div className="flex items-center justify-between border-b px-5 py-3">
           <h2 className="text-base font-bold">{l.controls}</h2>
@@ -120,9 +142,9 @@ export default function EffectPreview({ item, locale, close, editor }: {
         </div>
         {controls}
       </section>
-      <div className="min-w-0 rounded-3xl border bg-card shadow-sm">
+      {item.tier !== "demo" && <div className="min-w-0 rounded-3xl border bg-card shadow-sm">
         <ExportPanel item={item} locale={locale} labels={l} source={editor.source} settings={settings} />
-      </div>
+      </div>}
       </div>
     </div>;
   }

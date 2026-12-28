@@ -131,6 +131,11 @@ for (const locale of ["en", "zh"]) {
         const list = schemas.find(s => s["@type"] === "ItemList");
         assert.deepEqual(list?.itemListElement.map(i => i.url), effects.map(e => canonical + "/" + e.slug));
       } else {
+        const demo = effects.find(e => path === "/effects/" + e.slug && e.tier === "demo");
+        if (demo) {
+          assert(html.includes(locale === "zh" ? "仅演示" : "Demo only"));
+          for (const suffix of ["", "-preview"]) assert(existsSync("public/data/scenes/" + demo.slug + suffix + ".webp"));
+        }
         const page = schemas.find(s => s["@type"] === "WebPage");
         assert.equal(page?.url, canonical, current);
         assert.equal(page.inLanguage, locale === "zh" ? "zh-CN" : "en");
@@ -150,6 +155,10 @@ for (const locale of ["en", "zh"]) {
         assert(plan.includes("USD " + usd + " · "), current + " " + name + " price");
       }
       for (const effect of effects) {
+        if (effect.tier === "demo") {
+          assert(!main.includes("/data/scenes/" + effect.slug + "-preview.webp"));
+          continue;
+        }
         assert(main.includes(effect.name[locale]), current + " " + effect.slug);
         assert(main.includes("/data/scenes/" + effect.slug + "-preview.webp"));
         for (const suffix of ["", "-preview"]) {

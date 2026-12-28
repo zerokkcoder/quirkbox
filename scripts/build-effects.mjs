@@ -8,6 +8,7 @@ import { effects, ranges } from "../src/features/effects/catalog.ts";
 const renderers = { snow: "snowfall", "cherry-blossoms": "cherryBlossoms", confetti: "confetti", "star-trail": "starTrail",
   fireworks: "fireworks", "glass-rain": "glassRain" };
 for (const item of effects) {
+  if (item.tier === "demo") continue;
   const dir = `build/effects/${item.slug}/${item.version}`;
   await mkdir(dir, { recursive: true });
   await writeFile(`${dir}/package.json`, JSON.stringify({ type: "module", private: true, version: item.version }));

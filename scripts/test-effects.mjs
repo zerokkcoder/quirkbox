@@ -9,7 +9,7 @@ import { fireworks } from "../src/features/effects/fireworks.ts";
 import { freeScript, restoreSettings, validSettings } from "../src/features/effects/export.ts";
 
 test("effect drafts accept only matching versions and complete safe settings", () => {
-  const item = effects[0];
+  const item = effects.find(e => e.slug === "snow");
   const settings = { ...item.defaults, density: 120, seed: 0 };
   const draft = { slug: item.slug, version: item.version, settings };
   assert.deepEqual(restoreSettings(item, JSON.stringify(draft)), settings);
@@ -25,7 +25,7 @@ test("effect drafts accept only matching versions and complete safe settings", (
   const template = (effect) => `/* StarRudder ${effect.slug} v${effect.version} */\n__SETTINGS__`;
   assert.ok(freeScript(item, template(item), settings).includes('"density":120'));
   assert.throws(() => freeScript(item, template(item) + "</script>", settings));
-  for (const pro of effects.filter(e => e.tier === "pro")) assert.throws(() => freeScript(pro, template(pro), settings));
+  for (const pro of effects.filter(e => e.tier !== "free")) assert.throws(() => freeScript(pro, template(pro), settings));
 });
 
 for (const [slug, create] of Object.entries({ "cherry-blossoms": cherryBlossoms, confetti, "star-trail": starTrail })) {
@@ -82,7 +82,7 @@ test("mount replaces only its own layer, pauses and reduces load under 25 fps", 
     t.after(() => descriptor ? Object.defineProperty(globalThis, name, descriptor) : delete globalThis[name]);
     globalThis[name] = value;
   }
-  const settings = effects[0].defaults;
+  const settings = effects.find(e => e.slug === "snow").defaults;
   let density;
   const draw = (_ctx, _w, _h, _dt, options) => { density = options.density; };
   const old = mount(host, draw, settings);
@@ -186,6 +186,14 @@ test("snow is reproducible, moves over time and caps the particle count", t => {
   assert.notDeepEqual(frame(0, { seed: 0 }), start);
   assert.deepEqual(frame(0), start);
   assert.equal(frame(0, { density: 100000 }).length, ranges.density[1]);
+});
+
+test("lunar phase wraps at new moon and reaches full near half a cycle", async () => {
+  const { moonPhase } = await import("../src/features/effects/moon-phase.ts");
+  const epoch = Date.UTC(2000, 0, 6, 18, 14);
+  assert.equal(moonPhase(epoch), 0);
+  assert.ok(Math.abs(moonPhase(epoch + 14.7653 * 86400000) - 0.5) < 0.001);
+  assert.ok(moonPhase(epoch - 1000) > 0.99);
 });
 
 test("effects have unique routes, localized names and valid defaults", () => {

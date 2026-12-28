@@ -35,6 +35,16 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [极光帷幕](https://starrudder.cc/zh/effects/aurora): 青绿与紫蓝光幕在星空起伏，靠近指针时泛起一道亮光。
+- [流星长夜](https://starrudder.cc/zh/effects/shooting-stars): 星点明灭，细长的流星划过夜空，点按可指定下一颗流星的位置。
+- [潮汐叠浪](https://starrudder.cc/zh/effects/waves): 多层浪峰在画面下沿交错，浪尖透出细亮的水线。
+- [山间浮雾](https://starrudder.cc/zh/effects/fog): 雾带分层掠过山谷，指针经过的地方会逐渐露出背景。
+- [今夜月相](https://starrudder.cc/zh/effects/moon-phase): 按当前日期估算月相与照亮比例，月面带有细微的陨石坑和柔光。
+- [此刻天空](https://starrudder.cc/zh/effects/local-sky): 天空随设备本地时刻变化，晨昏呈现暖霞，夜晚浮现星光。
+- [星图连线](https://starrudder.cc/zh/effects/constellation): 星点随距离织成光网，指针可以成为一颗临时的星。
+- [虹彩泡泡](https://starrudder.cc/zh/effects/bubble-pop): 透明泡泡带着彩色薄膜浮起，碰触后散成一圈小水珠。
+- [万家灯火](https://starrudder.cc/zh/effects/lanterns): 纸灯随风升空，灯芯闪动。点按画面可以放飞一盏新灯。
+- [流彩渐变](https://starrudder.cc/zh/effects/mesh-gradient): 柔和的彩色光斑缓慢交融，主色会跟随指针漂移。
 - [飘雪](https://starrudder.cc/zh/effects/snow): 雪粒随风轻轻偏移，远近层次适合冬季活动页与节日横幅。
 - [樱花](https://starrudder.cc/zh/effects/cherry-blossoms): 花瓣随阵风翻转，柔和的光影适合春季上新和邀请函。
 - [庆祝彩带](https://starrudder.cc/zh/effects/confetti): 彩纸与缎带从两侧抛起，适合庆典、发布会与成功提示。

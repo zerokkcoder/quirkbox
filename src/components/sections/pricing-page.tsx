@@ -114,7 +114,7 @@ export async function PricingPage({ locale }: { locale: Locale }) {
         </div>
         <p className="mt-1 text-sm text-muted-foreground">{copy.tryEffects}</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {effects.map(item => <EffectCard key={item.slug} item={item} locale={locale} labels={messages.effects} />)}
+          {effects.filter(item => item.tier !== "demo").map(item => <EffectCard key={item.slug} item={item} locale={locale} labels={messages.effects} />)}
         </div>
       </section>}
       <section className="mx-auto mt-10 w-full max-w-3xl">

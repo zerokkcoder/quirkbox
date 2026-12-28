@@ -575,6 +575,66 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Aurora curtains
+
+URL: https://starrudder.cc/effects/aurora
+
+Ribbons of mint and violet ripple across a star field and brighten under your pointer.
+
+## Meteor shower
+
+URL: https://starrudder.cc/effects/shooting-stars
+
+Twinkling stars and tapered meteor trails cross the night sky. Tap to send a meteor through a chosen spot.
+
+## Tidal layers
+
+URL: https://starrudder.cc/effects/waves
+
+Translucent swells overlap at the bottom edge, each traced by a fine line of foam.
+
+## Mountain mist
+
+URL: https://starrudder.cc/effects/fog
+
+Mist drifts through the valley, opening around the pointer before slowly closing again.
+
+## Lunar phase
+
+URL: https://starrudder.cc/effects/moon-phase
+
+A softly glowing moon shows the estimated illuminated fraction for today, with textured craters.
+
+## Sky by the hour
+
+URL: https://starrudder.cc/effects/local-sky
+
+A sky that follows the device clock, with warm twilight, drifting clouds and stars at night.
+
+## Star map
+
+URL: https://starrudder.cc/effects/constellation
+
+Drifting stars connect as they approach. Your pointer becomes a temporary node.
+
+## Iridescent bubbles
+
+URL: https://starrudder.cc/effects/bubble-pop
+
+Translucent bubbles rise with iridescent edges and burst into tiny droplets on contact.
+
+## Wish lanterns
+
+URL: https://starrudder.cc/effects/lanterns
+
+Warm paper lanterns drift upward with flickering flames. Tap anywhere to release another light.
+
+## Silk gradient
+
+URL: https://starrudder.cc/effects/mesh-gradient
+
+Soft pools of colour blend together as the main hue drifts towards your pointer.
+
 ## Snowfall
 
 URL: https://starrudder.cc/effects/snow
