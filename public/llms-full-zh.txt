@@ -575,6 +575,30 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 营业状态
+
+URL: https://starrudder.cc/zh/effects/open-now
+
+按门店时区显示是否营业，支持跨午夜时段。拖动演示时钟查看开关店时间。
+
+## 最近浏览
+
+URL: https://starrudder.cc/zh/effects/recently-viewed
+
+点选不同目的地，查看最近访问的页面如何去重、排序和清空。
+
+## 阅读时长
+
+URL: https://starrudder.cc/zh/effects/reading-time
+
+根据中英文正文估算阅读时长。调整阅读速度，查看预计耗时如何变化。
+
+## 页面加载动画
+
+URL: https://starrudder.cc/zh/effects/page-preloader
+
+流光沿轨道掠过页面顶部，载入结束后自动收起，始终允许点击和滚动。
+
 ## 公告栏
 
 URL: https://starrudder.cc/zh/effects/announcement-bar
@@ -1152,7 +1176,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 94 款特效，以及未来新增的付费特效和工具
+全部 98 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

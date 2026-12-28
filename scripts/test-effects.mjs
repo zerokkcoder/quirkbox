@@ -3,6 +3,10 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail, particles } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { isOpen, openNow } from "../src/features/effects/open-now.ts";
+import { recentlyViewed } from "../src/features/effects/recently-viewed.ts";
+import { readingMinutes, readingTime } from "../src/features/effects/reading-time.ts";
+import { pagePreloader } from "../src/features/effects/page-preloader.ts";
 import { announcementBar } from "../src/features/effects/announcement-bar.ts";
 import { imageHotspots } from "../src/features/effects/image-hotspots.ts";
 import { wishlistHearts } from "../src/features/effects/wishlist-hearts.ts";
@@ -351,6 +355,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["open-now", openNow],
+    ["recently-viewed", recentlyViewed],
+    ["reading-time", readingTime],
+    ["page-preloader", pagePreloader],
     ["announcement-bar", announcementBar],
     ["image-hotspots", imageHotspots],
     ["wishlist-hearts", wishlistHearts],
@@ -526,4 +534,22 @@ test("effects have unique routes, localized names and valid defaults", () => {
       assert.ok(Number.isInteger(defaults[key]) && defaults[key] >= min && defaults[key] <= max, slug + "." + key);
     }
   }
+});
+
+test("store hours include opening, exclude closing and support overnight shifts", () => {
+  assert.equal(isOpen("09:00-18:00", "09:00"), true);
+  assert.equal(isOpen("09:00-18:00", "18:00"), false);
+  assert.equal(isOpen("21:00-04:00", "01:00"), true);
+  assert.equal(isOpen("21:00-04:00", "21:00"), true);
+  assert.equal(isOpen("21:00-04:00", "12:00"), false);
+  for (const hours of ["25:00-04:00", "09:60-17:00", "09:00-09:00", ""]) {
+    assert.equal(isOpen(hours, "10:00"), undefined);
+  }
+});
+
+test("reading estimates count mixed scripts and round up once", () => {
+  assert.equal(readingMinutes("… !"), 0);
+  assert.equal(readingMinutes("风".repeat(400)), 1);
+  assert.equal(readingMinutes("wind ".repeat(201)), 2);
+  assert.equal(readingMinutes("wind ".repeat(99) + "wind" + "山".repeat(201)), 2);
 });

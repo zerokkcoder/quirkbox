@@ -272,11 +272,21 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 94 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 98 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Open now. Use an IANA time zone and a daily 24-hour interval. -->
+<div data-sr-hours="21:00-04:00" data-sr-zone="Asia/Shanghai"></div>
+
+<!-- Recently viewed. Only mark titles on public pages. -->
+<h1 data-sr-recent>Mountain trails</h1>
+<div data-sr-history></div>
+
+<!-- Reading time -->
+<article data-sr-reading>Article text goes here.</article>
+
 <!-- Announcement bar -->
 <span hidden data-sr-announcement>New arrivals</span>
 <span hidden data-sr-announcement>Free delivery this weekend</span>
@@ -294,6 +304,8 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+Opening hours can span midnight. Invalid hours, identical opening and closing times or unknown time zones suppress the card. Recently viewed saves up to five marked titles and URL paths in this tab's `sessionStorage` without queries or fragments. With storage disabled, only the current visit is available. Reading time uses visible text at installation. The page preloader needs no markup. It runs from script installation until load or eight seconds, with a brief completion effect for already loaded pages.
 
 Hotspots use percentages from the left and top. The wishlist stores same-origin product URLs and names in `localStorage` under `starrudder.wishlist.v1`. Use public product links without secrets. With storage blocked, selections last only for the current page. The gallery demo uses memory only. Open the palette with Ctrl/Cmd + K, then use arrows, Enter or Escape.
 

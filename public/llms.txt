@@ -35,6 +35,10 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Open now](https://starrudder.cc/effects/open-now): Show live opening hours in the store’s time zone, including overnight shifts. Scrub the demo clock to test closing time.
+- [Recently viewed](https://starrudder.cc/effects/recently-viewed): Choose destinations to see recent pages move to the front, without duplicates. Clear the list anytime.
+- [Reading time](https://starrudder.cc/effects/reading-time): Estimate reading time from Chinese and English passages. Try different speeds to see how the estimate changes.
+- [Page preloader](https://starrudder.cc/effects/page-preloader): A ribbon of light sweeps along the top of the page and fades on load. Links and scrolling stay available.
 - [Announcement bar](https://starrudder.cc/effects/announcement-bar): Rotate news at the top of the page with previous, next, pause and dismiss controls.
 - [Image hotspots](https://starrudder.cc/effects/image-hotspots): Explore details on an image with interactive pins, keyboard controls and dismissible cards.
 - [Wishlist hearts](https://starrudder.cc/effects/wishlist-hearts): Save products with a heart, then revisit or remove them in a personal wishlist.

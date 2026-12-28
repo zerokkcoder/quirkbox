@@ -24,6 +24,9 @@ const server = createServer((req, res) => {
   const tag = req.url === "/removed" ? "" :
     `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-love-note="见字如面" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
   const fixture = {
+    "/open-now": '<div data-sr-hours="21:00-04:00" data-sr-zone="Asia/Shanghai"></div>',
+    "/recently-viewed": '<h1 data-sr-recent>Lake</h1><div data-sr-history></div>',
+    "/reading-time": `<article data-sr-reading>One<span hidden>${"word ".repeat(500)}</span></article>`,
     "/announcement-bar": '<span hidden data-sr-announcement>First</span><span hidden data-sr-announcement>&lt;b&gt;Second&lt;/b&gt;</span>',
     "/image-hotspots": '<div data-sr-image><span hidden data-sr-spot="100,100">Edge</span><span hidden data-sr-spot="500,0">Invalid</span></div>',
     "/wishlist-hearts": '<a data-sr-wish href="/item">Bag</a><a data-sr-wish href="https://example.invalid/">Foreign</a>',
@@ -31,6 +34,11 @@ const server = createServer((req, res) => {
   }[req.url] || "";
   res.end(`<!doctype html><button id="host-click">Host page</button>${fixture}<nav data-sr-nav><a href="#next">Next</a></nav><div data-sr-target><span data-sr-marker>Original</span></div><script nonce="${nonce}">
     window.violations = [];
+    if (location.pathname === "/page-preloader") {
+      new MutationObserver(records => {
+        if (records.some(r => [...r.addedNodes].some(n => n.style?.height === "4px" && n.style.pointerEvents === "none"))) window.sawLoader = true;
+      }).observe(document.body, { childList: true });
+    }
     document.querySelector("[data-sr-image]")?.style.setProperty("height", "160px");
     document.addEventListener("securitypolicyviolation", e => violations.push(e.effectiveDirective));
     document.querySelector("button").onclick = () => window.clicked = true;
@@ -95,6 +103,23 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "open-now") {
+        await ready('document.querySelector("[data-sr-hours] [role=status]")?.textContent.length > 0');
+        assert.ok(await read('document.querySelector("[data-sr-hours]").textContent.includes("Asia/Shanghai")'));
+      }
+      if (item.slug === "recently-viewed") {
+        await visit("/recently-viewed");
+        await ready('document.querySelector("[data-sr-history] a")?.pathname === "/recently-viewed"');
+        assert.equal(await read('document.querySelectorAll("[data-sr-history] a").length'), 1);
+        await read('document.querySelector("[data-sr-history] button").click()');
+        assert.equal(await read('sessionStorage.getItem("starrudder.recent.v1")'), null);
+      }
+      if (item.slug === "reading-time") {
+        assert.equal(await read('document.querySelector("[data-sr-reading] div").innerText.includes("1 min read")'), true);
+      }
+      if (item.slug === "page-preloader") {
+        await ready('window.sawLoader && ![...document.body.children].some(n => n.style.height === "4px")');
+      }
       if (item.slug === "announcement-bar") {
         await read('document.querySelector("[aria-label=Next]").click()');
         assert.equal(await read('document.querySelector("[role=region] span").textContent'), "<b>Second</b>");
@@ -301,7 +326,7 @@ try {
         else await read('document.querySelector("script[data-site]").starRudderEffect.destroy()');
         assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 0);
         if (item.category === "website") {
-          assert.equal(await read('document.querySelectorAll("dialog,button[aria-label],[role=region]").length'), 0);
+          assert.equal(await read('document.querySelectorAll("dialog,button[aria-label],[role=region],[data-sr-reading] div,[data-sr-hours] div,[data-sr-history] div").length'), 0);
         }
         if (widget) {
           assert.equal(await read('document.querySelector("[data-sr-target]").getAnimations({subtree:true}).length'), 0);

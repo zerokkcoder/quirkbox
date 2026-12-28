@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Open now
+
+URL: https://starrudder.cc/effects/open-now
+
+Show live opening hours in the store’s time zone, including overnight shifts. Scrub the demo clock to test closing time.
+
+## Recently viewed
+
+URL: https://starrudder.cc/effects/recently-viewed
+
+Choose destinations to see recent pages move to the front, without duplicates. Clear the list anytime.
+
+## Reading time
+
+URL: https://starrudder.cc/effects/reading-time
+
+Estimate reading time from Chinese and English passages. Try different speeds to see how the estimate changes.
+
+## Page preloader
+
+URL: https://starrudder.cc/effects/page-preloader
+
+A ribbon of light sweeps along the top of the page and fades on load. Links and scrolling stay available.
+
 ## Announcement bar
 
 URL: https://starrudder.cc/effects/announcement-bar
@@ -1152,7 +1176,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 94 effects and every future paid effect and tool
+All 98 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

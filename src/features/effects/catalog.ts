@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "open-now", category: "website", name: { zh: "营业状态", en: "Open now" }, tier: "pro", version: "0.1.0",
+    preview: "#163a35", defaults: { color: "#68ebbc", density: 26, speed: 25, size: 24, opacity: 100, seed: 129 },
+  },
+  {
+    slug: "recently-viewed", category: "website", name: { zh: "最近浏览", en: "Recently viewed" }, tier: "pro", version: "0.1.0",
+    preview: "#26234d", defaults: { color: "#ab9aff", density: 30, speed: 25, size: 24, opacity: 100, seed: 130 },
+  },
+  {
+    slug: "reading-time", category: "website", name: { zh: "阅读时长", en: "Reading time" }, tier: "pro", version: "0.1.0",
+    preview: "#343057", defaults: { color: "#ffe28a", density: 23, speed: 25, size: 24, opacity: 100, seed: 131 },
+  },
+  {
+    slug: "page-preloader", category: "website", name: { zh: "页面加载动画", en: "Page preloader" }, tier: "pro", version: "0.1.0",
+    preview: "#101b48", defaults: { color: "#73dfff", density: 36, speed: 25, size: 24, opacity: 100, seed: 132 },
+  },
+  {
     slug: "announcement-bar", category: "website", name: { zh: "公告栏", en: "Announcement bar" }, tier: "pro", version: "0.1.0",
     preview: "#16344e", defaults: { color: "#61efd4", density: 28, speed: 25, size: 24, opacity: 100, seed: 125 },
   },
