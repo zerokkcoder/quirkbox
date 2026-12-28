@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "wrapped-story", category: "celebration", name: { zh: "年度故事", en: "Wrapped story" }, tier: "pro", version: "0.1.0",
+    preview: "#301955", defaults: { color: "#ff9880", density: 36, speed: 25, size: 24, opacity: 100, seed: 109 },
+  },
+  {
+    slug: "flip-countdown", category: "celebration", name: { zh: "翻页倒计时", en: "Flip countdown" }, tier: "pro", version: "0.1.0",
+    preview: "#101938", defaults: { color: "#ffd277", density: 45, speed: 25, size: 24, opacity: 100, seed: 110 },
+  },
+  {
+    slug: "treasure-hunt", category: "interactive", name: { zh: "宝藏猎人", en: "Treasure hunt" }, tier: "pro", version: "0.1.0",
+    preview: "#073348", defaults: { color: "#ffce52", density: 24, speed: 25, size: 24, opacity: 100, seed: 111 },
+  },
+  {
+    slug: "idle-screensaver", category: "interactive", name: { zh: "闲置屏保", en: "Idle screensaver" }, tier: "pro", version: "0.1.0",
+    preview: "#060922", defaults: { color: "#49edff", density: 64, speed: 25, size: 24, opacity: 100, seed: 112 },
+  },
+  {
     slug: "love-birds", category: "celebration", name: { zh: "比翼鸟", en: "Love birds" }, tier: "pro", version: "0.1.0",
     preview: "#662747", defaults: { color: "#f25e76", density: 24, speed: 25, size: 24, opacity: 100, seed: 105 },
   },

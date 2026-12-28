@@ -37,6 +37,10 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { wrappedStory } from "./wrapped-story";
+import { flipCountdown } from "./flip-countdown";
+import { treasureHunt } from "./treasure-hunt";
+import { idleScreensaver } from "./idle-screensaver";
 import { loveBirds } from "./love-birds";
 import { midnight } from "./midnight";
 import { prizeWheel } from "./prize-wheel";
@@ -86,6 +90,10 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "wrapped-story": wrappedStory,
+  "flip-countdown": flipCountdown,
+  "treasure-hunt": treasureHunt,
+  "idle-screensaver": () => idleScreensaver(true),
   "love-birds": loveBirds,
   "midnight": midnight,
   "prize-wheel": prizeWheel,

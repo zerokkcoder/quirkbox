@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { lightTrail } from "../src/features/effects/particles.ts";
+import { lightTrail, particles } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { wrappedStory } from "../src/features/effects/wrapped-story.ts";
+import { countdownParts, flipCountdown } from "../src/features/effects/flip-countdown.ts";
+import { treasureHunt } from "../src/features/effects/treasure-hunt.ts";
+import { idleScreensaver } from "../src/features/effects/idle-screensaver.ts";
 import { loveBirds } from "../src/features/effects/love-birds.ts";
 import { midnight } from "../src/features/effects/midnight.ts";
 import { prizeWheel } from "../src/features/effects/prize-wheel.ts";
@@ -163,6 +167,28 @@ test("mount replaces only its own layer, pauses and reduces load under 25 fps", 
   assert.equal(host.style.position, "");
   assert.equal(frames.size, 0);
   assert.equal(layers.size, 0);
+
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  Object.assign(window, { setTimeout, clearTimeout });
+  const saver = mount(host, idleScreensaver(), settings);
+  for (const event of ["pointermove", "keydown", "scroll", "pointerdown", "wheel"]) {
+    t.mock.timers.tick(29999);
+    assert.equal(frames.size, 0);
+    t.mock.timers.tick(1);
+    assert.equal(frames.size, 1);
+    document.dispatchEvent(new Event(event));
+    assert.equal(frames.size, 0);
+  }
+  saver.destroy();
+  document.dispatchEvent(new Event("keydown"));
+  t.mock.timers.tick(30000);
+  assert.equal(frames.size, 0);
+});
+
+test("flip countdown uses local calendar boundaries and rounds partial seconds up", () => {
+  assert.deepEqual(countdownParts(new Date(2028,11,31,23,59,59,900),false),[0,0,0,1]);
+  assert.deepEqual(countdownParts(new Date(2028,1,29,20,15,0),true),[0,3,45,0]);
+  assert.deepEqual(countdownParts(new Date(2028,0,1),false),[366,0,0,0]);
 });
 
 function canvasStub(t) {
@@ -313,6 +339,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["wrapped-story", wrappedStory],
+    ["flip-countdown", flipCountdown],
+    ["treasure-hunt", treasureHunt],
+    ["idle-screensaver", () => idleScreensaver(true)],
     ["love-birds", loveBirds],
     ["midnight", midnight],
     ["prize-wheel", prizeWheel],
@@ -343,7 +373,7 @@ test("interactive scene taps change motion and paused redraws keep the same pose
         fillRect(x,y,w,h) { transforms.push(x,y,w,h); },
         createRadialGradient: () => ({ addColorStop() {} }),
         createLinearGradient: () => ({ addColorStop() {} }),
-        ellipse() {}, roundRect() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {},
+        ellipse() {}, roundRect() {}, moveTo() {}, lineTo(x,y) { transforms.push(x,y); }, quadraticCurveTo() {},
         rotate(a) { transforms.push(a); },
         scale(x,y) { transforms.push(x,y); },
         translate(x,y) { transforms.push(x,y); },
@@ -352,7 +382,20 @@ test("interactive scene taps change motion and paused redraws keep the same pose
       return transforms;
     }
     const draw = create();
-    if (slug === "scratch-card") {
+    if (slug === "treasure-hunt") {
+      const initial = pose(draw,0);
+      const random = particles(defaults.seed);
+      const islands = [[-104,36],[0,-69],[104,36]];
+      const scale = Math.min(320/354,260/298);
+      for(const i of [0,1,2].sort((a,b)=>random[a].x-random[b].x)) {
+        const [x,y] = islands[i];
+        draw.burst(.5+x*scale/320,.607+y*scale/260);
+      }
+      assert.notDeepEqual(pose(draw,0),initial);
+      draw.burst(.5,.5);
+      assert.deepEqual(pose(draw,0),initial);
+      draw.burst(.5,.55);
+    } else if (slug === "scratch-card") {
       const foil = pose(draw,0);
       draw.burst(0,0);
       assert.deepEqual(pose(draw,0),foil);

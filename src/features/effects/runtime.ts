@@ -6,6 +6,7 @@ export type Draw = {
   pointer?: (x: number, y: number, pressed?: boolean, event?: PointerEvent) => void;
   reset?: () => void;
   eventOnly?: boolean;
+  idleOnly?: boolean;
   burst?: (x: number, y: number) => void;
 };
 
@@ -30,15 +31,31 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
   const lighter = (value: Settings) => ({ ...value, density: Math.ceil(value.density / 2) });
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let paused = motion.matches;
+  let waiting = draw.idleOnly;
+  let idleTimer: number | undefined;
+  const activity = ["pointermove", "pointerdown", "keydown", "scroll", "wheel", "visibilitychange"];
+  function wake() {
+    window.clearTimeout(idleTimer);
+    if (!waiting) {
+      waiting = true;
+      cancelAnimationFrame(frame);
+      ctx.clearRect(0, 0, width, height);
+    }
+    if (!document.hidden && !paused) idleTimer = window.setTimeout(() => {
+      waiting = false;
+      sync();
+    }, 30000);
+  }
   function reduceMotion() {
     if (motion.matches) {
       paused = true;
+      if (draw.idleOnly) wake();
       sync();
     }
   }
   motion.addEventListener("change", reduceMotion);
   function paint(seconds: number) {
-    if (!width || !height) return;
+    if (!width || !height || waiting) return;
     ctx.clearRect(0, 0, width, height);
     draw(ctx, width, height, seconds, settings);
   }
@@ -67,7 +84,7 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
     cancelAnimationFrame(frame);
     last = 0;
     frames = 0;
-    if (!draw.eventOnly && !paused && !document.hidden && width && height) frame = requestAnimationFrame(tick);
+    if (!waiting && !draw.eventOnly && !paused && !document.hidden && width && height) frame = requestAnimationFrame(tick);
   }
   function resize() {
     width = host.clientWidth;
@@ -94,7 +111,10 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
   if (draw.pointer) events.addEventListener("pointermove", point, { passive: true });
   if (draw.pointer || draw.burst) events.addEventListener("pointerdown", point, { passive: true });
   window.addEventListener("resize", resize);
-  document.addEventListener("visibilitychange", sync);
+  if (draw.idleOnly) {
+    for (const name of activity) document.addEventListener(name, wake, { capture: true, passive: true });
+    wake();
+  } else document.addEventListener("visibilitychange", sync);
   function destroy() {
     if (mounted.get(host) !== destroy) return;
     mounted.delete(host);
@@ -103,7 +123,10 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
     if (draw.pointer || draw.burst) events.removeEventListener("pointerdown", point);
     motion.removeEventListener("change", reduceMotion);
     window.removeEventListener("resize", resize);
-    document.removeEventListener("visibilitychange", sync);
+    if (draw.idleOnly) {
+      window.clearTimeout(idleTimer);
+      for (const name of activity) document.removeEventListener(name, wake, { capture: true });
+    } else document.removeEventListener("visibilitychange", sync);
     draw.reset?.();
     cancelAnimationFrame(frame);
     canvas.remove();
@@ -121,6 +144,7 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
     pause(value = true) {
       if (mounted.get(host) !== destroy) return;
       paused = value;
+      if (draw.idleOnly) wake();
       sync();
     },
   };

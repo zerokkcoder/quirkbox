@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Wrapped story
+
+URL: https://starrudder.cc/effects/wrapped-story
+
+Turn through a year of cherry blossoms, summer waves, autumn hills and winter stars.
+
+## Flip countdown
+
+URL: https://starrudder.cc/effects/flip-countdown
+
+Watch split flaps turn each second. Tap to switch between New Year and the next midnight.
+
+## Treasure hunt
+
+URL: https://starrudder.cc/effects/treasure-hunt
+
+Follow the compass to the palm hiding a coin. Find all three coins to open the island chest.
+
+## Idle screensaver
+
+URL: https://starrudder.cc/effects/idle-screensaver
+
+Luminous strands trace shifting curves, weaving a neon rosette across an idle page.
+
 ## Love birds
 
 URL: https://starrudder.cc/effects/love-birds
@@ -1038,7 +1062,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 75 effects and every future paid effect and tool
+All 79 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

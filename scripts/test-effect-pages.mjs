@@ -111,6 +111,10 @@ await withChrome(async send => {
     try {
       await evaluate("download.then(html => { demo.srcdoc = html })");
       await ready('demo.contentDocument.querySelector("canvas")');
+      if (item.slug === "idle-screensaver") {
+        assert.equal(await evaluate('demo.contentDocument.querySelector("canvas").getContext("2d").getImageData(0,0,1,1).data[3]'), 0);
+        await wait(30600);
+      }
       assert.ok(await evaluate(`(() => {
         const root = demo.contentDocument.querySelector("main");
         const canvas = root.querySelector("canvas");
