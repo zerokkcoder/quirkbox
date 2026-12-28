@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## FAQ accordion
+
+URL: https://starrudder.cc/effects/faq-accordion
+
+Expand a question to read the answer. Open another to collapse the previous one, with keyboard support.
+
+## Quote card
+
+URL: https://starrudder.cc/effects/quote-card
+
+Turn a text selection into a downloadable PNG quote card with a source credit.
+
+## Breathing break
+
+URL: https://starrudder.cc/effects/breathing-break
+
+Follow a gently expanding circle through inhale, hold and exhale. Pause or stop at any time.
+
+## Empathy Lens
+
+URL: https://starrudder.cc/effects/empathy-lens
+
+Compare your content under color vision simulations, grayscale, blur and low contrast.
+
 ## Exit popup
 
 URL: https://starrudder.cc/effects/exit-popup
@@ -1296,7 +1320,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 118 effects and every future paid effect and tool
+All 122 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

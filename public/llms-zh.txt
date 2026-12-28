@@ -35,6 +35,10 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [FAQ 折叠面板](https://starrudder.cc/zh/effects/faq-accordion): 点开问题查看答案，切换问题时自动收起上一条，支持键盘操作。
+- [引用卡片](https://starrudder.cc/zh/effects/quote-card): 选中一段喜欢的文字，生成带出处的引用卡片，直接保存为 PNG 图片。
+- [呼吸放松](https://starrudder.cc/zh/effects/breathing-break): 跟随光圈慢慢吸气、停留、呼气，随时暂停或结束。
+- [视觉模拟镜](https://starrudder.cc/zh/effects/empathy-lens): 切换色觉、灰度、模糊与低对比度模拟，比较页面内容是否仍然容易分辨。
 - [退出弹窗](https://starrudder.cc/zh/effects/exit-popup): 鼠标移向页面顶部之外，或手机快速向上回滚时，展示一次可关闭的提示。
 - [免邮进度条](https://starrudder.cc/zh/effects/shipping-bar): 根据购物车金额展示距离免邮还差多少，达到门槛时提示免邮。
 - [年龄确认](https://starrudder.cc/zh/effects/age-gate): 访客确认达到年龄要求后显示指定内容，本次标签页会话记住确认结果。

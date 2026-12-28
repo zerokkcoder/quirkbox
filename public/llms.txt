@@ -35,6 +35,10 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [FAQ accordion](https://starrudder.cc/effects/faq-accordion): Expand a question to read the answer. Open another to collapse the previous one, with keyboard support.
+- [Quote card](https://starrudder.cc/effects/quote-card): Turn a text selection into a downloadable PNG quote card with a source credit.
+- [Breathing break](https://starrudder.cc/effects/breathing-break): Follow a gently expanding circle through inhale, hold and exhale. Pause or stop at any time.
+- [Empathy Lens](https://starrudder.cc/effects/empathy-lens): Compare your content under color vision simulations, grayscale, blur and low contrast.
 - [Exit popup](https://starrudder.cc/effects/exit-popup): Show a dismissible offer when the pointer leaves through the top edge or a mobile reader rapidly scrolls back up.
 - [Shipping bar](https://starrudder.cc/effects/shipping-bar): Show how much more qualifies a cart for free shipping and confirm when the threshold is reached.
 - [Age gate](https://starrudder.cc/effects/age-gate): Reveal the marked content after visitors confirm they meet the age requirement. Remember confirmation for this tab session.

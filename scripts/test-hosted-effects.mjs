@@ -26,6 +26,10 @@ const server = createServer((req, res) => {
   const tag = req.url === "/removed" ? "" :
     `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-love-note="见字如面" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
   const fixture = {
+    "/faq-accordion": '<section data-sr-faq><h2>First</h2><p id="original">Answer</p><h2>Second</h2><p><a href="#next">Link</a></p></section>',
+    "/quote-card": '<article data-sr-quote-card>Selected passage</article>',
+    "/breathing-break": '<button type="button" data-sr-breathe>Breathe</button>',
+    "/empathy-lens": '<div data-sr-lens>Sample</div>',
     "/exit-popup": '<div hidden data-sr-exit>Before you go</div>',
     "/shipping-bar": '<div data-sr-shipping="5000" data-sr-cart="3200" data-sr-currency="USD"></div>',
     "/age-gate": '<div hidden data-sr-age="18">Restricted</div>',
@@ -127,6 +131,46 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "faq-accordion") {
+        await read('document.querySelector("h2 button").click()');
+        assert.equal(await read('document.querySelector("#original").hidden'), false);
+        await read('document.querySelector("h2 button").focus()');
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowDown" });
+        assert.equal(await read('document.activeElement.ariaLabel'), "Second");
+        await read('document.activeElement.click()');
+        assert.equal(await read('document.querySelector("#original").hidden'), true);
+        assert.ok(await read('document.querySelector("[data-sr-faq] a").offsetWidth > 0'));
+      }
+      if (item.slug === "quote-card") {
+        await read(`HTMLAnchorElement.prototype.click = function(){ window.png = this.href.slice(0,22) };
+          getSelection().selectAllChildren(document.querySelector("article"))`);
+        await ready('document.querySelector("[role=status]")?.textContent === "16 / 160"');
+        await read(`window.quoteBar = document.querySelector("[role=status]").parentElement;
+          const range = document.createRange(); range.selectNodeContents(document.querySelector("article"));
+          range.setEnd(document.querySelector("article").firstChild, 5);
+          getSelection().removeAllRanges(); getSelection().addRange(range)`);
+        await ready('document.querySelector("[role=status]")?.textContent === "5 / 160"');
+        assert.equal(await read('window.quoteBar === document.querySelector("[role=status]").parentElement'), true);
+        await read('document.querySelector("button[aria-label]").click()');
+        assert.equal(await read('window.png'), "data:image/png;base64,");
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
+        await ready('!document.querySelector("[role=status]")');
+        await read('getSelection().removeAllRanges()');
+      }
+      if (item.slug === "breathing-break") {
+        await read('document.querySelector("[data-sr-breathe]").click()');
+        await ready('document.querySelector("dialog[open] [role=status]")?.textContent === "Inhale"');
+        await read('document.querySelector("[aria-label=Pause]").click()');
+        await ready('document.querySelector("[aria-label=Resume],[aria-label=Start]")');
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", windowsVirtualKeyCode: 27 });
+        await ready('!document.querySelector("dialog[open]")');
+      }
+      if (item.slug === "empathy-lens") {
+        await read('document.querySelector("select").selectedIndex=2;document.querySelector("select").dispatchEvent(new Event("change"))');
+        assert.ok(await read('document.querySelector("[data-sr-lens]").style.filter.includes("sr-lens-")'));
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
+        assert.equal(await read('document.querySelector("[data-sr-lens]").style.filter'), "");
+      }
       if (item.slug === "exit-popup") {
         const leave = 'document.documentElement.dispatchEvent(new PointerEvent("pointerleave",{pointerType:"mouse",clientY:0}))';
         await read(leave);
@@ -523,6 +567,14 @@ try {
         if (endsAt) await ready('!document.querySelector("canvas,[data-sr-widget]")');
         else await read('document.querySelector("script[data-site]").starRudderEffect.destroy()');
         assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 0);
+        if (item.slug === "faq-accordion") {
+          assert.equal(await read('document.querySelectorAll("[data-sr-faq] [hidden]").length'), 0);
+          assert.equal(await read('document.querySelectorAll("[data-sr-faq] [id]").length'), 1);
+        }
+        if (item.slug === "empathy-lens") {
+          assert.equal(await read('!!document.querySelector("select,filter")'), false);
+          assert.equal(await read('document.querySelector("[data-sr-lens]").getAttribute("style")'), null);
+        }
         if (item.slug === "age-gate") assert.equal(await read('document.querySelector("[data-sr-age]").hidden'), true);
         if (item.slug === "lite-video") {
           assert.equal(await read('document.querySelectorAll("[data-sr-youtube]").length'), 2);

@@ -272,11 +272,31 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 118 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 122 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- FAQ. Direct h2–h4 headings with plain text each followed by one answer. -->
+<div data-sr-faq>
+  <h2>When is check-in?</h2>
+  <p>Pick up your key from 3 pm.</p>
+  <h2>Is breakfast included?</h2>
+  <p>Yes, from 7 to 10 am daily.</p>
+</div>
+
+<!-- Quote card. Visitors can select up to 160 characters from the marked text. -->
+<blockquote data-sr-quote-card>The lake holds the last light of the day.</blockquote>
+
+<!-- Breathing break. The button opens a dismissible 4–2–6 breathing timer. -->
+<button type="button" data-sr-breathe>Pause for a breath</button>
+
+<!-- Vision simulation. Mark the content region, not a fixed or full-page wrapper. -->
+<article data-sr-lens>
+  <img src="/colour-palette.webp" alt="Colour palette">
+  <p>Choose a colour palette for the chart.</p>
+</article>
+
 <!-- Exit popup. Supply your own message and link. -->
 <div hidden data-sr-exit>
   <h2>Before you go</h2>
@@ -386,6 +406,14 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+FAQ accordion requires direct h2–h4 children with plain text and a following answer element. Headings that already contain links or other markup are skipped. The answers stay readable without JavaScript. Each question becomes a button with `aria-expanded` and keyboard navigation through Arrow Up, Arrow Down, Home and End. Opening one answer closes the others in the same group.
+
+Quote card lets a visitor select text inside the first `data-sr-quote-card` element and save up to 160 characters as a PNG. The text is drawn on the canvas in the browser and the download stays local. A button in the selection bar preserves the selection when clicked. The exported image uses the page title and hostname as a credit. Escape dismisses the bar.
+
+Breathing break opens a modal with an automatic inhale, hold and exhale cycle of 4, 2 and 6 seconds. Pause, Resume and Escape work while the timer is open. Leaving the tab pauses the cycle. With reduced motion enabled, the circle stays still and the text countdown continues.
+
+Vision simulation applies a temporary SVG colour filter, grayscale, blur or low contrast to the first marked region. The simulation is a visual approximation and cannot certify accessibility. It keeps the region's original inline filter and restores its original style attribute when removed. Escape returns to the original view.
 
 The exit popup shows one hidden block when a pointer leaves at the top or a touch gesture scrolls back up quickly. It keeps the original links and does not intercept navigation. It runs once per tab session when session storage is available, otherwise once per installation. Shipping uses a positive threshold and a nonnegative total in integer minor units. Update `data-sr-cart` when the eligible subtotal changes. The store still calculates shipping at checkout.
 

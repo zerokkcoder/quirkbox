@@ -41,6 +41,10 @@ import { openNow } from "./open-now";
 import { recentlyViewed } from "./recently-viewed";
 import { readingTime } from "./reading-time";
 import { pagePreloader } from "./page-preloader";
+import { faqAccordion } from "./faq-accordion";
+import { quoteCard } from "./quote-card";
+import { breathingBreak } from "./breathing-break";
+import { empathyLens } from "./empathy-lens";
 import { exitPopup } from "./exit-popup";
 import { shippingBar } from "./shipping-bar";
 import { ageGate } from "./age-gate";
@@ -129,6 +133,10 @@ const renderers = {
   "recently-viewed": recentlyViewed,
   "reading-time": readingTime,
   "page-preloader": pagePreloader,
+  "faq-accordion": faqAccordion,
+  "quote-card": quoteCard,
+  "breathing-break": breathingBreak,
+  "empathy-lens": empathyLens,
   "exit-popup": exitPopup,
   "shipping-bar": shippingBar,
   "age-gate": ageGate,

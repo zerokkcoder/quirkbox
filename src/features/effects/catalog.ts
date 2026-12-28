@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "faq-accordion", category: "website", name: { zh: "FAQ 折叠面板", en: "FAQ accordion" }, tier: "pro", version: "0.1.0",
+    preview: "#142d4a", defaults: { color: "#89ecd3", density: 24, speed: 25, size: 24, opacity: 100, seed: 153 },
+  },
+  {
+    slug: "quote-card", category: "website", name: { zh: "引用卡片", en: "Quote card" }, tier: "pro", version: "0.1.0",
+    preview: "#432344", defaults: { color: "#ffcb8e", density: 22, speed: 25, size: 24, opacity: 100, seed: 154 },
+  },
+  {
+    slug: "breathing-break", category: "website", name: { zh: "呼吸放松", en: "Breathing break" }, tier: "pro", version: "0.1.0",
+    preview: "#112b48", defaults: { color: "#81f2df", density: 30, speed: 25, size: 24, opacity: 100, seed: 155 },
+  },
+  {
+    slug: "empathy-lens", category: "website", name: { zh: "视觉模拟镜", en: "Empathy Lens" }, tier: "pro", version: "0.1.0",
+    preview: "#19374b", defaults: { color: "#b7adff", density: 21, speed: 25, size: 24, opacity: 100, seed: 156 },
+  },
+  {
     slug: "exit-popup", category: "website", name: { zh: "退出弹窗", en: "Exit popup" }, tier: "pro", version: "0.1.0",
     preview: "#243252", defaults: { color: "#ffd186", density: 22, speed: 25, size: 24, opacity: 100, seed: 149 },
   },

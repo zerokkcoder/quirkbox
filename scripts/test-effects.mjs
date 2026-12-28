@@ -7,6 +7,10 @@ import { isOpen, openNow } from "../src/features/effects/open-now.ts";
 import { recentlyViewed } from "../src/features/effects/recently-viewed.ts";
 import { readingMinutes, readingTime } from "../src/features/effects/reading-time.ts";
 import { pagePreloader } from "../src/features/effects/page-preloader.ts";
+import { faqAccordion } from "../src/features/effects/faq-accordion.ts";
+import { quoteCard } from "../src/features/effects/quote-card.ts";
+import { breathingBreak, breathingPhase } from "../src/features/effects/breathing-break.ts";
+import { empathyLens } from "../src/features/effects/empathy-lens.ts";
 import { exitPopup } from "../src/features/effects/exit-popup.ts";
 import { shippingAmounts, shippingBar } from "../src/features/effects/shipping-bar.ts";
 import { ageGate } from "../src/features/effects/age-gate.ts";
@@ -378,6 +382,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["recently-viewed", recentlyViewed],
     ["reading-time", readingTime],
     ["page-preloader", pagePreloader],
+    ["faq-accordion", faqAccordion],
+    ["quote-card", quoteCard],
+    ["breathing-break", breathingBreak],
+    ["empathy-lens", empathyLens],
     ["exit-popup", exitPopup],
     ["shipping-bar", shippingBar],
     ["age-gate", ageGate],
@@ -616,4 +624,13 @@ test("shipping uses nonnegative integer minor units and caps progress", () => {
 test("lite video accepts only a single YouTube ID on the privacy-enhanced host", () => {
   assert.equal(youtubeEmbed("abcdefgh_-1"), "https://www.youtube-nocookie.com/embed/abcdefgh_-1?autoplay=1");
   for (const id of ["short", "../abcdefgh", "abcd?abcde1", "https://example.org"]) assert.equal(youtubeEmbed(id), undefined);
+});
+
+test("breathing phase counts down through a continuous twelve-second cycle", () => {
+  assert.deepEqual(breathingPhase(0), { phase: 0, left: 4, fill: 0 });
+  assert.deepEqual(breathingPhase(4), { phase: 1, left: 2, fill: 1 });
+  assert.deepEqual(breathingPhase(6), { phase: 2, left: 6, fill: 1 });
+  assert.equal(breathingPhase(11.9).left, 1);
+  assert.equal(breathingPhase(9).fill, .5);
+  assert.deepEqual(breathingPhase(12), breathingPhase(0));
 });
