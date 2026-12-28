@@ -8,6 +8,38 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "paper-boats", category: "nature", name: { zh: "纸船浅湾", en: "Paper boats" }, tier: "pro", version: "0.1.0",
+    preview: "#4d80ad", defaults: { color: "#1c9bc4", density: 52, speed: 24, size: 25, opacity: 100, seed: 43 },
+  },
+  {
+    slug: "icicles", category: "nature", name: { zh: "水晶冰凌", en: "Crystal icicles" }, tier: "pro", version: "0.1.0",
+    preview: "#33619c", defaults: { color: "#8be0ff", density: 47, speed: 28, size: 27, opacity: 98, seed: 36 },
+  },
+  {
+    slug: "red-envelopes", category: "celebration", name: { zh: "新春红包", en: "Lucky red envelopes" }, tier: "pro", version: "0.1.0",
+    preview: "#7e1336", defaults: { color: "#ec2531", density: 40, speed: 24, size: 25, opacity: 100, seed: 21 },
+  },
+  {
+    slug: "sparkler", category: "interactive", name: { zh: "指尖仙女棒", en: "Sparkler" }, tier: "pro", version: "0.1.0",
+    preview: "#281635", defaults: { color: "#ffbc54", density: 95, speed: 34, size: 23, opacity: 100, seed: 21 },
+  },
+  {
+    slug: "rose-petals", category: "nature", name: { zh: "玫瑰花雨", en: "Rose petals" }, tier: "pro", version: "0.1.0",
+    preview: "#95234f", defaults: { color: "#ee2857", density: 55, speed: 27, size: 21, opacity: 99, seed: 68 },
+  },
+  {
+    slug: "hearts", category: "celebration", name: { zh: "漂浮爱心", en: "Floating hearts" }, tier: "pro", version: "0.1.0",
+    preview: "#942852", defaults: { color: "#ff4382", density: 38, speed: 27, size: 31, opacity: 100, seed: 19 },
+  },
+  {
+    slug: "fairy-dust", category: "interactive", name: { zh: "星尘尾迹", en: "Fairy dust" }, tier: "pro", version: "0.1.0",
+    preview: "#202763", defaults: { color: "#8af5ff", density: 116, speed: 25, size: 24, opacity: 100, seed: 93 },
+  },
+  {
+    slug: "bunting", category: "celebration", name: { zh: "节日彩旗", en: "Festive bunting" }, tier: "pro", version: "0.1.0",
+    preview: "#519fba", defaults: { color: "#f7495a", density: 60, speed: 26, size: 25, opacity: 100, seed: 42 },
+  },
+  {
     slug: "winter", category: "nature", name: { zh: "交互积雪", en: "Winter snowdrifts" }, tier: "pro", version: "0.1.0",
     preview: "#31547b", defaults: { color: "#daf6ff", density: 116, speed: 32, size: 21, opacity: 98, seed: 51 },
   },

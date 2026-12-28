@@ -575,6 +575,54 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Paper boats
+
+URL: https://starrudder.cc/effects/paper-boats
+
+Folded paper boats rock on three overlapping waves. Tap the water to launch another boat.
+
+## Crystal icicles
+
+URL: https://starrudder.cc/effects/icicles
+
+Faceted icicles drip along the upper edge. Tap one to watch it break away and slowly grow back.
+
+## Lucky red envelopes
+
+URL: https://starrudder.cc/effects/red-envelopes
+
+Gold-sealed red envelopes tumble through the air. Tap one to reveal a New Year wish.
+
+## Sparkler
+
+URL: https://starrudder.cc/effects/sparkler
+
+Write in light against the night sky, then tap to scatter a shower of embers.
+
+## Rose petals
+
+URL: https://starrudder.cc/effects/rose-petals
+
+Curled rose petals tumble in a breeze and part as you sweep across the scene.
+
+## Floating hearts
+
+URL: https://starrudder.cc/effects/hearts
+
+Soft, translucent hearts drift upwards. Tap anywhere to release a little bouquet.
+
+## Fairy dust
+
+URL: https://starrudder.cc/effects/fairy-dust
+
+Twinkling dust falls from your cursor. Click to scatter a ring of four-pointed stars.
+
+## Festive bunting
+
+URL: https://starrudder.cc/effects/bunting
+
+Striped and dotted pennants hang from a curved cord and flutter as you brush past.
+
 ## Winter snowdrifts
 
 URL: https://starrudder.cc/effects/winter
@@ -726,7 +774,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 23 effects and every future paid effect and tool
+All 31 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

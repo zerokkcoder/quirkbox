@@ -31,7 +31,25 @@ import { ghost } from "./ghost";
 import { glowBorder } from "./glow-border";
 import { fluidCursor } from "./fluid-cursor";
 
+import { sparkler } from "./sparkler";
+import { rosePetals } from "./rose-petals";
+import { hearts } from "./hearts";
+import { fairyDust } from "./fairy-dust";
+import { bunting } from "./bunting";
+
+import { paperBoats } from "./paper-boats";
+import { icicles } from "./icicles";
+import { redEnvelopes } from "./red-envelopes";
+
 const renderers = {
+  "paper-boats": paperBoats,
+  "icicles": icicles,
+  "red-envelopes": redEnvelopes,
+  "sparkler": sparkler,
+  "rose-petals": rosePetals,
+  "hearts": hearts,
+  "fairy-dust": fairyDust,
+  "bunting": bunting,
   "winter": winter,
   "fairy-lights": fairyLights,
   "koi-pond": koiPond,
@@ -105,6 +123,7 @@ export default function EffectPreview({ item, locale, close, editor }: {
         "w-full " + (phone ? "h-[clamp(17rem,46dvh,29rem)] max-w-[240px] rounded-2xl ring-4 ring-slate-600" : "h-[clamp(16rem,48vw,34rem)]") :
         "h-[clamp(10rem,32dvh,18rem)]")}
         style={background !== "scene" ? { backgroundColor: background === "dark" ? "#101828" : "#f1f5f9" } : { backgroundColor: item.preview, backgroundImage: `url(/data/scenes/${slug}.webp)` }}>
+        {slug === "rose-petals" && <h2 aria-hidden className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-serif text-4xl tracking-wide text-rose-950 sm:text-5xl">StarRudder</h2>}
         {slug === "fireworks" && <button type="button" disabled={paused}
           className="absolute inset-0 cursor-crosshair focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
           aria-label={zh ? "燃放烟花" : "Launch fireworks"}
@@ -116,6 +135,11 @@ export default function EffectPreview({ item, locale, close, editor }: {
   );
   const controls = (
     <div className={"grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:gap-x-7 sm:p-6 " + (editor ? "md:grid-cols-3" : "")}>
+        {slug === "bunting" && <label className="col-span-full grid gap-1 font-medium">
+          {zh ? "旗帜文字（最多 16 字）" : "Pennant text (up to 16 characters)"}
+          <input className="h-10 rounded-xl border bg-background px-3" maxLength={16} placeholder={zh ? "生日快乐" : "HAPPY BIRTHDAY"}
+            value={settings.label ?? ""} onChange={e => update({ ...settings, label: e.target.value.replace(/[<>]/g, "") })} />
+        </label>}
         <label className="flex items-center justify-between gap-2 font-medium">{zh ? "颜色" : "Color"}
           <span className="ml-auto hidden font-mono text-xs text-muted-foreground sm:block">{settings.color}</span>
           <input type="color" className="h-10 w-12 cursor-pointer rounded-lg border p-1" value={settings.color}

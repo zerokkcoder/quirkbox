@@ -575,6 +575,54 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 纸船浅湾
+
+URL: https://starrudder.cc/zh/effects/paper-boats
+
+纸船沿着三层浪线起伏，轻点水面就能放出一艘新船。
+
+## 水晶冰凌
+
+URL: https://starrudder.cc/zh/effects/icicles
+
+晶莹的冰凌挂在画面上沿，水滴滑落。点击冰凌，它会断落再慢慢长回。
+
+## 新春红包
+
+URL: https://starrudder.cc/zh/effects/red-envelopes
+
+烫金红包在风中飘落，点开一个，收下一句新年祝福。
+
+## 指尖仙女棒
+
+URL: https://starrudder.cc/zh/effects/sparkler
+
+用指尖在夜色里写下发光的线条，轻点时火花向四周迸散。
+
+## 玫瑰花雨
+
+URL: https://starrudder.cc/zh/effects/rose-petals
+
+弯曲的玫瑰花瓣随风翻转，扫过画面会将花瓣吹向两侧。
+
+## 漂浮爱心
+
+URL: https://starrudder.cc/zh/effects/hearts
+
+半透明的心形气球轻轻升起，点按任意位置放飞一簇小爱心。
+
+## 星尘尾迹
+
+URL: https://starrudder.cc/zh/effects/fairy-dust
+
+细碎星尘沿指针轨迹洒落，点击时绽开一圈闪烁的四角星。
+
+## 节日彩旗
+
+URL: https://starrudder.cc/zh/effects/bunting
+
+彩旗沿弧形细绳垂挂，布面带有条纹和圆点，拂过时依次扬起。
+
 ## 交互积雪
 
 URL: https://starrudder.cc/zh/effects/winter
@@ -726,7 +774,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 23 款特效，以及未来新增的付费特效和工具
+全部 31 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

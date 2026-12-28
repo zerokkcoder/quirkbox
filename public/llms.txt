@@ -35,6 +35,14 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Paper boats](https://starrudder.cc/effects/paper-boats): Folded paper boats rock on three overlapping waves. Tap the water to launch another boat.
+- [Crystal icicles](https://starrudder.cc/effects/icicles): Faceted icicles drip along the upper edge. Tap one to watch it break away and slowly grow back.
+- [Lucky red envelopes](https://starrudder.cc/effects/red-envelopes): Gold-sealed red envelopes tumble through the air. Tap one to reveal a New Year wish.
+- [Sparkler](https://starrudder.cc/effects/sparkler): Write in light against the night sky, then tap to scatter a shower of embers.
+- [Rose petals](https://starrudder.cc/effects/rose-petals): Curled rose petals tumble in a breeze and part as you sweep across the scene.
+- [Floating hearts](https://starrudder.cc/effects/hearts): Soft, translucent hearts drift upwards. Tap anywhere to release a little bouquet.
+- [Fairy dust](https://starrudder.cc/effects/fairy-dust): Twinkling dust falls from your cursor. Click to scatter a ring of four-pointed stars.
+- [Festive bunting](https://starrudder.cc/effects/bunting): Striped and dotted pennants hang from a curved cord and flutter as you brush past.
 - [Winter snowdrifts](https://starrudder.cc/effects/winter): Layered snowfall settles into soft banks that refill after you brush the snow aside.
 - [Fairy lights](https://starrudder.cc/effects/fairy-lights): Glass bulbs sway along a scalloped cable and glow brighter as your pointer passes.
 - [Koi pond](https://starrudder.cc/effects/koi-pond): Red and ivory koi sweep their tails and turn towards ripples when you tap the water.

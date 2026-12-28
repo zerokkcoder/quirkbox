@@ -31,13 +31,14 @@ export async function POST(request: NextRequest) {
 ${renderer.replace("export default host =>", "const attach = host =>")}
 const layer = document.createElement("div");
 layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483000";
+layer.dataset.bunting = document.currentScript.dataset.bunting ?? "";
 document.body.append(layer);
 document.currentScript.starRudderEffect = attach(layer);
 })();`;
       return new Response(code, { headers: { ...headers, "Content-Type": "text/javascript",
         "Content-Disposition": `attachment; filename="${item.slug}-site.js"` } });
     }
-    if (!validSettings(body?.settings) || Object.keys(body).length !== 2) return fail(400);
+    if (!validSettings(body?.settings, body?.slug) || Object.keys(body).length !== 2) return fail(400);
     const item = effects.find(e => e.slug === body.slug && e.tier === "pro");
     if (!item) return fail(404);
     const grants = await grantsFor(active.userId);

@@ -6,7 +6,7 @@ import { proBundle, sandboxMerchant, transactionScope } from "../billing/pancake
 import { checkoutSeconds } from "../billing/reconcile";
 import { paidSeoPeriods } from "../billing/orders";
 import { periodLabels } from "../billing/plan-sync";
-import { plans, trialLimit } from "../../config/plans.ts";
+import { plans } from "../../config/plans.ts";
 import { effects } from "../effects/catalog.ts";
 import { getMessages } from "@/lib/i18n";
 import { db } from "../../lib/db.ts";
@@ -237,7 +237,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
             status: plan ? state : copy.planned,
             billing: plan ? periodLabels[plan.period as keyof typeof periodLabels] + " · USD " + (plan.amountMinor / 100).toFixed(2) : copy[base!.billing],
             description: plan?.descriptionZh ?? initial?.descriptionZh ?? "暂无中文描述",
-            features: (plan?.benefitsZh ?? initial?.benefitsZh)?.split("\n") ?? (plan ? [] : base!.features.map(key => copy.features[key].replace("{count}", String(trialLimit)))),
+            features: (plan?.benefitsZh ?? initial?.benefitsZh)?.split("\n") ?? (plan ? [] : base!.features.map(key => copy.features[key].replace("{count}", String(effects.length)))),
           };
         }).filter(row => [row.name, row.billing, row.plan?.productId].some(value => value?.toLowerCase().includes(query.toLowerCase())))
           .slice(paging.skip, paging.skip + paging.take);

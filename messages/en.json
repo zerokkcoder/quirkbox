@@ -228,7 +228,15 @@
       "black-cat": "Move to catch the cat’s attention. Density sets the whisker count and the accent changes the eyes.",
       "ghost": "Move or tap to guide the ghost. Lower density for fewer sparks or raise speed for a faster response.",
       "glow-border": "Move close to an edge. Size widens the halo. Give your card a height before embedding.",
-      "fluid-cursor": "Sweep in an arc and pause to watch the ink disperse. Density controls the number of strands."
+      "fluid-cursor": "Sweep in an arc and pause to watch the ink disperse. Density controls the number of strands.",
+      "sparkler": "Draw slow loops to overlap the trails. Size sets how far sparks fly and speed controls how quickly the light fades.",
+      "rose-petals": "Watch petals pause on a heading. Sweep to blow them away. Install the standalone JS in a container with an h1, h2 or h3.",
+      "hearts": "Tap near the bottom for a longer ascent. Lower density to leave space around your text.",
+      "fairy-dust": "Sweep from side to side, then pause to watch the dust fall. Increase size for longer star points.",
+      "bunting": "Enter a short greeting, one character per flag. Downloads retain the text. For hosting, add data-bunting=\"HAPPY BIRTHDAY\" to the script tag.",
+      "paper-boats": "Tap the water along the lower edge. Density changes the fleet size and size scales the boats and waves.",
+      "icicles": "Tap an icicle near the top. Size controls length. Reduce density for wider, easier targets.",
+      "red-envelopes": "Tap an envelope to open a greeting. Choose larger envelopes or slower motion for easier tapping on mobile."
     },
     "preview": "Preview",
     "reset": "Reset",
@@ -302,7 +310,15 @@
       "black-cat": "A black cat peeks over the lower edge, tracking the pointer with its eyes and curling its tail.",
       "ghost": "A translucent ghost floats towards your pointer, trailing stardust behind its rippling hem.",
       "glow-border": "A neon highlight travels around rounded edges and follows the pointer into the corners.",
-      "fluid-cursor": "The pointer pulls streams of coloured ink into curling strands that weave together and dissipate."
+      "fluid-cursor": "The pointer pulls streams of coloured ink into curling strands that weave together and dissipate.",
+      "sparkler": "Write in light against the night sky, then tap to scatter a shower of embers.",
+      "rose-petals": "Curled rose petals tumble in a breeze and part as you sweep across the scene.",
+      "hearts": "Soft, translucent hearts drift upwards. Tap anywhere to release a little bouquet.",
+      "fairy-dust": "Twinkling dust falls from your cursor. Click to scatter a ring of four-pointed stars.",
+      "bunting": "Striped and dotted pennants hang from a curved cord and flutter as you brush past.",
+      "paper-boats": "Folded paper boats rock on three overlapping waves. Tap the water to launch another boat.",
+      "icicles": "Faceted icicles drip along the upper edge. Tap one to watch it break away and slowly grow back.",
+      "red-envelopes": "Gold-sealed red envelopes tumble through the air. Tap one to reveal a New Year wish."
     },
     "needPlan": "An active paid license is required to download this effect.",
     "failedDownload": "Download failed. Please try again later.",
@@ -315,7 +331,7 @@
     "browse": "Explore free tools",
     "preview": "Checkout is currently unavailable.",
     "features": {
-      "library": "All 23 effects and every future paid effect and tool",
+      "library": "All {count} effects and every future paid effect and tool",
       "clients": "Unlimited personal and client domains, commercial use and no branding",
       "unlimited": "Unlimited live SEO scans, scheduled publishing and site analytics",
       "hosting": "At least three years of hosting and updates, continuing while the service operates",

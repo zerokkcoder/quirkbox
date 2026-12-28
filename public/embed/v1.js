@@ -6,6 +6,7 @@
   const endpoint = new URL("/api/embed/" + key + "?rules=1", script.src).href;
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
+  if (script.dataset.bunting) host.dataset.bunting = script.dataset.bunting;
   host.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483000";
   let layer, current, timer, expiry, watch, loading = false, stopped = false;
   function matches(path) {

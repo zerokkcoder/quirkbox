@@ -35,6 +35,14 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [纸船浅湾](https://starrudder.cc/zh/effects/paper-boats): 纸船沿着三层浪线起伏，轻点水面就能放出一艘新船。
+- [水晶冰凌](https://starrudder.cc/zh/effects/icicles): 晶莹的冰凌挂在画面上沿，水滴滑落。点击冰凌，它会断落再慢慢长回。
+- [新春红包](https://starrudder.cc/zh/effects/red-envelopes): 烫金红包在风中飘落，点开一个，收下一句新年祝福。
+- [指尖仙女棒](https://starrudder.cc/zh/effects/sparkler): 用指尖在夜色里写下发光的线条，轻点时火花向四周迸散。
+- [玫瑰花雨](https://starrudder.cc/zh/effects/rose-petals): 弯曲的玫瑰花瓣随风翻转，扫过画面会将花瓣吹向两侧。
+- [漂浮爱心](https://starrudder.cc/zh/effects/hearts): 半透明的心形气球轻轻升起，点按任意位置放飞一簇小爱心。
+- [星尘尾迹](https://starrudder.cc/zh/effects/fairy-dust): 细碎星尘沿指针轨迹洒落，点击时绽开一圈闪烁的四角星。
+- [节日彩旗](https://starrudder.cc/zh/effects/bunting): 彩旗沿弧形细绳垂挂，布面带有条纹和圆点，拂过时依次扬起。
 - [交互积雪](https://starrudder.cc/zh/effects/winter): 远近雪片落在起伏的雪堆上，手指扫过的地方慢慢重新积雪。
 - [圣诞灯串](https://starrudder.cc/zh/effects/fairy-lights): 彩灯沿弧线垂落，玻璃灯泡轻轻摆动，指尖经过时依次亮起。
 - [锦鲤池](https://starrudder.cc/zh/effects/koi-pond): 红白锦鲤摆尾巡游，点水泛起涟漪，鱼群转向水波中心。

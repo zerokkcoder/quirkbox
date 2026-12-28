@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
+import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
 import { snowfall } from "../src/features/effects/snow.ts";
 import { mount } from "../src/features/effects/runtime.ts";
@@ -188,6 +190,31 @@ test("snow is reproducible, moves over time and caps the particle count", t => {
   assert.equal(frame(0, { density: 100000 }).length, ranges.density[1]);
 });
 
+test("only bunting accepts short plain text and preserves literal replacement tokens", () => {
+  const item = effects.find(e => e.slug === "bunting");
+  const settings = { ...item.defaults, label: "生日快乐 $&" };
+  assert.ok(validSettings(settings, item.slug));
+  assert.ok(!validSettings(settings, "sparkler"));
+  for (const label of [null, 42, "</script>", "a".repeat(17)]) {
+    assert.ok(!validSettings({ ...settings, label }, item.slug));
+  }
+  const template = "/* StarRudder bunting v" + item.version + " */\n__SETTINGS__";
+  assert.ok(freeScript(item, template, settings, "pro").includes(settings.label));
+});
+
+test("pointer trails replace idle motion, bound input and fade completely", () => {
+  const trail = lightTrail();
+  assert.ok(trail.step(0).points.length > 1);
+  trail.pointer(.2,.4);
+  assert.equal(trail.step(0).points.length, 1);
+  for (let i = 0; i < 500; i++) trail.pointer(.3, .5);
+  trail.burst(.8,.9);
+  const frame = trail.step(.1);
+  assert.deepEqual(frame.flash, { x: .8, y: .9, time: 0 });
+  assert.equal(frame.points.length, 180);
+  assert.equal(trail.step(1.5).points.length, 0);
+});
+
 test("lunar phase wraps at new moon and reaches full near half a cycle", async () => {
   const { moonPhase } = await import("../src/features/effects/moon-phase.ts");
   const epoch = Date.UTC(2000, 0, 6, 18, 14);
@@ -199,7 +226,12 @@ test("lunar phase wraps at new moon and reaches full near half a cycle", async (
 test("effects have unique routes, localized names and valid defaults", () => {
   assert.equal(new Set(effects.map(item => item.slug)).size, effects.length);
   assert.equal(effects.filter(item => item.tier === "free").length, 4);
-  assert.equal(effects.filter(item => item.tier === "pro").length, 19);
+  const progress = readFileSync("STARRUDDER_EFFECTS.md", "utf8");
+  const completed = [...progress.matchAll(/· \[([a-z-]+)\]\(src\/features\/effects\//g)].map(match => match[1]);
+  assert.deepEqual(completed.sort(), effects.map(item => item.slug).sort());
+  const remaining = (progress.match(/\]\(https:\/\/fluri\.xyz\/[^)]+\) \| 待开发 \|/g) ?? []).length;
+  assert.ok(progress.includes("已完成 " + effects.length + " 项同类效果，" + remaining + " 项待开发"));
+  assert.equal(completed.length + remaining, 141);
   for (const { slug, name, defaults, preview, version } of effects) {
     assert.match(slug, /^[a-z]+(?:-[a-z]+)*$/);
     assert.match(version, /^\d+\.\d+\.\d+$/);

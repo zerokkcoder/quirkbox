@@ -1,6 +1,6 @@
 import type { ranges } from "./catalog.ts";
 
-export type Settings = { color: string } & Record<keyof typeof ranges, number>;
+export type Settings = { color: string; label?: string } & Record<keyof typeof ranges, number>;
 export type Draw = {
   (ctx: CanvasRenderingContext2D, width: number, height: number, seconds: number, settings: Settings): void;
   pointer?: (x: number, y: number) => void;
@@ -80,11 +80,13 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
   observer.observe(host);
   function point(event: PointerEvent) {
     if (paused || !event.isPrimary || (event.type === "pointerdown" && event.button !== 0) ||
-      (event.pointerType === "touch" && event.type === "pointermove")) return;
+      (!draw.burst && event.pointerType === "touch" && event.type === "pointermove")) return;
     const rect = host.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
-    if (x >= 0 && x <= 1 && y >= 0 && y <= 1) (draw.burst ?? draw.pointer)?.(x, y);
+    if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return;
+    if (event.type === "pointerdown" && draw.burst) draw.burst(x, y);
+    else draw.pointer?.(x, y);
   }
   if (draw.pointer) events.addEventListener("pointermove", point, { passive: true });
   if (draw.pointer || draw.burst) events.addEventListener("pointerdown", point, { passive: true });

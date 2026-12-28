@@ -28,7 +28,8 @@ function checked(base, changes) {
   if (!changes || typeof changes !== "object" || Array.isArray(changes)) throw new TypeError("Invalid settings");
   const next = { ...base };
   for (const [key, value] of Object.entries(changes)) {
-    const valid = key === "color" ? typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)
+    const valid = key === "label" ? "${item.slug}" === "bunting" && typeof value === "string" && value.length <= 16 && !/[<>]/.test(value)
+      : key === "color" ? typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)
       : Object.hasOwn(ranges, key) && Number.isInteger(value) && value >= ranges[key][0] && value <= ranges[key][1];
     if (!valid) throw new RangeError(key);
     next[key] = value;

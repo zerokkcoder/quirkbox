@@ -1,3 +1,4 @@
+import { effects } from "../src/features/effects/catalog.ts";
 import { adminView, views } from "../src/features/admin/views.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -136,8 +137,12 @@ test("independent admin sessions, permission boundaries and audited account oper
   await send(root, "SAVE_PLAN", update);
   await send(root, "SAVE_PLAN", update, 409);
   assert.equal((await catalog("plans", draft.name))[0].plan.amountMinor, 2500);
-  assert.equal((await catalog("effects")).length, 12);
-  assert.equal((await send(viewer, "list", { view: "effects", query: "", page: 1 })).data.rows.length, 11);
+  const slugs = [];
+  for (let page = 0; page * 12 < effects.length; page++) {
+    const rows = (await send(viewer, "list", { view: "effects", query: "", page })).data.rows;
+    slugs.push(...rows.map(row => row.slug));
+  }
+  assert.deepEqual(slugs, effects.map(item => item.slug));
   assert.equal((await catalog("effects", "飘雪"))[0].slug, "snow");
   await send(viewer, "GRANT", grant, 403);
   await send(viewer, "list", { ...filter, view: "admins" }, 403);

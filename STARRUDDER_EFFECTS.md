@@ -1,23 +1,51 @@
 # 星舵特效库参考清单
 
-[Fluri 公开目录](https://fluri.xyz/themes/) 共 141 项。已完成 23 项同类效果，118 项待开发。对应关系按核心交互记录，不表示全部细节一致。
+[Fluri 公开目录](https://fluri.xyz/themes/) 共 141 项。已完成 31 项同类效果，110 项待开发。对应关系按核心交互记录，不表示全部细节一致。
 
-全部支持双语演示与付费托管。4 款免费下载，19 款需有效付费授权。上线前检查手机与桌面画面、减少动态效果偏好、暂停与恢复、参数变化、独立标题和预览图。
+全部支持双语演示与付费托管。4 款免费下载，27 款需有效付费授权。上线前检查手机与桌面画面、减少动态效果偏好、暂停与恢复、参数变化、独立标题和预览图。
 
 天气类的 Winter 与 Falling Snow 分开跟踪，已有飘雪不重复计数。月相按平均朔望月估算，本地天空按设备时钟模拟。
+
+## 完成情况
+
+本轮只读检查[官网特效库](https://starrudder.cc/zh/effects)时，目录列出 23 款。第三批与第四批共 8 款已在本地开发，部署后再复核线上目录。
+
+| 参考分类 | 官网已列出 | 本批新增 | 待开发 |
+| --- | --- | --- | ---: |
+| 天气 | 山间浮雾、流星长夜、潮汐叠浪、今夜月相、此刻天空、极光帷幕、交互积雪、玻璃雨滴 | — | 0 |
+| 互动与视觉 | 追光边框、流体鼠标、虹彩泡泡、鼠标星光 | 星尘尾迹 | 20 |
+| 季节与节日 | 樱花、万家灯火、飘雪、圣诞灯串 | 玫瑰花雨、漂浮爱心、新春红包、水晶冰凌 | 10 |
+| 庆祝 | 互动烟花、庆祝彩带 | 指尖仙女棒、节日彩旗 | 10 |
+| 微型场景 | 锦鲤池 | 纸船浅湾 | 6 |
+| 角色 | 黑猫探头、星夜幽灵 | — | 11 |
+| 网站工具 | 流彩渐变、星图连线 | — | 53 |
+
+## 本地验收记录
+
+- 31 款均已在 Chrome 中检查离线 HTML、画布内容和播放控制。付费导出使用本地构建文件模拟下载响应，下载权限另由本机 MySQL 商业接口测试覆盖。
+- 27 款付费特效已检查 390 与 1366 像素视口下的播放、暂停、调色和减少动态效果偏好，以及跨站托管、断网和卸载。
+- 第三、四批 8 款另在 320 与 1080 像素画布比较相同时间下触碰前后的像素，检查极值参数和连续点按。16 个中英文详情页已检查标题、描述、规范链接、结构化数据和预览图。
+- 以上均为本机验证。手机宽度使用 Chrome 模拟，未在真实手机、Safari 或 Firefox 验收。
+
+## 第三、四批交互范围
+
+- 指尖仙女棒和星尘尾迹支持指针或手指移动、点按爆发和自动消散。漂浮爱心支持连续点按放飞。
+- 玫瑰花雨会停靠标题并随扫动飘散。节日彩旗可在详情页输入短句并导出，托管时在安装标签上设置 `data-bunting="生日快乐"`。
+- 纸船浅湾可点水放船。水晶冰凌沿容器上沿生长、滴水，点按断落后再生。新春红包可点开中英文祝福，未接入优惠码。
+- 下表按参考项列出对应的星舵名称、授权和源码。已实现表示本地有对应效果，线上状态以实际部署为准。
 
 ## 天气（8）
 
 | 参考项 | 星舵进度 |
 | --- | --- |
-| [Fog](https://fluri.xyz/fog/) | 付费下载与托管 · [fog](src/features/effects/catalog.ts) |
-| [Shooting Stars](https://fluri.xyz/shooting-stars/) | 付费下载与托管 · [shooting-stars](src/features/effects/catalog.ts) |
-| [Waves](https://fluri.xyz/waves/) | 付费下载与托管 · [waves](src/features/effects/catalog.ts) |
-| [Moon Phase](https://fluri.xyz/moon-phase/) | 付费下载与托管 · [moon-phase](src/features/effects/catalog.ts) |
-| [Local Sky](https://fluri.xyz/local-sky/) | 付费下载与托管 · [local-sky](src/features/effects/catalog.ts) |
-| [Aurora](https://fluri.xyz/aurora/) | 付费下载与托管 · [aurora](src/features/effects/catalog.ts) |
-| [Winter](https://fluri.xyz/winter/) | 付费下载与托管 · [winter](src/features/effects/winter.ts) |
-| [Rainy Window](https://fluri.xyz/rainy-window/) | 已有同类 · [glass-rain](src/features/effects/catalog.ts) |
+| [Fog](https://fluri.xyz/fog/) | 付费下载与托管 · [fog](src/features/effects/catalog.ts) · 山间浮雾 |
+| [Shooting Stars](https://fluri.xyz/shooting-stars/) | 付费下载与托管 · [shooting-stars](src/features/effects/catalog.ts) · 流星长夜 |
+| [Waves](https://fluri.xyz/waves/) | 付费下载与托管 · [waves](src/features/effects/catalog.ts) · 潮汐叠浪 |
+| [Moon Phase](https://fluri.xyz/moon-phase/) | 付费下载与托管 · [moon-phase](src/features/effects/catalog.ts) · 今夜月相 |
+| [Local Sky](https://fluri.xyz/local-sky/) | 付费下载与托管 · [local-sky](src/features/effects/catalog.ts) · 此刻天空 |
+| [Aurora](https://fluri.xyz/aurora/) | 付费下载与托管 · [aurora](src/features/effects/catalog.ts) · 极光帷幕 |
+| [Winter](https://fluri.xyz/winter/) | 付费下载与托管 · [winter](src/features/effects/winter.ts) · 交互积雪 |
+| [Rainy Window](https://fluri.xyz/rainy-window/) | 付费下载与托管 · [glass-rain](src/features/effects/catalog.ts) · 玻璃雨滴 |
 
 ## 互动与视觉（25）
 
@@ -26,7 +54,7 @@
 | [Glass Nav](https://fluri.xyz/glass-nav/) | 待开发 |
 | [Glass Toasts](https://fluri.xyz/glass-toasts/) | 待开发 |
 | [Dynamic Island](https://fluri.xyz/dynamic-island/) | 待开发 |
-| [Glow Border](https://fluri.xyz/glow-border/) | 付费下载与托管 · [glow-border](src/features/effects/glow-border.ts) |
+| [Glow Border](https://fluri.xyz/glow-border/) | 付费下载与托管 · [glow-border](src/features/effects/glow-border.ts) · 追光边框 |
 | [Page Transitions](https://fluri.xyz/page-transitions/) | 待开发 |
 | [Liquid Glass](https://fluri.xyz/liquid-glass/) | 待开发 |
 | [Custom Cursor](https://fluri.xyz/custom-cursor/) | 待开发 |
@@ -34,7 +62,7 @@
 | [Secret Code](https://fluri.xyz/secret-code/) | 待开发 |
 | [Marker Highlight](https://fluri.xyz/marker-highlight/) | 待开发 |
 | [Treasure Hunt](https://fluri.xyz/treasure-hunt/) | 待开发 |
-| [Fluid Cursor](https://fluri.xyz/fluid-cursor/) | 付费下载与托管 · [fluid-cursor](src/features/effects/fluid-cursor.ts) |
+| [Fluid Cursor](https://fluri.xyz/fluid-cursor/) | 付费下载与托管 · [fluid-cursor](src/features/effects/fluid-cursor.ts) · 流体鼠标 |
 | [Black Hole](https://fluri.xyz/black-hole/) | 待开发 |
 | [Page Asteroids](https://fluri.xyz/page-asteroids/) | 待开发 |
 | [Idle Screensaver](https://fluri.xyz/idle-screensaver/) | 待开发 |
@@ -45,32 +73,32 @@
 | [Spotlight](https://fluri.xyz/spotlight/) | 待开发 |
 | [Page Breakout](https://fluri.xyz/page-breakout/) | 待开发 |
 | [Page Gravity](https://fluri.xyz/page-gravity/) | 待开发 |
-| [Bubble Pop](https://fluri.xyz/bubble-pop/) | 付费下载与托管 · [bubble-pop](src/features/effects/catalog.ts) |
-| [Cursor Trail](https://fluri.xyz/cursor-trail/) | 已有同类 · [star-trail](src/features/effects/catalog.ts) |
-| [Fairy Dust](https://fluri.xyz/fairy-dust/) | 待开发 |
+| [Bubble Pop](https://fluri.xyz/bubble-pop/) | 付费下载与托管 · [bubble-pop](src/features/effects/catalog.ts) · 虹彩泡泡 |
+| [Cursor Trail](https://fluri.xyz/cursor-trail/) | 免费下载与付费托管 · [star-trail](src/features/effects/catalog.ts) · 鼠标星光 |
+| [Fairy Dust](https://fluri.xyz/fairy-dust/) | 付费下载与托管 · [fairy-dust](src/features/effects/fairy-dust.ts) · 星尘尾迹 |
 
 ## 季节与节日（18）
 
 | 参考项 | 星舵进度 |
 | --- | --- |
 | [Lion Dance](https://fluri.xyz/lion-dance/) | 待开发 |
-| [Rose Petals](https://fluri.xyz/rose-petals/) | 待开发 |
+| [Rose Petals](https://fluri.xyz/rose-petals/) | 付费下载与托管 · [rose-petals](src/features/effects/rose-petals.ts) · 玫瑰花雨 |
 | [Scroll Snowman](https://fluri.xyz/scroll-snowman/) | 待开发 |
 | [Love Note](https://fluri.xyz/love-note/) | 待开发 |
-| [Red Envelopes](https://fluri.xyz/red-envelopes/) | 待开发 |
-| [Icicles](https://fluri.xyz/icicles/) | 待开发 |
+| [Red Envelopes](https://fluri.xyz/red-envelopes/) | 付费下载与托管 · [red-envelopes](src/features/effects/red-envelopes.ts) · 新春红包 |
+| [Icicles](https://fluri.xyz/icicles/) | 付费下载与托管 · [icicles](src/features/effects/icicles.ts) · 水晶冰凌 |
 | [Cupid’s Arrow](https://fluri.xyz/cupids-arrow/) | 待开发 |
-| [Cherry Blossom](https://fluri.xyz/cherry-blossom/) | 已有同类 · [cherry-blossoms](src/features/effects/catalog.ts) |
-| [Lanterns](https://fluri.xyz/lanterns/) | 付费下载与托管 · [lanterns](src/features/effects/catalog.ts) |
-| [Hearts](https://fluri.xyz/hearts/) | 待开发 |
+| [Cherry Blossom](https://fluri.xyz/cherry-blossom/) | 免费下载与付费托管 · [cherry-blossoms](src/features/effects/catalog.ts) · 樱花 |
+| [Lanterns](https://fluri.xyz/lanterns/) | 付费下载与托管 · [lanterns](src/features/effects/catalog.ts) · 万家灯火 |
+| [Hearts](https://fluri.xyz/hearts/) | 付费下载与托管 · [hearts](src/features/effects/hearts.ts) · 漂浮爱心 |
 | [Santa Hat](https://fluri.xyz/santa-hat/) | 待开发 |
 | [Four Seasons](https://fluri.xyz/four-seasons/) | 待开发 |
-| [Falling Snow](https://fluri.xyz/falling-snow/) | 已有同类 · [snow](src/features/effects/catalog.ts) |
+| [Falling Snow](https://fluri.xyz/falling-snow/) | 免费下载与付费托管 · [snow](src/features/effects/catalog.ts) · 飘雪 |
 | [Snowball Fight](https://fluri.xyz/snowball-fight/) | 待开发 |
 | [Snow Globe](https://fluri.xyz/snow-globe/) | 待开发 |
 | [Frosted Window](https://fluri.xyz/frosted-window/) | 待开发 |
 | [Advent Calendar](https://fluri.xyz/advent-calendar/) | 待开发 |
-| [Fairy Lights](https://fluri.xyz/fairy-lights/) | 付费下载与托管 · [fairy-lights](src/features/effects/fairy-lights.ts) |
+| [Fairy Lights](https://fluri.xyz/fairy-lights/) | 付费下载与托管 · [fairy-lights](src/features/effects/fairy-lights.ts) · 圣诞灯串 |
 
 ## 庆祝（14）
 
@@ -78,26 +106,26 @@
 | --- | --- |
 | [Gift Wrap](https://fluri.xyz/gift-wrap/) | 待开发 |
 | [Champagne](https://fluri.xyz/champagne/) | 待开发 |
-| [Sparkler](https://fluri.xyz/sparkler/) | 待开发 |
+| [Sparkler](https://fluri.xyz/sparkler/) | 付费下载与托管 · [sparkler](src/features/effects/sparkler.ts) · 指尖仙女棒 |
 | [Wrapped Story](https://fluri.xyz/wrapped-story/) | 待开发 |
 | [Love Birds](https://fluri.xyz/love-birds/) | 待开发 |
 | [Disco Ball](https://fluri.xyz/disco-ball/) | 待开发 |
 | [Midnight](https://fluri.xyz/midnight/) | 待开发 |
-| [Bunting](https://fluri.xyz/bunting/) | 待开发 |
+| [Bunting](https://fluri.xyz/bunting/) | 付费下载与托管 · [bunting](src/features/effects/bunting.ts) · 节日彩旗 |
 | [Emoji Burst](https://fluri.xyz/emoji-burst/) | 待开发 |
 | [Flip Countdown](https://fluri.xyz/flip-countdown/) | 待开发 |
 | [Spin the Wheel](https://fluri.xyz/prize-wheel/) | 待开发 |
 | [Scratch Card](https://fluri.xyz/scratch-card/) | 待开发 |
-| [Fireworks](https://fluri.xyz/fireworks/) | 已有同类 · [fireworks](src/features/effects/catalog.ts) |
-| [Confetti](https://fluri.xyz/confetti/) | 已有同类 · [confetti](src/features/effects/catalog.ts) |
+| [Fireworks](https://fluri.xyz/fireworks/) | 付费下载与托管 · [fireworks](src/features/effects/catalog.ts) · 互动烟花 |
+| [Confetti](https://fluri.xyz/confetti/) | 免费下载与付费托管 · [confetti](src/features/effects/catalog.ts) · 庆祝彩带 |
 
 ## 微型场景（8）
 
 | 参考项 | 星舵进度 |
 | --- | --- |
 | [Tiny Train](https://fluri.xyz/tiny-train/) | 待开发 |
-| [Paper Boats](https://fluri.xyz/paper-boats/) | 待开发 |
-| [Koi Pond](https://fluri.xyz/koi-pond/) | 付费下载与托管 · [koi-pond](src/features/effects/koi-pond.ts) |
+| [Paper Boats](https://fluri.xyz/paper-boats/) | 付费下载与托管 · [paper-boats](src/features/effects/paper-boats.ts) · 纸船浅湾 |
+| [Koi Pond](https://fluri.xyz/koi-pond/) | 付费下载与托管 · [koi-pond](src/features/effects/koi-pond.ts) · 锦鲤池 |
 | [Living Garden](https://fluri.xyz/living-garden/) | 待开发 |
 | [Claw Machine](https://fluri.xyz/claw-machine/) | 待开发 |
 | [Origami World](https://fluri.xyz/origami/) | 待开发 |
@@ -119,8 +147,8 @@
 | [Santa’s Sleigh](https://fluri.xyz/santa-sleigh/) | 待开发 |
 | [Pocket Dragon](https://fluri.xyz/pocket-dragon/) | 待开发 |
 | [Spider](https://fluri.xyz/spider/) | 待开发 |
-| [Black Cat](https://fluri.xyz/black-cat/) | 付费下载与托管 · [black-cat](src/features/effects/black-cat.ts) |
-| [Ghost](https://fluri.xyz/ghost/) | 付费下载与托管 · [ghost](src/features/effects/ghost.ts) |
+| [Black Cat](https://fluri.xyz/black-cat/) | 付费下载与托管 · [black-cat](src/features/effects/black-cat.ts) · 黑猫探头 |
+| [Ghost](https://fluri.xyz/ghost/) | 付费下载与托管 · [ghost](src/features/effects/ghost.ts) · 星夜幽灵 |
 
 ## 网站工具（55）
 
@@ -174,8 +202,8 @@
 | [Before/After Slider](https://fluri.xyz/before-after-slider/) | 待开发 |
 | [Magnetic Buttons](https://fluri.xyz/magnetic-buttons/) | 待开发 |
 | [Text Scramble](https://fluri.xyz/text-scramble/) | 待开发 |
-| [Mesh Gradient](https://fluri.xyz/mesh-gradient/) | 付费下载与托管 · [mesh-gradient](src/features/effects/catalog.ts) |
-| [Constellation](https://fluri.xyz/constellation/) | 付费下载与托管 · [constellation](src/features/effects/catalog.ts) |
+| [Mesh Gradient](https://fluri.xyz/mesh-gradient/) | 付费下载与托管 · [mesh-gradient](src/features/effects/catalog.ts) · 流彩渐变 |
+| [Constellation](https://fluri.xyz/constellation/) | 付费下载与托管 · [constellation](src/features/effects/catalog.ts) · 星图连线 |
 | [Typewriter](https://fluri.xyz/typewriter/) | 待开发 |
 | [Light Switch](https://fluri.xyz/light-switch/) | 待开发 |
 | [Scroll Reveal](https://fluri.xyz/scroll-reveal/) | 待开发 |

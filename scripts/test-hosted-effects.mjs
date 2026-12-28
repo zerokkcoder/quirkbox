@@ -20,9 +20,9 @@ const server = createServer((req, res) => {
   const nonce = randomUUID();
   const connect = req.url === "/blocked" ? "'none'" : base.origin;
   res.setHeader("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce}' 'strict-dynamic'; connect-src ${connect}; base-uri 'none'`);
-  res.setHeader("Content-Type", "text/html");
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
   const tag = req.url === "/removed" ? "" :
-    `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" referrerpolicy="no-referrer"></script>`;
+    `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
   res.end(`<!doctype html><button>Host page</button><script nonce="${nonce}">
     window.violations = [];
     document.addEventListener("securitypolicyviolation", e => violations.push(e.effectiveDirective));
@@ -36,7 +36,7 @@ try {
       billingPeriod: "days30", providerOrderId: randomUUID(), termsVersion: "test", priceVersion: "test",
       amountMinor: 100, currency: "USD",
       payments: { create: { status: "SUCCEEDED", periodNumber: 1, periodStart: startsAt, periodEnd: expiresAt } },
-      entitlements: { create: proBundle.resources.map(resource => ({ resource, version: proBundle.version, period: "1", startsAt, expiresAt })) },
+      entitlements: { create: [...proBundle.resources, "seo-unlimited"].map(resource => ({ resource, version: proBundle.version, period: "1", startsAt, expiresAt })) },
       sites: { create: { key: id, domain: "127.0.0.1", slot: 1, verifiedAt: startsAt } },
     } },
   } });
@@ -79,6 +79,7 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "bunting") assert.equal(await read('document.querySelector("canvas").parentElement.dataset.bunting'), "生日快乐");
       await clickHost();
       await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
       try {

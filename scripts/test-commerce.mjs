@@ -108,10 +108,16 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal((await requestFile("winter", { ...winter.defaults, color: "</script>" })).status, 400);
       const paidGrant = await db.entitlement.create({ data: { ...where, resource: "fireworks", version: proBundle.version, period: "1", startsAt, expiresAt } });
       for (const item of effects.filter(e => e.tier === "pro" && e.slug !== "glass-rain")) {
-        const file = await requestFile(item.slug, { ...item.defaults, density: 91 });
+        const settings = { ...item.defaults, density: 91 };
+        if (item.slug === "bunting") {
+          assert.equal((await requestFile(item.slug, { ...settings, label: "</script>" })).status, 400);
+          settings.label = "生日快乐";
+        }
+        const file = await requestFile(item.slug, settings);
         assert.equal(file.status, 200, item.slug);
         assert.equal(file.headers.get("cache-control"), "private, no-store");
         const script = await file.text();
+        if (settings.label) assert.ok(script.includes(settings.label));
         assert.ok(script.startsWith("/* StarRudder " + item.slug) && script.includes('"density":91'));
       }
       assert.equal((await requestFile("glass-rain")).status, 403);

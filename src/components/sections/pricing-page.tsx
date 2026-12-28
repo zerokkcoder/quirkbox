@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, ChevronDown, Sparkles } from "lucide-react";
 import { SiteShell } from "@/components/shared/site-shell";
+import { effects } from "@/features/effects/catalog";
 import { plans, trialLimit } from "@/config/plans";
 import { PricingLink } from "@/features/billing/checkout-button";
 import { checkoutEnabled } from "@/features/billing/checkout";
@@ -32,7 +33,7 @@ export async function PricingPage({ locale }: { locale: Locale }) {
         </div>
         <ul className="grid gap-4 text-sm leading-6">
           {plan.features.map(key => <li key={key} className="flex gap-3">
-            <Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" />{copy.features[key]}
+            <Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" />{copy.features[key].replace("{count}", String(effects.length))}
           </li>)}
         </ul>
       </section>

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
+import { readFileSync } from "node:fs";
+import { effectScript } from "../src/features/effects/export.ts";
 import { effects } from "../src/features/effects/catalog.ts";
 import { base, restrictStorage, withChrome } from "./chrome.mjs";
 
@@ -58,6 +60,13 @@ await withChrome(async send => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(slider,93);
       slider.dispatchEvent(new Event("input",{bubbles:true}))`);
     await ready('document.querySelector("main").innerText.includes("93")');
+    if (item.slug === "bunting") {
+      await evaluate(`const label = document.querySelector("main input[maxlength='16']");
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(label,"<生日快乐>");
+        label.dispatchEvent(new Event("input",{bubbles:true}))`);
+      await visit(path, "main canvas");
+      await ready(`document.querySelector("main input[maxlength='16']")?.value === "生日快乐"`);
+    }
     if (item.slug === "snow") {
       await evaluate('document.querySelector("header a[href^=\'/login\']").click()');
       await ready('location.pathname === "/login" && document.querySelector("main input[type=email]")');
@@ -83,6 +92,11 @@ await withChrome(async send => {
         assert.equal(await evaluate('new URLSearchParams(location.search).get("next")'), path);
         await visit(path, "main canvas");
       }
+      // The commerce suite covers authentication. Exercise the actual standalone bundle offline.
+      const template = readFileSync("build/paid/" + item.slug + ".js", "utf8");
+      const js = effectScript(item, template, { ...item.defaults, density: 93 }, "pro");
+      await evaluate(`window.fetch = (url, options) => url === "/api/billing/downloads"
+        ? Promise.resolve(new Response(${JSON.stringify(js)})) : originalFetch(url, options); true`);
     } else {
       await evaluate('control("Copy embed code").click()');
       await ready('window.copied && window.copied.includes(\'"density":93\')');
@@ -90,17 +104,28 @@ await withChrome(async send => {
       await ready('document.querySelector("main details[open] textarea")?.value === window.copied');
       await evaluate('control("Download JS").click()');
       assert.ok(await evaluate("download.then(js => copied.includes(js) && !js.includes('glassRain') && !js.includes('fireworks'))"));
-      await evaluate('control("Download offline HTML").click(); window.demo=document.createElement("iframe"); document.body.append(demo); true');
-      await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
-      try {
-        await evaluate("download.then(html => { demo.srcdoc = html })");
-        await ready('demo.contentDocument.querySelector("canvas")');
-        assert.equal(await evaluate("demo.contentWindow.performance.getEntriesByType('resource').length"), 0);
-        await evaluate('demo.contentDocument.querySelector("button").click()');
-        await ready('demo.contentDocument.querySelector("button").textContent === "Play"');
-      } finally {
-        await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-      }
+    }
+    await evaluate('window.download = null; control("Download offline HTML").click(); window.demo=document.createElement("iframe"); document.body.append(demo); true');
+    await ready("window.download !== null");
+    await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    try {
+      await evaluate("download.then(html => { demo.srcdoc = html })");
+      await ready('demo.contentDocument.querySelector("canvas")');
+      assert.ok(await evaluate(`(() => {
+        const root = demo.contentDocument.querySelector("main");
+        const canvas = root.querySelector("canvas");
+        const ctx = canvas.getContext("2d");
+        if (!ctx.getImageData(0,0,canvas.width,canvas.height).data.some((v,i) => i%4 === 3 && v)) return false;
+        for (const type of ["pointermove","pointerdown"]) {
+          root.dispatchEvent(new demo.contentWindow.PointerEvent(type, { isPrimary:true, pointerType:"touch", clientX:100, clientY:60 }));
+        }
+        return true;
+      })()`), item.slug);
+      assert.equal(await evaluate("demo.contentWindow.performance.getEntriesByType('resource').length"), 0);
+      await evaluate('demo.contentDocument.querySelector("button").click()');
+      await ready('demo.contentDocument.querySelector("button").textContent === "Play"');
+    } finally {
+      await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     }
     await visit("/zh" + path, "main canvas");
     assert.equal(await evaluate('document.querySelector("main input[type=range]").value'), "93");
