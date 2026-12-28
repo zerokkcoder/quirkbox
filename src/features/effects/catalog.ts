@@ -24,6 +24,22 @@ export const effects = [
     preview: "#19374b", defaults: { color: "#b7adff", density: 21, speed: 25, size: 24, opacity: 100, seed: 156 },
   },
   {
+    slug: "read-aloud", category: "website", name: { zh: "朗读文章", en: "Read Aloud" }, tier: "pro", version: "0.1.0",
+    preview: "#162a43", defaults: { color: "#a4e6ff", density: 23, speed: 25, size: 24, opacity: 100, seed: 157 },
+  },
+  {
+    slug: "table-of-contents", category: "website", name: { zh: "文章目录", en: "Table of Contents" }, tier: "pro", version: "0.1.0",
+    preview: "#26324c", defaults: { color: "#ffd793", density: 24, speed: 25, size: 24, opacity: 100, seed: 158 },
+  },
+  {
+    slug: "copy-code", category: "website", name: { zh: "复制代码", en: "Copy Code" }, tier: "pro", version: "0.1.0",
+    preview: "#17273e", defaults: { color: "#78e4d1", density: 22, speed: 25, size: 24, opacity: 100, seed: 159 },
+  },
+  {
+    slug: "back-to-top", category: "website", name: { zh: "返回顶部", en: "Back to Top" }, tier: "pro", version: "0.1.0",
+    preview: "#1c3046", defaults: { color: "#ffbd88", density: 20, speed: 25, size: 24, opacity: 100, seed: 160 },
+  },
+  {
     slug: "exit-popup", category: "website", name: { zh: "退出弹窗", en: "Exit popup" }, tier: "pro", version: "0.1.0",
     preview: "#243252", defaults: { color: "#ffd186", density: 22, speed: 25, size: 24, opacity: 100, seed: 149 },
   },

@@ -272,11 +272,29 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 122 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 126 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Read aloud. Mark the article paragraphs you want browser speech to read. -->
+<article data-sr-read>
+  <p>The lake is quiet in the morning.</p>
+  <p>A wooden boardwalk leads toward the water.</p>
+</article>
+
+<!-- Table of contents. Use data-sr-toc="side" on the empty container for a sidebar. -->
+<nav data-sr-toc="side" aria-label="Contents"></nav>
+<article data-sr-toc-content>
+  <h2>Before you go</h2>
+  <p>Bring water and a light jacket.</p>
+</article>
+
+<!-- Copy code. The language label is optional; language-* classes also work. -->
+<pre data-sr-code="JavaScript"><code>const ready = true;</code></pre>
+
+<!-- Back to top needs no markup. -->
+
 <!-- FAQ. Direct h2–h4 headings with plain text each followed by one answer. -->
 <div data-sr-faq>
   <h2>When is check-in?</h2>
@@ -406,6 +424,14 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+Read Aloud adds a small player to the first `data-sr-read` article. It reads one heading, paragraph, quote or list item at a time with the browser's Web Speech voice, marks the current passage and pauses when the tab is hidden. Voice selection and availability come from the browser and operating system. No audio file is uploaded or stored, and unsupported browsers show a disabled player. Stop, navigation or removing the effect cancels its speech.
+
+Table of Contents reads h2–h4 headings from the first `data-sr-toc-content` article and fills the `data-sr-toc` container. Missing IDs are added while it runs, and links update the URL fragment and mark the section in view. Inline is the default. Add `data-sr-toc="side"` to the empty container for a floating sidebar. Duplicate existing IDs are skipped.
+
+Copy Code wraps every `pre` block on the page with a fixed control strip. The language label comes from `data-sr-code` or a `language-*` class. Long lines scroll inside the block while Copy stays in the corner. The button writes to the clipboard and falls back to a text selection when direct clipboard access fails. Removing the effect restores the original blocks and structure.
+
+Back to Top installs automatically without markup. A round button appears after scrolling, its ring fills with progress and one click returns to the top. Smooth scrolling becomes an immediate jump with reduced motion. Focus moves to the page heading or main landmark when available. The preview stays scrollable while hiding its scrollbar.
 
 FAQ accordion requires direct h2–h4 children with plain text and a following answer element. Headings that already contain links or other markup are skipped. The answers stay readable without JavaScript. Each question becomes a button with `aria-expanded` and keyboard navigation through Arrow Up, Arrow Down, Home and End. Opening one answer closes the others in the same group.
 

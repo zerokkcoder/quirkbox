@@ -45,6 +45,10 @@ import { faqAccordion } from "./faq-accordion";
 import { quoteCard } from "./quote-card";
 import { breathingBreak } from "./breathing-break";
 import { empathyLens } from "./empathy-lens";
+import { readAloud } from "./read-aloud";
+import { tableOfContents } from "./table-of-contents";
+import { copyCode } from "./copy-code";
+import { backToTop } from "./back-to-top";
 import { exitPopup } from "./exit-popup";
 import { shippingBar } from "./shipping-bar";
 import { ageGate } from "./age-gate";
@@ -137,6 +141,10 @@ const renderers = {
   "quote-card": quoteCard,
   "breathing-break": breathingBreak,
   "empathy-lens": empathyLens,
+  "read-aloud": readAloud,
+  "table-of-contents": tableOfContents,
+  "copy-code": copyCode,
+  "back-to-top": backToTop,
   "exit-popup": exitPopup,
   "shipping-bar": shippingBar,
   "age-gate": ageGate,

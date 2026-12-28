@@ -11,6 +11,10 @@ import { faqAccordion } from "../src/features/effects/faq-accordion.ts";
 import { quoteCard } from "../src/features/effects/quote-card.ts";
 import { breathingBreak, breathingPhase } from "../src/features/effects/breathing-break.ts";
 import { empathyLens } from "../src/features/effects/empathy-lens.ts";
+import { readAloud } from "../src/features/effects/read-aloud.ts";
+import { tableOfContents } from "../src/features/effects/table-of-contents.ts";
+import { copyCode, codeLanguage } from "../src/features/effects/copy-code.ts";
+import { backToTop, readingProgress } from "../src/features/effects/back-to-top.ts";
 import { exitPopup } from "../src/features/effects/exit-popup.ts";
 import { shippingAmounts, shippingBar } from "../src/features/effects/shipping-bar.ts";
 import { ageGate } from "../src/features/effects/age-gate.ts";
@@ -386,6 +390,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["quote-card", quoteCard],
     ["breathing-break", breathingBreak],
     ["empathy-lens", empathyLens],
+    ["read-aloud", readAloud],
+    ["table-of-contents", tableOfContents],
+    ["copy-code", copyCode],
+    ["back-to-top", backToTop],
     ["exit-popup", exitPopup],
     ["shipping-bar", shippingBar],
     ["age-gate", ageGate],
@@ -633,4 +641,15 @@ test("breathing phase counts down through a continuous twelve-second cycle", () 
   assert.equal(breathingPhase(11.9).left, 1);
   assert.equal(breathingPhase(9).fill, .5);
   assert.deepEqual(breathingPhase(12), breathingPhase(0));
+});
+
+test("reading progress stays bounded and code language names are safe labels", () => {
+  assert.equal(readingProgress(-20, 1000), 0);
+  assert.equal(readingProgress(250, 1000), .25);
+  assert.equal(readingProgress(1200, 1000), 1);
+  assert.equal(readingProgress(50, 0), 0);
+  assert.equal(readingProgress(Number.NaN, 1000), 0);
+  assert.equal(codeLanguage(" TypeScript! ", "language-js"), "TypeScript");
+  assert.equal(codeLanguage("", "hljs language-c++"), "c++");
+  assert.equal(codeLanguage("", "example"), "");
 });

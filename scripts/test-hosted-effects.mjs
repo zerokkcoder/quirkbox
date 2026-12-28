@@ -30,6 +30,10 @@ const server = createServer((req, res) => {
     "/quote-card": '<article data-sr-quote-card>Selected passage</article>',
     "/breathing-break": '<button type="button" data-sr-breathe>Breathe</button>',
     "/empathy-lens": '<div data-sr-lens>Sample</div>',
+    "/read-aloud": '<article data-sr-read><p>First paragraph.</p><p>Second paragraph.</p><p>Third paragraph.</p></article>',
+    "/table-of-contents": '<aside data-sr-toc="side"></aside><article data-sr-toc-content><section data-sr-section><h2>One</h2><p>First section.</p></section><section data-sr-section><h2>Two</h2><p>Second section.</p></section><section data-sr-section><h2>Three</h2><p>Third section.</p></section></article>',
+    "/copy-code": '<pre data-sr-code="TypeScript"><code>const answer = "'+"x".repeat(260)+'";</code></pre>',
+    "/back-to-top": '<main><h1>Top</h1><div data-sr-section>Long page</div><div data-sr-section>Another screen</div></main>',
     "/exit-popup": '<div hidden data-sr-exit>Before you go</div>',
     "/shipping-bar": '<div data-sr-shipping="5000" data-sr-cart="3200" data-sr-currency="USD"></div>',
     "/age-gate": '<div hidden data-sr-age="18">Restricted</div>',
@@ -68,6 +72,18 @@ const server = createServer((req, res) => {
     document.querySelector("[data-sr-image]")?.style.setProperty("height", "160px");
     document.addEventListener("securitypolicyviolation", e => violations.push(e.effectiveDirective));
     document.querySelector("button").onclick = () => window.clicked = true;
+    if (location.pathname === "/read-aloud") {
+      window.speechLog = [];
+      speechSynthesis.speak = utterance => { window.speechActive = utterance; window.speechLog.push(utterance.text); };
+      speechSynthesis.cancel = () => { window.speechActive = null; };
+      speechSynthesis.pause = () => { window.speechPaused = true; };
+      speechSynthesis.resume = () => { window.speechPaused = false; };
+      window.finishSpeech = () => {
+        const utterance = window.speechActive;
+        window.speechActive = null;
+        utterance?.onend?.();
+      };
+    }
   </script>${tag}`);
 });
 
@@ -170,6 +186,42 @@ try {
         assert.ok(await read('document.querySelector("[data-sr-lens]").style.filter.includes("sr-lens-")'));
         await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
         assert.equal(await read('document.querySelector("[data-sr-lens]").style.filter'), "");
+      }
+      if (item.slug === "read-aloud") {
+        await read('document.querySelector("[role=region] button").click()');
+        await ready('document.querySelector("[data-sr-read-now]")?.textContent === "First paragraph." && document.querySelector("[role=status]").textContent === "Paragraph 1 of 3"');
+        await read("window.finishSpeech()");
+        await ready('document.querySelector("[data-sr-read-now]")?.textContent === "Second paragraph." && document.querySelector("[role=status]").textContent === "Paragraph 2 of 3"');
+        await read('document.querySelector("[role=region] button").click()');
+        assert.equal(await read("window.speechPaused"), true);
+        await read('document.querySelector("[role=region] button").click()');
+        assert.equal(await read("window.speechPaused"), false);
+      }
+      if (item.slug === "table-of-contents") {
+        assert.equal(await read('getComputedStyle(document.querySelector("[data-sr-toc] > div")).position'), "fixed");
+        await ready('document.querySelector("[data-sr-toc] [aria-current=location]")?.textContent === "One"');
+        await read('window.scrollTo(0, document.querySelectorAll("[data-sr-toc-content] h2")[1].getBoundingClientRect().top + window.scrollY - 40); window.dispatchEvent(new Event("scroll"))');
+        await ready('document.querySelector("[data-sr-toc] [aria-current=location]")?.textContent === "Two"');
+        assert.equal(await read('document.querySelectorAll("[data-sr-toc] a").length'), 3);
+        await read('window.scrollTo(0, 0)');
+      }
+      if (item.slug === "copy-code") {
+        assert.equal(await read('document.querySelector("[data-sr-code-wrap] span[aria-hidden=true]").textContent'), "TypeScript");
+        const before = await read('document.querySelector("pre").scrollLeft = 80, document.querySelector("[data-sr-code-wrap] button").getBoundingClientRect().left');
+        assert.equal(await read('document.querySelector("pre").scrollLeft > 0 && document.querySelector("[data-sr-code-wrap] button").getBoundingClientRect().left === ' + before), true);
+        await read('Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async text => { window.copiedCode = text; } } }); document.querySelector("[data-sr-code-wrap] button").click()');
+        await ready('window.copiedCode?.includes("xxxxxxxx") && document.querySelector("[data-sr-code-wrap] button").textContent === "Copied"');
+      }
+      if (item.slug === "back-to-top") {
+        await read('window.scrollTo(0, 900); setTimeout(() => window.dispatchEvent(new Event("scroll")), 50); true');
+        await new Promise(resolve => setTimeout(resolve, 200));
+        await ready('!document.querySelector("button[aria-label]").hidden');
+        assert.ok(await read('getComputedStyle(document.querySelector("button[aria-label]")).background.includes("conic-gradient")'));
+        await read('window.__realScrollTo = window.scrollTo; window.scrollTo = value => { window.scrollArg = value; }; document.querySelector("button[aria-label]").click()');
+        assert.deepEqual(await read("window.scrollArg"), { top: 0, behavior: "smooth" });
+        assert.equal(await read('document.activeElement.tagName + ":" + document.activeElement.getAttribute("tabindex")'), "MAIN:-1");
+        await read('window.scrollTo = window.__realScrollTo; window.scrollTo(0, 0); true');
+        await new Promise(resolve => setTimeout(resolve, 100));
       }
       if (item.slug === "exit-popup") {
         const leave = 'document.documentElement.dispatchEvent(new PointerEvent("pointerleave",{pointerType:"mouse",clientY:0}))';
@@ -575,6 +627,17 @@ try {
           assert.equal(await read('!!document.querySelector("select,filter")'), false);
           assert.equal(await read('document.querySelector("[data-sr-lens]").getAttribute("style")'), null);
         }
+        if (item.slug === "read-aloud") {
+          assert.equal(await read('!!document.querySelector("[data-sr-read-now], [data-sr-read] p[style]")'), false);
+        }
+        if (item.slug === "table-of-contents") {
+          assert.equal(await read('document.querySelectorAll("[data-sr-toc] > div, [data-sr-toc-content] [id]").length'), 0);
+        }
+        if (item.slug === "copy-code") {
+          assert.equal(await read('!!document.querySelector("[data-sr-code-wrap]")'), false);
+          assert.equal(await read('document.querySelector("pre").getAttribute("style")'), null);
+        }
+        if (item.slug === "back-to-top") assert.equal(await read('document.querySelector("main").getAttribute("tabindex")'), null);
         if (item.slug === "age-gate") assert.equal(await read('document.querySelector("[data-sr-age]").hidden'), true);
         if (item.slug === "lite-video") {
           assert.equal(await read('document.querySelectorAll("[data-sr-youtube]").length'), 2);
