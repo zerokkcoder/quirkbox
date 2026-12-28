@@ -35,6 +35,10 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [客户评价轮播](https://starrudder.cc/zh/effects/testimonial-slider): 用方向键、圆点或左右滑动浏览客户评价，可手动开启自动轮播。
+- [悬浮购买栏](https://starrudder.cc/zh/effects/sticky-buy-bar): 加购按钮滚出屏幕后，底部显示商品名称、价格和加购入口。演示只更新模拟购物车。
+- [社交证明](https://starrudder.cc/zh/effects/social-proof): 在角落逐条展示已公开的真实动态。访客可以暂停、切换或关闭提示。
+- [星级评分](https://starrudder.cc/zh/effects/star-rating): 用鼠标、触屏或方向键选择一至五星，评分同步写入表单。
 - [营业状态](https://starrudder.cc/zh/effects/open-now): 按门店时区显示是否营业，支持跨午夜时段。拖动演示时钟查看开关店时间。
 - [最近浏览](https://starrudder.cc/zh/effects/recently-viewed): 点选不同目的地，查看最近访问的页面如何去重、排序和清空。
 - [阅读时长](https://starrudder.cc/zh/effects/reading-time): 根据中英文正文估算阅读时长。调整阅读速度，查看预计耗时如何变化。

@@ -24,6 +24,10 @@ const server = createServer((req, res) => {
   const tag = req.url === "/removed" ? "" :
     `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-love-note="见字如面" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
   const fixture = {
+    "/testimonial-slider": '<div data-sr-testimonials><span hidden data-sr-quote="Mia">First</span><span hidden data-sr-quote="Sam">&lt;b&gt;Second&lt;/b&gt;</span></div>',
+    "/sticky-buy-bar": '<span data-sr-product>Flask</span><span data-sr-price>$24</span><button data-sr-buy>Buy</button>',
+    "/social-proof": '<span hidden data-sr-proof>New review</span><span hidden data-sr-proof>New comment</span>',
+    "/star-rating": '<form><input type="number" min="1" max="5" name="score" required data-sr-rating></form>',
     "/open-now": '<div data-sr-hours="21:00-04:00" data-sr-zone="Asia/Shanghai"></div>',
     "/recently-viewed": '<h1 data-sr-recent>Lake</h1><div data-sr-history></div>',
     "/reading-time": `<article data-sr-reading>One<span hidden>${"word ".repeat(500)}</span></article>`,
@@ -103,6 +107,39 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "testimonial-slider") {
+        await read('document.querySelector("[aria-label=Next]").click()');
+        assert.equal(await read('document.querySelector("blockquote").textContent'), "“<b>Second</b>”");
+        await read('document.querySelector("[aria-label=Previous]").focus()');
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight" });
+        assert.equal(await read('document.activeElement.ariaLabel'), "Review 1");
+      }
+      if (item.slug === "sticky-buy-bar") {
+        await read('window.buys=0;document.querySelector("[data-sr-buy]").onclick=()=>window.buys++;document.body.style.height="250vh";scrollTo(0,300)');
+        const action = 'document.querySelector("button[aria-label]")';
+        await ready(action + '.offsetWidth > 0');
+        await read(action + '.click();document.querySelector("[data-sr-buy]").disabled=true;document.querySelector("[data-sr-price]").textContent="$30"');
+        await ready(action + '.disabled && ' + action + '.parentElement.textContent.includes("$30")');
+        await read(action + '.click();scrollTo(0,0)');
+        assert.equal(await read("window.buys"), 1);
+        await ready(action + '.offsetWidth === 0');
+      }
+      if (item.slug === "social-proof") {
+        await read('document.querySelector("[aria-label=Next]").click()');
+        assert.equal(await read('document.querySelector("[aria-live]").textContent'), "New comment");
+        await read('document.querySelector("[aria-label=Dismiss]").click()');
+        assert.equal(await read('!!document.querySelector("[aria-live]")'), false);
+      }
+      if (item.slug === "star-rating") {
+        assert.equal(await read('document.querySelector("form").reportValidity()'), false);
+        await read('document.querySelectorAll("[role=radio]")[2].click()');
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight" });
+        assert.equal(await read('new FormData(document.querySelector("form")).get("score")'), "4");
+        await read('document.querySelector("form").reset()');
+        await ready('!document.querySelector("[aria-checked=true]")');
+        await read('document.querySelector("input").readOnly=true;document.querySelector("[role=radio]").click()');
+        assert.equal(await read('document.querySelector("input").value'), "");
+      }
       if (item.slug === "open-now") {
         await ready('document.querySelector("[data-sr-hours] [role=status]")?.textContent.length > 0');
         assert.ok(await read('document.querySelector("[data-sr-hours]").textContent.includes("Asia/Shanghai")'));
@@ -326,7 +363,7 @@ try {
         else await read('document.querySelector("script[data-site]").starRudderEffect.destroy()');
         assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 0);
         if (item.category === "website") {
-          assert.equal(await read('document.querySelectorAll("dialog,button[aria-label],[role=region],[data-sr-reading] div,[data-sr-hours] div,[data-sr-history] div").length'), 0);
+          assert.equal(await read('document.querySelectorAll("dialog,button[aria-label],[role=region],[data-sr-rating][hidden],[data-sr-reading] div,[data-sr-hours] div,[data-sr-history] div").length'), 0);
         }
         if (widget) {
           assert.equal(await read('document.querySelector("[data-sr-target]").getAnimations({subtree:true}).length'), 0);

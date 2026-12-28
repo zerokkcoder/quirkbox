@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "testimonial-slider", category: "website", name: { zh: "客户评价轮播", en: "Testimonial slider" }, tier: "pro", version: "0.1.0",
+    preview: "#271840", defaults: { color: "#b69bff", density: 24, speed: 25, size: 24, opacity: 100, seed: 133 },
+  },
+  {
+    slug: "sticky-buy-bar", category: "website", name: { zh: "悬浮购买栏", en: "Sticky buy bar" }, tier: "pro", version: "0.1.0",
+    preview: "#163449", defaults: { color: "#7cebd6", density: 26, speed: 25, size: 24, opacity: 100, seed: 134 },
+  },
+  {
+    slug: "social-proof", category: "website", name: { zh: "社交证明", en: "Social proof" }, tier: "pro", version: "0.1.0",
+    preview: "#182952", defaults: { color: "#8fe5ff", density: 19, speed: 25, size: 24, opacity: 100, seed: 135 },
+  },
+  {
+    slug: "star-rating", category: "website", name: { zh: "星级评分", en: "Star rating" }, tier: "pro", version: "0.1.0",
+    preview: "#392147", defaults: { color: "#ffcf60", density: 32, speed: 25, size: 24, opacity: 100, seed: 136 },
+  },
+  {
     slug: "open-now", category: "website", name: { zh: "营业状态", en: "Open now" }, tier: "pro", version: "0.1.0",
     preview: "#163a35", defaults: { color: "#68ebbc", density: 26, speed: 25, size: 24, opacity: 100, seed: 129 },
   },

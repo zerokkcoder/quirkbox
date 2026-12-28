@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Testimonial slider
+
+URL: https://starrudder.cc/effects/testimonial-slider
+
+Browse customer quotes with arrows, dots or a swipe, and start automatic rotation when you want.
+
+## Sticky buy bar
+
+URL: https://starrudder.cc/effects/sticky-buy-bar
+
+Keep the product name, price and cart action in reach after scrolling past the original button. The demo uses a mock cart.
+
+## Social proof
+
+URL: https://starrudder.cc/effects/social-proof
+
+Show real, public activity in a corner card that visitors can pause, advance or dismiss.
+
+## Star rating
+
+URL: https://starrudder.cc/effects/star-rating
+
+Choose one to five stars with the mouse, touch or arrow keys and keep the form value in sync.
+
 ## Open now
 
 URL: https://starrudder.cc/effects/open-now
@@ -1176,7 +1200,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 98 effects and every future paid effect and tool
+All 102 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

@@ -272,11 +272,30 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 98 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 102 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Testimonial slider. Replace the placeholders with approved quotes. -->
+<div data-sr-testimonials>
+  <span hidden data-sr-quote="Author A">First quote</span>
+  <span hidden data-sr-quote="Author B">Second quote</span>
+</div>
+
+<!-- Sticky buy bar. Mark the existing product and cart controls. -->
+<h1 data-sr-product>Trail flask</h1>
+<span data-sr-price>$24</span>
+<button type="button" data-sr-buy>Add to cart</button>
+
+<!-- Social proof. Supply real public updates only. -->
+<span hidden data-sr-proof>First public update</span>
+<span hidden data-sr-proof>Second public update</span>
+
+<!-- Star rating. Keep the number input inside its original form. -->
+<label for="score">Rate your visit</label>
+<input id="score" name="score" type="number" min="1" max="5" required data-sr-rating>
+
 <!-- Open now. Use an IANA time zone and a daily 24-hour interval. -->
 <div data-sr-hours="21:00-04:00" data-sr-zone="Asia/Shanghai"></div>
 
@@ -304,6 +323,8 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+The testimonial carousel starts manually. Social proof cycles through the supplied text without fetching orders. Publish only consented content. The sticky bar mirrors one product per page and clicks the original cart button. Never attach it to a direct payment action. It tracks text and disabled state changes on the marked elements. The rating control writes an integer from 1 to 5 to the original field and dispatches input and change events. Your server still handles validation and storage.
 
 Opening hours can span midnight. Invalid hours, identical opening and closing times or unknown time zones suppress the card. Recently viewed saves up to five marked titles and URL paths in this tab's `sessionStorage` without queries or fragments. With storage disabled, only the current visit is available. Reading time uses visible text at installation. The page preloader needs no markup. It runs from script installation until load or eight seconds, with a brief completion effect for already loaded pages.
 

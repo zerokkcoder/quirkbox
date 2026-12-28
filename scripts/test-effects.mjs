@@ -7,6 +7,10 @@ import { isOpen, openNow } from "../src/features/effects/open-now.ts";
 import { recentlyViewed } from "../src/features/effects/recently-viewed.ts";
 import { readingMinutes, readingTime } from "../src/features/effects/reading-time.ts";
 import { pagePreloader } from "../src/features/effects/page-preloader.ts";
+import { testimonialSlider } from "../src/features/effects/testimonial-slider.ts";
+import { stickyBuyBar } from "../src/features/effects/sticky-buy-bar.ts";
+import { socialProof } from "../src/features/effects/social-proof.ts";
+import { starRating } from "../src/features/effects/star-rating.ts";
 import { announcementBar } from "../src/features/effects/announcement-bar.ts";
 import { imageHotspots } from "../src/features/effects/image-hotspots.ts";
 import { wishlistHearts } from "../src/features/effects/wishlist-hearts.ts";
@@ -359,6 +363,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["recently-viewed", recentlyViewed],
     ["reading-time", readingTime],
     ["page-preloader", pagePreloader],
+    ["testimonial-slider", testimonialSlider],
+    ["sticky-buy-bar", stickyBuyBar],
+    ["social-proof", socialProof],
+    ["star-rating", starRating],
     ["announcement-bar", announcementBar],
     ["image-hotspots", imageHotspots],
     ["wishlist-hearts", wishlistHearts],

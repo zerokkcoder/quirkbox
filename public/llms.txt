@@ -35,6 +35,10 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Testimonial slider](https://starrudder.cc/effects/testimonial-slider): Browse customer quotes with arrows, dots or a swipe, and start automatic rotation when you want.
+- [Sticky buy bar](https://starrudder.cc/effects/sticky-buy-bar): Keep the product name, price and cart action in reach after scrolling past the original button. The demo uses a mock cart.
+- [Social proof](https://starrudder.cc/effects/social-proof): Show real, public activity in a corner card that visitors can pause, advance or dismiss.
+- [Star rating](https://starrudder.cc/effects/star-rating): Choose one to five stars with the mouse, touch or arrow keys and keep the form value in sync.
 - [Open now](https://starrudder.cc/effects/open-now): Show live opening hours in the store’s time zone, including overnight shifts. Scrub the demo clock to test closing time.
 - [Recently viewed](https://starrudder.cc/effects/recently-viewed): Choose destinations to see recent pages move to the front, without duplicates. Clear the list anytime.
 - [Reading time](https://starrudder.cc/effects/reading-time): Estimate reading time from Chinese and English passages. Try different speeds to see how the estimate changes.
