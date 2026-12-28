@@ -2,10 +2,9 @@ import type { Prisma } from "@prisma/client";
 import { db } from "../../lib/db.ts";
 import { siteConfig } from "../../config/site.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
-import { orderBenefits } from "./benefits.ts";
+import { lifetime, orderBenefits } from "./benefits.ts";
 import { grantsFor } from "./orders.ts";
-import { TaxCategory } from "@waffo/pancake-ts";
-import { catalogClient, checkStore, proBundle, transactionOffer, transactionScope, type Offer } from "./pancake.ts";
+import { catalogClient, checkStore, transactionOffer, transactionScope, type Offer } from "./pancake.ts";
 
 export function checkoutEnabled() {
   const scope = transactionScope();
@@ -15,14 +14,9 @@ export function checkoutEnabled() {
     !process.env.WAFFO_WEBHOOK_PUBLIC_KEY && process.env.NEXT_PUBLIC_SITE_URL === "https://starrudder.cc" && !!catalogClient("prod");
 }
 
-export function checkoutAmount(offer: Offer, userId: string) {
-  return offer.environment === "LIVE" && offer.sku === proBundle.sku && offer.period === "days30" &&
-    offer.currency === "USD" && userId && userId === process.env.WAFFO_PRO_TEST_USER_ID ? 100 : offer.amountMinor;
-}
-
-export function purchaseQuote(offer: Offer, userId: string) {
+export function purchaseQuote(offer: Offer) {
   return [offer.environment, offer.sku, offer.productId, offer.planRevision, offer.currency,
-    checkoutAmount(offer, userId), offer.period, offer.benefits.id, siteConfig.termsVersion].join("/");
+    offer.amountMinor, offer.period, offer.benefits.id, siteConfig.termsVersion].join("/");
 }
 
 // Read the same blocking orders again under the buyer lock before creating a payment.
@@ -52,13 +46,13 @@ async function existingPurchase(tx: Prisma.TransactionClient, userId: string, of
   }
   if (existing.status !== "PENDING" || payment?.status !== "PENDING" || existing.providerOrderId ||
       existing.termsVersion !== siteConfig.termsVersion || existing.planRevision !== offer.planRevision ||
-      existing.priceVersion !== offer.productId || existing.amountMinor !== checkoutAmount(offer, userId) ||
+      existing.priceVersion !== offer.productId || existing.amountMinor !== offer.amountMinor ||
       existing.currency !== offer.currency || orderBenefits(existing)?.id !== offer.benefits.id) return { kind: "review", orderId } as const;
   return { kind: "resume", orderId, requestId: payment.paymentRequestId, legacy: existing.benefitSnapshot === null } as const;
 }
 
 export async function purchaseChoices(userId: string) {
-  return Promise.all([proBundle.sku, "business-v1"].map(async sku => {
+  return Promise.all([lifetime.sku].map(async sku => {
     const offer = await transactionOffer(sku);
     if (!offer?.active) return null;
     const existing = await existingPurchase(db, userId, offer);
@@ -88,11 +82,7 @@ export async function checkout(offer: Offer, userId: string, returnUrl: string) 
   const client = catalogClient(scope.environment === "LIVE" ? "prod" : "test");
   const priceInfo = client && await checkStore(client, offer);
   if (!client || !priceInfo || priceInfo === true) throw Error("Product mismatch");
-  // Verify the public catalog first. Only the buyer's order and checkout session use the override.
-  const amountMinor = checkoutAmount(offer, userId);
-  const priceSnapshot = amountMinor === offer.amountMinor ? undefined :
-    { amount: (amountMinor / 100).toFixed(2), taxCategory: priceInfo.taxCategory };
-  if (priceSnapshot && !Object.values(TaxCategory).includes(priceSnapshot.taxCategory)) throw Error("Invalid tax category");
+  const amountMinor = offer.amountMinor;
   const where = { ...scope, userId, sku, billingPeriod: offer.period };
   const expired = await db.order.findFirst({ where: { ...where, status: "PENDING",
     createdAt: { lte: new Date(Date.now() - checkoutSeconds * 1000) } }, select: { id: true } });
@@ -114,7 +104,7 @@ export async function checkout(offer: Offer, userId: string, returnUrl: string) 
   const { orderId, requestId } = attempt;
   if (!requestId) return { orderId };
   const result = await client.checkout.authenticated.create({
-    productId, currency, priceSnapshot, buyerIdentity: userId, orderMerchantExternalId: orderId,
+    productId, currency, buyerIdentity: userId, orderMerchantExternalId: orderId,
     successUrl: returnUrl + "?order=" + orderId, expiresInSeconds: checkoutSeconds,
     metadata: { requestId, sku, version, ...(attempt.legacy ? {} : { benefitId: offer.benefits.id }), productId, planId: offer.planId, revision: String(offer.planRevision) },
   }, { idempotencyKey: requestId });

@@ -8,43 +8,71 @@ export const ranges = {
 
 export const effects = [
   {
-    slug: "aurora", category: "nature", name: { zh: "极光帷幕", en: "Aurora curtains" }, tier: "demo", version: "0.1.0",
+    slug: "winter", category: "nature", name: { zh: "交互积雪", en: "Winter snowdrifts" }, tier: "pro", version: "0.1.0",
+    preview: "#31547b", defaults: { color: "#daf6ff", density: 116, speed: 32, size: 21, opacity: 98, seed: 51 },
+  },
+  {
+    slug: "fairy-lights", category: "celebration", name: { zh: "圣诞灯串", en: "Fairy lights" }, tier: "pro", version: "0.1.0",
+    preview: "#362147", defaults: { color: "#ffb755", density: 58, speed: 26, size: 19, opacity: 100, seed: 73 },
+  },
+  {
+    slug: "koi-pond", category: "nature", name: { zh: "锦鲤池", en: "Koi pond" }, tier: "pro", version: "0.1.0",
+    preview: "#084956", defaults: { color: "#ff542e", density: 55, speed: 26, size: 23, opacity: 98, seed: 15 },
+  },
+  {
+    slug: "black-cat", category: "interactive", name: { zh: "黑猫探头", en: "Black cat" }, tier: "pro", version: "0.1.0",
+    preview: "#993f5c", defaults: { color: "#fbd557", density: 58, speed: 30, size: 27, opacity: 100, seed: 34 },
+  },
+  {
+    slug: "ghost", category: "interactive", name: { zh: "星夜幽灵", en: "Starlight ghost" }, tier: "pro", version: "0.1.0",
+    preview: "#322266", defaults: { color: "#c1faff", density: 53, speed: 24, size: 25, opacity: 96, seed: 71 },
+  },
+  {
+    slug: "glow-border", category: "interactive", name: { zh: "追光边框", en: "Glow border" }, tier: "pro", version: "0.1.0",
+    preview: "#132444", defaults: { color: "#53efff", density: 68, speed: 25, size: 23, opacity: 99, seed: 37 },
+  },
+  {
+    slug: "fluid-cursor", category: "interactive", name: { zh: "流体鼠标", en: "Fluid cursor" }, tier: "pro", version: "0.1.0",
+    preview: "#19133a", defaults: { color: "#39edff", density: 80, speed: 31, size: 24, opacity: 96, seed: 42 },
+  },
+  {
+    slug: "aurora", category: "nature", name: { zh: "极光帷幕", en: "Aurora curtains" }, tier: "pro", version: "0.1.0",
     preview: "#122347", defaults: { color: "#5fffd5", density: 78, speed: 18, size: 18, opacity: 93, seed: 45 },
   },
   {
-    slug: "shooting-stars", category: "nature", name: { zh: "流星长夜", en: "Meteor shower" }, tier: "demo", version: "0.1.0",
+    slug: "shooting-stars", category: "nature", name: { zh: "流星长夜", en: "Meteor shower" }, tier: "pro", version: "0.1.0",
     preview: "#151637", defaults: { color: "#91caff", density: 100, speed: 34, size: 5, opacity: 98, seed: 72 },
   },
   {
-    slug: "waves", category: "nature", name: { zh: "潮汐叠浪", en: "Tidal layers" }, tier: "demo", version: "0.1.0",
+    slug: "waves", category: "nature", name: { zh: "潮汐叠浪", en: "Tidal layers" }, tier: "pro", version: "0.1.0",
     preview: "#2498b4", defaults: { color: "#169cbd", density: 55, speed: 21, size: 25, opacity: 92, seed: 48 },
   },
   {
-    slug: "fog", category: "nature", name: { zh: "山间浮雾", en: "Mountain mist" }, tier: "demo", version: "0.1.0",
+    slug: "fog", category: "nature", name: { zh: "山间浮雾", en: "Mountain mist" }, tier: "pro", version: "0.1.0",
     preview: "#324962", defaults: { color: "#f1fcff", density: 68, speed: 22, size: 21, opacity: 84, seed: 16 },
   },
   {
-    slug: "moon-phase", category: "nature", name: { zh: "今夜月相", en: "Lunar phase" }, tier: "demo", version: "0.1.0",
+    slug: "moon-phase", category: "nature", name: { zh: "今夜月相", en: "Lunar phase" }, tier: "pro", version: "0.1.0",
     preview: "#15182c", defaults: { color: "#ffefd4", density: 85, speed: 20, size: 23, opacity: 97, seed: 25 },
   },
   {
-    slug: "local-sky", category: "nature", name: { zh: "此刻天空", en: "Sky by the hour" }, tier: "demo", version: "0.1.0",
+    slug: "local-sky", category: "nature", name: { zh: "此刻天空", en: "Sky by the hour" }, tier: "pro", version: "0.1.0",
     preview: "#303766", defaults: { color: "#ffedbf", density: 84, speed: 30, size: 19, opacity: 100, seed: 37 },
   },
   {
-    slug: "constellation", category: "interactive", name: { zh: "星图连线", en: "Star map" }, tier: "demo", version: "0.1.0",
+    slug: "constellation", category: "interactive", name: { zh: "星图连线", en: "Star map" }, tier: "pro", version: "0.1.0",
     preview: "#141840", defaults: { color: "#98deff", density: 79, speed: 16, size: 6, opacity: 96, seed: 31 },
   },
   {
-    slug: "bubble-pop", category: "interactive", name: { zh: "虹彩泡泡", en: "Iridescent bubbles" }, tier: "demo", version: "0.1.0",
+    slug: "bubble-pop", category: "interactive", name: { zh: "虹彩泡泡", en: "Iridescent bubbles" }, tier: "pro", version: "0.1.0",
     preview: "#295970", defaults: { color: "#82eeff", density: 26, speed: 32, size: 25, opacity: 94, seed: 91 },
   },
   {
-    slug: "lanterns", category: "celebration", name: { zh: "万家灯火", en: "Wish lanterns" }, tier: "demo", version: "0.1.0",
+    slug: "lanterns", category: "celebration", name: { zh: "万家灯火", en: "Wish lanterns" }, tier: "pro", version: "0.1.0",
     preview: "#381639", defaults: { color: "#ff562b", density: 32, speed: 24, size: 28, opacity: 99, seed: 82 },
   },
   {
-    slug: "mesh-gradient", category: "interactive", name: { zh: "流彩渐变", en: "Silk gradient" }, tier: "demo", version: "0.1.0",
+    slug: "mesh-gradient", category: "interactive", name: { zh: "流彩渐变", en: "Silk gradient" }, tier: "pro", version: "0.1.0",
     preview: "#432069", defaults: { color: "#7af2e7", density: 86, speed: 14, size: 20, opacity: 95, seed: 7 },
   },
   {

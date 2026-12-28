@@ -2,7 +2,7 @@ import { db } from "../../lib/db.ts";
 import { createPrivateKey } from "node:crypto";
 import { WaffoPancake, type TaxCategory } from "@waffo/pancake-ts";
 
-import { planBenefits, proBundle } from "./benefits.ts";
+import { lifetime, planBenefits, proBundle } from "./benefits.ts";
 export { proBundle };
 
 export const storeId = process.env.WAFFO_STORE_ID?.trim();
@@ -36,13 +36,13 @@ export function cents(value: unknown) {
   return amount > 0 && amount <= 4294967295 ? amount : null;
 }
 
-export async function transactionOffer(sku = proBundle.sku) {
+export async function transactionOffer(sku = lifetime.sku) {
   const scope = transactionScope();
   if (!scope) return null;
-  const name = sku === proBundle.sku ? "Pro" : sku === "business-v1" ? "Business" : null;
-  if (!name) return null;
+  if (sku !== lifetime.sku) return null;
+  const name = "StarRudder";
   const plan = await db.paidPlan.findUnique({ where: { name } });
-  if (!plan?.productId || plan.syncState !== "synced") return null;
+  if (!plan?.productId || plan.amountMinor !== 1998 || plan.syncState !== "synced") return null;
   const benefits = planBenefits(sku, plan);
   if (!benefits) return null;
   if (scope.environment === "LIVE" && (plan.liveState !== "active" || !plan.checkedAt || plan.differences)) return null;

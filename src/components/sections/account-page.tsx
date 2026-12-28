@@ -87,7 +87,7 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
   const showUsage = overview || tab === "billing";
   const plans = showUsage || tab === "analytics" || tab === "sites" ? await sitePlans(userId) : [];
   const sites = plans.flatMap(plan => plan.sites);
-  const limit = plans.reduce((total, plan) => total + plan.limit, 0);
+  const limit = plans.some(plan => plan.limit === null) ? "∞" : plans.reduce((total, plan) => total + (plan.limit ?? 0), 0);
   const verified = sites.filter(site => site.verifiedAt).length;
   const history = tab === "sites" || (showUsage && !plans.length) ? await expiredSitePlans(userId) : [];
   const expired = !plans.length && history.length > 0;
@@ -165,6 +165,7 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
                   <h2 className="flex items-center gap-2 text-sm font-semibold"><BadgeCheck className="size-5 text-primary" aria-hidden />{w.hosting}</h2>
                   <p className="text-xl font-bold">{planName}</p>
                   {plans.length ? plans.map(plan => {
+                    if (plan.limit === null) return <p key={plan.id}>{messages.sites.lifetime}</p>;
                     const days = Math.ceil((+plan.expiresAt - +now) / 86400000);
                     return <p key={plan.id} className="text-xs leading-5 text-muted-foreground">
                       {process.env.NODE_ENV !== "production" && <span className="block font-semibold text-amber-700 dark:text-amber-300">{w.test}</span>}
@@ -184,14 +185,14 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
                   <h2 className="flex items-center gap-2 text-sm font-semibold"><ScanSearch className="size-5 text-violet-600 dark:text-violet-300" aria-hidden />{w.quota}</h2>
                   {access ? <>
                     <p className="text-xl font-bold tabular-nums" data-testid="account-quota">{access.pro ? w.unlimited : access.remaining + " / " + trialLimit}</p>
-                    <p className="text-xs leading-5 text-muted-foreground">{access.proUntil ? l.active + " " + date.format(access.proUntil) + " UTC" : w.balance}</p>
+                    <p className="text-xs leading-5 text-muted-foreground">{access.proUntil?.getUTCFullYear() === 9999 ? messages.sites.lifetime : access.proUntil ? l.active + " " + date.format(access.proUntil) + " UTC" : w.balance}</p>
                   </> : <p role="alert">{l.unavailable}</p>}
                 </Link>
               </div>
               {overview && expired && <section className={panel}>
                 <h2 className="font-semibold">{w.inactive}</h2>
                 <p className="text-sm leading-6 text-muted-foreground">{w.historyHint}</p>
-                {checkoutEnabled() && <Link prefetch={false} className={link} href={path("/dashboard/orders") + "#" + history[0].name.toLowerCase() + "-v1"}>
+                {checkoutEnabled() && <Link prefetch={false} className={link} href={path("/dashboard/orders") + "#all-access-v1"}>
                   {w.buyAgain} · {history[0].name}<ArrowUpRight aria-hidden className="size-4" />
                 </Link>}
                 <Link className={link + " mt-auto"} href={path("/dashboard/sites")}>{w.history}<ArrowUpRight aria-hidden className="size-4" /></Link>
@@ -233,7 +234,7 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
                     <div key={i} className="flex flex-wrap items-center justify-between gap-1 py-2">
                       <dt className="font-medium">{source === "MANUAL" ? l.manualGrant : source === "LEGACY" ? l.legacyGrant : source}</dt>
                       <dd className="text-xs tabular-nums text-muted-foreground">
-                        {l.active} <time dateTime={expiresAt.toISOString()}>{time.format(expiresAt)} UTC</time>
+                        {source === "StarRudder" ? messages.sites.lifetime : <>{l.active} <time dateTime={expiresAt.toISOString()}>{time.format(expiresAt)} UTC</time></>}
                       </dd>
                     </div>)}</dl>
                   <p className="mt-2 text-xs text-muted-foreground">{l.savedScans.replace("{count}", String(billing.access.remaining))}</p>

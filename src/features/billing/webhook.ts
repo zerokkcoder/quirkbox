@@ -2,7 +2,7 @@ import { verifyWebhook, WebhookEventType, type WebhookEventData } from "@waffo/p
 import { db } from "../../lib/db.ts";
 import { cents, storeId, transactionScope } from "./pancake.ts";
 import { matchesBenefits } from "./benefits.ts";
-import { applyPeriod, chargeback, durationMs } from "./fulfillment.ts";
+import { applyPeriod, chargeback, accessEnd } from "./fulfillment.ts";
 import { readBody } from "./body.ts";
 
 export async function receive(request: Request) {
@@ -48,9 +48,9 @@ export async function receive(request: Request) {
     const seen = await tx.paymentEvent.findFirst({ where: { ...scope, eventId } });
     if (seen) return seen.paymentRequestId === requestId && seen.processedAt &&
       payment.providerId === providerId && order.providerOrderId === providerOrderId ? 200 : 409;
-    const duration = durationMs(order);
     const now = new Date();
-    const valid = duration && order.planId && order.userId && order.id === orderId &&
+    const end = accessEnd(order, payment.periodStart ?? now);
+    const valid = end && order.planId && order.userId && order.id === orderId &&
       (!order.providerOrderId || order.providerOrderId === providerOrderId) &&
       (!payment.providerId || payment.providerId === providerId) &&
       ["PENDING", "PAID", "REFUNDED"].includes(order.status) &&
@@ -75,7 +75,7 @@ export async function receive(request: Request) {
     }
     const paid = await tx.payment.update({ where: { paymentRequestId: requestId }, data: {
       providerId, ...(sale ? { status: "SUCCEEDED", providerStatus: "succeeded",
-        periodStart: payment.periodStart ?? now, periodEnd: payment.periodEnd ?? new Date(+now + duration) }
+        periodStart: payment.periodStart ?? now, periodEnd: payment.periodEnd ?? end }
         : failed ? {} : { refundedMinor: payment.refundedMinor + amount }),
     } });
     const status = await applyPeriod(tx, order, paid, sale, now);

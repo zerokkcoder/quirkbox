@@ -9,11 +9,11 @@ import { useContext, useState } from "react";
 import type { Locale } from "@/config/site";
 import { Button, buttonVariants } from "@/components/ui/button";
 
-export function PricingLink({ name, locale, selling, labels, buy }: {
-  name: "Pro" | "Business"; locale: Locale; selling: boolean; labels: Messages["commerce"]; buy: string;
+export function PricingLink({ locale, selling, labels, buy }: {
+  locale: Locale; selling: boolean; labels: Messages["commerce"]; buy: string;
 }) {
   const purchases = useContext(PricingContext);
-  const sku = name === "Pro" ? "pro-v1" : "business-v1";
+  const sku = "all-access-v1";
   const kind = purchases && purchases !== "guest" ? purchases[sku] : null;
   if (!selling && (!kind || kind === "buy")) return null;
   if (purchases && purchases !== "guest" && !kind) return null;

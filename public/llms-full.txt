@@ -575,6 +575,48 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Winter snowdrifts
+
+URL: https://starrudder.cc/effects/winter
+
+Layered snowfall settles into soft banks that refill after you brush the snow aside.
+
+## Fairy lights
+
+URL: https://starrudder.cc/effects/fairy-lights
+
+Glass bulbs sway along a scalloped cable and glow brighter as your pointer passes.
+
+## Koi pond
+
+URL: https://starrudder.cc/effects/koi-pond
+
+Red and ivory koi sweep their tails and turn towards ripples when you tap the water.
+
+## Black cat
+
+URL: https://starrudder.cc/effects/black-cat
+
+A black cat peeks over the lower edge, tracking the pointer with its eyes and curling its tail.
+
+## Starlight ghost
+
+URL: https://starrudder.cc/effects/ghost
+
+A translucent ghost floats towards your pointer, trailing stardust behind its rippling hem.
+
+## Glow border
+
+URL: https://starrudder.cc/effects/glow-border
+
+A neon highlight travels around rounded edges and follows the pointer into the corners.
+
+## Fluid cursor
+
+URL: https://starrudder.cc/effects/fluid-cursor
+
+The pointer pulls streams of coloured ink into curling strands that weave together and dissipate.
+
 ## Aurora curtains
 
 URL: https://starrudder.cc/effects/aurora
@@ -675,13 +717,18 @@ Drops gather, merge and slide down glass to create the mood of a rainy evening.
 
 URL: https://starrudder.cc/docs
 
-Choose a free effect, adjust its settings and copy the code or download the JS file. Give your target container a height to keep the effect in its own area.
+Copy the free embed code or sign in to download paid files. Save the JS on your site and load it inside a container with a defined height.
 
-## Plans and pricing
+## One payment. Full access.
 
 URL: https://starrudder.cc/pricing
 
-Keep using the tools for free. Compare SEO scan limits and upcoming website effects for site owners and teams.
+Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
-Paid plans are coming soon. Pro and Business include unlimited live SEO scans throughout each paid period.
+USD 19.98
+All 23 effects and every future paid effect and tool
+Unlimited personal and client domains, commercial use and no branding
+Unlimited live SEO scans, scheduled publishing and site analytics
+At least three years of hosting and updates, continuing while the service operates
+Download JS and offline HTML. If hosting ends, you get a self-hostable version
 

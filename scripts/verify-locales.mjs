@@ -131,11 +131,7 @@ for (const locale of ["en", "zh"]) {
         const list = schemas.find(s => s["@type"] === "ItemList");
         assert.deepEqual(list?.itemListElement.map(i => i.url), effects.map(e => canonical + "/" + e.slug));
       } else {
-        const demo = effects.find(e => path === "/effects/" + e.slug && e.tier === "demo");
-        if (demo) {
-          assert(html.includes(locale === "zh" ? "仅演示" : "Demo only"));
-          for (const suffix of ["", "-preview"]) assert(existsSync("public/data/scenes/" + demo.slug + suffix + ".webp"));
-        }
+        for (const suffix of ["", "-preview"]) assert(existsSync("public/data/scenes/" + path.split("/").at(-1) + suffix + ".webp"));
         const page = schemas.find(s => s["@type"] === "WebPage");
         assert.equal(page?.url, canonical, current);
         assert.equal(page.inLanguage, locale === "zh" ? "zh-CN" : "en");
@@ -149,22 +145,8 @@ for (const locale of ["en", "zh"]) {
       assert(short.includes("(" + url + ")") && sections.some(part => part.includes("\nURL: " + url + "\n")), url);
       const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
       assert(main?.includes('href="' + (locale === "zh" ? "/zh" : "") + '/tools"'));
-      for (const name of ["Free", "Pro", "Business"]) assert(main.includes(">" + name + "</h2>"), name);
-      for (const [name, usd] of [["Pro", 19], ["Business", 49]]) {
-        const plan = main.split(">" + name + "</h2>")[1].split("</section>")[0];
-        assert(plan.includes("USD " + usd + " · "), current + " " + name + " price");
-      }
-      for (const effect of effects) {
-        if (effect.tier === "demo") {
-          assert(!main.includes("/data/scenes/" + effect.slug + "-preview.webp"));
-          continue;
-        }
-        assert(main.includes(effect.name[locale]), current + " " + effect.slug);
-        assert(main.includes("/data/scenes/" + effect.slug + "-preview.webp"));
-        for (const suffix of ["", "-preview"]) {
-          assert(existsSync("public/data/scenes/" + effect.slug + suffix + ".webp"));
-        }
-      }
+      assert(!/>(Free|Pro|Business)<\/h2>/.test(main));
+      assert(main.includes("USD 19.98") && !main.includes("account-hero") && !main.includes("/data/scenes/"), current);
       assert(!main.includes("build/effects/"));
       assert(!main.includes("/checkout"), current + " is a preview");
     }

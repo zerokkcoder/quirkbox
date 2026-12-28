@@ -8,7 +8,7 @@ export function paidSeoOrder(): Prisma.OrderWhereInput {
   const merchantId = process.env.WAFFO_MERCHANT_ID?.trim();
   return {
     environment, status: "PAID", merchantId: { in: merchantId ? [merchantId] : [] },
-    sku: { in: ["pro-v1", "business-v1"] }, payments: { some: { status: "SUCCEEDED" } },
+    sku: { in: editions.map(b => b.sku) }, payments: { some: { status: "SUCCEEDED" } },
   };
 }
 
@@ -21,7 +21,7 @@ export function paidSeoPeriods(now: Date) {
     WHERE o.environment = ${environment} AND o.merchantId = ${process.env.WAFFO_MERCHANT_ID?.trim() || null}
       AND o.status = 'PAID' AND o.subscriptionId IS NOT NULL
       AND (${Prisma.join(editions.map(b => Prisma.sql`(o.sku = ${b.sku} AND o.billingPeriod = ${b.period}
-        AND (o.benefitSnapshot IS NULL OR (JSON_CONTAINS(o.benefitSnapshot, ${JSON.stringify(b)})
+        AND ((o.benefitSnapshot IS NULL AND o.sku <> 'all-access-v1') OR (JSON_CONTAINS(o.benefitSnapshot, ${JSON.stringify(b)})
           AND JSON_CONTAINS(${JSON.stringify(b)}, o.benefitSnapshot) AND e.version = ${b.version})))`), " OR ")})
       AND p.periodNumber > 0 AND p.status = 'SUCCEEDED' AND p.refundedMinor < o.amountMinor
       AND e.resource = 'seo-unlimited' AND e.revokedAt IS NULL AND e.suspended = FALSE

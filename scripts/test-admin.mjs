@@ -110,7 +110,8 @@ test("independent admin sessions, permission boundaries and audited account oper
   assert.equal((await send(viewer, "list", { ...filter, view: "dashboard" })).data.alerts, undefined);
   const catalog = async (view, query = "") => (await send(viewer, "list", { view, query, page: 0 })).data.rows;
   const plans = await catalog("plans");
-  for (const name of ["免费版", "Pro", "Business"]) assert.ok(plans.some(plan => plan.name === name));
+  assert.ok(plans.some(plan => plan.name === "StarRudder"));
+  assert.ok(!plans.some(plan => ["免费版", "Pro", "Business"].includes(plan.name)));
   const operations = ["RESEND_RECEIPT", "EXPORT_REVIEWS", "REPLAY_GRANTS", "HOLD_PERIOD", "RELEASE_PERIOD", "CLOSE_DISPUTE", "EXPORT_EVIDENCE"];
   for (const action of ["SAVE_PLAN", "CHECK_PLAN", "PUBLISH_PLAN", "RECONCILE", "REFUND", ...operations]) await send(viewer, action, {}, 403);
   for (const action of operations) await send(root, action, { reason: "  " }, 400);
@@ -119,14 +120,6 @@ test("independent admin sessions, permission boundaries and audited account oper
   await send(root, "CLOSE_DISPUTE", { ...dispute, decision: "lostRevoked", confirmCase: "CHB_other" }, 400);
   await send(root, "CLOSE_DISPUTE", { ...dispute, decision: "unknown" }, 400);
   await send(root, "EXPORT_EVIDENCE", dispute, 409);
-  const free = plans.find(row => row.name === "免费版");
-  assert.ok(free.editable && free.plan.amountMinor === 0 && !free.plan.productId);
-  const { id, revision, description, benefits, descriptionZh, benefitsZh } = free.plan;
-  const freeInput = { id, revision, description, benefits, descriptionZh, benefitsZh, mode: "free" };
-  await send(root, "SAVE_PLAN", { ...freeInput, productId: "PROD_1234567890123456789012" }, 400);
-  await send(root, "SAVE_PLAN", { ...freeInput, revision: 0 }, 409);
-  await send(root, "SAVE_PLAN", { ...freeInput, name: "Fake", amount: "10", period: "days30", productId: "", mode: "local" }, 409);
-  await send(root, "SAVE_PLAN", { ...freeInput, id: "", name: "Business", amount: "49", period: "days365", productId: "", mode: "local", seoScans: "5" }, 400);
   const draft = { id: "", revision: "0", name: "Plan-" + randomUUID(), amount: "19.00", period: "days30",
     description: "Test", benefits: "SEO\nEffects", productId: "", mode: "local" };
   await send(root, "SAVE_PLAN", { ...draft, amount: "-1" }, 400);
@@ -143,7 +136,8 @@ test("independent admin sessions, permission boundaries and audited account oper
   await send(root, "SAVE_PLAN", update);
   await send(root, "SAVE_PLAN", update, 409);
   assert.equal((await catalog("plans", draft.name))[0].plan.amountMinor, 2500);
-  assert.equal((await catalog("effects")).length, 6);
+  assert.equal((await catalog("effects")).length, 12);
+  assert.equal((await send(viewer, "list", { view: "effects", query: "", page: 1 })).data.rows.length, 11);
   assert.equal((await catalog("effects", "飘雪"))[0].slug, "snow");
   await send(viewer, "GRANT", grant, 403);
   await send(viewer, "list", { ...filter, view: "admins" }, 403);

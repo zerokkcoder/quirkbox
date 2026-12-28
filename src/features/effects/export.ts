@@ -23,9 +23,9 @@ export function restoreSettings(item: Effect, raw: string | null) {
   return item.defaults;
 }
 
-export function freeScript(item: Effect, source: string, settings: Settings) {
+export function effectScript(item: Effect, source: string, settings: Settings, tier: Effect['tier'] = "free") {
   const known = effects.find(e => e.slug === item.slug && e.version === item.version);
-  if (known?.tier !== "free" || !validSettings(settings) ||
+  if (known?.tier !== tier || !validSettings(settings) ||
     !source.startsWith(`/* StarRudder ${known.slug} v${known.version} */`) || /<\/script/i.test(source)) {
     throw Error("Invalid effect export");
   }

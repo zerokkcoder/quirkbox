@@ -24,13 +24,6 @@ const paid = process.argv.includes("--paid");
 if (paid) {
   await check("WAFFO_ENV=production", () => assert.equal(env.WAFFO_ENV, "production"));
   await check("LOGIN_ENABLED 开启登录", () => assert.ok(loginEnabled()));
-  if (env.WAFFO_PRO_TEST_USER_ID) {
-    await check("WAFFO_PRO_TEST_USER_ID 对应一个注册用户，Pro 将按 USD 1 一次性真实扣款", async () => {
-      const id = env.WAFFO_PRO_TEST_USER_ID;
-      assert.match(id, /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
-      assert.equal((await db.user.findUnique({ where: { id }, select: { id: true } }))?.id, id);
-    });
-  }
   for (const key of ["WAFFO_LIVE_PROCESSING_ENABLED", "EFFECT_HOSTING_ENABLED", "NEXT_PUBLIC_EFFECTS_GALLERY"]) {
     await check(key + "=true", () => assert.equal(env[key], "true"));
   }
@@ -59,12 +52,12 @@ await check("MySQL 已应用当前源码全部迁移，无未完成迁移", asyn
   assert.ok(expected.length && rows.every(row => row.finished_at));
   assert.deepEqual(rows.map(row => row.migration_name).sort(), expected);
 });
-await check("Free、Pro、Business 价格、周期及付费套餐权益与当前版本一致", async () => {
+await check("StarRudder 价格、周期及付费套餐权益与当前版本一致", async () => {
   const catalog = await db.paidPlan.findMany();
   for (const { name, billing, usd } of plans) {
     const period = billing;
     assert.ok(catalog.some(p => p.name === name && p.period === period && p.amountMinor === usd * 100 &&
-      (name === "Free" || planBenefits(name === "Pro" ? "pro-v1" : "business-v1", p))));
+      planBenefits("all-access-v1", p)));
   }
 });
 await check("存在可用超级管理员，首次登录后移除临时密码", async () => {

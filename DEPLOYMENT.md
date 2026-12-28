@@ -1,10 +1,10 @@
 # StarRudder 服务器源码部署
 
-首版开放中英文工具、特效库、邮箱登录、个人中心和中文后台。Pro 与 Business 只展示价格。生产结账和付费托管保持关闭。此版本不接收正式支付回调，不能替换已有真实收款业务的服务。
+## 官网切换到统一买断商品
 
-## 已上线官网切换到一次性付款
+StarRudder 统一为 USD 19.98 一次买断，永久使用现在和未来的付费项目，不限自有或客户域名，含 SEO 联网扫描、站点统计及定时发布。托管和更新至少 3 年，服务运行期间继续提供。若托管结束，客户可获得自行托管的特效版本。原 4 款免费下载，其他 19 款须登录并持有有效付费授权。旧订单保留原期限与域名额度。
 
-Pro 19 美元 30 天，Business 49 美元 365 天。确认收款后开始计时，到期停止授权，同一套餐有效期内重复购买会返回原订单。Test 和 Production 已启用两款一次性商品，旧商品已停用。无需重新创建、发布或改价。
+Waffo Test 与 Production 已核验新商品，旧商品未修改。删除旧的 WAFFO_PRO_TEST_USER_ID 设置，历史链接到期前可能继续有效。
 
 1. 本机检查 git status，确认包含 src/features/billing/fulfillment.ts 和旧文件删除，不包含 .env。由项目负责人提交并推送 main。
 2. 在 Waffo 核对旧待付订单是否已关闭。不要支付旧链接。若发现旧单成交，请单独核对付款及权益，新版不再处理订阅事件。保存当前提交号，备份数据库和服务器配置，启用维护页，停旧 Node 服务和写库任务。
@@ -22,7 +22,7 @@ WAFFO_LIVE_PROCESSING_ENABLED=true
 WAFFO_TEST_RECEIPT_TO=
 ```
 
-4. 在服务器执行以下命令。迁移会运行 plans:init，仅切换匹配旧版本和价格的已知绑定，保留历史订单。遇绑定冲突先核对套餐，禁止重置数据库。--save 在两档核对通过后保存本库核验结果，不修改 Waffo。
+4. 在服务器执行以下命令。迁移会运行 plans:init，扩展站点序号并新增买断商品绑定，保留历史订单。遇绑定冲突先核对套餐，禁止重置数据库。--save 在双环境核对通过后保存本库核验结果，不修改 Waffo。
 
 ```sh
 cd /xp/www/starrudder.cc &&
@@ -33,15 +33,13 @@ npm run waffo:check -- --production --save &&
 npm run build:paid
 ```
 
-到期提醒为可选功能。先确认迁移 `202612280002_expiry_reminders` 已应用，再决定是否在服务器 .env 中开启 `EXPIRY_REMINDERS_ENABLED=true`。需要 `SEND_REAL_EMAIL=true` 和有效 SMTP。进程启动后会立即检查已有订单，每 5 分钟再检查一次。无需另设定时任务。到期前 7、3、1 天各提醒一次，错过窗口不补发。后台「订单与收款」可查看投递状态。暂停提醒只需将提醒开关设为 false 并重启，保留登录发信开关。
+到期提醒仅适用于旧版限期订单。先确认迁移 `202612280002_expiry_reminders` 已应用，再决定是否在服务器 .env 中开启 `EXPIRY_REMINDERS_ENABLED=true`。需要 `SEND_REAL_EMAIL=true` 和有效 SMTP。进程启动后会立即检查已有订单，每 5 分钟再检查一次。无需另设定时任务。到期前 7、3、1 天各提醒一次，错过窗口不补发。后台「订单与收款」可查看投递状态。暂停提醒只需将提醒开关设为 false 并重启，保留登录发信开关。
 
 5. 成功后从面板启动 npm start，解除维护。核对[中文定价](https://starrudder.cc/zh/pricing)及[我的订单](https://starrudder.cc/zh/dashboard/orders)。官网回调 https://starrudder.cc/api/waffo/webhook 已配置 order.completed、refund.succeeded、refund.failed、chargeback.filed、chargeback.updated。配置通过仍需验收真实投递。
 
 紧急停售时将 CHECKOUT_ENABLED=false 并重启，重建静态页。保留正式处理、密钥、回调和托管。已签发的收银台链接可能继续有效至超时。
 
-### 指定账号实付 1 美元购买 Pro 30 天
-
-在服务器 .env 设置 WAFFO_PRO_TEST_USER_ID 为一个已注册用户的 UUID，重启应用。公开价格和其他用户不变。用该账号从「我的订单」重新发起，在确认框和 Waffo 核对一次性付款、USD 1.00、税费及可用钱包。金额不符或出现自动续费就停止。微信支付和支付宝是否展示以实际收银台为准。
+### 收款核验
 
 付款后核对 Waffo 投递和后台实收。以下 Bash 命令只读核验已付款、有效、无退款和争议的订单。输入星舵订单 UUID，不填 Waffo 的 ORD_ 编号。
 
@@ -50,7 +48,7 @@ read -rs -p '星舵订单号：' order_id && echo && ORDER_ID="$order_id" npm ru
 unset order_id
 ```
 
-核对六项特效、SEO 和确认邮件。测试后清空 WAFFO_PRO_TEST_USER_ID= 并重启，不影响已有订单和已签发链接，无需取消续费。
+核对基础特效授权、SEO 和确认邮件。托管模块和下载文件在 build/hosted、build/paid 与 build/free，均须随构建保留，勿公开映射 build 目录。
 
 ## 免费站首次部署
 

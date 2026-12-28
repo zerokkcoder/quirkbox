@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     if (!await allow("checkout:" + active.userId, 6, 60)) return fail(429);
     const offer = await transactionOffer(body.sku);
     if (!offer?.active) return fail(503);
-    if (body.acceptPurchase !== purchaseQuote(offer, active.userId)) return fail(409);
+    if (body.acceptPurchase !== purchaseQuote(offer)) return fail(409);
     const url = origin + (body.locale === "zh" ? "/zh" : "") + "/checkout/result";
     return Response.json(await checkout(offer, active.userId, url), { headers });
   } catch (error) {

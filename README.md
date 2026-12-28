@@ -96,23 +96,19 @@ Signed-in users can review active SEO sources, UTC expiry times and unused free 
 
 To pause new sign-ins and registrations, set `LOGIN_ENABLED=false` in the server environment and restart Node. No rebuild is required. Both login code requests and verification stop. Existing sessions, account management, sign-out and anonymous tools stay available. Set it back to `true` (the default) and restart to resume.
 
-### Single-account live Pro purchase
-
-For a one-time USD 1 Pro purchase lasting 30 days, set `WAFFO_PRO_TEST_USER_ID` to one registered user's UUID on the production server. The checkout uses a price snapshot for that account. Public pricing, Business and Test stay unchanged. Clear the variable and restart after testing. Existing checkout links may remain valid until expiry.
-
 ### Effect and checkout rollout
 
-Follow the [paid rollout guide](DEPLOYMENT.md). After migration, run `npm run waffo:check -- --production --save` to verify both environments and save matching versions locally. Then run `npm run build:paid`. The store only sells fixed-term purchases.
+Follow the [paid rollout guide](DEPLOYMENT.md). After migration, run `npm run waffo:check -- --production --save` to verify both environments and save matching versions locally. Then run `npm run build:paid`. The site offers one lifetime purchase.
 
 | Setting | How to pause | What stays available |
 | --- | --- | --- |
-| `NEXT_PUBLIC_EFFECTS_GALLERY` | Set to `false` before building and deploy the resulting build. Both language versions of the gallery and details return 404. Public links, pricing previews and sitemap entries disappear. | Documentation, site management and existing embeds |
+| `NEXT_PUBLIC_EFFECTS_GALLERY` | Set to `false` before building and deploy the resulting build. Both language versions of the gallery and details return 404. Public links, sitemap entries disappear. | Documentation, site management and existing embeds |
 | `CHECKOUT_ENABLED` | Set to `false` and restart Node. The order page hides offers and new checkout requests return 503. | Existing payment links until provider expiry, callbacks, order lookups, refunds and grants |
 | `EFFECT_HOSTING_ENABLED` | Set to `false` and restart Node. Embed GET and POST return uncached 404 responses. Existing script leases last at most 60 seconds. | Licenses and site configuration. Review changes made during the pause before resuming delivery. |
 
 Set each switch back to `true` using the same release procedure. Apply compatible migrations first. Verify callback processing and reconciliation, then grants and hosting, then public pages. Open checkout last. For a rollback, close checkout first and keep the payment handlers and database intact. Never use a Test checkout switch to authorize production charges.
 
-Email login merges the browser's trial usage into the account once. Three successful network scans are free. Pasted HTML stays free. To grant manual SEO Pro, use the latest reference from the contact email and run `npm run seo:pro -- REFERENCE YYYY-MM-DDTHH:mm:ssZ`. Replace the timestamp with `revoke` to revoke. A guest grant still depends on its one-year cookie until sign-in. Online payments are disabled.
+Email login merges the browser's trial usage into the account once. Three successful network scans are free. Pasted HTML stays free. To grant manual SEO Pro, use the latest reference from the contact email and run `npm run seo:pro -- REFERENCE YYYY-MM-DDTHH:mm:ssZ`. Replace the timestamp with `revoke` to revoke. A guest grant still depends on its one-year cookie until sign-in.
 
 Setting an expiry replaces the current manual and legacy grants. Revocation marks those grants as revoked and keeps their history until deletion of the owning quota. Use the current account reference after sign-in. Do not roll back to a build that reads proUntil without reconciling grants and revocations first.
 
@@ -132,7 +128,7 @@ To keep the development server on port 4000, set `$env:NEXT_DIST_DIR=".next-buil
 
 Run `npm run test:checkout` against the development server on port 4000 with the local Test merchant and both synced Test products active. It uses two disposable MySQL accounts and a temporary Chrome profile. The browser blocks checkout traffic and simulates a failed request and a retry. It checks keyboard activation, pending buttons, request contents and localized result pages, then verifies that checkout created no order.
 
-A temporary Pro order exercises pending payments, price changes, timeouts, failed payments, missing or suspended grants and expiry. Chrome follows the purchased plan from pricing to the original order in both languages, then switches accounts and checks that the order number disappears. Run `test:waffo` and `test:commerce` for payment and entitlement handling.
+A temporary lifetime order exercises pending payments, price changes, timeouts, failed payments, missing or suspended grants and expiry. Chrome follows the purchased plan from pricing to the original order in both languages, then switches accounts and checks that the order number disappears. Run `test:waffo` and `test:commerce` for payment and entitlement handling.
 
 ### Rollback and recovery drill
 
@@ -142,9 +138,9 @@ A temporary Pro order exercises pending payments, price changes, timeouts, faile
 
 ### Orders and entitlements
 
-Signed-in users can open `/dashboard/orders`, `/dashboard/licenses` and `/checkout/result?order=<uuid>` in both languages. The result page reads the current user's order from MySQL. URL parameters cannot confirm payment. Development uses Test orders. Production checkout charges real money. An active purchase of the same plan returns the original order. Access lasts 30 or 365 days from payment confirmation.
+Signed-in users can open `/dashboard/orders`, `/dashboard/licenses` and `/checkout/result?order=<uuid>` in both languages. The result page reads the current user's order from MySQL. URL parameters cannot confirm payment. Development uses Test orders. Production checkout charges real money. An active purchase of the same plan returns the original order. Previous fixed-term purchases keep their original conditions.
 
-The migration adds six tables. Roll back to the previous application build while keeping these tables and migration history intact. Before requesting a deletion code and again during final verification, the server checks for open transactions, pending refunds, unresolved disputes, and unexpired paid grants. Wait for access to expire. Deletion removes linked sites, releases and daily views, and detaches orders while retaining transaction records for reconciliation and disputes.
+The migration adds six tables. Roll back to the previous application build while keeping these tables and migration history intact. Before requesting a deletion code and again during final verification, the server checks for open transactions, pending refunds, unresolved disputes, and unexpired paid grants. Wait for any legacy fixed term to expire. Account deletion permanently forfeits lifetime access. Deletion removes linked sites, releases and daily views, and detaches orders while retaining transaction records for reconciliation and disputes.
 
 Run `npm run test:commerce` with the development server on port 4000 and the local database in `.env`. With a Test merchant configured, it checks that the Add website button submits the form and enforces the site limit through the API. The test creates and removes temporary accounts and transaction records without contacting a provider.
 
@@ -174,7 +170,7 @@ The bilingual workspace at `/dashboard` and `/zh/dashboard` separates website li
 
 The `202612270011_effect_sites` migration adds per-order website slots. Open `/dashboard/sites` or `/zh/dashboard/sites` with a paid test order. Each hostname uses one slot, including www. Publish the displayed TXT record at `_starrudder.<hostname>` and verify it after propagation. The site key is public and cannot authorize account changes. Unlinking frees the slot. DNS verification does not indicate the hosted script is installed.
 
-Expired purchases appear in My websites as read-only history. After expiry, buying the same plan and edition on the same account carries verified sites from the last eligible purchase into the new order. The payment transaction keeps the same site keys, installed scripts, releases, schedules, pause settings and analytics. The next page load can use the restored access. Unverified, removed, refunded or revoked sites do not transfer. There is no retroactive migration of completed purchases.
+Expired purchases appear in My websites as read-only history. For legacy purchases only, buying the same plan and edition on the same account carries verified sites from the last eligible purchase into the new order. The payment transaction keeps the same site keys, installed scripts, releases, schedules, pause settings and analytics. The next page load can use the restored access. Unverified, removed, refunded or revoked sites do not transfer. There is no retroactive migration of completed purchases.
 
 New one-time orders store their hosted effect version and resources, domain allowance, client-site permission, unlimited SEO and duration in `Order.benefitSnapshot`. Checkout metadata includes the edition ID. The webhook and reconciliation checks match it before granting access. Orders from before migration `202612280003_order_benefits` use the original Pro or Business edition and the original metadata format. Keep sold editions immutable in `src/features/billing/benefits.ts`.
 
@@ -188,9 +184,9 @@ The Test snippet targets localhost port 4000. Install production scripts only af
 
 For hosted installation, CSP and removal, see [the English guide](/docs#hosted) or [中文指南](/zh/docs#hosted). Allow the loader and module scripts and permit connections to the same StarRudder origin. With a nonce and `strict-dynamic`, put the matching per-response nonce on the loader.
 
-Run `npm run test:hosted` with the Test merchant, local MySQL and the development server on port 4000. A temporary Chrome profile loads a separate loopback site with a nonce-based CSP. The test checks both Pro effects against the local embed API, installation confirmation, offline interaction, expiry, blocked resources and removal. It creates and cleans up a simulated paid order and a verified local site. It skips public DNS and makes no payment.
+Run `npm run test:hosted` with the Test merchant, local MySQL and the development server on port 4000. A temporary Chrome profile loads a separate loopback site with a nonce-based CSP. The test checks all paid effects against the local embed API, installation confirmation, offline interaction, expiry, blocked resources and removal. It creates and cleans up a simulated paid order and a verified local site. It skips public DNS and makes no payment.
 
-Apply migration `202612270014_effect_views` and regenerate Prisma Client. On a verified Business website, enable analytics in My websites. Connect your consent manager to the loader on every page. Apply the current choice once the script loads, then forward every change, including withdrawals. If consent is unknown, leave it off.
+Apply migration `202612270014_effect_views` and regenerate Prisma Client. On a verified lifetime or legacy Business website, enable analytics in My websites. Connect your consent manager to the loader on every page. Apply the current choice once the script loads, then forward every change, including withdrawals. If consent is unknown, leave it off.
 
 ```js
 const loader = document.querySelector("script[data-site]");
@@ -213,7 +209,7 @@ Chrome measured two HTTPS sessions on the public test site with Glass Rain v3, a
 
 Fresh responses used 1,840 bytes for the loader, 393–402 for configuration and 3,181 for the module. Repeat visits used 1,565, 123–132 and 3,135 bytes respectively. A full 60-second lease normally refreshes after 55 seconds, adding five configuration reads in five minutes. Each consented impression adds one POST when analytics are enabled. Initial mount confirmation is separate. Failed loads, shorter leases and release changes alter the totals.
 
-The loader and six shared modules occupy 62,357 bytes on disk. No extra asset copies are created per visit. For a single site, effect and UTC day, 10,000 counted views update one aggregate row. Database indexes, logs and backups are separate. For short visits, estimate variable charges as 0.04823–0.05423 times the price per decimal GB plus 0.03 times the price per million requests. Add 0.000062357 times the monthly storage price per GB once per deployment. Use the host's actual included quotas and overage rates.
+In the original benchmark, the loader and six shared modules occupy 62,357 bytes on disk. No extra asset copies are created per visit. For a single site, effect and UTC day, 10,000 counted views update one aggregate row. Database indexes, logs and backups are separate. For short visits, estimate variable charges as 0.04823–0.05423 times the price per decimal GB plus 0.03 times the price per million requests. Add 0.000062357 times the monthly storage price per GB once per deployment. Use the host's actual included quotas and overage rates.
 
 ### Order confirmation and reconciliation
 
@@ -230,7 +226,7 @@ The incremental `202612270010_order_delivery` migration adds optional checkout l
 Apply `202612270015_admin_delivery` and regenerate Prisma Client before using the two super-admin actions in `/admin?view=orders`. Both require a reason. **操作审计** records the operator, time, reason and outcome.
 
 - **对账差异 → 导出对账差异** downloads a UTF-8 CSV of all open order reconciliation differences across pages. Each row lists the environment, order ID, UTC timestamp, amount in minor units and reason. Buyer email and raw callbacks are excluded. Use the batch ID from the filename to find the audit entry.
-- **购买确认邮件 → 补发购买确认邮件** uses the same environment-specific recipient rules for paid Pro and Business orders with a linked account and a successful first payment that has not been fully refunded. The original delivery record stays intact. Each request ID is single-use. A pending send blocks further attempts, and a 60-second cooldown applies per order. Check the SMTP logs if a send remains pending or unconfirmed.
+- **购买确认邮件 → 补发购买确认邮件** uses the same environment-specific recipient rules for paid orders with a linked account and a successful first payment that has not been fully refunded. The original delivery record stays intact. Each request ID is single-use. A pending send blocks further attempts, and a 60-second cooldown applies per order. Check the SMTP logs if a send remains pending or unconfirmed.
 
 After migration `202612270016_replay_grants` and Prisma Client regeneration, inspect **本期权益** under a payment. A super-admin can open **对账与退款记录 → 重放权益发放** for a processed Test `order.completed` event. Confirm the payment and period and enter a reason. The server checks the stored verified event against the current merchant, order, provider payment ID, amount and active period. Resolve open reconciliation differences, disputes and pending refunds first.
 
@@ -263,11 +259,11 @@ After verifying the merchant outcome in Waffo, use **登记结案**. A win or a 
 For local forwarding without a public endpoint, sign in to the matching Test merchant with the Pancake CLI. Run `npm run waffo:listen` in a separate terminal and wait for the ready message before paying. Use the built-in sandbox payment options only. The listener verifies the CLI's temporary signing key in its own process and calls the same handler as `POST /api/waffo/webhook`. Stop it after testing. Registering a public HTTPS endpoint is a separate check. Never use the CLI signing key for public callbacks.
 
 
-`npm run db:migrate` includes `npm run plans:init`. It inserts missing plans and switches known legacy bindings to the [one-time catalog](prisma/plans.json) when IDs, revisions and amounts match and no sync is pending. Binding conflicts roll back the seed. This step does not write to Waffo.
+`npm run db:migrate` includes `npm run plans:init`. It adds the [lifetime catalog entry](prisma/plans.json), leaving existing orders and retired plans intact. Binding conflicts roll back the seed. This step does not write to Waffo.
 
-Pro costs USD 19 for 30 days and Business costs USD 49 for 365 days. Both include six hosted effects and unlimited SEO while the matching paid entitlement is active. Free retains three successful live scans. Follow the [read-only acceptance procedure](DEPLOYMENT.md) to run `npm run waffo:first-payment` with `ORDER_ID` and verify the payment, completion event, grants and SMTP handoff.
+StarRudder costs USD 19.98 once for all current and future paid tools and effects, unlimited live SEO scans, unlimited personal and client domains and site analytics. Hosting and updates run for at least three years and continue while the service operates. If hosting ends, customers receive a self-hostable version. Follow the [read-only acceptance procedure](DEPLOYMENT.md) to run `npm run waffo:first-payment` with `ORDER_ID` and verify the payment, completion event, grants and SMTP handoff.
 
-1. Use `WAFFO_ENV=test` locally. Run `npm run waffo:check` to compare both active Test products with the local plans and public prices. This read-only check reports production permission and publication status. It can pass while publication is blocked. It does not verify live product content or enable payments.
+1. Use `WAFFO_ENV=test` locally. Run `npm run waffo:check` to compare the active Test product with the local plan and public price. This read-only check reports production permission and publication status. It can pass while publication is blocked. It does not verify live product content or enable payments.
 2. Open /admin?view=plans as a super administrator. Save a local draft, bind an existing one-time product by product ID or create a new one. Write the description and benefits in English. Saving a binding updates the remote product. Existing media is retained. New products use a local brand cover. Changes to multi-currency prices require separate review.
 3. The server SDK verifies the credential environment and store through a read before each catalog operation. Saving a plan only writes Test product content. A pending or unverified write must be checked against the merchant dashboard before another creation. Bind the existing ID to resolve an uncertain creation. Updating a product may activate a new Test version. Sync enables automatic description translation (shared across Test and Production) and verifies it without changing the name translation setting. Sync records the returned status without issuing a separate activation or deactivation request.
    Keep `WAFFO_ENV` blank on the free production deployment. For the approved production store, use `WAFFO_ENV=production`, `WAFFO_MERCHANT_ID`, `WAFFO_STORE_ID`, the Test key in `WAFFO_PRIVATE_KEY` and a separate production key in `WAFFO_PROD_PRIVATE_KEY`. Keys accept PEM or Base64 PKCS#8 and must stay server-side. Missing or reused keys block publication. Run `npm run waffo:check -- --production` for a read-only comparison including callback events. It does not save admin status or create payment sessions.
@@ -276,19 +272,19 @@ Pro costs USD 19 for 30 days and Business costs USD 49 for 365 days. Both includ
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 16 effects. Gallery and pricing cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 23 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
-Ten gallery entries are marked `demo`. They support local controls and live previews only. The pricing page, free exports, standalone builds and hosted builds exclude them. The [theme checklist](STARRUDDER_EFFECTS.md) tracks the remaining references. With the dev server on port 4000, run `node --experimental-strip-types scripts/test-effect-demos.mjs` to check desktop and mobile layouts, reduced motion, pause, playback and colour changes in Chrome.
+All effects support previews and hosting. The [theme checklist](STARRUDDER_EFFECTS.md) tracks the remaining references. With the dev server on port 4000, run `node --experimental-strip-types scripts/test-effect-demos.mjs` to check desktop and mobile layouts, reduced motion, pause, playback and colour changes in Chrome.
 
-The four free effects export a transparent embed script, external JS and an offline HTML demo. See [/docs](/docs) or [/zh/docs](/zh/docs) for installation and CSP guidance. The demo background is separate from the exported overlay. Pro pages link to pricing and hosted site management. Their settings are for the demo only.
+The four free effects export a transparent embed script, external JS and an offline HTML demo. See [/docs](/docs) or [/zh/docs](/zh/docs) for installation and CSP guidance. The demo background is separate from the exported overlay. Paid downloads use the settings shown on the detail page.
 
 `npm run dev` and `npm run build` generate the free scripts in `build/free`. Run `npm run predev` before invoking Next directly or after editing the renderers during development. With a local server running, use `node --experimental-strip-types scripts/test-effect-pages.mjs http://127.0.0.1:4000` to check filtering, simulated login return, clipboard fallback and offline playback in Chrome.
 
 The project uses original Canvas 2D drawings and procedural WebP scenery in `public/data/scenes`. The backgrounds were generated locally from seeded noise, gradients and geometry with NumPy and Pillow. The thumbnails combine those backgrounds with the paused first frame. No external photos, fonts, textures, audio or third-party animation code are included in the effect modules. The page UI and its icons stay in the application.
 
-Run `npm run build:effects` to compile each Pro renderer as standalone browser ES modules under `build/effects/<slug>/<version>/`. Serve the entire version directory locally for testing. Import `mount` from `index.js`, pass an element with a nonzero size and optional settings, then call `update(partialSettings)`, `pause(true)`, `pause(false)` or `destroy()` on the returned instance. The glass overlay simulates highlights and water flow without capturing the page behind it. Use a dedicated decorative host behind text and controls when contrast matters.
+Run `npm run build:effects` to compile each renderer as standalone browser ES modules under `build/effects/<slug>/<version>/`. Serve the entire version directory locally for testing. Import `mount` from `index.js`, pass an element with a nonzero size and optional settings, then call `update(partialSettings)`, `pause(true)`, `pause(false)` or `destroy()` on the returned instance. The glass overlay simulates highlights and water flow without capturing the page behind it. Use a dedicated decorative host behind text and controls when contrast matters.
 
-Paid effects are hosted online only. Pro covers one owned domain. Business covers up to three domains including client sites. Authorization and hosting end at expiry. The server reads the six hosted modules from `build/hosted` after checking domain, release, order and current payment. The old paid ZIP endpoint has been removed. Keep historical archives outside the web root. Free exports remain available.
+Keep build/paid and build/hosted outside the public root. POST /api/billing/downloads verifies an active grant. My websites provides a standalone copy of the published animation. Load that file with a deferred script tag instead of the hosted loader. Apply page and schedule constraints on your own site. Hosted analytics are not included.
 
 ### Effect performance checks
 

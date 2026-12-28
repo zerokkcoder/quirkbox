@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { after } from "next/server";
 import { recordFailure } from "@/lib/service-failures";
 import { db } from "@/lib/db";
-import { hostedGrant, hostingEnabled } from "@/features/billing/sites";
+import { grantedEffects, hostedGrant, hostingEnabled } from "@/features/billing/sites";
 import { grantsFor } from "@/features/billing/orders";
 
 async function deliver(request: Request, context: RouteContext<"/api/embed/[key]">) {
@@ -20,14 +20,14 @@ async function deliver(request: Request, context: RouteContext<"/api/embed/[key]
     const release = site.releases[0];
     if (!release || release.revision !== site.revision) return fail();
     const grant = (await grantsFor(site.order.userId, site.orderId)).find(g =>
-      g.resource === release.effect && g.version === release.version && (hostedGrant(g)?.domains ?? 0) >= site.slot);
+      grantedEffects(g).includes(release.effect) && g.version === release.version && (hostedGrant(g)?.domains ?? Infinity) >= site.slot);
     const now = Date.now();
     if (!grant?.expiresAt || (release.startsAt && now < release.startsAt.getTime())) return fail();
     const ttl = Math.min(60000, Math.min(grant.expiresAt.getTime(), release.endsAt?.getTime() ?? Infinity) - now);
     if (ttl <= 0 || (release.path && url.searchParams.get("rules") !== "1")) return fail();
     headers.set("Access-Control-Allow-Origin", origin);
     const revision = url.searchParams.get("revision");
-    const analytics = site.analytics && grant.order.sku === "business-v1" &&
+    const analytics = site.analytics && ["business-v1", "all-access-v1"].includes(grant.order.sku) &&
       request.headers.get("sec-gpc") !== "1" && request.headers.get("dnt") !== "1";
     if (revision !== null && revision !== String(site.revision)) return fail();
     if (request.method === "POST") {

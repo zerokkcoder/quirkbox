@@ -30,7 +30,7 @@
     "analytics": "Site analytics",
     "hosting": "Website plan",
     "history": "Expired plans and websites",
-    "historyHint": "Effects stop at expiry. Buy the same plan again with this account to keep the scripts and settings of verified sites from your last purchase. Paused sites stay paused.",
+    "historyHint": "Existing orders keep their original term and domain allowance. You can buy lifetime access at any time.",
     "expiredAt": "Access ended",
     "unpublished": "Not published",
     "reviewOrder": "View original order",
@@ -61,7 +61,7 @@
   "siteStats": {
     "title": "Impressions in the last 30 days",
     "note": "Daily totals use UTC and include only consented views. Each version counts once per page load. Reloading can count again. Impressions are not unique visitors.",
-    "upgrade": "Site analytics require an active Business pass.",
+    "upgrade": "Lifetime access includes site analytics.",
     "plans": "View plans",
     "manage": "Manage websites",
     "none": "Add and verify a website to enable analytics in My websites.",
@@ -82,10 +82,10 @@
     "consentHelp": "On each page load, call this after the loader is ready and only with visitor permission. Pass false to withdraw. Do not call unconditionally. GPC or DNT disables reporting.",
     "title": "My websites",
     "intro": "Verify your domain and choose an effect. Install the script once per site, then switch effects without editing code.",
-    "empty": "No active hosting plan. Pro covers one domain you own. Business covers three domains, including client sites.",
+    "empty": "Lifetime access includes unlimited personal and client websites.",
     "plans": "View plans",
     "domain": "Website domain",
-    "hint": "Enter a domain only. Each hostname, including www, uses a separate slot.",
+    "hint": "Enter a domain only. Verify each hostname separately.",
     "add": "Add website",
     "remove": "Unlink",
     "confirm": "Unlink this website? Its site key will stop working.",
@@ -133,19 +133,20 @@
     "testing": "Local test only. Keep the development server running.",
     "first": "First load",
     "live": "Published version",
-    "missingConnection": "No load confirmed yet. Check the domain and script, open your site and retry."
+    "missingConnection": "No load confirmed yet. Check the domain and script, open your site and retry.",
+    "lifetime": "Lifetime access",
+    "selfHost": "Download the published effect to self-host"
   },
   "commerce": {
     "waiting": "Checking payment status. Please avoid paying twice.",
     "timeout": "Payment is still unconfirmed. Check Orders later or contact support with your order ID.",
     "retryStatus": "Check again",
-    "liveCheckout": "One-time payment with no automatic charges. WeChat Pay and Alipay availability is shown at checkout.",
-    "liveTestPrice": "Pro costs USD 1 for 30 days for this account. Verify the amount before paying.",
+    "liveCheckout": "Pay once. Available payment methods are shown at checkout.",
     "activeLicense": "Active hosted effects license",
     "manageSites": "Manage licensed sites",
     "sandbox": "Waffo test checkout · No real charges",
     "previewLicense": "Internal preview license",
-    "previewScope": "Test orders are for internal preview only and grant no commercial rights. Paid effects require an internet connection and are hosted by StarRudder.",
+    "previewScope": "Test orders are for internal preview only and grant no commercial rights.",
     "termsVersion": "Terms version",
     "purchaseNotice": "Digital purchases are generally non-refundable, except where required by law.",
     "purchaseTerms": "View purchase terms",
@@ -180,7 +181,7 @@
     "retry": "Payment failed · Try again",
     "loginBuy": "Sign in to buy",
     "verifyRetry": "We will check the original order first. A new order is created only if the previous one is confirmed closed.",
-    "confirmPurchase": "Do you agree to the purchase terms and a one-time payment? Access starts on payment confirmation and expires automatically. Buying the same plan again on this account keeps the scripts and settings of previously verified sites from your last purchase. Check the total and taxes at checkout."
+    "confirmPurchase": "Accept the purchase terms and pay once for lifetime access? Checkout shows final taxes and totals."
   },
   "effects": {
     "title": "Website effects",
@@ -202,10 +203,8 @@
     "use": "Customize and get code",
     "manage": "Go to My websites",
     "demo": "Live demo",
-    "demoOnly": "Demo only",
-    "demoNote": "Try the live scene and adjust the settings here. Downloads and website hosting are not available yet.",
     "freeNote": "Copy the embed code or download standalone JavaScript and an offline HTML demo. No sign-in needed.",
-    "proNote": "Pay once for a fixed term. Verify your domain and publish from My websites. No automatic renewal.",
+    "proNote": "Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.",
     "tips": {
       "aurora": "Move or tap across the sky. Increase size to stretch the curtains, or slow them down for a gentler horizon.",
       "shooting-stars": "Tap the sky to launch a meteor. Density sets the star count and shower frequency. Use smaller stars on narrow screens.",
@@ -222,7 +221,14 @@
       "confetti": "Try confetti on a signup confirmation or launch banner. Smaller pieces leave more room for calls to action. Choose a brand color to tie the ribbons to the page.",
       "star-trail": "Move across the headline or tap the scene on a phone. On portfolios and interactive invitations, smaller stars keep links and icons visible under the trail.",
       "fireworks": "Tap different parts of the sky to check the spread of each burst. For a countdown or celebration page, use a dark backdrop and lower the density to separate the sparks.",
-      "glass-rain": "Pick a background with points of light and deep shadows to define the drops. Slow rain suits album art and story pages. Lower the opacity over longer text."
+      "glass-rain": "Pick a background with points of light and deep shadows to define the drops. Slow rain suits album art and story pages. Lower the opacity over longer text.",
+      "winter": "Brush or tap along the bottom. Size sets the depth of the bank and density controls how fast it refills.",
+      "fairy-lights": "Trace the cable at the top. Pick an accent for the warm and cool bulbs and adjust density for spacing.",
+      "koi-pond": "Tap to attract the koi. Slow down to watch the fins open, or reduce density on small screens.",
+      "black-cat": "Move to catch the cat’s attention. Density sets the whisker count and the accent changes the eyes.",
+      "ghost": "Move or tap to guide the ghost. Lower density for fewer sparks or raise speed for a faster response.",
+      "glow-border": "Move close to an edge. Size widens the halo. Give your card a height before embedding.",
+      "fluid-cursor": "Sweep in an arc and pause to watch the ink disperse. Density controls the number of strands."
     },
     "preview": "Preview",
     "reset": "Reset",
@@ -248,10 +254,10 @@
     "js": "Download JS",
     "install": "Installation guide",
     "embed": "Paste the snippet just before the closing tag of your container. It adds a transparent layer. The scene background is only for previews.",
-    "planned": "Preview and adjust this effect for free. Site use requires a valid license and internet access.",
+    "planned": "Try it free. Purchase to download JS and offline HTML or use website hosting.",
     "plans": "Compare plans",
     "docs": "Website effect installation guide",
-    "hostedTitle": "Hosted effects for Pro and Business",
+    "hostedTitle": "Website effect hosting",
     "hostedSteps": [
       "Add the exact hostname in My websites. Create the DNS TXT record shown there, wait for propagation and verify it. The root domain and www each use a slot.",
       "Choose an effect and publish it. Paste the script for that hostname once per page before </body>.",
@@ -259,7 +265,7 @@
     ],
     "hostedCsp": "If your site uses a Content Security Policy (CSP), allow scripts and connections to https://starrudder.cc. With strict-dynamic, have your server add the matching per-response nonce to the install tag. Never hardcode the nonce or disable CSP.",
     "hostedStop": "The page stays usable if the script is blocked or the network drops. An active effect disappears when authorization fails to refresh or expires. Pause it in My websites for a temporary stop. To uninstall, remove the tag from every page and template, clear caches and reload.",
-    "intro": "Choose a free effect, adjust its settings and copy the code or download the JS file. Give your target container a height to keep the effect in its own area.",
+    "intro": "Copy the free embed code or sign in to download paid files. Save the JS on your site and load it inside a container with a defined height.",
     "library": "Browse effects",
     "guides": {
       "HTML": "Put the downloaded snow.js at the site root and include it at the end of the container as shown above. You can also paste the full snippet. For strict CSP, use the external file and allow same-origin scripts. Use a classic script without async.",
@@ -289,66 +295,31 @@
       "confetti": "Colorful ribbons and paper fly in from both sides for celebrations and launches.",
       "star-trail": "Stars follow the pointer and fade away. Tap to place the trail on a touchscreen.",
       "fireworks": "Fireworks rise and bloom. Tap the sky to launch a burst where you choose.",
-      "glass-rain": "Drops gather, merge and slide down glass to create the mood of a rainy evening."
-    }
+      "glass-rain": "Drops gather, merge and slide down glass to create the mood of a rainy evening.",
+      "winter": "Layered snowfall settles into soft banks that refill after you brush the snow aside.",
+      "fairy-lights": "Glass bulbs sway along a scalloped cable and glow brighter as your pointer passes.",
+      "koi-pond": "Red and ivory koi sweep their tails and turn towards ripples when you tap the water.",
+      "black-cat": "A black cat peeks over the lower edge, tracking the pointer with its eyes and curling its tail.",
+      "ghost": "A translucent ghost floats towards your pointer, trailing stardust behind its rippling hem.",
+      "glow-border": "A neon highlight travels around rounded edges and follows the pointer into the corners.",
+      "fluid-cursor": "The pointer pulls streams of coloured ink into curling strands that weave together and dissipate."
+    },
+    "needPlan": "An active paid license is required to download this effect.",
+    "failedDownload": "Download failed. Please try again later.",
+    "paid": "Paid"
   },
   "pricing": {
-    "compare": "Compare plan features",
-    "feature": "Feature",
-    "comparison": {
-      "effects": [
-        "Website effects",
-        "4 free effects",
-        "6 hosted effects",
-        "6 hosted effects"
-      ],
-      "license": [
-        "Commercial use of paid effects",
-        "Excluded",
-        "One domain you own",
-        "Three domains including client sites"
-      ],
-      "scan": [
-        "Live SEO scans",
-        "{count} total",
-        "Unlimited during paid access",
-        "Unlimited during paid access"
-      ],
-      "local": [
-        "Pasted HTML checks",
-        "Unlimited",
-        "Unlimited",
-        "Unlimited"
-      ],
-      "hosting": [
-        "Online hosting",
-        "Excluded",
-        "Included",
-        "Included"
-      ]
-    },
-    "effects": "Website effect previews",
-    "tryEffects": "Choose an effect to adjust its color, speed and density. Try every demo without signing in.",
-    "title": "Plans and pricing",
-    "description": "Keep using the tools for free. Compare SEO scan limits and upcoming website effects for site owners and teams.",
-    "live": "Available now",
+    "title": "One payment. Full access.",
+    "description": "Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.",
     "planned": "Coming soon",
     "browse": "Explore free tools",
-    "preview": "Paid plans are coming soon. Pro and Business include unlimited live SEO scans throughout each paid period.",
-    "free": "Free to use",
+    "preview": "Checkout is currently unavailable.",
     "features": {
-      "tools": "All current tools without signing in",
-      "trial": "{count} free live SEO scans in total",
-      "html": "Unlimited HTML checks and report exports",
-      "sync": "Shared balance across devices when signed in",
-      "libraryAccess": "Access all six hosted effects",
-      "own": "Commercial use on one domain you own, without branding",
-      "pack": "Unlimited live SEO scans during paid access",
-      "embed": "Embed a StarRudder-hosted script. Internet required",
-      "library": "Access all six hosted effects during paid access",
-      "clients": "Commercial use on up to three domains, including client sites",
-      "hosting": "Online hosting, scheduling and site analytics",
-      "unlimited": "Unlimited live SEO scans during paid access"
+      "library": "All 23 effects and every future paid effect and tool",
+      "clients": "Unlimited personal and client domains, commercial use and no branding",
+      "unlimited": "Unlimited live SEO scans, scheduled publishing and site analytics",
+      "hosting": "At least three years of hosting and updates, continuing while the service operates",
+      "embed": "Download JS and offline HTML. If hosting ends, you get a self-hostable version"
     },
     "faq": "Common questions",
     "questions": {
@@ -357,22 +328,23 @@
         "body": "Guest usage on this browser counts toward your account. If you used 2 scans before creating an account, you have 1 left. Failed scans don’t count."
       },
       "pro": {
-        "title": "Are live scans limited on Pro or Business?",
-        "body": "Both plans include unlimited live scans during your paid period. Your remaining free scans stay available after the access expires."
+        "title": "Do I need to renew?",
+        "body": "No. One payment unlocks current and future paid projects for life. Checkout shows the final price and applicable taxes."
       },
       "expiry": {
-        "title": "Can I use effects offline? What happens when access expires?",
-        "body": "Paid effects require an internet connection and a hosted script. They stop loading at expiry. Free effects remain available."
+        "title": "What happens if hosting ends?",
+        "body": "Hosting and updates are included for at least three years from payment and continue while the service operates. If hosting ends, we will provide a self-hostable version of your effects. Standalone JS and offline HTML are available to download at any time."
       },
       "access": {
-        "title": "What happens to my existing SEO Pro access?",
-        "body": "Your current SEO Pro access continues through its original expiry date. Live scans leave your free balance intact during that time. You can check the expiry date in your dashboard."
+        "title": "What happens to earlier orders?",
+        "body": "Existing orders keep their original term and domain allowance. You can buy lifetime access at any time."
       }
     },
     "purchase": "Buy in Orders",
-    "validity": "Pay once for 30 days of Pro or 365 days of Business. No automatic charges.",
     "days30": "One-time · 30 days",
-    "days365": "One-time · 365 days"
+    "days365": "One-time · 365 days",
+    "lifetime": "One-time payment",
+    "freeNote": "Free tools remain available. Download four effects free and try {count} live SEO scans."
   },
   "share": {
     "action": "Share to X",
@@ -2312,7 +2284,7 @@
       "network": "Network request failed. Check your connection and try again.",
       "session": "Live scans require a first-party cookie. Enable cookies and reload.",
       "duplicate": "This scan already completed. No additional credit was used. Start a new scan to generate another report.",
-      "exhausted": "No free live scans left. Paste HTML for free or contact us for Pro access."
+      "exhausted": "No free live scans left. Paste HTML for free or contact us for paid access."
     },
     "score": "Score",
     "grade": "Grade",
@@ -2426,9 +2398,9 @@
     "reportTitle": "SEO scan report",
     "trial": "{n} of 3 free live scans left",
     "trialInfo": "Successful scans count. Signing in includes guest usage. Pasted HTML is free.",
-    "exhausted": "No free live scans left. Paste HTML for free or contact us for Pro access.",
-    "proContact": "Request Pro",
-    "active": "Pro live scans active",
+    "exhausted": "No free live scans left. Paste HTML for free or contact us for paid access.",
+    "proContact": "Ask about paid access",
+    "active": "Unlimited live scans enabled",
     "detected": "Detected",
     "method": "How scoring works",
     "methodText": "Passed checks earn full credit, warnings half, failures zero. Inapplicable checks are excluded. Weighted category scores form the total using the percentages below. SEO, GEO and AEO are scored separately."
@@ -2446,11 +2418,11 @@
         },
         "scans": {
           "title": "SEO scans and usage limits",
-          "body": "Live scans send the URL to our server. Avoid private links. A necessary cookie lasts one year. The quota table stores a token digest, reference, usage count and expiry dates, without URLs or reports. We record the time, plan and a request digest for successful scans to prevent duplicate charges, as well as the source and validity of Pro grants. These records merge into your account on sign-in and are deleted with the account or when expired guest balances are cleared. Pasted HTML is analyzed locally."
+          "body": "Live scans send the URL to our server. Avoid private links. A necessary cookie lasts one year. The quota table stores a token digest, reference, usage count and expiry dates, without URLs or reports. We record the time, plan and a request digest for successful scans to prevent duplicate charges, as well as the source and validity of paid grants. These records merge into your account on sign-in and are deleted with the account or when expired guest balances are cleared. Pasted HTML is analyzed locally."
         },
         "controls": {
           "title": "Managing and deleting your account",
-          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Wait for paid access to expire and transactions, refunds and disputes to settle before deletion. Deletion unlinks orders and removes linked sites, releases and site statistics. Transaction records remain for reconciliation and disputes. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately. We retain a separate audit log of administrative actions with the action, administrator and target IDs, time and grant expiry. It excludes email addresses, scanned URLs and reports."
+          "body": "In Security, you can change your email or sign out of this device, other devices or all devices. Wait for legacy fixed-term access to expire and transactions, refunds and disputes to settle before deletion. Deletion unlinks orders and removes linked sites, releases and site statistics. Transaction records remain for reconciliation and disputes. Deletion permanently removes your account, sessions, SEO balance, grants and usage records. Merged trial scans do not return to the browser. On a shared device, clear guest scan history and local files separately. We retain a separate audit log of administrative actions with the action, administrator and target IDs, time and grant expiry. It excludes email addresses, scanned URLs and reports."
         },
         "storage": {
           "title": "Data on this device",
@@ -2487,8 +2459,8 @@
           "body": "Verifying your email for the first time creates an account. Keep your mailbox secure and never share a verification code. Changing your email preserves your account, scan usage and active grants and signs out other devices. Deleting your account permanently removes its benefits."
         },
         "trial": {
-          "title": "Trial and Pro",
-          "body": "The trial covers 3 successful live scans. Signing in adds unclaimed guest usage from this browser to your account. All devices share the balance. For example, if you use 2 scans before creating an account, you have 1 left. Live scans during an active SEO Pro term leave your free balance intact. Pasted HTML, local history and exports are free. The trial never triggers an automatic charge."
+          "title": "Trial and paid access",
+          "body": "The trial covers 3 successful live scans. Signing in adds unclaimed guest usage from this browser to your account. All devices share the balance. For example, if you use 2 scans before creating an account, you have 1 left. Live scans during an active SEO term leave your free balance intact. Pasted HTML, local history and exports are free. The trial never triggers an automatic charge."
         },
         "results": {
           "title": "Results",
@@ -2500,15 +2472,15 @@
         },
         "access-period": {
           "title": "One-time purchases and duration",
-          "body": "Pay once for 30 days of Pro or 365 days of Business. No automatic charges. Access starts upon payment confirmation. Purchase again after expiry to continue."
+          "body": "Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal. Existing orders keep their original term and domain allowance. You can buy lifetime access at any time."
         },
         "commercial-license": {
           "title": "Commercial license for website effects",
-          "body": "Only paid, non-test orders grant commercial use. Pro covers one domain you own. Business covers up to three domains in total, including client sites. Neither plan requires branding. When access expires, the license and hosting for paid effects end on all covered domains."
+          "body": "A paid lifetime license covers unlimited personal and client sites for commercial use without branding. Verify domains before hosting. Test orders grant no commercial rights."
         },
         "delivery": {
           "title": "Delivery and licensing",
-          "body": "StarRudder hosts all paid effects. Embed the hosted script on an authorized domain with internet access. Paid effects are unavailable as offline packages or for self-hosting. Sign in with the purchasing account to review your licenses after payment confirmation."
+          "body": "Hosting and updates are included for at least three years from payment and continue while the service operates. If hosting ends, we will provide a self-hostable version of your effects. Standalone JS and offline HTML are available to download at any time."
         },
         "services": {
           "title": "Third parties",
@@ -2523,8 +2495,8 @@
     "overview": "Overview",
     "checkInbox": "Check your inbox",
     "freeInfo": "Free tools and SEO trial",
-    "proInfo": "Live scans are unlimited while SEO Pro is active and leave your free balance intact. Pasted HTML is always free.",
-    "seoSources": "SEO Pro access",
+    "proInfo": "Paid access includes unlimited live scans. Pasted HTML is always free.",
+    "seoSources": "Live scan access",
     "manualGrant": "Manual grant",
     "legacyGrant": "Legacy grant",
     "savedScans": "You’ll keep your unused free scans ({count}) when all grants expire.",
@@ -2562,14 +2534,14 @@
     "joined": "Member since",
     "remaining": "Free live scans left",
     "trial": "Free",
-    "active": "SEO Pro until",
+    "active": "Active until",
     "access": "SEO Scan",
     "open": "Open scanner",
     "limits": "Three free live reports per account, including scans used before signing in. Pasted HTML is always free.",
     "change": "Change email",
     "changeInfo": "Sign in again if your session is over 10 minutes old. Verify the new address to sign out other sessions.",
     "remove": "Delete account",
-    "danger": "Verifying your email permanently deletes your account, sessions, SEO access, linked sites, releases and site statistics. It clears your scan summaries on this browser. Orders are unlinked and transaction records are retained for reconciliation and disputes.",
+    "danger": "Deletion permanently forfeits lifetime access, even if you register again. Verifying your email permanently deletes your account, sessions, SEO access, linked sites, releases and site statistics. It clears your scan summaries on this browser. Orders are unlinked and transaction records are retained for reconciliation and disputes.",
     "confirm": "Confirm change",
     "deleteConfirm": "Verify and permanently delete",
     "reauth": "Sign in again",
@@ -2577,7 +2549,7 @@
     "orders": "Orders & licenses",
     "unsettled": "An order, refund, dispute or paid benefit is still open. Review your orders and try again once everything has settled.",
     "support": "Contact support",
-    "contact": "Ask about Pro",
+    "contact": "Ask about paid access",
     "busy": "Working…",
     "expired": "Session expired. Sign in again.",
     "wrong": "Invalid, expired or already used code. Check your email and try again.",

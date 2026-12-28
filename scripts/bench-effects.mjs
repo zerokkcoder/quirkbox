@@ -4,10 +4,8 @@ import { cpus } from "node:os";
 import { setTimeout as wait } from "node:timers/promises";
 import { gzipSync } from "node:zlib";
 import ts from "typescript";
-import { effects as catalog } from "../src/features/effects/catalog.ts";
+import { effects } from "../src/features/effects/catalog.ts";
 import { base, withChrome } from "./chrome.mjs";
-
-const effects = catalog.filter(item => item.tier !== "demo");
 
 function modules(item) {
   const pro = item.tier === "pro";

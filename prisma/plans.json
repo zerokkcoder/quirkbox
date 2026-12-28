@@ -1,33 +1,18 @@
 [
   {
-    "id": "92a4adb8-b6a7-4fc0-abc1-fdf0939f88dc",
-    "name": "Pro",
-    "descriptionZh": "面向独立站长，提供可自定义的网站特效和 SEO 联网扫描。一次性购买 30 天，付款确认后生效，到期自动结束，不自动续费。",
-    "benefitsZh": "六款特效：飘雪、樱花、彩纸、星轨、烟花和玻璃雨滴\n实时预览并调整颜色、速度和密度\n通过星舵托管脚本在 1 个自有域名商用，须联网加载\n特效不显示 StarRudder 品牌标识\n付费有效期内 SEO 联网扫描不限次\n授权到期后托管服务和付费特效授权终止，不提供离线安装包",
+    "id": "d9d63d57-4757-45eb-a4b5-f35a0f67a9f2",
+    "name": "StarRudder",
+    "description": "Pay once for lifetime access to all current and future paid StarRudder tools and website effects. No subscription or renewal.",
+    "benefits": "Unlimited websites, including client sites, with commercial use and no branding\nDownload standalone JavaScript and offline HTML for website effects\nHosting and updates for at least three years and thereafter while the service operates\nIf hosting ends, you will receive a self-hostable version of your effects\nUnlimited live SEO scans, scheduling and per-site analytics",
+    "descriptionZh": "一次买断，永久使用星舵工坊现有及未来的所有付费工具和网页特效，无需续费。",
+    "benefitsZh": "不限自有网站与客户网站数量，可商用，免品牌标识\n可下载特效独立 JS 和离线 HTML\n托管与更新至少三年，此后在服务运行期间继续提供\n若托管结束，将提供可自行托管的特效版本\nSEO 联网扫描不限次，支持定时发布和站点统计",
     "effects": true,
-    "domains": 1,
-    "hosting": true,
-    "description": "StarRudder Pro pairs customizable website effects with live SEO scans for independent site owners. One-time purchase for 30 days. Access starts when payment is confirmed and ends automatically. No recurring charges.",
-    "benefits": "Six effects: Snowfall, Cherry Blossoms, Confetti, Star Trail, Fireworks and Rain on Glass\nCustomize colors, speed and density with live previews\nCommercial use on one domain you own via a StarRudder-hosted script. Internet access is required\nNo StarRudder branding on your effects\nUnlimited live SEO scans during the paid access period\nHosted access and the license for paid effects end when access expires. No offline packages are provided.",
-    "period": "days30",
-    "amountMinor": 1900,
-    "productId": "PROD_1eR9hg8lbUogUll3G445Y0",
-    "revision": 8
-  },
-  {
-    "id": "071ec2db-7242-4fc0-82e5-293d8cbe5ee4",
-    "name": "Business",
-    "descriptionZh": "面向工作室和团队，可统一管理自有网站和客户项目的特效与 SEO 联网扫描。一次性购买 365 天，付款确认后生效，到期自动结束，不自动续费。",
-    "benefitsZh": "最多在 3 个已验证域名使用 Pro 特效库，含客户网站\n实时预览、自定义特效并移除品牌标识\n所有站点均通过星舵托管脚本联网加载\n定时投放活动并按站点查看统计\n付费有效期内 SEO 联网扫描不限次\n授权到期后托管服务和付费特效授权终止，不提供离线安装包",
-    "effects": true,
-    "domains": 3,
+    "domains": null,
     "clientSites": true,
     "hosting": true,
-    "description": "StarRudder Business helps studios and teams manage website effects and SEO checks across their own sites and client projects. One-time purchase for 365 days. Access starts when payment is confirmed and ends automatically. No recurring charges.",
-    "benefits": "Use the Pro effects library on up to three verified domains, including client sites\nCustomize effects with live previews and remove StarRudder branding\nInstall the StarRudder-hosted script on each site. Internet access is required\nSchedule seasonal campaigns and track activity by site\nUnlimited live SEO scans during the paid access period\nHosted access and the license for paid effects end when access expires. No offline packages are provided.",
-    "period": "days365",
-    "amountMinor": 4900,
-    "productId": "PROD_7XngqNiRcxz00vVt2AeIYn",
-    "revision": 5
+    "period": "lifetime",
+    "amountMinor": 1998,
+    "productId": "PROD_5oQdd1vwKlyN51ABi9XBmS",
+    "revision": 1
   }
 ]

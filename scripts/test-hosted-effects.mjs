@@ -36,7 +36,7 @@ try {
       billingPeriod: "days30", providerOrderId: randomUUID(), termsVersion: "test", priceVersion: "test",
       amountMinor: 100, currency: "USD",
       payments: { create: { status: "SUCCEEDED", periodNumber: 1, periodStart: startsAt, periodEnd: expiresAt } },
-      entitlements: { create: paid.map(item => ({ resource: item.slug, version: item.version, period: "1", startsAt, expiresAt })) },
+      entitlements: { create: proBundle.resources.map(resource => ({ resource, version: proBundle.version, period: "1", startsAt, expiresAt })) },
       sites: { create: { key: id, domain: "127.0.0.1", slot: 1, verifiedAt: startsAt } },
     } },
   } });

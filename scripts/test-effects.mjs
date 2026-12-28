@@ -6,7 +6,7 @@ import { mount } from "../src/features/effects/runtime.ts";
 import { cherryBlossoms, confetti, starTrail } from "../src/features/effects/free.ts";
 import { glassRain } from "../src/features/effects/glass-rain.ts";
 import { fireworks } from "../src/features/effects/fireworks.ts";
-import { freeScript, restoreSettings, validSettings } from "../src/features/effects/export.ts";
+import { effectScript as freeScript, restoreSettings, validSettings } from "../src/features/effects/export.ts";
 
 test("effect drafts accept only matching versions and complete safe settings", () => {
   const item = effects.find(e => e.slug === "snow");
@@ -199,7 +199,7 @@ test("lunar phase wraps at new moon and reaches full near half a cycle", async (
 test("effects have unique routes, localized names and valid defaults", () => {
   assert.equal(new Set(effects.map(item => item.slug)).size, effects.length);
   assert.equal(effects.filter(item => item.tier === "free").length, 4);
-  assert.equal(effects.filter(item => item.tier === "pro").length, 2);
+  assert.equal(effects.filter(item => item.tier === "pro").length, 19);
   for (const { slug, name, defaults, preview, version } of effects) {
     assert.match(slug, /^[a-z]+(?:-[a-z]+)*$/);
     assert.match(version, /^\d+\.\d+\.\d+$/);

@@ -6,10 +6,10 @@ import { getMessages } from "@/lib/i18n";
 import { effects } from "../effects/catalog";
 import { grantsFor, orderFor, ordersFor } from "./orders";
 import { CheckoutButton } from "./checkout-button";
-import { checkoutAmount, checkoutEnabled, purchaseChoices, purchaseQuote } from "./checkout";
+import { checkoutEnabled, purchaseChoices, purchaseQuote } from "./checkout";
 import { proBundle, transactionScope } from "./pancake";
 import { OrderRefresh } from "./order-refresh";
-import { hostedGrant } from "./sites";
+import { grantedEffects, hostedGrant } from "./sites";
 import { price } from "./money";
 
 export type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -50,22 +50,20 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
       {offers.map(choice => {
         if (!choice) return null;
         const { offer, kind } = choice;
-        const name = offer.sku === proBundle.sku ? "Pro" : "Business";
+        const name = "StarRudder";
         if (kind === "owned" || kind === "review") return <Link key={offer.sku} id={offer.sku} prefetch={false}
           className={link + " scroll-mt-24 justify-center rounded-lg border bg-card px-3 text-center"}
           href={path("/checkout/result") + "?order=" + choice.orderId}>
           {name} · {l[kind]}<ArrowUpRight aria-hidden className="size-4 shrink-0" />
         </Link>;
-        const amountMinor = checkoutAmount(offer, userId);
-        const special = amountMinor !== offer.amountMinor;
+        const amountMinor = offer.amountMinor;
         const label = [name, ...(kind === "buy" ? [] : [l[kind]]), price({ currency: offer.currency, amountMinor }, locale),
-          offer.period === "days30" ? pricing.days30 : pricing.days365].join(" · ");
+          pricing.lifetime].join(" · ");
         return <div key={offer.sku} id={offer.sku} className="scroll-mt-24">
-          <CheckoutButton quote={purchaseQuote(offer, userId)} sku={offer.sku} locale={locale} problem={l.problem} label={label}
-            confirmation={[special && l.liveTestPrice, kind === "checkRetry" && l.verifyRetry, l.confirmPurchase].filter(Boolean).join("\n\n")} />
+          <CheckoutButton quote={purchaseQuote(offer)} sku={offer.sku} locale={locale} problem={l.problem} label={label}
+            confirmation={[kind === "checkRetry" && l.verifyRetry, l.confirmPurchase].filter(Boolean).join("\n\n")} />
           {(kind === "resume" || kind === "checkRetry") && <Link prefetch={false} className={link}
             href={path("/checkout/result") + "?order=" + choice.orderId}>{l.review}<ArrowUpRight aria-hidden className="size-4" /></Link>}
-          {special && <p className="mt-2 text-sm leading-6 font-medium">{l.liveTestPrice}</p>}
         </div>;
       })}
     </div>}
@@ -82,9 +80,9 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
         <div className="min-w-0 space-y-1">
           <strong className="break-all">{["days30", "days365"].includes(row.billingPeriod ?? "")
             ? row.sku === "pro-v1" ? "Pro · " + pricing.days30 : "Business · " + pricing.days365
-            : row.sku}</strong>
+            : row.sku === "all-access-v1" ? "StarRudder · " + pricing.lifetime : row.sku}</strong>
           {end && <div className="my-2 grid gap-1 rounded-lg bg-muted/60 p-3 text-xs leading-5">
-            <p>{end <= now ? l.expiredAt : l.paidUntil} · {date.format(end)} UTC</p>
+            {row.billingPeriod !== "lifetime" && <p>{end <= now ? l.expiredAt : l.paidUntil} · {date.format(end)} UTC</p>}
             {!revokedEnd && end > now && row.entitlements[0]?.suspended && <p className="font-medium text-amber-700 dark:text-amber-300">{l.periodHeld}</p>}
           </div>}
           {row.payments.map(p => <p className="text-xs" key={p.periodNumber}>
@@ -111,29 +109,29 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
       {Array.from(groups, ([key, files]) => {
         const first = files[0];
         const live = process.env.NODE_ENV === "production" && hostedGrant(first);
-        const preview = merchant && first.order.merchantId === merchant && [proBundle.sku, "business-v1"].includes(first.order.sku);
+        const preview = merchant && first.order.merchantId === merchant && [proBundle.sku, "business-v1", "all-access-v1"].includes(first.order.sku);
         return <li key={key} className="space-y-4 py-5">
           <div className="space-y-2 rounded-2xl border border-primary/15 bg-primary/5 p-4">
             <h3 className="flex flex-wrap items-center gap-2 font-semibold">
               <ShieldCheck aria-hidden className="size-5 text-primary" />
-              {first.order.sku === proBundle.sku ? "Pro" : first.order.sku === "business-v1" ? "Business" : first.order.sku}
+              {first.order.sku === proBundle.sku ? "Pro" : first.order.sku === "business-v1" ? "Business" : first.order.sku === "all-access-v1" ? "StarRudder" : first.order.sku}
               <span className="text-xs font-medium">{preview ? l.previewLicense : live ? l.activeLicense : l.hold}</span>
             </h3>
             {live &&
               <Link className={link} href={path("/dashboard/sites")}>{l.manageSites}</Link>}
             {preview && <p className="text-sm leading-relaxed">{l.previewScope}</p>}
             <p className="text-xs text-muted-foreground">
-              {date.format(first.startsAt)}{first.expiresAt && <> – {date.format(first.expiresAt)}</>} UTC · {l.termsVersion} {first.order.termsVersion}
+              {date.format(first.startsAt)}{first.order.billingPeriod === "lifetime" ? " · " + pricing.lifetime : first.expiresAt && <> – {date.format(first.expiresAt)}</>} UTC · {l.termsVersion} {first.order.termsVersion}
             </p>
             {!result && <Link prefetch={false} className={link + " break-all text-xs"} href={path("/checkout/result") + "?order=" + first.orderId}>
               {l.ref} · {first.orderId}
             </Link>}
           </div>
           <ul className="grid gap-2 sm:grid-cols-2">
-            {files.map(file => <li key={file.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 rounded-xl border px-3 py-2">
+            {[...new Set(files.flatMap(file => [file.resource, ...grantedEffects(file)]))].map(resource => <li key={resource} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 rounded-xl border px-3 py-2">
               <div className="min-w-0">
-                <strong className="break-all">{effects.find(e => e.slug === file.resource)?.name[locale] ?? file.resource}</strong>
-                <p className="text-xs text-muted-foreground">v{file.version}</p>
+                <Link className={link} href={path("/effects/" + resource)}>{effects.find(e => e.slug === resource)?.name[locale] ?? resource}</Link>
+                <p className="text-xs text-muted-foreground">v{first.version}</p>
               </div>
             </li>)}
           </ul>

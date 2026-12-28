@@ -1,6 +1,7 @@
 import { Resolver } from "node:dns/promises";
 import { isIP } from "node:net";
 import { domainToASCII } from "node:url";
+import { effects } from "../effects/catalog.ts";
 import { db } from "../../lib/db.ts";
 import { grantsFor, paidSeoOrder } from "./orders.ts";
 import { orderBenefits } from "./benefits.ts";
@@ -24,16 +25,25 @@ export function hostedGrant(grant: Awaited<ReturnType<typeof grantsFor>>[number]
     benefits?.hosting && grant.version === benefits.version && benefits.resources.includes(grant.resource) ? benefits : null;
 }
 
+// Extend active paid grants without rewriting the six resources in sold v1 snapshots.
+const additions = effects.filter(e => e.tier === "pro" && e.version === proBundle.version && !proBundle.resources.includes(e.slug));
+export function grantedEffects(grant: Parameters<typeof hostedGrant>[0]) {
+  const benefits = hostedGrant(grant);
+  if (!benefits) return [];
+  return effects.some(e => e.slug === grant.resource && e.tier === "pro")
+    ? [grant.resource, ...additions.map(e => e.slug)] : [grant.resource];
+}
+
 export async function sitePlans(userId: string, orderId?: string) {
-  const plans = new Map<string, { id: string; name: string; version: string; limit: number; expiresAt: Date; effects: string[] }>();
+  const plans = new Map<string, { id: string; name: string; version: string; limit: number | null; expiresAt: Date; effects: string[] }>();
   for (const grant of await grantsFor(userId, orderId)) {
     const { order } = grant;
     const business = order.sku === "business-v1";
     const benefits = hostedGrant(grant);
     if (!grant.expiresAt || !benefits) continue;
     const current = plans.get(grant.orderId);
-    if (current) current.effects.push(grant.resource);
-    else plans.set(grant.orderId, { effects: [grant.resource], id: grant.orderId, name: business ? "Business" : "Pro",
+    if (current) current.effects = [...new Set([...current.effects, ...grantedEffects(grant)])];
+    else plans.set(grant.orderId, { effects: grantedEffects(grant), id: grant.orderId, name: benefits.domains === null ? "StarRudder" : business ? "Business" : "Pro",
       version: benefits.version, limit: benefits.domains, expiresAt: grant.expiresAt });
   }
   const sites = await db.effectSite.findMany({ where: { orderId: { in: [...plans.keys()] } }, orderBy: { slot: "asc" },

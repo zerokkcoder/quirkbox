@@ -23,7 +23,22 @@ import { bubblePop } from "./bubble-pop";
 import { lanterns } from "./lanterns";
 import { meshGradient } from "./mesh-gradient";
 
+import { winter } from "./winter";
+import { fairyLights } from "./fairy-lights";
+import { koiPond } from "./koi-pond";
+import { blackCat } from "./black-cat";
+import { ghost } from "./ghost";
+import { glowBorder } from "./glow-border";
+import { fluidCursor } from "./fluid-cursor";
+
 const renderers = {
+  "winter": winter,
+  "fairy-lights": fairyLights,
+  "koi-pond": koiPond,
+  "black-cat": blackCat,
+  "ghost": ghost,
+  "glow-border": glowBorder,
+  "fluid-cursor": fluidCursor,
   "aurora": aurora,
   "shooting-stars": shootingStars,
   "waves": waves,
@@ -134,7 +149,7 @@ export default function EffectPreview({ item, locale, close, editor }: {
             aria-pressed={background === key} onClick={() => setBackground(key)}>{l[key]}</Button>)}
         </div>
       </section>
-      <div className={"grid min-w-0 items-start gap-5 " + (item.tier === "demo" ? "" : "lg:grid-cols-[1fr_22rem]")}>
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[1fr_22rem]">
       <section className="min-w-0 rounded-3xl border bg-card shadow-sm">
         <div className="flex items-center justify-between border-b px-5 py-3">
           <h2 className="text-base font-bold">{l.controls}</h2>
@@ -142,9 +157,9 @@ export default function EffectPreview({ item, locale, close, editor }: {
         </div>
         {controls}
       </section>
-      {item.tier !== "demo" && <div className="min-w-0 rounded-3xl border bg-card shadow-sm">
+      <div className="min-w-0 rounded-3xl border bg-card shadow-sm">
         <ExportPanel item={item} locale={locale} labels={l} source={editor.source} settings={settings} />
-      </div>}
+      </div>
       </div>
     </div>;
   }

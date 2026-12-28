@@ -70,7 +70,7 @@ function missingGrants(now: Date) {
   return Prisma.sql`
     FROM \`Order\` o
     WHERE o.status IN ('PAID', 'PENDING') AND o.userId IS NOT NULL
-      AND o.sku IN (${proBundle.sku}, 'business-v1') AND o.billingPeriod IN ('days30', 'days365')
+      AND o.sku IN (${proBundle.sku}, 'business-v1', 'all-access-v1') AND o.billingPeriod IN ('days30', 'days365', 'lifetime')
       AND EXISTS (
         SELECT 1 FROM Payment p WHERE p.orderId = o.id AND p.status = 'SUCCEEDED'
           AND p.periodNumber > 0 AND p.refundedMinor < o.amountMinor
@@ -149,7 +149,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
         return (await db.order.findMany({
           ...(missing ? {} : paging), orderBy: [{ createdAt: "desc" }, newest],
           where: expiry ? {
-            ...scope, userId: { not: null }, status: "PAID", billingPeriod: { in: ["days30", "days365"] },
+            ...scope, userId: { not: null }, status: "PAID", billingPeriod: { in: ["days30", "days365", "lifetime"] },
             payments: { some: { status: "SUCCEEDED", periodNumber: 1, periodEnd: query === "已到期"
               ? { lte: now } : { gt: now, lte: new Date(+now + 7 * 86400000) } } },
           } : missing ? { id: { in: missing.map(row => row.id) } } : Object.hasOwn(filters, query) ? filters[query] :
@@ -191,7 +191,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           previewOnly: item.environment === "SANDBOX" && !process.env.WAFFO_TEST_RECEIPT_TO?.trim(),
           reviewable: item.environment === "SANDBOX" && merchantId === sandboxMerchant(),
           canResend: current && item.status === "PAID" && !!item.user && ["en", "zh"].includes(item.checkoutLocale ?? "") &&
-            [proBundle.sku, "business-v1"].includes(item.sku) &&
+            [proBundle.sku, "business-v1", "all-access-v1"].includes(item.sku) &&
             ["preview", "sent", "unconfirmed"].includes(item.receiptStatus ?? "") &&
             item.payments.some(p => p.periodNumber === 1 && p.status === "SUCCEEDED" && p.refundedMinor < item.amountMinor),
           payments: item.payments.map(p => ({ ...p,
@@ -212,7 +212,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
               ? expiryMessage(item.sku, item.checkoutLocale, end).text : null };
           }),
           preview: item.receiptStatus && current ? receipt(item) : null,
-          canReconcile: ["days30", "days365"].includes(billingPeriod ?? "") && current && ["PENDING", "PAID", "REFUNDED"].includes(item.status),
+          canReconcile: ["days30", "days365", "lifetime"].includes(billingPeriod ?? "") && current && ["PENDING", "PAID", "REFUNDED"].includes(item.status),
           statusLabel: labels[item.status] };
         });
       }
@@ -221,7 +221,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           .slice(paging.skip, paging.skip + paging.take).map(item => ({ kind: "effect" as const, ...item }));
       case "plans": {
         const copy = getMessages("zh").pricing;
-        const saved = await db.paidPlan.findMany({ orderBy: { name: "asc" } });
+        const saved = await db.paidPlan.findMany({ where: { name: { notIn: ["Free", "Pro", "Business"] } }, orderBy: { name: "asc" } });
         const liveCheckoutSwitch = process.env.NODE_ENV === "production" && process.env.CHECKOUT_ENABLED === "true";
         const names = new Set([...plans.map(p => p.name), ...saved.map(p => p.name)]);
         return Array.from(names, name => {
@@ -232,10 +232,10 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           const state = linked ? (plan.differences ? "存在差异" : "已同步")
             : plan?.syncState === "pending" ? "同步中" : plan?.syncState === "review" ? "待核对" : "本地草稿";
           return {
-            kind: "plan" as const, name: name === "Free" ? "免费版" : name, fixed: !!base, plan, liveCheckoutSwitch,
-            editable: name === "Free" ? !!plan : plan?.syncState !== "pending" || plan.updatedAt.getTime() <= Date.now() - 360000,
-            status: name === "Free" ? copy.live : plan ? state : copy.planned,
-            billing: name === "Free" ? copy.free : plan ? periodLabels[plan.period as keyof typeof periodLabels] + " · USD " + (plan.amountMinor / 100).toFixed(2) : copy[base!.billing],
+            kind: "plan" as const, name, fixed: !!base, plan, liveCheckoutSwitch,
+            editable: plan?.syncState !== "pending" || plan.updatedAt.getTime() <= Date.now() - 360000,
+            status: plan ? state : copy.planned,
+            billing: plan ? periodLabels[plan.period as keyof typeof periodLabels] + " · USD " + (plan.amountMinor / 100).toFixed(2) : copy[base!.billing],
             description: plan?.descriptionZh ?? initial?.descriptionZh ?? "暂无中文描述",
             features: (plan?.benefitsZh ?? initial?.benefitsZh)?.split("\n") ?? (plan ? [] : base!.features.map(key => copy.features[key].replace("{count}", String(trialLimit)))),
           };

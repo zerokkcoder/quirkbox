@@ -26,8 +26,12 @@ export async function POST(request: NextRequest) {
     if (body.action === "add") {
       const domain = siteDomain(body.domain);
       if (!domain) return reply(400);
-      const slot = Array.from({ length: plan.limit }, (_, i) => i + 1).find(n => !plan.sites.some(s => s.slot === n));
-      if (!slot) return reply(409);
+      let slot = 1;
+      for (const site of plan.sites) {
+        if (site.slot !== slot) break;
+        slot++;
+      }
+      if (plan.limit !== null && slot > plan.limit) return reply(409);
       await db.effectSite.create({ data: { orderId: plan.id, domain, slot } });
       return reply(201);
     }
@@ -41,7 +45,7 @@ export async function POST(request: NextRequest) {
     if (!site.verifiedAt || body.revision !== site.revision) return reply(409);
     const where = { key: site.key, orderId: plan.id, revision: site.revision, paused: site.paused };
     if (body.action === "enableAnalytics" || body.action === "disableAnalytics") {
-      if (plan.name !== "Business") return reply(403);
+      if (plan.name === "Pro") return reply(403);
       await db.effectSite.update({ where, data: { analytics: body.action === "enableAnalytics" } });
       return reply(204);
     }

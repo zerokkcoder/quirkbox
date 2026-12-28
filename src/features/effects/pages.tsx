@@ -71,12 +71,8 @@ function effectSeo(item: Effect, locale: Locale) {
   const l = getMessages(locale).effects;
   const free = item.tier === "free";
   const name = item.name[locale];
-  if (item.tier === "demo") return {
-    title: locale === "zh" ? name + "网页特效 - 在线演示与参数调节" : name + " website effect – Interactive demo",
-    description: l.descriptions[item.slug] + (locale === "zh" ? "" : " ") + l.demoNote,
-  };
-  const title = locale === "zh" ? name + "网页特效" + (free ? " - 免费在线调试与 JS 嵌入代码" : " - 在线演示与网站托管")
-    : name + " effect for websites" + (free ? " – Free JavaScript embed" : " – Live demo and hosting");
+  const title = locale === "zh" ? name + "网页特效" + (free ? " - 免费在线调试与 JS 嵌入代码" : " - 在线演示、下载与托管")
+    : name + " effect for websites" + (free ? " – Free JavaScript embed" : " – Downloads and hosting");
   const description = l.descriptions[item.slug] + (locale === "zh" ? "" : " ") + (free ? l.freeNote : l.planned);
   return { title, description };
 }
@@ -111,14 +107,9 @@ export async function EffectDetail(props: Props) {
             <p className="mt-5 max-w-2xl text-xl leading-relaxed sm:text-2xl">{l.descriptions[item.slug]}</p>
           </div>
           <aside className="grid gap-4 rounded-3xl border bg-card p-5 shadow-lg shadow-slate-950/5">
-            {item.tier === "demo" ? <>
-              <strong className="text-lg">{l.demoOnly}</strong>
-              <p className="text-sm leading-6 text-muted-foreground">{l.demoNote}</p>
-              <Link href="#customize" className={buttonVariants({ className: "h-12 text-base" })}>{l.controls}<ArrowRight /></Link>
-            </> : <>
             <div className="flex flex-wrap items-baseline gap-2">
-              <strong className="text-3xl font-bold tracking-tight">{free ? l.free : "USD " + plans[1].usd}</strong>
-              <span className="text-sm text-muted-foreground">{free ? "HTML · JavaScript" : "Pro · " + messages.pricing.days30}</span>
+              <strong className="text-3xl font-bold tracking-tight">{free ? l.free : "USD " + plans[0].usd}</strong>
+              <span className="text-sm text-muted-foreground">{free ? "HTML · JavaScript" : messages.pricing.lifetime}</span>
             </div>
             <Link href={free ? "#customize" : localizePath(locale, "/pricing")} className={buttonVariants({ className: "h-12 text-base" })}>
               {free ? l.use : l.plans}<ArrowRight />
@@ -126,7 +117,6 @@ export async function EffectDetail(props: Props) {
             <p className="text-sm leading-6 text-muted-foreground">{free ? l.freeNote : l.proNote}</p>
             <Link className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
               href={localizePath(locale, free ? "/docs" : "/dashboard/sites")}><Check size={16} />{free ? l.install : l.manage}</Link>
-            </>}
           </aside>
         </div>
       </div>

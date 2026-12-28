@@ -15,9 +15,9 @@ test("catalog checks both keys, rejects drift and publishes only once", async t 
     id: plan.productId, storeId, status: "active", store: { prodEnabled: true }, hasProdVersion: false,
     texts: [{ language: "zh", status: "ready", description: "商品简介\n\n- 不限次扫描\n- 特效\n\n支持" }],
     name: plan.name, autoTranslate: true, media: [{ type: "image", url: "cover" }],
-    successUrl: "https://starrudder.cc/dashboard/orders", metadata: { period: "days30", planId: plan.id, revision: String(plan.revision) },
+    successUrl: "https://starrudder.cc/dashboard/orders", metadata: { period: "lifetime", planId: plan.id, revision: String(plan.revision) },
     description: plan.description + "\n\n- " + plan.benefits.replaceAll("\n", "\n- ") + "\n\nSupport · huanggz0315@gmail.com",
-    prices: [{ currency: "USD", priceInfo: { amount: "19.00", taxCategory: "digital_goods" } }],
+    prices: [{ currency: "USD", priceInfo: { amount: "19.98", taxCategory: "digital_goods" } }],
   };
   let published = 0;
   let live = false;

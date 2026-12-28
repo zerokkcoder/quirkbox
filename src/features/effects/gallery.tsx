@@ -11,12 +11,12 @@ import type { Messages } from "@/lib/i18n";
 import { localizePath } from "@/i18n/navigation";
 import { effects, type Effect } from "./catalog";
 
-const tints = { snow: "#dce5f4", "cherry-blossoms": "#f9e1e4", confetti: "#f8e8d1", "star-trail": "#d5efeb", fireworks: "#e8def8", "glass-rain": "#dce8ec" };
+const tints: Record<string, string> = { snow: "#dce5f4", "cherry-blossoms": "#f9e1e4", confetti: "#f8e8d1", "star-trail": "#d5efeb", fireworks: "#e8def8", "glass-rain": "#dce8ec" };
 
 export function EffectCard({ item, locale, labels: l }: { item: Effect; locale: Locale; labels: Messages["effects"] }) {
   return <article className="min-w-0">
     <Link href={localizePath(locale, "/effects/" + item.slug)} className="group block rounded-2xl outline-offset-4">
-      <div className="relative aspect-[1.44] overflow-hidden rounded-[1.25rem]" style={{ backgroundColor: item.tier === "demo" ? item.preview + "26" : tints[item.slug] }}>
+      <div className="relative aspect-[1.44] overflow-hidden rounded-[1.25rem]" style={{ backgroundColor: tints[item.slug] ?? item.preview + "26" }}>
         <div className="absolute inset-x-[6%] top-[17%] bottom-0 overflow-hidden rounded-t-xl bg-white shadow-[0_5px_26px_#0f172a2b] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-1">
           <div aria-hidden className="flex h-[10%] items-center gap-1 pl-3">
             {[0,1,2].map(i => <span key={i} className="size-1.5 rounded-full bg-slate-300" />)}
@@ -27,7 +27,7 @@ export function EffectCard({ item, locale, labels: l }: { item: Effect; locale: 
       </div>
       <div className="mt-4 flex items-center justify-between gap-2 px-1">
         <h2 className="text-lg font-semibold tracking-tight group-hover:text-primary">{item.name[locale]}</h2>
-        <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">{l[item.category]} · {item.tier === "demo" ? l.demoOnly : item.tier === "pro" ? "Pro" : l.free}</span>
+        <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">{l[item.category]} · {item.tier === "pro" ? l.paid : l.free}</span>
       </div>
       <p className="mt-1 px-1 text-sm leading-6 text-muted-foreground">{l.descriptions[item.slug]}</p>
     </Link>

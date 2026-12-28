@@ -23,7 +23,7 @@ const fixtures = {
   guests: [quota], grants: [{ kind: "grant", id: 1, reference, source: "MANUAL", createdAt: now, expiresAt: now + 600000 }],
   usage: [{ kind: "usage", reference, createdAt: now }], admins: [{ kind: "admin", username: "preview", id: reference, createdAt: now }],
   audit: [{ kind: "audit", action: "GRANT", reference, actorId: reference, createdAt: now, id: 1 }],
-  plans: [{ kind: "plan", name: "Pro", billing: "30 天 · USD 19.00", status: "已同步", features: [], plan: { productId: reference, revision: 8, liveState: "active" } }],
+  plans: [{ kind: "plan", name: "StarRudder", billing: "永久买断 · USD 19.98", status: "已同步", features: [], plan: { productId: reference, revision: 8, liveState: "active" } }],
   effects: [{ kind: "effect", slug: "snow", name: { zh: "飘雪" }, version: "0.1.0", defaults: {}, tier: "free" }],
 };
 

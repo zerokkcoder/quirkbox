@@ -13,7 +13,7 @@ await withChrome(async send => {
   for (const width of [390, 1366]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: width === 390 ? 2 : 1, mobile: width === 390 });
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-    for (const { slug } of effects.filter(e => e.tier === "demo")) {
+    for (const { slug } of effects.filter(e => e.tier === "pro")) {
       const path = (width === 390 ? "/zh" : "") + "/effects/" + slug;
       await send("Page.navigate", { url: base.origin + path });
       for (let i = 0; i < 300; i++) {
@@ -22,7 +22,7 @@ await withChrome(async send => {
       }
       const play = width === 390 ? "播放" : "Play";
       assert.ok(await read('document.querySelector("#customize")?.innerText.includes("' + play + '")'), path);
-      assert.equal(await read('document.querySelectorAll("#customize a, #customize textarea").length'), 0, path);
+      assert.equal(await read('document.querySelectorAll("#customize textarea").length'), 0, path);
       assert.ok(await read("document.documentElement.scrollWidth <= innerWidth"), path);
       const fps = await read(`(async () => {
         const root = document.querySelector("#customize");

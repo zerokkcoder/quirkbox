@@ -9,8 +9,8 @@ export async function maintainOrders() {
   if (!scope) return;
   const now = new Date();
   const rows = await db.order.findMany({
-    where: { ...scope, userId: { not: null }, planId: { not: null }, billingPeriod: { in: ["days30", "days365"] },
-      sku: { in: [proBundle.sku, "business-v1"] },
+    where: { ...scope, userId: { not: null }, planId: { not: null }, billingPeriod: { in: ["days30", "days365", "lifetime"] },
+      sku: { in: [proBundle.sku, "business-v1", "all-access-v1"] },
       OR: [{ nextCheckAt: null }, { nextCheckAt: { lte: now } }],
       AND: [{ OR: [
         { status: "PENDING", createdAt: { lte: new Date(+now - checkoutSeconds * 1000) } },

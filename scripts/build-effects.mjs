@@ -5,10 +5,8 @@ import ts from "typescript";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
 
 // Keep the standalone entry and its installation API out of the preview bundle.
-const renderers = { snow: "snowfall", "cherry-blossoms": "cherryBlossoms", confetti: "confetti", "star-trail": "starTrail",
-  fireworks: "fireworks", "glass-rain": "glassRain" };
+import { rendererName } from "./renderer-name.mjs";
 for (const item of effects) {
-  if (item.tier === "demo") continue;
   const dir = `build/effects/${item.slug}/${item.version}`;
   await mkdir(dir, { recursive: true });
   await writeFile(`${dir}/package.json`, JSON.stringify({ type: "module", private: true, version: item.version }));
@@ -21,7 +19,7 @@ for (const item of effects) {
     });
     await writeFile(`${dir}/${name}.js`, outputText);
   }
-  const renderer = renderers[item.slug];
+  const renderer = rendererName(item.slug);
   await writeFile(`${dir}/index.js`, `import { mount as attach } from "./runtime.js";
 import { ${renderer} } from "./${item.slug}.js";
 import { ranges } from "./catalog.js";

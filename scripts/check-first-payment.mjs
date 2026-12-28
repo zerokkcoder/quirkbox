@@ -1,5 +1,5 @@
 import { orderBenefits } from "../src/features/billing/benefits.ts";
-import { durationMs } from "../src/features/billing/fulfillment.ts";
+import { accessEnd } from "../src/features/billing/fulfillment.ts";
 import { db } from "../src/lib/db.ts";
 import { catalogClient, cents, storeId, transactionScope } from "../src/features/billing/pancake.ts";
 import { amount, readInquiry } from "../src/features/billing/reconcile.ts";
@@ -31,7 +31,7 @@ export async function firstPayment(id) {
       remote.merchantProvidedBuyerIdentity === order.userId && !!order.providerOrderId && remote.id === order.providerOrderId &&
       remote.onetimeProduct?.id === order.priceVersion && remote.status === "completed",
     "授权期限有效": first.periodStart && first.periodEnd && first.periodStart <= now && first.periodEnd > now &&
-      +first.periodEnd - +first.periodStart === durationMs(order),
+      +first.periodEnd === accessEnd(order, first.periodStart)?.getTime(),
     "唯一成功扣款与订单金额一致": order.status === "PAID" && first.status === "SUCCEEDED" &&
       payments.length < 100 && charges.length === 1 && charge.testMode === false &&
       charge.orderMerchantExternalId === id && charge.orderId === order.providerOrderId &&
@@ -42,7 +42,7 @@ export async function firstPayment(id) {
     "付款回调已处理": first.events.some(e => e.eventType === "order.completed" && e.processedAt &&
       e.providerStatus === "succeeded" && e.amountMinor === order.amountMinor && e.eventId === [storeId, e.eventType, first.providerId].join(":")),
     "无待处理事件": first.events.every(e => e.processedAt),
-    "六项特效授权与账期一致": benefits.resources.every(granted),
+    "特效基础授权与账期一致": benefits.resources.every(granted),
     "SEO 不限次授权与账期一致": granted(benefits.seo),
     "确认邮件已交给 SMTP": order.receiptStatus === "sent" && !!order.receiptAt,
   };

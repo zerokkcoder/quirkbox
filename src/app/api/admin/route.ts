@@ -1,5 +1,4 @@
 import type { Prisma } from "@prisma/client";
-import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { allow, digest } from "@/features/account/server/auth";
@@ -213,25 +212,8 @@ export async function POST(req: NextRequest) {
     if (action === "SAVE_PLAN") {
       const { id, mode } = body;
       const revision = Number(body.revision);
-      if (mode === "free") {
-        const { description, benefits, descriptionZh, benefitsZh } = body;
-        if (typeof id !== "string" || !uuid.test(id) || !Number.isSafeInteger(revision) ||
-          body.productId || body.amount || body.period ||
-          [description, benefits, descriptionZh, benefitsZh].some((v, i) =>
-            typeof v !== "string" || !v.trim() || v.length > (i % 2 ? 900 : 600) ||
-            (i < 2 ? !/[a-z]/i.test(v) || /\p{Script=Han}/u.test(v) : !/\p{Script=Han}/u.test(v)))) return fail("invalidCopy");
-        const clean = (value: string) => value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).join("\n");
-        await db.$transaction([
-          db.paidPlan.update({ where: { id, revision, name: "Free", period: "free", amountMinor: 0, AND: { productId: null } },
-            data: { description: description.trim(), benefits: clean(benefits), descriptionZh: descriptionZh.trim(),
-              benefitsZh: clean(benefitsZh), revision: { increment: 1 } } }),
-          db.adminAudit.create({ data: { action, actorId, reference: id, revision: revision + 1 } }),
-        ]);
-        revalidateTag("free-plan", { expire: 0 });
-        return reply({ ok: true });
-      }
       const input = parsePlan(body);
-      if (!input || typeof id !== "string" || (id && !uuid.test(id)) || !Number.isSafeInteger(revision) ||
+      if (!input || /^(pro|business)$/i.test(input.name) || typeof id !== "string" || (id && !uuid.test(id)) || !Number.isSafeInteger(revision) ||
         !["create", "bind", "sync", "local"].includes(mode) ||
         Boolean(input.productId) !== (mode === "bind" || mode === "sync")) return fail("invalid");
       if (mode !== "local" && [input.description, ...input.benefits.split("\n")].some(line =>
@@ -241,7 +223,7 @@ export async function POST(req: NextRequest) {
       if ((id && !prior) || (prior?.revision ?? 0) !== revision ||
         (prior?.syncState === "pending" && prior.updatedAt.getTime() > Date.now() - 360000) ||
         (prior?.productId && prior.productId !== input.productId) ||
-        (prior && ["Free", "Pro", "Business"].includes(prior.name) && prior.name !== input.name) ||
+        (prior && ["Free", "Pro", "Business", "StarRudder"].includes(prior.name) && prior.name !== input.name) ||
         (prior && prior.syncState === "review" && mode === "local") ||
         (mode === "create" && prior && prior.syncState !== "draft")) return fail("stale", 409);
       const values = { ...input, descriptionZh: null, benefitsZh: null, liveState: null, differences: null, checkedAt: null, syncState: mode === "local" ? "draft" : "pending", revision: revision + 1 };

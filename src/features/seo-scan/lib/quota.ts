@@ -26,8 +26,8 @@ async function quotaFor(owner: Owner, client: Prisma.TransactionClient, details 
   });
   if (!row || (row.expiresAt && row.expiresAt <= now)) return null;
   const grant = row.grants[0];
-  const paid = row.userId ? await client.$queryRaw<{ source: "Pro" | "Business"; expiresAt: Date }[]>`
-    SELECT IF(o.sku = 'pro-v1', 'Pro', 'Business') AS source, MAX(e.expiresAt) AS expiresAt
+  const paid = row.userId ? await client.$queryRaw<{ source: "Pro" | "Business" | "StarRudder"; expiresAt: Date }[]>`
+    SELECT CASE o.sku WHEN 'pro-v1' THEN 'Pro' WHEN 'business-v1' THEN 'Business' ELSE 'StarRudder' END AS source, MAX(e.expiresAt) AS expiresAt
     ${paidSeoPeriods(now)} AND o.userId = ${row.userId} GROUP BY o.sku ORDER BY expiresAt DESC` : [];
   const paidUntil = paid[0] && (!grant || paid[0].expiresAt > grant.expiresAt) ? paid[0].expiresAt : null;
   const access = {

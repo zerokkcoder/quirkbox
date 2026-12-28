@@ -53,7 +53,7 @@ export function AdminConsole() {
   const channel = useRef<BroadcastChannel | null>(null);
   const scroll = useRef<HTMLElement>(null);
   const area = useRef<HTMLDivElement>(null);
-  const date = (value: Date) => new Date(value).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" });
+  const date = (value: Date) => new Date(value).getUTCFullYear() === 9999 ? "永久" : new Date(value).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" });
 
   async function run(action: string, args: object = {}, next = filter) {
     current.current?.abort();
@@ -330,7 +330,7 @@ export function AdminConsole() {
               return <details key={item.key} className="group">
                 <summary className={rowClass}>
                   <div className="break-all"><strong>{item.domain}</strong><p className={small}>{item.order.user?.email ?? "账号已注销"}</p></div>
-                  <div>{item.order.sku === "pro-v1" ? "Pro" : item.order.sku === "business-v1" ? "Business" : item.order.sku}
+                  <div>{item.order.sku === "pro-v1" ? "Pro" : item.order.sku === "business-v1" ? "Business" : item.order.sku === "all-access-v1" ? "StarRudder" : item.order.sku}
                     <p className={small}>{end ? date(end) : "无付款期限"}</p></div>
                   <span className={badge} data-tone={status === "已连接" ? "good" : undefined}>{status}</span>
                   {expand}
@@ -359,7 +359,7 @@ export function AdminConsole() {
               const refunding = item.payments.some(p => p.refunds.some(r => r.status === "PENDING"));
               const active = payment?.grants.filter(g => g.state === "有效").length ?? 0;
               const expired = payment?.periodEnd && new Date(payment.periodEnd) <= new Date();
-              const product = item.sku === "pro-v1" ? "Pro" : item.sku === "business-v1" ? "Business" : item.sku;
+              const product = item.sku === "pro-v1" ? "Pro" : item.sku === "business-v1" ? "Business" : item.sku === "all-access-v1" ? "StarRudder" : item.sku;
               return <details key={item.id} className="group">
                 <summary className={rowClass}>
                   <div className="min-w-0">

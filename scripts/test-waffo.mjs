@@ -10,7 +10,7 @@ import { replayGrants, reviewPeriod } from "../src/features/billing/fulfillment.
 import { grantsFor } from "../src/features/billing/orders.ts";
 import { reconcile } from "../src/features/billing/reconcile.ts";
 import { billingOrigin } from "../src/features/billing/body.ts";
-import { checkout, checkoutAmount, checkoutEnabled, purchaseQuote } from "../src/features/billing/checkout.ts";
+import { checkout, checkoutEnabled } from "../src/features/billing/checkout.ts";
 import nodemailer from "nodemailer";
 import { deliverReceipts, resendReceipt } from "../src/features/billing/delivery.ts";
 import { maintainOrders } from "../src/features/billing/maintenance.ts";
@@ -72,7 +72,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   let host = "checkout.waffo.ai";
   let prodEnabled = false;
   let catalogAmount = "12.34";
-  let taxCategory = "digital_goods";
+  const taxCategory = "digital_goods";
   let responseMode = "test";
   t.mock.method(globalThis, "fetch", async (url, init) => {
     assert.equal(new URL(url).origin, "https://api.waffo.ai");
@@ -80,7 +80,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
     if (url.endsWith("/refund-ticket/create-ticket")) {
       assert.ok(init.headers["X-Signature"]);
       assert.equal(init.headers["X-Idempotency-Key"], body.refundTicketMerchantExternalId);
-      assert.deepEqual(body.requestedAmount, { amount: responseMode === "prod" ? "1.00" : "12.34", currency: "USD" });
+      assert.deepEqual(body.requestedAmount, { amount: responseMode === "prod" ? "19.98" : "12.34", currency: "USD" });
       tickets.push(body);
       return Response.json({ data: { ticket: { subjectId: body.paymentId, id: "TKT_" + String(tickets.length).repeat(22),
         refundTicketMerchantExternalId: body.refundTicketMerchantExternalId } } }, { headers: { "x-waffo-environment": responseMode } });
@@ -96,7 +96,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
     assert.ok(init.headers["X-Signature"]);
     let data;
     if (url.endsWith("/graphql")) {
-      data = body.variables ? { onetimeProduct: { id: productId, storeId, metadata: { planId: offer.planId, revision: "3", period: offer.period }, status: "active", prices: [{ currency: "USD", priceInfo: { amount: catalogAmount, taxCategory } }] } }
+      data = body.variables ? { onetimeProduct: { id: productId, storeId, metadata: { planId: offer.planId, revision: "3", period: responseMode === "prod" ? "lifetime" : offer.period }, status: "active", prices: [{ currency: "USD", priceInfo: { amount: catalogAmount, taxCategory } }] } }
         : { stores: [{ id: storeId, name: "StarRudder", prodEnabled }] };
     } else if (url.endsWith("/issue-session-token")) {
       assert.equal(body.buyerIdentity, user.id);
@@ -121,7 +121,6 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(requests[0].metadata.benefitId, "pro-hosted-v1");
   assert.equal(orderBenefits({ ...snapshot, benefitSnapshot: { ...editions[0], domains: 100 } }), undefined);
   assert.ok(matchesBenefits({ ...snapshot, benefitSnapshot: null }, { version: "0.1.0" }));
-  assert.equal(checkoutAmount(offer, user.id), 1234);
   assert.equal(await db.payment.count({ where: merchant }), 1);
   host = "checkout.waffo.ai.example.invalid";
   await assert.rejects(pay(), /Invalid session/);
@@ -273,8 +272,8 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(checkoutEnabled(), true);
   const resultUrl = "https://starrudder.cc/checkout/result";
   await assert.rejects(checkout(retryOffer, user.id, resultUrl), /Invalid merchant or offer/);
-  const plan = { id: offer.planId, revision: 3, domains: 1, hosting: true, clientSites: false, seoScans: null, effects: true, syncState: "synced", productId,
-    period: "days30", amountMinor: 1900, remoteState: "active", checkedAt: new Date() };
+  const plan = { id: offer.planId, revision: 3, domains: null, hosting: true, clientSites: true, seoScans: null, effects: true, syncState: "synced", productId,
+    period: "lifetime", amountMinor: 1998, remoteState: "active", checkedAt: new Date() };
   const findPlan = db.paidPlan.findUnique;
   db.paidPlan.findUnique = async () => plan;
   t.after(() => { db.paidPlan.findUnique = findPlan; });
@@ -285,7 +284,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   plan.differences = null;
   plan.domains = 3;
   assert.equal(await transactionOffer(), null);
-  plan.domains = 1;
+  plan.domains = null;
   const liveOffer = await transactionOffer();
   assert.equal(liveOffer.environment, "LIVE");
   const liveCheckout = () => checkout(liveOffer, user.id, resultUrl);
@@ -295,43 +294,36 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   responseMode = "prod";
   await assert.rejects(liveCheckout(), /Product mismatch/);
   prodEnabled = true;
-  const ordinary = randomUUID();
-  assert.equal(checkoutAmount(liveOffer, ordinary), 1900);
-  assert.equal(checkoutAmount({ ...liveOffer, sku: "business-v1", period: "days365", amountMinor: 4900 }, user.id), 4900);
-  assert.equal(checkoutAmount(liveOffer, user.id), 100);
-  const specialQuote = purchaseQuote(liveOffer, user.id);
-  assert.notEqual(specialQuote, purchaseQuote(liveOffer, ordinary));
+  assert.equal(liveOffer.amountMinor, 1998);
+  assert.equal(await transactionOffer("pro-v1"), null);
+  assert.equal(await transactionOffer("business-v1"), null);
   await assert.rejects(liveCheckout(), /Product mismatch/);
-  catalogAmount = "19.00";
-  taxCategory = null;
-  await assert.rejects(liveCheckout(), /Invalid tax category/);
-  taxCategory = "saas";
+  catalogAmount = "19.98";
   const { orderId } = await liveCheckout();
-  assert.deepEqual(requests.at(-1).priceSnapshot, { amount: "1.00", taxCategory });
+  assert.equal(requests.at(-1).priceSnapshot, undefined);
   assert.equal((await liveCheckout()).orderId, orderId);
   delete process.env.WAFFO_PRO_TEST_USER_ID;
-  assert.equal(checkoutAmount(liveOffer, user.id), 1900);
-  assert.notEqual(purchaseQuote(liveOffer, user.id), specialQuote);
-  assert.deepEqual(await liveCheckout(), { orderId });
   const metadata = requests.at(-1).metadata;
   const liveOrder = { ...merchant, environment: "LIVE", id: orderId };
   assert.equal((await db.order.findFirstOrThrow({ where: liveOrder })).status, "PENDING");
-  assert.equal((await db.order.findFirstOrThrow({ where: liveOrder })).amountMinor, 100);
+  assert.equal((await db.order.findFirstOrThrow({ where: liveOrder })).amountMinor, 1998);
   process.env.CHECKOUT_ENABLED = "false";
   await assert.rejects(liveCheckout(), /Checkout paused/);
   const liveEvent = payload => ({ ...payload, mode: "prod", data: { ...payload.data,
     orderMerchantExternalId: orderId, orderMetadata: metadata } });
   const liveCharge = liveEvent(base);
-  liveCharge.data.chargedAmount = "1.00";
-  liveCharge.data.listPrice = { total: "1.00" };
+  liveCharge.data.orderMetadata = metadata;
+  liveCharge.data.chargedAmount = "19.98";
+  liveCharge.data.listPrice = { total: "19.98" };
   assert.equal(await liveNotify(liveCharge), 200);
   assert.equal(await liveNotify(liveCharge), 200);
-  await checkDays(orderId, 30);
+  const permanent = await db.payment.findFirstOrThrow({ where: { orderId } });
+  assert.equal(permanent.periodEnd.getUTCFullYear(), 9999);
   const purchase = { ...remote, id: event.data.orderId, testMode: false, status: "completed",
     orderMerchantExternalId: orderId, metadata: JSON.stringify(metadata) };
   const payment = { ...paid, orderId: purchase.id, orderMerchantExternalId: orderId,
-    amount: { display: "1.00", currency: "USD" }, pspAmountDetails: { amount: "1.00", currency: "USD" },
-    snapshotAmountDetails: { total: "1.00" },
+    amount: { display: "19.98", currency: "USD" }, pspAmountDetails: { amount: "19.98", currency: "USD" },
+    snapshotAmountDetails: { total: "19.98" },
     refundedAmount: { display: "0.00" }, refunds: [] };
   inquiry = { onetimeOrders: [purchase], payments: [payment] };
   await assert.rejects(firstPayment(a.orderId), /Expected first period/);
@@ -368,8 +360,8 @@ test("Pancake test checkout, signed notifications and account isolation", async 
     assert.doesNotMatch(message.subject + message.text, /test|测试|未实际扣款/i);
   }
   assert.equal(await requestRefund(base.data.orderMetadata.requestId, actorId, "12.34", "跨环境"), "refundInvalid");
-  assert.equal(await requestRefund(metadata.requestId, actorId, "19.00", "超过实付"), "refundInvalid");
-  const liveRefund = () => requestRefund(metadata.requestId, actorId, "1.00", "模拟正式退款");
+  assert.equal(await requestRefund(metadata.requestId, actorId, "20.00", "超过实付"), "refundInvalid");
+  const liveRefund = () => requestRefund(metadata.requestId, actorId, "19.98", "模拟正式退款");
   const beforeRefund = tickets.length;
   assert.equal(await liveRefund(), "refundSubmitted");
   assert.equal((await firstPayment(orderId))["无退款或争议记录"], false);
@@ -378,7 +370,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   const reservation = await db.refund.findUniqueOrThrow({ where: { refundRequestId: tickets.at(-1).refundTicketMerchantExternalId } });
   assert.equal(reservation.environment, "LIVE");
   assert.equal(reservation.status, "PENDING");
-  payment.refundedAmount.display = "1.00";
+  payment.refundedAmount.display = "19.98";
   payment.refunds.push({ id: "REF_1111111111111111111111", status: "succeeded", paymentId: payment.id,
     orderMerchantExternalId: orderId, refundTicketMerchantExternalId: reservation.refundRequestId,
     amount: payment.amount, pspAmountDetails: payment.pspAmountDetails });

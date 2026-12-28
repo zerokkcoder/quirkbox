@@ -95,7 +95,7 @@ function full(locale, m) {
     }
   }
   for (const [path, title, description] of effectPages(locale, m)) out.push("## " + title, "", "URL: " + site + path, "", description, "");
-  out.push(`## ${m.pricing.title}`, "", `URL: ${site}/pricing`, "", m.pricing.description, "", m.pricing.preview, "");
+  out.push(`## ${m.pricing.title}`, "", `URL: ${site}/pricing`, "", m.pricing.description, "", "USD 19.98", ...Object.values(m.pricing.features), "");
   return lines(out);
 }
 

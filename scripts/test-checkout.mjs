@@ -26,7 +26,7 @@ try {
         await wait(100);
       }
       const state = await evaluate(`({path:location.pathname, ready:document.readyState, buttons:document.querySelectorAll("main button").length,
-        visible:!!window.plan?.("Pro"), loaded:typeof window.plan?.("Pro")?.onclick, attempts:window.attempts?.length})`);
+        visible:!!window.plan?.("StarRudder"), loaded:typeof window.plan?.("StarRudder")?.onclick, attempts:window.attempts?.length})`);
       throw Error("Timed out waiting for " + expression + " " + JSON.stringify(state));
     }
     await send("Network.enable");
@@ -46,7 +46,7 @@ try {
       window.plan = name => [...document.querySelectorAll("main button")].find(button =>
         button.getClientRects().length && button.innerText.startsWith(name + " ·"));
     ` });
-    for (const [locale, width, name, sku] of [["en", 1366, "Pro", "pro-v1"], ["zh", 390, "Business", "business-v1"]]) {
+    for (const [locale, width, name, sku] of [["en", 1366, "StarRudder", "all-access-v1"], ["zh", 390, "StarRudder", "all-access-v1"]]) {
       const prefix = locale === "zh" ? "/zh" : "";
       const button = 'plan("' + name + '")';
       await send("Emulation.setDeviceMetricsOverride", { width, height: 844, mobile: width === 390, deviceScaleFactor: 1 });
@@ -59,7 +59,7 @@ try {
       const { nodes } = await send("Accessibility.getFullAXTree");
       assert.ok(nodes.some(node => node.role?.value === "button" && node.name?.value.startsWith(name + " ·")));
       await evaluate(button + ".click()");
-      assert.match(await evaluate("question"), /one-time|一次性/i);
+      assert.match(await evaluate("question"), /one-time|pay once|一次性/i);
       assert.deepEqual(await evaluate("attempts"), []);
       await evaluate("window.accept = true");
       for (const status of [503, 200]) {
@@ -86,7 +86,7 @@ try {
     const other = await db.user.create({ data: {
       email: randomUUID() + "@example.invalid", termsVersion: "test", quota: { create: {} },
       sessions: { create: { digest: digest(otherToken), expiresAt: new Date(Date.now() + 600000) } },
-      orders: { create: { id: orderId, sku: offer.sku, billingPeriod: offer.period, environment: offer.environment,
+      orders: { create: { id: orderId, sku: offer.sku, benefitSnapshot: offer.benefits, billingPeriod: offer.period, environment: offer.environment,
         merchantId: offer.merchantId, termsVersion: siteConfig.termsVersion, priceVersion: offer.productId,
         planRevision: offer.planRevision, amountMinor: offer.amountMinor, currency: offer.currency,
         payments: { create: { periodNumber: 1 } } } },
@@ -96,7 +96,7 @@ try {
       async function check(kind, session = otherToken) {
         const response = await fetch(new URL("/api/me?plans=1", base), { headers: { cookie: "sr-session=" + session } });
         assert.match(response.headers.get("cache-control"), /private, no-store/);
-        assert.deepEqual((await response.json()).user.plans, { "pro-v1": kind, "business-v1": "buy" });
+        assert.deepEqual((await response.json()).user.plans, { "all-access-v1": kind });
       }
       const update = data => db.order.update({ where: { id: orderId }, data });
       await check("resume");
@@ -119,17 +119,17 @@ try {
       for (const prefix of ["/zh", ""]) {
         await send("Network.setCookie", { url: base.origin, name: "sr-session", value: otherToken, httpOnly: true });
         await send("Page.navigate", { url: base.origin + prefix + "/pricing" });
-        const link = 'document.querySelector(\'main a[href$="/dashboard/orders#pro-v1"]\')';
+        const link = 'document.querySelector(\'main a[href$="/dashboard/orders#all-access-v1"]\')';
         await ready(link + '?.innerText.includes("' + (prefix ? "已购买" : "Purchased") + '")');
         await evaluate(link + ".click()");
-        await ready('location.hash === "#pro-v1" && document.getElementById("pro-v1")?.href?.endsWith("?order=' + orderId + '") && !!plan("Business")');
-        assert.ok(!await evaluate('plan("Pro")'));
-        await evaluate('document.getElementById("pro-v1").click()');
+        await ready('location.hash === "#all-access-v1" && document.getElementById("all-access-v1")?.href?.endsWith("?order=' + orderId + '")');
+        assert.ok(!await evaluate('plan("StarRudder")'));
+        await evaluate('document.getElementById("all-access-v1").click()');
         await ready('location.pathname.endsWith("/checkout/result")');
         await ready('document.querySelector("main")?.innerText.includes("' + orderId + '") && document.readyState === "complete"');
         await send("Network.setCookie", { url: base.origin, name: "sr-session", value: token, httpOnly: true });
         await evaluate('new BroadcastChannel("starrudder-session").postMessage("changed")');
-        await ready('location.pathname === "' + prefix + '/dashboard/orders" && !!window.plan?.("Pro")');
+        await ready('location.pathname === "' + prefix + '/dashboard/orders" && !!window.plan?.("StarRudder")');
         assert.equal(await evaluate("location.search"), "");
         assert.ok(!await evaluate('document.body.innerText.includes("' + orderId + '")'));
       }

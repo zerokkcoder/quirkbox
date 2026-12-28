@@ -98,8 +98,11 @@ export async function reviewPeriod(orderId: string, disputeRef: string, updatedA
   });
 }
 
-export function durationMs(order: Order) {
-  return (orderBenefits(order)?.days ?? 0) * 86400000;
+export function accessEnd(order: Order, start: Date) {
+  const benefits = orderBenefits(order);
+  if (!benefits) return null;
+  // Keep half-open payment intervals for permanent grants.
+  return benefits.days === null ? new Date("9999-12-31T00:00:00Z") : new Date(+start + benefits.days * 86400000);
 }
 
 async function issueGrants(tx: Prisma.TransactionClient, order: Order, payment: Payment, startsAt: Date, expiresAt: Date) {
@@ -127,7 +130,7 @@ export async function replayGrants(orderId: string, paymentEventId: number, acto
         payment: { orderId, status: "SUCCEEDED", periodNumber: { gt: 0 }, periodStart: { lte: now }, periodEnd: { gt: now },
           disputes: { none: {} }, refunds: { none: { status: "PENDING" } },
           order: { status: "PAID", userId: { not: null }, providerOrderId: { not: null }, currency: "USD",
-            OR: [{ sku: proBundle.sku, billingPeriod: "days30" }, { sku: "business-v1", billingPeriod: "days365" }],
+            OR: [{ sku: "all-access-v1", billingPeriod: "lifetime" }, { sku: proBundle.sku, billingPeriod: "days30" }, { sku: "business-v1", billingPeriod: "days365" }],
             payments: { none: { events: { some: { eventType: "reconcile.review", processedAt: null } } } } } } },
       include: { payment: { include: { order: true } } },
     });
@@ -147,7 +150,7 @@ export async function replayGrants(orderId: string, paymentEventId: number, acto
 async function carrySites(tx: Prisma.TransactionClient, order: Order, startsAt: Date) {
   const { userId, environment, merchantId, sku, billingPeriod } = order;
   const benefits = orderBenefits(order);
-  if (!userId || !benefits?.hosting) return;
+  if (!userId || !benefits?.hosting || benefits.domains === null) return;
   // Look at the last purchase even if it has no sites. Never resurrect an older binding.
   const previous = await tx.payment.findFirst({
     where: { environment, merchantId, status: "SUCCEEDED", periodNumber: 1, orderId: { not: order.id },

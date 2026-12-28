@@ -13,7 +13,9 @@ const originalEditions = [
   { ...hosted, id: "business-hosted-v1", sku: "business-v1", period: "days365", days: 365, domains: 3, clientSites: true },
 ];
 
-export const editions = originalEditions;
+export const lifetime = { ...hosted, id: "all-access-v1", sku: "all-access-v1", period: "lifetime",
+  days: null, domains: null, clientSites: true, allAccess: true };
+export const editions = [...originalEditions, lifetime];
 
 export function planBenefits(sku: string, plan: Pick<PaidPlan, "period" | "domains" | "clientSites" | "hosting" | "effects" | "seoScans">) {
   return editions.find(b => b.sku === sku && b.period === plan.period && plan.effects && plan.seoScans === null &&

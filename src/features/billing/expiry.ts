@@ -10,11 +10,11 @@ export function expiryMessage(sku: string, locale: string, end: Date) {
   const zh = locale === "zh";
   const name = sku === proBundle.sku ? "Pro" : "Business";
   const time = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(end) + " UTC";
-  const url = "https://starrudder.cc" + (zh ? "/zh" : "") + "/dashboard/orders#" + sku;
+  const url = "https://starrudder.cc" + (zh ? "/zh" : "") + "/dashboard/orders#all-access-v1";
   return {
     subject: zh ? "星舵工坊 · " + name + " 即将到期" : "StarRudder · " + name + " expires soon",
-    text: zh ? name + " 将于 " + time + " 到期，不会自动扣款。本期托管特效和 SEO 不限次权益届时结束。\n\n查看订单，或在到期后重新购买：\n" + url
-      : name + " expires on " + time + ". Hosted effects and unlimited SEO scans for this purchase end then. No automatic charge.\n\nReview your orders or buy again after expiry:\n" + url,
+    text: zh ? name + " 将于 " + time + " 到期，不会自动扣款。本期托管特效和 SEO 不限次权益届时结束。\n\n查看订单或购买永久授权：\n" + url
+      : name + " expires on " + time + ". Hosted effects and unlimited SEO scans for this purchase end then. No automatic charge.\n\nReview your orders or purchase lifetime access:\n" + url,
   };
 }
 

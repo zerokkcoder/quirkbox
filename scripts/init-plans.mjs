@@ -1,8 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { db } from "../src/lib/db.ts";
 
-const previous = { Pro: "PROD_45BJWfI8rJJhvo7lmxHfNY", Business: "PROD_5wOjnpbYnWdQtXgtZNgfcW" };
-
 try {
   const plans = JSON.parse(await readFile(new URL("../prisma/plans.json", import.meta.url), "utf8"));
   const count = await db.$transaction(async tx => {
@@ -12,13 +10,6 @@ try {
         { id: plan.id }, { name: plan.name }, { productId: plan.productId },
       ] } });
       if (existing) {
-        if (existing.id === plan.id && existing.name === plan.name && existing.productId === previous[plan.name] &&
-          existing.revision === plan.revision - 1 && existing.amountMinor === plan.amountMinor && existing.syncState !== "pending") {
-          await tx.paidPlan.update({ where: { id: plan.id, updatedAt: existing.updatedAt },
-            data: { ...plan, syncState: "review", liveState: null, remoteState: null, checkedAt: null, differences: null } });
-          added++;
-          continue;
-        }
         if (existing.id !== plan.id || existing.productId !== plan.productId) throw Error("Binding conflict");
         continue;
       }

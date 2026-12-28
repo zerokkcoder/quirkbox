@@ -51,7 +51,7 @@ if (!client) {
         continue;
       }
       if (production) {
-        if (!plan.hosting || plan.domains !== (name === "Pro" ? 1 : 3) || plan.clientSites !== (name === "Business") || plan.seoScans !== null) {
+        if (!plan.hosting || plan.domains !== null || !plan.clientSites || plan.seoScans !== null) {
           console.error(name, "托管、域名、客户网站或 SEO 权益与定价页不符。");
           process.exitCode = 1;
         } else if (result.liveState !== "active") {
@@ -71,11 +71,11 @@ if (!client) {
         result.liveState === "noKey" ? "已开通生产权限，无生产版本" : "已开通生产权限，已有生产版本，未核验生产内容";
       console.log(name, "USD", usd, period, "Test 商品匹配且已启用。", status);
     }
-    if (production && process.argv.includes("--save") && !process.exitCode && verified.length === 2) {
+    if (production && process.argv.includes("--save") && !process.exitCode && verified.length === 1) {
       await db.$transaction(verified.map(({ plan, result }) => db.paidPlan.update({
         where: { id: plan.id, updatedAt: plan.updatedAt, revision: plan.revision }, data: result,
       })));
-      console.log("两档一次性商品核验结果已保存。");
+      console.log("买断商品核验结果已保存。");
     }
   } catch {
     console.error("核对失败，请检查网络、商户权限、商店和商品配置。");

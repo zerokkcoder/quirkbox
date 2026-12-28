@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { downloadBlob } from "@/features/image-studio/lib/output";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Globe, Plus } from "lucide-react";
@@ -54,6 +55,7 @@ function Installation({ site, allowed, locale, l, busy, change }: {
   const router = useRouter();
   const [checking, check] = useTransition();
   const [checked, setChecked] = useState(false);
+  const [downloadError, setDownloadError] = useState(false);
   const [live, previous] = site.releases;
   const options = effects.filter(item => allowed.includes(item.slug));
   const [slug, setSlug] = useState(live?.effect);
@@ -108,6 +110,16 @@ function Installation({ site, allowed, locale, l, busy, change }: {
     {live && <>
       <div className="flex flex-wrap items-center gap-2">
         <strong className="mr-auto">{l.live} · v{live.revision} · {effects.find(e => e.slug === live.effect)?.name[locale]}</strong>
+        <Button variant="outline" disabled={busy} onClick={async () => {
+          setDownloadError(false);
+          try {
+            const response = await fetch("/api/billing/downloads", { method: "POST",
+              headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: site.key }) });
+            if (!response.ok) throw Error();
+            downloadBlob(await response.blob(), live.effect + "-site.js");
+          } catch { setDownloadError(true); }
+        }}>{l.selfHost}</Button>
+        {downloadError && <span role="alert">{l.problem}</span>}
         {restore && <Button variant="outline" disabled={busy} onClick={() => change("publish", site.key, restore.slug, releaseRules(previous))}>
           {l.rollback} v{previous.revision} · {restore.name[locale]}
         </Button>}
@@ -155,12 +167,12 @@ function PlanSites({ plan, locale, l }: { plan: Plans[number]; locale: Locale; l
   }
   return <div className="grid min-w-0 gap-4 rounded-2xl border p-4 text-sm sm:p-5">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-base font-semibold">{plan.name} · {l.limit} {plan.sites.length}/{plan.limit}</h3>
+      <h3 className="text-base font-semibold">{plan.name} · {l.limit} {plan.sites.length}/{plan.limit ?? "∞"}</h3>
       <Link prefetch={false} className="inline-flex min-h-10 items-center font-medium text-primary hover:underline"
         href={localizePath(locale, "/checkout/result") + "?order=" + plan.id}>{l.managePlan}</Link>
     </div>
-    <span className="text-xs text-muted-foreground">{l.until} {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(plan.expiresAt)} UTC</span>
-    {plan.sites.length < plan.limit && <form key={plan.sites.length} onSubmit={e => {
+    <span className="text-xs text-muted-foreground">{plan.limit === null ? l.lifetime : <>{l.until} {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(plan.expiresAt)} UTC</>}</span>
+    {(plan.limit === null || plan.sites.length < plan.limit) && <form key={plan.sites.length} onSubmit={e => {
       e.preventDefault();
       change("add", String(new FormData(e.currentTarget).get("domain")));
     }} className="grid gap-2">
@@ -182,7 +194,7 @@ function PlanSites({ plan, locale, l }: { plan: Plans[number]; locale: Locale; l
         <CopyValue l={l} value={"_starrudder." + site.domain} />
         <CopyValue l={l} value={"starrudder=" + site.key} />
       </>}
-      {site.verifiedAt && plan.name === "Business" && <div className="grid min-w-0 gap-2 rounded-xl border bg-background p-3">
+      {site.verifiedAt && plan.name !== "Pro" && <div className="grid min-w-0 gap-2 rounded-xl border bg-background p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link href={localizePath(locale, "/dashboard/analytics")} className="font-medium hover:underline">{l.analytics}</Link>
           <Button role="switch" aria-label={l.analytics} aria-checked={site.analytics} variant={site.analytics ? "default" : "outline"}

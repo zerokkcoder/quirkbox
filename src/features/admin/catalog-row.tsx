@@ -6,7 +6,7 @@ import { ranges } from "@/features/effects/catalog";
 import type { records } from "./records";
 
 type Row = Awaited<ReturnType<typeof records>>["rows"][number];
-const icons = { snow: Snowflake, "cherry-blossoms": Flower2, confetti: PartyPopper, "star-trail": Sparkles, fireworks: Sun, "glass-rain": Droplets };
+const icons: Record<string, typeof Sparkles> = { snow: Snowflake, "cherry-blossoms": Flower2, confetti: PartyPopper, "star-trail": Sparkles, fireworks: Sun, "glass-rain": Droplets };
 export const rowClass = "grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-4 text-sm [overflow-wrap:anywhere] @3xl:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1.25fr)_7rem] @3xl:px-6 @max-3xl:[&>:first-child]:col-span-full [&:is(summary)]:cursor-pointer [&:is(summary)]:list-none [&:is(summary)]:hover:bg-muted/50";
 export const badge = "inline-flex w-fit items-center rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground data-[tone=good]:bg-emerald-500/10 data-[tone=good]:text-emerald-800 dark:data-[tone=good]:text-emerald-300 data-[tone=warn]:bg-destructive/10 data-[tone=warn]:text-destructive";
 export const expand = <span className="inline-flex items-center gap-1 font-medium text-primary">
@@ -65,7 +65,7 @@ export function CatalogRow({ item, edit, check, publish }: {
       </div>
     </details>
   );
-  const Icon = item.tier === "demo" ? Sparkles : icons[item.slug];
+  const Icon = icons[item.slug] ?? Sparkles;
   return (
     <details className="group text-sm">
       <summary className={rowClass}>
@@ -75,7 +75,7 @@ export function CatalogRow({ item, edit, check, publish }: {
           </span>
           <div><strong>{item.name.zh}</strong><p className="mt-1 text-xs text-muted-foreground">{item.slug}</p></div>
         </div>
-        <span className={badge}>{item.tier === "demo" ? "仅演示" : item.tier === "free" ? "免费版" : "Pro"}</span>
+        <span className={badge}>{item.tier === "free" ? "免费版" : "付费"}</span>
         <span>v{item.version}</span>
         {expand}
       </summary>

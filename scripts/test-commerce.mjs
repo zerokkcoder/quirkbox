@@ -7,11 +7,12 @@ import { db } from "../src/lib/db.ts";
 import { digest, verifyCode } from "../src/features/account/server/auth.ts";
 import { expiredSitePlans, siteDomain, sitePlans, verifySite } from "../src/features/billing/sites.ts";
 import { parseRules, releaseRules } from "../src/features/billing/release-rules.ts";
+import { effects } from "../src/features/effects/catalog.ts";
 import { grantsFor, orderFor, ordersFor } from "../src/features/billing/orders.ts";
 import { accessFor, billingFor, consume } from "../src/features/seo-scan/lib/quota.ts";
 import { proBundle, sandboxMerchant } from "../src/features/billing/pancake.ts";
 import { applyPeriod } from "../src/features/billing/fulfillment.ts";
-import { editions } from "../src/features/billing/benefits.ts";
+import { editions, lifetime } from "../src/features/billing/benefits.ts";
 import { deliverExpiryReminders, expiryMessage, reminderFailure } from "../src/features/billing/expiry.ts";
 import { price } from "../src/features/billing/money.ts";
 
@@ -35,8 +36,8 @@ test("website domains accept public hostnames only", () => {
 });
 
 test("expiry mail uses localized order links and retries only temporary SMTP rejections", () => {
-  assert.match(expiryMessage("pro-v1", "zh", new Date()).text, /zh\/dashboard\/orders#pro-v1/);
-  assert.match(expiryMessage("business-v1", "en", new Date()).text, /cc\/dashboard\/orders#business-v1/);
+  assert.match(expiryMessage("pro-v1", "zh", new Date()).text, /zh\/dashboard\/orders#all-access-v1/);
+  assert.match(expiryMessage("business-v1", "en", new Date()).text, /cc\/dashboard\/orders#all-access-v1/);
   assert.equal(reminderFailure({ responseCode: 451 }, 2), "retry");
   assert.equal(reminderFailure({ responseCode: 451 }, 3), "failed");
   assert.equal(reminderFailure({ responseCode: 550 }, 1), "failed");
@@ -59,7 +60,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   t.after(async () => {
     const where = { merchantId };
     await db.adminAudit.deleteMany({ where: { actorId: adminId } });
-    await db.authLimit.deleteMany({ where: { key: { in: [digest("admin-delivery:" + adminId), digest("admin-sites:" + adminId)] } } });
+    await db.authLimit.deleteMany({ where: { key: { in: [digest("download:" + userId), digest("admin-delivery:" + adminId), digest("admin-sites:" + adminId)] } } });
     await db.adminUser.deleteMany({ where: { id: adminId } });
     await db.paymentEvent.deleteMany({ where });
     await db.refund.deleteMany({ where });
@@ -96,6 +97,32 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal((await fetch(url)).status, 404);
       assert.equal((await download()).status, 404);
       assert.equal((await grantsFor(userId, fixture.id)).length, 1);
+      const winter = effects.find(e => e.slug === "winter");
+      const requestFile = (slug = winter.slug, settings = winter.defaults, cookie = token) =>
+        fetch("http://localhost:4000/api/billing/downloads", { method: "POST",
+          headers: { cookie: "sr-session=" + cookie, origin: "http://localhost:4000", "content-type": "application/json" },
+          body: JSON.stringify({ slug, settings }) });
+      assert.equal((await requestFile("winter", winter.defaults, "")).status, 401);
+      assert.equal((await requestFile()).status, 403);
+      assert.equal((await requestFile("../snow")).status, 404);
+      assert.equal((await requestFile("winter", { ...winter.defaults, color: "</script>" })).status, 400);
+      const paidGrant = await db.entitlement.create({ data: { ...where, resource: "fireworks", version: proBundle.version, period: "1", startsAt, expiresAt } });
+      for (const item of effects.filter(e => e.tier === "pro" && e.slug !== "glass-rain")) {
+        const file = await requestFile(item.slug, { ...item.defaults, density: 91 });
+        assert.equal(file.status, 200, item.slug);
+        assert.equal(file.headers.get("cache-control"), "private, no-store");
+        const script = await file.text();
+        assert.ok(script.startsWith("/* StarRudder " + item.slug) && script.includes('"density":91'));
+      }
+      assert.equal((await requestFile("glass-rain")).status, 403);
+      await db.payment.updateMany({ where, data: { refundedMinor: data.amountMinor } });
+      assert.equal((await requestFile()).status, 403);
+      await db.payment.updateMany({ where, data: { refundedMinor: 0 } });
+      for (const change of [{ suspended: true }, { suspended: false, expiresAt: startsAt }, { expiresAt, revokedAt: new Date() }]) {
+        await db.entitlement.update({ where: { id: paidGrant.id }, data: change });
+        assert.equal((await requestFile()).status, 403);
+      }
+      await db.entitlement.delete({ where: { id: paidGrant.id } });
       const { reference } = await accessFor({ userId });
       const manual = await db.seoGrant.create({ data: { reference, origin: reference, source: "MANUAL", expiresAt: new Date(+expiresAt - 60000) } });
       const seo = await db.entitlement.create({ data: { ...where, resource: "seo-unlimited", version: proBundle.version, period: "1", startsAt, expiresAt } });
@@ -157,6 +184,28 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         method: "POST", headers: { origin: base, "content-type": "application/json", cookie: "sr-session=" + cookie },
         body: JSON.stringify({ orderId: fixture.id, action: "add", ...fields }),
       })).status;
+      const permanentEnd = new Date("9999-12-31T00:00:00Z");
+      const permanent = await db.order.create({ data: { ...data, ...scoped, status: "PAID", amountMinor: 1998,
+        sku: lifetime.sku, billingPeriod: lifetime.period, benefitSnapshot: lifetime, providerOrderId: randomUUID(),
+        payments: { create: { status: "SUCCEEDED", periodNumber: 1, periodStart: startsAt, periodEnd: permanentEnd } },
+        entitlements: { create: [...lifetime.resources, lifetime.seo].map(resource => ({
+          resource, version: lifetime.version, period: "1", startsAt, expiresAt: permanentEnd })) },
+        sites: { createMany: { data: Array.from({ length: 255 }, (_, i) => ({ slot: i + 1, domain: i + ".example.com" })) } },
+      } });
+      const membership = { orderId: permanent.id };
+      try {
+        assert.equal(await postSite({ ...membership, domain: "client.example.com" }), 201);
+        const [unlimited] = await sitePlans(userId, permanent.id);
+        assert.equal(unlimited.limit, null);
+        assert.equal(unlimited.sites.at(-1).slot, 256);
+        assert.equal(unlimited.effects.length, effects.length);
+        assert.equal((await accessFor({ userId })).proUntil.getUTCFullYear(), 9999);
+        assert.equal((await requestFile("glass-rain")).status, 200);
+      } finally {
+        await db.entitlement.deleteMany({ where: membership });
+        await db.payment.deleteMany({ where: membership });
+        await db.order.delete({ where: { id: permanent.id } });
+      }
       assert.equal(await postSite({}, randomUUID()), 401);
       assert.equal(await postSite({ domain: "localhost" }), 400);
       const added = await Promise.all(["a.example.com", "b.example.com"].map(domain => postSite({ domain })));
@@ -206,6 +255,13 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       });
       assert.equal(await postSite({ ...publish, effect: "fireworks" }), 400);
       assert.equal(await postSite(publish), 204);
+      const exportedSite = await fetch(base + "/api/billing/downloads", { method: "POST",
+        headers: { origin: base, cookie: "sr-session=" + token, "content-type": "application/json" },
+        body: JSON.stringify({ site: site.key }) });
+      assert.equal(exportedSite.status, 200);
+      const standalone = await exportedSite.text();
+      assert.ok(standalone.includes("attach(layer)") && !standalone.includes("export default"));
+      new Function(standalone);
       assert.equal(await postSite({ action: "enableAnalytics", key: site.key, revision: 1 }), 403);
       assert.equal(await postSite(publish), 409);
       assert.equal((await fetch(endpoint)).status, 404);
@@ -259,7 +315,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       const expiring = await manage("list", { view: "orders", page: 0, query: "7 天内到期" });
       const expiringOrder = (await expiring.json()).rows.find(o => o.id === fixture.id);
       assert.deepEqual(expiringOrder.reminders.map(r => r.days), [7, 3, 1]);
-      assert.match(expiringOrder.reminders[0].preview, /zh\/dashboard\/orders#pro-v1/);
+      assert.match(expiringOrder.reminders[0].preview, /zh\/dashboard\/orders#all-access-v1/);
       const listSites = await manage("list", { view: "sites", page: 0, query: fixture.id });
       const [row] = (await listSites.json()).rows;
       assert.equal(row.key, site.key);
@@ -353,7 +409,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         assert.ok(page.includes(prefix ? ">重新选择套餐<" : ">Choose a new plan<"));
       }
       const expiredHome = await workspace("/zh/dashboard");
-      assert.ok(expiredHome.includes(">过期套餐与网站<") && expiredHome.includes("/zh/dashboard/orders#business-v1"));
+      assert.ok(expiredHome.includes(">过期套餐与网站<") && expiredHome.includes("/zh/dashboard/orders#all-access-v1"));
       const moduleUrl = tracking + "?rules=1&revision=1";
       assert.equal((await fetch(tracking, { headers })).status, 404);
       assert.equal((await fetch(moduleUrl, { headers })).status, 404);

@@ -14,13 +14,13 @@ function resultUrl(order: Receipt) {
 
 export function receipt(order: Receipt) {
   const zh = order.checkoutLocale === "zh";
-  const plan = order.sku === proBundle.sku ? "Pro" : "Business";
+  const plan = order.sku === proBundle.sku ? "Pro" : order.sku === "business-v1" ? "Business" : "StarRudder";
   const url = resultUrl(order);
   const amount = price(order, zh ? "zh" : "en");
   if (order.environment === "LIVE") return {
     subject: zh ? "星舵工坊 · " + plan + " 购买已确认" : "StarRudder · " + plan + " purchase confirmed",
     text: [zh ? plan + " 付款 " + amount + " 已确认。" : "Your " + plan + " payment of " + amount + " was confirmed.",
-      zh ? "请登录购买账号查看订单、权益和到期时间。" : "Sign in to review your order, benefits and expiration date.",
+      zh ? "请登录购买账号查看订单与使用权益。" : "Sign in to review your order and benefits.",
       url.href, siteConfig.contact].join("\n\n"),
   };
   return {
@@ -82,7 +82,7 @@ export async function resendReceipt(reference: string, actorId: string, requestI
     await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${reference} FOR UPDATE`;
     const order = await tx.order.findFirst({
       where: { id: reference, ...scope, status: "PAID", userId: { not: null },
-        sku: { in: [proBundle.sku, "business-v1"] }, checkoutLocale: { in: ["en", "zh"] },
+        sku: { in: [proBundle.sku, "business-v1", "all-access-v1"] }, checkoutLocale: { in: ["en", "zh"] },
         receiptStatus: { in: ["preview", "sent", "unconfirmed"] } },
       select: { id: true, environment: true, sku: true, checkoutLocale: true, currency: true, amountMinor: true,
         payments: { where: { periodNumber: 1, status: "SUCCEEDED" }, select: { refundedMinor: true } } },

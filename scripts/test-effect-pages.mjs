@@ -75,7 +75,14 @@ await withChrome(async send => {
     }
     if (item.tier === "pro") {
       assert.equal(await evaluate('document.querySelector("main textarea")'), null);
-      assert.equal(await evaluate('!!control("Download JS")'), false);
+      assert.equal(await evaluate('!!control("Download JS") && !!control("Download offline HTML")'), true);
+      assert.equal(await evaluate('document.documentElement.innerHTML.includes("host.starRudderEffect = mount")'), false);
+      if (item.slug === "winter") {
+        await evaluate('control("Download JS").click()');
+        await ready('location.pathname === "/login"');
+        assert.equal(await evaluate('new URLSearchParams(location.search).get("next")'), path);
+        await visit(path, "main canvas");
+      }
     } else {
       await evaluate('control("Copy embed code").click()');
       await ready('window.copied && window.copied.includes(\'"density":93\')');

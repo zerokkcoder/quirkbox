@@ -9,7 +9,7 @@ import type { sitePlans } from "./sites";
 export async function SiteAnalytics({ plans, locale, l }: {
   plans: Awaited<ReturnType<typeof sitePlans>>; locale: Locale; l: Messages["siteStats"];
 }) {
-  const business = plans.filter(plan => plan.name === "Business");
+  const business = plans.filter(plan => plan.name !== "Pro");
   const sites = business.flatMap(plan => plan.sites);
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);

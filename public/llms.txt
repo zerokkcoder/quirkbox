@@ -35,6 +35,13 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Winter snowdrifts](https://starrudder.cc/effects/winter): Layered snowfall settles into soft banks that refill after you brush the snow aside.
+- [Fairy lights](https://starrudder.cc/effects/fairy-lights): Glass bulbs sway along a scalloped cable and glow brighter as your pointer passes.
+- [Koi pond](https://starrudder.cc/effects/koi-pond): Red and ivory koi sweep their tails and turn towards ripples when you tap the water.
+- [Black cat](https://starrudder.cc/effects/black-cat): A black cat peeks over the lower edge, tracking the pointer with its eyes and curling its tail.
+- [Starlight ghost](https://starrudder.cc/effects/ghost): A translucent ghost floats towards your pointer, trailing stardust behind its rippling hem.
+- [Glow border](https://starrudder.cc/effects/glow-border): A neon highlight travels around rounded edges and follows the pointer into the corners.
+- [Fluid cursor](https://starrudder.cc/effects/fluid-cursor): The pointer pulls streams of coloured ink into curling strands that weave together and dissipate.
 - [Aurora curtains](https://starrudder.cc/effects/aurora): Ribbons of mint and violet ripple across a star field and brighten under your pointer.
 - [Meteor shower](https://starrudder.cc/effects/shooting-stars): Twinkling stars and tapered meteor trails cross the night sky. Tap to send a meteor through a chosen spot.
 - [Tidal layers](https://starrudder.cc/effects/waves): Translucent swells overlap at the bottom edge, each traced by a fine line of foam.
@@ -51,7 +58,7 @@
 - [Star trail](https://starrudder.cc/effects/star-trail): Stars follow the pointer and fade away. Tap to place the trail on a touchscreen.
 - [Interactive fireworks](https://starrudder.cc/effects/fireworks): Fireworks rise and bloom. Tap the sky to launch a burst where you choose.
 - [Rain on glass](https://starrudder.cc/effects/glass-rain): Drops gather, merge and slide down glass to create the mood of a rainy evening.
-- [Website effect installation guide](https://starrudder.cc/docs): Choose a free effect, adjust its settings and copy the code or download the JS file. Give your target container a height to keep the effect in its own area.
+- [Website effect installation guide](https://starrudder.cc/docs): Copy the free embed code or sign in to download paid files. Save the JS on your site and load it inside a container with a defined height.
 
-- [Plans and pricing](https://starrudder.cc/pricing)
+- [One payment. Full access.](https://starrudder.cc/pricing)
 - [About](https://starrudder.cc/about)

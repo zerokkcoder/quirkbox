@@ -5,35 +5,22 @@ import type { PaidPlan } from "@prisma/client";
 const textArea = "scrollbar-hidden field-sizing-content w-full min-w-0 resize-none rounded-xl border border-input bg-background px-3 py-2.5 text-base leading-relaxed font-normal transition focus:border-ring focus:ring-3 focus:ring-ring/20 focus:outline-none md:text-sm md:leading-6";
 const select = "h-10 w-full min-w-0 rounded-lg border border-input bg-background px-2 focus:border-ring focus:ring-3 focus:ring-ring/20 focus:outline-none";
 
-function PlanCopy({ plan, zh = false }: { plan?: PaidPlan; zh?: boolean }) {
-  const suffix = zh ? "Zh" : "";
+function PlanCopy({ plan }: { plan?: PaidPlan }) {
   return <div className="grid min-w-0 content-start gap-4">
     <label className="grid min-w-0 grid-cols-1 gap-2 font-medium">商品描述
-      <textarea className={textArea + " min-h-24"} rows={4} name={"description" + suffix}
-        defaultValue={(zh ? plan?.descriptionZh : plan?.description) ?? ""} maxLength={600} required />
+      <textarea className={textArea + " min-h-24"} rows={4} name="description"
+        defaultValue={plan?.description ?? ""} maxLength={600} required />
     </label>
     <label className="grid min-w-0 grid-cols-1 gap-2 font-medium">
       <span className="flex items-center justify-between">套餐权益<span className="text-xs font-normal text-muted-foreground">每行一项</span></span>
-      <textarea className={textArea + " min-h-36"} rows={6} name={"benefits" + suffix}
-        defaultValue={(zh ? plan?.benefitsZh : plan?.benefits) ?? ""} maxLength={900} required />
+      <textarea className={textArea + " min-h-36"} rows={6} name="benefits"
+        defaultValue={plan?.benefits ?? ""} maxLength={900} required />
     </label>
   </div>;
 }
 
 export function PlanFields({ plan, name }: { plan?: PaidPlan; name?: string }) {
   const [mode, setMode] = useState(plan?.syncState === "synced" ? "sync" : !plan || plan.syncState === "draft" ? "local" : "bind");
-  if (plan?.name === "Free") return <>
-    <input type="hidden" name="id" value={plan.id} />
-    <input type="hidden" name="revision" value={plan.revision} />
-    <input type="hidden" name="mode" value="free" />
-    <p className="rounded-xl bg-muted p-3">免费版 · 累计 3 次联网扫描。保存后更新中英文定价页，不涉及支付。</p>
-    <div className="grid gap-6 md:grid-cols-2">
-      {["中文", "英文"].map(language => <fieldset key={language} className="min-w-0">
-        <legend className="mb-3 font-semibold text-primary">{language}</legend>
-        <PlanCopy plan={plan} zh={language === "中文"} />
-      </fieldset>)}
-    </div>
-  </>;
   return <>
     <input type="hidden" name="id" value={plan?.id ?? ""} />
     <input type="hidden" name="revision" value={plan?.revision ?? 0} />
@@ -43,7 +30,7 @@ export function PlanFields({ plan, name }: { plan?: PaidPlan; name?: string }) {
       </label>
       <label className="grid gap-1.5">授权期限
         <select className={select} name="period" defaultValue={plan?.period ?? (name === "Business" ? "days365" : "days30")}>
-          <option value="days30">30 天</option><option value="days365">365 天</option>
+          <option value="lifetime">永久买断</option><option value="days30">30 天</option><option value="days365">365 天</option>
         </select>
       </label>
       <label className="grid gap-1.5">价格（USD）
@@ -59,8 +46,8 @@ export function PlanFields({ plan, name }: { plan?: PaidPlan; name?: string }) {
         <fieldset className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border p-3">
           <legend className="font-semibold">购买权益</legend>
           <div className="grid grid-cols-2 gap-3">
-            {name === "Pro" || name === "Business" ? <div>SEO 联网扫描<p className="pt-2 font-semibold text-primary">付费期内不限次</p></div> : <label>SEO 扫描次数<Input type="number" min="1" max="999999999" name="seoScans" placeholder="未设定" defaultValue={plan?.seoScans ?? ""} /></label>}
-            <label>授权域名数<Input type="number" min="1" max="999999999" name="domains" placeholder="未设定" defaultValue={plan?.domains ?? ""} /></label>
+            {name === "Pro" || name === "Business" || name === "StarRudder" ? <div>SEO 联网扫描<p className="pt-2 font-semibold text-primary">付费期内不限次</p></div> : <label>SEO 扫描次数<Input type="number" min="1" max="999999999" name="seoScans" placeholder="未设定" defaultValue={plan?.seoScans ?? ""} /></label>}
+            <label>授权域名数<Input type="number" min="1" max="999999999" name="domains" placeholder="不限" defaultValue={plan?.domains ?? ""} /></label>
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-2">
             {(["effects", "clientSites", "hosting"] as const).map(key => <label key={key} className="flex items-center gap-2">

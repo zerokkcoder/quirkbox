@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "../../lib/db.ts";
 import { catalogClient, cents, storeId, transactionScope } from "./pancake.ts";
 import { matchesBenefits } from "./benefits.ts";
-import { applyPeriod, durationMs } from "./fulfillment.ts";
+import { applyPeriod, accessEnd } from "./fulfillment.ts";
 
 const query = `query Reconcile($storeId: String!, $ref: String!) {
   onetimeOrders(storeId: $storeId, filter: { orderMerchantExternalId: { eq: $ref } }) {
@@ -59,7 +59,7 @@ export async function reconcile(id: string, actorId: string) {
   const first = order?.payments[0];
   if (!order?.userId || !order.planId || first?.periodNumber !== 1 || order.currency !== "USD" ||
       !["PENDING", "PAID", "REFUNDED"].includes(order.status) ||
-      order.payments.length !== 1 || !durationMs(order)) return "orderReview";
+      order.payments.length !== 1 || !accessEnd(order, new Date())) return "orderReview";
 
   const review = async (reason: string, tx: Prisma.TransactionClient = db) => {
     await tx.paymentEvent.create({ data: { ...scope, paymentRequestId: first.paymentRequestId,
@@ -113,7 +113,8 @@ export async function reconcile(id: string, actorId: string) {
   const matches = payments.filter(p => p.status === "succeeded");
   const [p] = matches;
   const start = first.periodStart ?? new Date();
-  const end = new Date(+start + durationMs(order));
+  const end = accessEnd(order, start);
+  if (!end) return review("period");
   if (matches.length !== 1 || (first.providerId && first.providerId !== p.id) ||
       (first.periodEnd && +first.periodEnd !== +end) || !Array.isArray(p.refunds)) return review("period");
   if (!/^PAY_[a-zA-Z0-9]{22}$/.test(p.id) || amount(p) !== order.amountMinor ||

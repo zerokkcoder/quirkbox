@@ -3,7 +3,7 @@ import { TaxCategory, type WaffoPancake } from "@waffo/pancake-ts";
 import type { PaidPlan } from "@prisma/client";
 import { cents, catalogClient, storeId } from "./pancake.ts";
 
-export const periodLabels = { days30: "30 天", days365: "365 天" };
+export const periodLabels = { lifetime: "永久买断", days30: "30 天", days365: "365 天" };
 
 export function parsePlan(body: Record<string, unknown>) {
   const { name, period, description, benefits, productId } = body;
@@ -11,7 +11,7 @@ export function parsePlan(body: Record<string, unknown>) {
     typeof value === "string" && /^[1-9]\d{0,8}$/.test(value) ? Number(value) : NaN;
   const domains = limit(body.domains);
   const seoScans = limit(body.seoScans);
-  if ((typeof name === "string" && /^(pro|business)$/i.test(name.trim()) && seoScans !== null) ||
+  if ((typeof name === "string" && /^(pro|business|starrudder)$/i.test(name.trim()) && seoScans !== null) ||
     Number.isNaN(domains) || Number.isNaN(seoScans) ||
     [body.effects, body.hosting, body.clientSites].some(v => v !== undefined && v !== "on") ||
     (!body.effects && (body.hosting || body.clientSites))) return null;

@@ -338,7 +338,7 @@ model EffectSite {
   orderId    String    @db.Char(36)
   order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
   domain     String    @db.VarChar(240)
-  slot       Int       @db.UnsignedTinyInt
+  slot       Int       @db.UnsignedInt
   verifiedAt DateTime?
   revision   Int       @default(0) @db.UnsignedInt
   paused     Boolean   @default(false)

@@ -35,6 +35,13 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [交互积雪](https://starrudder.cc/zh/effects/winter): 远近雪片落在起伏的雪堆上，手指扫过的地方慢慢重新积雪。
+- [圣诞灯串](https://starrudder.cc/zh/effects/fairy-lights): 彩灯沿弧线垂落，玻璃灯泡轻轻摆动，指尖经过时依次亮起。
+- [锦鲤池](https://starrudder.cc/zh/effects/koi-pond): 红白锦鲤摆尾巡游，点水泛起涟漪，鱼群转向水波中心。
+- [黑猫探头](https://starrudder.cc/zh/effects/black-cat): 黑猫从页面底部探头，瞳孔追着指针，尾巴在身侧轻摆。
+- [星夜幽灵](https://starrudder.cc/zh/effects/ghost): 半透明的小幽灵跟随指针漂浮，波浪形下摆拖出星尘。
+- [追光边框](https://starrudder.cc/zh/effects/glow-border): 霓虹沿圆角边缘游走，光斑被指针吸引，在转角处晕染。
+- [流体鼠标](https://starrudder.cc/zh/effects/fluid-cursor): 指针牵引彩色墨流，细丝随速度弯折、交织，逐渐消散。
 - [极光帷幕](https://starrudder.cc/zh/effects/aurora): 青绿与紫蓝光幕在星空起伏，靠近指针时泛起一道亮光。
 - [流星长夜](https://starrudder.cc/zh/effects/shooting-stars): 星点明灭，细长的流星划过夜空，点按可指定下一颗流星的位置。
 - [潮汐叠浪](https://starrudder.cc/zh/effects/waves): 多层浪峰在画面下沿交错，浪尖透出细亮的水线。
@@ -51,7 +58,7 @@
 - [鼠标星光](https://starrudder.cc/zh/effects/star-trail): 星光跟随指针渐隐，手机上轻点画面即可定位。
 - [互动烟花](https://starrudder.cc/zh/effects/fireworks): 夜空中烟花升空绽放，点按画面可在指定位置燃放。
 - [玻璃雨滴](https://starrudder.cc/zh/effects/glass-rain): 水珠在玻璃上凝聚、汇合与滑落，适合营造雨夜氛围。
-- [网站特效安装指南](https://starrudder.cc/zh/docs): 从特效库选择免费模板，调好参数后复制代码或下载 JS。以下示例使用有明确高度的容器，避免影响页面其他区域。
+- [网站特效安装指南](https://starrudder.cc/zh/docs): 免费款可直接复制代码。付费款请登录购买账号下载。将下载的 JS 放在站点目录，在有明确高度的容器内加载。
 
-- [套餐与定价](https://starrudder.cc/zh/pricing)
+- [一次买断，全站通用](https://starrudder.cc/zh/pricing)
 - [关于](https://starrudder.cc/zh/about)

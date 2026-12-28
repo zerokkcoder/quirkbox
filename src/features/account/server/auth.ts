@@ -60,7 +60,7 @@ export async function checkDeletion(userId: string, client: Prisma.TransactionCl
     { status: { in: ["PENDING", "REFUNDING", "DISPUTED"] } },
     { payments: { some: { refunds: { some: { status: "PENDING" } } } } },
     { payments: { some: { disputes: { some: { decision: null } } } } },
-    { status: "PAID", entitlements: { some: { period: { not: "once" }, revokedAt: null,
+    { status: "PAID", NOT: { sku: "all-access-v1" }, entitlements: { some: { period: { not: "once" }, revokedAt: null,
       OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] } } },
   ] }, select: { id: true } });
   if (open) throw Error("unsettled");
