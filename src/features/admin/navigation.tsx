@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, ReceiptText, Boxes, Sparkles, ChartNoAxesCombined, ChevronRight, ClipboardList, KeyRound, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, ShieldCheck, UserRound, Users, X } from "lucide-react";
+import { Globe, BadgeCheck, ReceiptText, Boxes, Sparkles, ChartNoAxesCombined, ChevronRight, ClipboardList, KeyRound, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, ShieldCheck, UserRound, Users, X } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -19,9 +19,9 @@ const groups = [
   { title: "", views: ["dashboard"] },
   { title: "用户与权益", views: ["users", "guests", "grants", "usage"] },
   { title: "商品目录", views: ["effects", "plans"] },
-  { title: "系统管理", views: ["audit", "orders", "admins"] },
+  { title: "系统管理", views: ["audit", "orders", "sites", "admins"] },
 ] as const;
-const icons = { dashboard: LayoutDashboard, orders: ReceiptText, effects: Sparkles, plans: Boxes, users: Users, guests: UserRound, grants: BadgeCheck, usage: ChartNoAxesCombined, audit: ClipboardList, admins: ShieldCheck };
+const icons = { sites: Globe, dashboard: LayoutDashboard, orders: ReceiptText, effects: Sparkles, plans: Boxes, users: Users, guests: UserRound, grants: BadgeCheck, usage: ChartNoAxesCombined, audit: ClipboardList, admins: ShieldCheck };
 
 export function Navigation({ username, root, active, pending, select, change, logout }: {
   username: string;

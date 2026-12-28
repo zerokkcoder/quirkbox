@@ -1,4 +1,9 @@
 {
+  "sites": "网站管理",
+  "PAUSE_SITE": "暂停网站",
+  "RESUME_SITE": "恢复网站",
+  "REMOVE_SITE": "解绑网站",
+  "ROLLBACK_SITE": "回滚发布",
   "dashboard": "仪表盘",
   "REFUND": "申请退款",
   "refundInvalid": "无法退款，请检查实付金额、退款原因和现有退款记录。",

@@ -13,6 +13,9 @@ const order = { kind: "order", id: reference, createdAt: now, canReconcile: true
     events: [], refunds: [], disputes: [], grants: Array.from({ length: 7 }, (_, i) => ({ resource: "权益" + i, state: "有效" })) }] };
 const quota = { kind: "quota", reference, grants: [], used: 1, expiresAt: now };
 const fixtures = {
+  sites: [{ kind: "site", key: reference, orderId: reference, domain: "shop.example.invalid", revision: 2,
+    paused: false, verifiedAt: now, connectedAt: now, order: { ...order, payments: [{ periodEnd: now + 600000 }] },
+    releases: [{ revision: 2, effect: "snow" }, { revision: 1, effect: "fireworks" }] }],
   orders: [order, { ...order, id: "second", payments: [{ ...order.payments[0], events: [
     { id: 1, eventType: "reconcile.review", eventId: "review:test", providerStatus: "identity", receivedAt: now, amountMinor: null },
   ] }] }],
@@ -93,6 +96,15 @@ await withChrome(async send => {
       }
       assert.ok(await read('!!document.querySelector("main input[type=search]")'));
     }
+    if (view === "sites") {
+      await read('document.querySelector("main summary").click()');
+      assert.match(await read('document.querySelector("main details").innerText'), /已连接[\s\S]*回滚发布/);
+      await read('[...document.querySelectorAll("main button")].find(b=>b.textContent==="解绑网站").click()');
+      await wait(200);
+      assert.match(await read('document.querySelector("dialog[open]").innerText'), /shop.example.invalid[\s\S]*永久删除/);
+      assert.equal(await read('document.querySelector("form[name=REMOVE_SITE]").checkValidity()'), false);
+      await read('document.querySelector("dialog[open]").requestClose()');
+    }
     if (view === "orders") {
       const first = 'document.querySelector("main details")';
       assert.match(await read(first + ".innerText"), /已付款[\s\S]*有效权益 7 项/);
@@ -113,5 +125,6 @@ await withChrome(async send => {
   await active("dashboard");
   assert.equal(await read('requests[0]'), "orders");
   assert.equal(await read('!!menu("订单与收款")'), false);
+  assert.equal(await read('!!menu("网站管理")'), false);
   assert.equal(await read('document.querySelector("main").innerText.includes("订单预警")'), false);
 });

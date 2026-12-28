@@ -28,6 +28,7 @@ const columns = {
   usage: ["额度编号", "扫描权益", "扫描时间", "关联记录"],
   audit: ["操作 / 目标", "操作者", "操作时间", "详情"],
   admins: ["管理员 / 创建时间", "角色", "账号状态", "操作"],
+  sites: ["域名 / 购买账号", "套餐 / 到期时间", "网站状态", "管理"],
   orders: ["套餐 / 购买账号", "订单金额", "付款状态 / 权益", "订单详情"],
   plans: ["套餐 / 版本", "价格与期限", "商品状态", "套餐详情"],
   effects: ["特效模板", "适用套餐", "版本", "参数与预览"],
@@ -244,7 +245,7 @@ export function AdminConsole() {
   );
   const root = identity.superAdmin;
   const placeholders: Partial<Record<View, string>> = {
-    guests: "完整额度编号", orders: "邮箱、域名、订单号、支付号或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
+    sites: "域名、邮箱、订单号或网站编号", guests: "完整额度编号", orders: "邮箱、域名、订单号、支付号或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
   };
   function go(view: View, query = "", page = 0) {
     const next = { view, query, page };
@@ -317,6 +318,41 @@ export function AdminConsole() {
               edit={root && item.kind === "plan" && item.editable && !pending ? () => open({
                 action: "SAVE_PLAN", plan: item.plan, name: item.fixed ? item.name : undefined,
               }) : undefined} />;
+            if (item.kind === "site") {
+              const end = item.order.payments[0]?.periodEnd;
+              const { expired } = item;
+              const status = item.order.status !== "PAID" ? "订单不可用" : expired ? "已到期" : !item.verifiedAt ? "待验证" :
+                !item.revision ? "待发布" : item.paused ? "已暂停" : item.connectedAt ? "已连接" : "待连接";
+              const manage = (action: "PAUSE_SITE" | "RESUME_SITE" | "ROLLBACK_SITE" | "REMOVE_SITE") =>
+                <Button variant="outline" size="sm" className={action === "REMOVE_SITE" ? "text-destructive" : ""}
+                  disabled={pending} aria-haspopup="dialog" onClick={() => open({ action, label: item.domain, reference: item.key,
+                    revision: item.revision, paused: item.paused, requestId: crypto.randomUUID() })}>{l[action]}</Button>;
+              return <details key={item.key} className="group">
+                <summary className={rowClass}>
+                  <div className="break-all"><strong>{item.domain}</strong><p className={small}>{item.order.user?.email ?? "账号已注销"}</p></div>
+                  <div>{item.order.sku === "pro-v1" ? "Pro" : item.order.sku === "business-v1" ? "Business" : item.order.sku}
+                    <p className={small}>{end ? date(end) : "无付款期限"}</p></div>
+                  <span className={badge} data-tone={status === "已连接" ? "good" : undefined}>{status}</span>
+                  {expand}
+                </summary>
+                <div className="grid gap-3 bg-muted/30 p-4 text-sm break-all sm:px-6">
+                  <p className={small}>网站编号 · {item.key}　{item.connectedAt && "连接时间 · " + date(item.connectedAt)}</p>
+                  {item.releases.map((release, index) => <p key={release.revision}>
+                    {index ? "上一版" : "当前"} v{release.revision} · {release.effect} · {release.path || "全部路径"} ·
+                    {release.startsAt ? date(release.startsAt) : "立即生效"} 至 {release.endsAt ? date(release.endsAt) : "套餐到期"}
+                  </p>)}
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" disabled={pending} onClick={() => go("orders", item.orderId)}>查看订单</Button>
+                    <Button variant="outline" size="sm" disabled={pending} onClick={() => go("audit", item.key)}>操作审计</Button>
+                    {root && !!item.revision && !expired && item.order.status === "PAID" && <>
+                      {manage(item.paused ? "RESUME_SITE" : "PAUSE_SITE")}
+                      {item.releases.length > 1 && manage("ROLLBACK_SITE")}
+                    </>}
+                    {root && manage("REMOVE_SITE")}
+                  </div>
+                </div>
+              </details>;
+            }
             if (item.kind === "order") {
               const payment = item.payments.find(p => p.status === "SUCCEEDED");
               const events = item.payments.flatMap(p => p.events).filter(e => !e.processedAt);
@@ -461,7 +497,7 @@ export function AdminConsole() {
                   {item.disputeRef && <p className={small}>案件号 · {item.disputeRef}</p>}
                   {item.result && <p className={small}>结果 · {item.action === "REPLAY_GRANTS" ? "事件 #" + item.paymentEventId + " · " +
                     (item.result === "blocked" ? "未通过核验" : "补发 " + item.result + " 项权益") :
-                    item.action === "EXPORT_REVIEWS" ? "生成 " + item.result + " 条记录" : item.disputeRef ? l[item.result as keyof Labels] : deliveryStates[item.result]}</p>}
+                    item.action.endsWith("_SITE") ? "执行成功 · 订单 " + item.result : item.action === "EXPORT_REVIEWS" ? "生成 " + item.result + " 条记录" : item.disputeRef ? l[item.result as keyof Labels] : deliveryStates[item.result]}</p>}
                 {item.expiresAt && <span>{l.expires} · {date(item.expiresAt)}</span>}
               </div>
             </details>;

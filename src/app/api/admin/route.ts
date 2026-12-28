@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
@@ -11,6 +12,8 @@ import { checkPlan, parsePlan, syncPlan } from "@/features/billing/plan-sync";
 import { requestRefund } from "@/features/billing/refund";
 import { reconcile } from "@/features/billing/reconcile";
 import { catalogClient, transactionScope } from "@/features/billing/pancake";
+import { sitePlans } from "@/features/billing/sites";
+import { parseRules, releaseRules } from "@/features/billing/release-rules";
 import { setManualPro } from "@/features/seo-scan/lib/quota";
 
 const cookie = "sr-admin";
@@ -85,7 +88,7 @@ export async function POST(req: NextRequest) {
       const { view, page, query } = body;
       if (!views.includes(view) || !Number.isSafeInteger(page) || page < 0 || page > 100000 ||
         typeof query !== "string" || query.length > 254) return fail("invalid");
-      if (!actor.superAdmin && (view === "admins" || view === "audit" || view === "orders")) return fail("denied", 403);
+      if (!actor.superAdmin && (view === "admins" || view === "audit" || view === "orders" || view === "sites")) return fail("denied", 403);
       if (view === "dashboard") {
         const [stats, alerts] = await Promise.all([overview(), actor.superAdmin ? monitoring() : undefined]);
         return reply({ identity, stats, alerts, updatedAt: Date.now() });
@@ -93,6 +96,45 @@ export async function POST(req: NextRequest) {
       return reply({ identity, ...await records(view, query.trim(), page) });
     }
     if (!actor.superAdmin) return fail("denied", 403);
+    if (action === "PAUSE_SITE" || action === "RESUME_SITE" || action === "ROLLBACK_SITE" || action === "REMOVE_SITE") {
+      const scope = transactionScope();
+      if (!scope) return fail("denied", 403);
+      const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+      if (!reason || reason.length > 255) return fail("reasonRequired");
+      if (typeof reference !== "string" || !uuid.test(reference) || typeof body.requestId !== "string" ||
+        !uuid.test(body.requestId) || typeof body.revision !== "string" || !/^\d{1,10}$/.test(body.revision) ||
+        !["true", "false"].includes(body.paused)) return fail("invalid");
+      if (!await allow("admin-sites:" + actorId, 20, 60)) return fail("limited", 429);
+      const revision = Number(body.revision);
+      const paused = body.paused === "true";
+      const where = { key: reference, order: scope, revision, paused };
+      const site = await db.effectSite.findFirst({ where, select: { domain: true, verifiedAt: true, orderId: true,
+        order: { select: { userId: true } } } });
+      if (!site) return fail("stale", 409);
+      if (body.confirm !== (action === "REMOVE_SITE" ? site.domain : "yes")) return fail("invalid");
+      if (action !== "REMOVE_SITE" && (!site.verifiedAt || !revision ||
+        (action === "PAUSE_SITE" && paused) || (action === "RESUME_SITE" && !paused))) return fail("stale", 409);
+      let release: Prisma.EffectReleaseCreateWithoutSiteInput | undefined;
+      if (action === "RESUME_SITE" || action === "ROLLBACK_SITE") {
+        const [plan] = site.order.userId ? await sitePlans(site.order.userId, site.orderId) : [];
+        const target = plan?.sites.find(s => s.key === reference)?.releases[action === "ROLLBACK_SITE" ? 1 : 0];
+        if (!target || !plan.effects.includes(target.effect) || (target.endsAt && target.endsAt <= new Date())) return fail("stale", 409);
+        if (action === "ROLLBACK_SITE") {
+          const rules = parseRules(releaseRules(target));
+          if (!rules || target.revision !== revision - 1) return fail("stale", 409);
+          release = { ...rules, revision: revision + 1, effect: target.effect, version: target.version };
+        }
+      }
+      await db.$transaction(async tx => {
+        if (action === "REMOVE_SITE") await tx.effectSite.delete({ where });
+        else await tx.effectSite.update({ where, data: { connectedAt: null, ...(release
+          ? { revision: release.revision, releases: { create: release } }
+          : { paused: action === "PAUSE_SITE" }) } });
+        await tx.adminAudit.create({ data: { actorId, reference, action, reason, requestId: body.requestId,
+          revision: release?.revision ?? revision, result: site.orderId } });
+      });
+      return reply({ ok: true });
+    }
     if (action === "EXPORT_REVIEWS" || action === "RESEND_RECEIPT" || action === "REPLAY_GRANTS" ||
       action === "HOLD_PERIOD" || action === "RELEASE_PERIOD" || action === "EXPORT_EVIDENCE" || action === "CLOSE_DISPUTE") {
       const reason = typeof body.reason === "string" ? body.reason.trim() : "";
@@ -255,7 +297,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (error instanceof Error && error.message === "stale") return fail("stale", 409);
     if (error && typeof error === "object" && "code" in error) {
-      if (error.code === "P2002" && ["REPLAY_GRANTS", "HOLD_PERIOD", "RELEASE_PERIOD", "EXPORT_EVIDENCE", "CLOSE_DISPUTE"].includes(action)) return fail("replayDuplicate", 409);
+      if (error.code === "P2002" && ["PAUSE_SITE", "RESUME_SITE", "ROLLBACK_SITE", "REMOVE_SITE", "REPLAY_GRANTS", "HOLD_PERIOD", "RELEASE_PERIOD", "EXPORT_EVIDENCE", "CLOSE_DISPUTE"].includes(action)) return fail("replayDuplicate", 409);
       if (error.code === "P2002") return fail(action === "RESEND_RECEIPT" ? "resendBlocked" : action === "SAVE_PLAN" ? "planConflict" : "taken", 409);
       if (error.code === "P2025") return fail("stale", 409);
     }

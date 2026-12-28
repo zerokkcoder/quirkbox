@@ -117,6 +117,24 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
   const newest = { id: "desc" } as const;
   async function fetchRows() {
     switch (view) {
+      case "sites": {
+        const scope = transactionScope();
+        if (!scope) return [];
+        const sites = await db.effectSite.findMany({
+          ...paging, orderBy: [{ createdAt: "desc" }, { key: "desc" }],
+          where: { order: scope, ...(query && { OR: [
+            { domain: { contains: query } }, { key: query }, { orderId: query }, { order: { user: { email: query } } },
+          ] }) },
+          select: { key: true, orderId: true, domain: true, verifiedAt: true, revision: true, paused: true, connectedAt: true,
+            releases: { orderBy: { revision: "desc" }, take: 2, select: { revision: true, effect: true, path: true, endsAt: true, startsAt: true } },
+            order: { select: { sku: true, status: true, user: { select: { email: true } },
+              payments: { where: { status: "SUCCEEDED" }, orderBy: { periodEnd: "desc" }, take: 1, select: { periodEnd: true } } } } },
+        });
+        return sites.map(site => {
+          const end = site.order.payments[0]?.periodEnd;
+          return { kind: "site" as const, ...site, expired: !!end && end <= now };
+        });
+      }
       case "orders": {
         const scope = transactionScope();
         const labels = getMessages("zh").commerce;

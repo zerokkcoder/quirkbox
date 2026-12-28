@@ -9,6 +9,7 @@ import type { PaidPlan } from "@prisma/client";
 import { PlanFields } from "./plan-fields";
 
 export type Operation =
+  | { action: "PAUSE_SITE" | "RESUME_SITE" | "ROLLBACK_SITE" | "REMOVE_SITE"; reference: string; label: string; requestId: string; revision: number; paused: boolean }
   | { action: "HOLD_PERIOD" | "RELEASE_PERIOD" | "CLOSE_DISPUTE" | "EXPORT_EVIDENCE"; reference: string; label: string; requestId: string; disputeRef: string; updatedAt: Date; canRevoke: boolean }
   | { action: "REPLAY_GRANTS"; reference: string; label: string; requestId: string; eventId: number }
   | { action: "RESEND_RECEIPT"; reference: string; label: string; requestId: string; previewOnly: boolean; live: boolean }
@@ -31,7 +32,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
   const [decision, setDecision] = useState("");
   const { action } = operation;
   const editingPlan = action === "SAVE_PLAN";
-  const destructive = decision === "lostRevoked" || action === "HOLD_PERIOD" || action === "REFUND" || action === "REVOKE" || action === "DISABLE_ADMIN" || action === "SIGN_OUT";
+  const destructive = action === "REMOVE_SITE" || action === "ROLLBACK_SITE" || action === "PAUSE_SITE" || decision === "lostRevoked" || action === "HOLD_PERIOD" || action === "REFUND" || action === "REVOKE" || action === "DISABLE_ADMIN" || action === "SIGN_OUT";
   const title = action === "password" ? l.change : l[action];
 
   useLayoutEffect(() => {
@@ -112,7 +113,23 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
             <label className="flex items-start gap-2"><input type="checkbox" name="confirm" value="yes" required className="mt-1" />
               已在 Waffo 核实案件状态及对应账期，确认执行。</label>
           </>}
-          {("disputeRef" in operation || action === "REPLAY_GRANTS" || action === "RESEND_RECEIPT" || action === "EXPORT_REVIEWS") && <label className="grid gap-2">
+          {"paused" in operation && <>
+            <input type="hidden" name="revision" value={operation.revision} />
+            <input type="hidden" name="paused" value={String(operation.paused)} />
+            <input type="hidden" name="requestId" value={operation.requestId} />
+            {action === "REMOVE_SITE" ? <>
+              <p>原脚本将失效，发布历史和访问统计会永久删除。重新绑定需要再次验证域名。</p>
+              <label className="grid gap-2">输入完整域名确认解绑
+                <Input name="confirm" required autoComplete="off" />
+              </label>
+            </> : <>
+              <p>{action === "PAUSE_SITE" ? "后续请求将停止加载特效，站主可自行恢复。" :
+                action === "RESUME_SITE" ? "恢复当前版本，发布路径和时间限制仍然有效。" :
+                  "将版本 " + (operation.revision - 1) + " 的特效、路径和排期重新发布为新版本，保留当前暂停状态。"}</p>
+              <label><input type="checkbox" name="confirm" value="yes" required /> 已核对域名和发布版本，确认执行。</label>
+            </>}
+          </>}
+          {("paused" in operation || "disputeRef" in operation || action === "REPLAY_GRANTS" || action === "RESEND_RECEIPT" || action === "EXPORT_REVIEWS") && <label className="grid gap-2">
             操作原因（写入审计记录）
             <Input name="reason" required maxLength={255} autoComplete="off" placeholder="请勿填写密码、验证码或个人隐私信息" />
           </label>}
@@ -145,7 +162,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
           <Button type="submit" className="h-10" variant={destructive ? "destructive" : "default"} disabled={pending}>
             {pending ? l.loading : action === "CLOSE_DISPUTE" ? "确认结案" : action === "EXPORT_EVIDENCE" ? "下载证据" :
               action === "EXPORT_REVIEWS" ? "导出 CSV" : operation.action === "RESEND_RECEIPT" ? (operation.previewOnly ? "生成预览" : "确认补发") :
-              action === "REPLAY_GRANTS" ? "确认重放" : action === "PUBLISH_PLAN" ? "确认发布" : destructive || action === "RELEASE_PERIOD" || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
+              action === "REPLAY_GRANTS" ? "确认重放" : action === "PUBLISH_PLAN" ? "确认发布" : destructive || action === "RESUME_SITE" || action === "RELEASE_PERIOD" || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
           </Button>
         </footer>
       </form>

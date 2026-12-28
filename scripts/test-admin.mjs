@@ -148,6 +148,8 @@ test("independent admin sessions, permission boundaries and audited account oper
   await send(viewer, "GRANT", grant, 403);
   await send(viewer, "list", { ...filter, view: "admins" }, 403);
   await send(viewer, "list", { ...filter, view: "orders" }, 403);
+  await send(viewer, "list", { ...filter, view: "sites" }, 403);
+  await send(viewer, "REMOVE_SITE", {}, 403);
   const target = await db.adminUser.findUniqueOrThrow({ where: { username: staff } });
   await send(root, "DISABLE_ADMIN", { reference: target.id });
   await send(viewer, "list", filter, 401);

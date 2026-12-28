@@ -1,4 +1,4 @@
-export const views = ["dashboard", "users", "guests", "grants", "usage", "audit", "admins", "effects", "plans", "orders"] as const;
+export const views = ["dashboard", "users", "guests", "grants", "usage", "audit", "admins", "effects", "plans", "orders", "sites"] as const;
 export type View = typeof views[number];
 
 export const differences: Record<string, string> = {

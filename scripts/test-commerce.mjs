@@ -47,7 +47,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   t.after(async () => {
     const where = { merchantId };
     await db.adminAudit.deleteMany({ where: { actorId: adminId } });
-    await db.authLimit.deleteMany({ where: { key: digest("admin-delivery:" + adminId) } });
+    await db.authLimit.deleteMany({ where: { key: { in: [digest("admin-delivery:" + adminId), digest("admin-sites:" + adminId)] } } });
     await db.adminUser.deleteMany({ where: { id: adminId } });
     await db.paymentEvent.deleteMany({ where });
     await db.refund.deleteMany({ where });
@@ -59,6 +59,10 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
     await db.user.deleteMany({ where: { id: userId } });
     await db.$disconnect();
   });
+  await db.adminUser.create({ data: {
+    id: adminId, username: merchantId, passwordHash: await hashPassword(randomUUID()), mustChange: false, superAdmin: true,
+    sessions: { create: { digest: digest(adminToken), expiresAt } },
+  } });
   assert.deepEqual(await grantsFor(userId), []);
   const data = { ...scope, userId, sku: "fixture", termsVersion: "test", priceVersion: "test", amountMinor: 1234, currency: "USD" };
   assert.match(price(data, "en"), /12\.34/);
@@ -210,7 +214,29 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         assert.match(page.headers.get("cache-control"), /no-store/);
         assert.ok((await page.text()).includes(site.key));
       }
-      assert.equal(await postSite({ action: "remove", key: site.key }), 204);
+      const manage = (action, fields = {}) => fetch(base + "/api/admin", {
+        method: "POST", headers: { origin: base, "content-type": "application/json", cookie: "sr-admin=" + adminToken },
+        body: JSON.stringify({ action, reference: site.key, revision: "3", paused: "false", confirm: "yes",
+          reason: "Site support test", requestId: randomUUID(), ...fields }),
+      });
+      const listSites = await manage("list", { view: "sites", page: 0, query: fixture.id });
+      const [row] = (await listSites.json()).rows;
+      assert.equal(row.key, site.key);
+      assert.equal(row.order.user.email, email);
+      assert.equal((await manage("PAUSE_SITE", { reason: "" })).status, 400);
+      assert.equal((await manage("PAUSE_SITE", { revision: "2" })).status, 409);
+      const requestId = randomUUID();
+      assert.equal((await manage("PAUSE_SITE", { requestId })).status, 200);
+      assert.equal((await manage("RESUME_SITE", { paused: "true", requestId })).status, 409);
+      assert.equal((await manage("ROLLBACK_SITE", { paused: "true" })).status, 200);
+      assert.equal((await loadRules()).status, 404);
+      assert.equal((await manage("RESUME_SITE", { revision: "4", paused: "true" })).status, 200);
+      assert.equal((await (await loadRules()).json()).path, "/blog");
+      assert.equal((await manage("REMOVE_SITE", { revision: "4" })).status, 400);
+      assert.equal((await manage("REMOVE_SITE", { revision: "4", confirm: site.domain })).status, 200);
+      const auditRows = await db.adminAudit.findMany({ where: { actorId: adminId, reference: site.key }, orderBy: { id: "asc" } });
+      assert.deepEqual(auditRows.map(a => a.action), ["PAUSE_SITE", "ROLLBACK_SITE", "RESUME_SITE", "REMOVE_SITE"]);
+      assert.ok(auditRows.every(a => a.result === fixture.id && a.reason === "Site support test"));
       assert.equal(await postSite({ action: "verify", key: site.key }), 404);
       assert.equal((await load()).status, 404);
       await db.order.update({ where: { id: fixture.id }, data: { sku: "business-v1", billingPeriod: "days365" } });
@@ -378,10 +404,6 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
   assert.equal((await grantsFor(userId)).length, 2);
   assert.equal((await grantsFor(userId, orderId)).length, 1);
   assert.deepEqual(await grantsFor(randomUUID(), orderId), []);
-  await db.adminUser.create({ data: {
-    id: adminId, username: merchantId, passwordHash: await hashPassword(randomUUID()), mustChange: false, superAdmin: true,
-    sessions: { create: { digest: digest(adminToken), expiresAt } },
-  } });
   const origin = "http://127.0.0.1:4000";
   const list = async (query, view = "orders") => {
     const response = await fetch(origin + "/api/admin", {
