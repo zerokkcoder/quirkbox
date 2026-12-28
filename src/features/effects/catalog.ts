@@ -8,6 +8,18 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "night-owl", category: "interactive", name: { zh: "月下夜枭", en: "Night owl" }, tier: "pro", version: "0.1.0",
+    preview: "#232950", defaults: { color: "#ffbe49", density: 46, speed: 27, size: 25, opacity: 100, seed: 16 },
+  },
+  {
+    slug: "robin", category: "interactive", name: { zh: "枝头知更鸟", en: "Garden robin" }, tier: "pro", version: "0.1.0",
+    preview: "#437769", defaults: { color: "#f56532", density: 52, speed: 29, size: 24, opacity: 100, seed: 32 },
+  },
+  {
+    slug: "penguins", category: "interactive", name: { zh: "企鹅跳跳队", en: "Penguin parade" }, tier: "pro", version: "0.1.0",
+    preview: "#60aece", defaults: { color: "#f45059", density: 60, speed: 30, size: 23, opacity: 100, seed: 42 },
+  },
+  {
     slug: "paper-boats", category: "nature", name: { zh: "纸船浅湾", en: "Paper boats" }, tier: "pro", version: "0.1.0",
     preview: "#4d80ad", defaults: { color: "#1c9bc4", density: 52, speed: 24, size: 25, opacity: 100, seed: 43 },
   },

@@ -43,6 +43,9 @@ try {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const origin = "http://127.0.0.1:" + server.address().port;
+  // Compile the dev route before the loader's six-second timeout starts.
+  assert.equal((await fetch(base.origin + "/api/embed/" + id + "?rules=1", { headers: { origin } })).status, 404,
+    "a verified site without a release must stay inactive");
   await withChrome(async send => {
     const read = async expression => {
       const result = await send("Runtime.evaluate", { expression, returnByValue: true });

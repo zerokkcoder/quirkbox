@@ -35,6 +35,9 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [月下夜枭](https://starrudder.cc/zh/effects/night-owl): 夜枭栖在枝头，金色眼睛追随指针。轻点画面，它会歪头眨眼，身旁的萤火忽明忽暗。
+- [枝头知更鸟](https://starrudder.cc/zh/effects/robin): 红胸知更鸟沿树枝蹦跳，落脚时收起翅膀，仰头唱出一串音符。
+- [企鹅跳跳队](https://starrudder.cc/zh/effects/penguins): 围着彩色围巾的小企鹅在雪地上摇摆。点按任意位置，企鹅会从近到远接力跳起。
 - [纸船浅湾](https://starrudder.cc/zh/effects/paper-boats): 纸船沿着三层浪线起伏，轻点水面就能放出一艘新船。
 - [水晶冰凌](https://starrudder.cc/zh/effects/icicles): 晶莹的冰凌挂在画面上沿，水滴滑落。点击冰凌，它会断落再慢慢长回。
 - [新春红包](https://starrudder.cc/zh/effects/red-envelopes): 烫金红包在风中飘落，点开一个，收下一句新年祝福。

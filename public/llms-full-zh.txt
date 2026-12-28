@@ -575,6 +575,24 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 月下夜枭
+
+URL: https://starrudder.cc/zh/effects/night-owl
+
+夜枭栖在枝头，金色眼睛追随指针。轻点画面，它会歪头眨眼，身旁的萤火忽明忽暗。
+
+## 枝头知更鸟
+
+URL: https://starrudder.cc/zh/effects/robin
+
+红胸知更鸟沿树枝蹦跳，落脚时收起翅膀，仰头唱出一串音符。
+
+## 企鹅跳跳队
+
+URL: https://starrudder.cc/zh/effects/penguins
+
+围着彩色围巾的小企鹅在雪地上摇摆。点按任意位置，企鹅会从近到远接力跳起。
+
 ## 纸船浅湾
 
 URL: https://starrudder.cc/zh/effects/paper-boats
@@ -774,7 +792,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 31 款特效，以及未来新增的付费特效和工具
+全部 34 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

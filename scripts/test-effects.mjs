@@ -3,6 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { nightOwl } from "../src/features/effects/night-owl.ts";
+import { robin } from "../src/features/effects/robin.ts";
+import { penguins } from "../src/features/effects/penguins.ts";
 import { snowfall } from "../src/features/effects/snow.ts";
 import { mount } from "../src/features/effects/runtime.ts";
 import { cherryBlossoms, confetti, starTrail } from "../src/features/effects/free.ts";
@@ -213,6 +216,31 @@ test("pointer trails replace idle motion, bound input and fade completely", () =
   assert.deepEqual(frame.flash, { x: .8, y: .9, time: 0 });
   assert.equal(frame.points.length, 180);
   assert.equal(trail.step(1.5).points.length, 0);
+});
+
+test("character taps change motion and paused redraws keep the same pose", t => {
+  globalThis.Path2D = class {};
+  t.after(() => { delete globalThis.Path2D; });
+  for (const [slug, create] of [["night-owl", nightOwl], ["robin", robin], ["penguins", penguins]]) {
+    const { defaults } = effects.find(item => item.slug === slug);
+    function pose(draw, dt) {
+      const transforms = [];
+      draw({
+        save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {}, fillRect() {},
+        ellipse() {}, roundRect() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {},
+        rotate(a) { transforms.push(a); },
+        scale(x,y) { transforms.push(x,y); },
+        translate(x,y) { transforms.push(x,y); },
+      }, 320, 260, dt, defaults);
+      assert.ok(transforms.every(Number.isFinite), slug);
+      return transforms;
+    }
+    const draw = create();
+    draw.burst(.9,.2);
+    const tapped = pose(draw, .15);
+    assert.notDeepEqual(tapped, pose(create(), .15), slug);
+    assert.deepEqual(pose(draw, 0), tapped, slug);
+  }
 });
 
 test("lunar phase wraps at new moon and reaches full near half a cycle", async () => {

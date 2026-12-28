@@ -575,6 +575,24 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Night owl
+
+URL: https://starrudder.cc/effects/night-owl
+
+A tufted owl follows your cursor from a branch among drifting fireflies. Tap to make it blink and tilt its head.
+
+## Garden robin
+
+URL: https://starrudder.cc/effects/robin
+
+A robin hops along a leafy branch, folds its wings on landing and lifts its beak to release a trail of musical notes.
+
+## Penguin parade
+
+URL: https://starrudder.cc/effects/penguins
+
+Scarf-clad penguins sway on the snow. Tap to start a wave of jumps that travels outward from the nearest penguin.
+
 ## Paper boats
 
 URL: https://starrudder.cc/effects/paper-boats
@@ -774,7 +792,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 31 effects and every future paid effect and tool
+All 34 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

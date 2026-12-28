@@ -234,6 +234,9 @@
       "hearts": "Tap near the bottom for a longer ascent. Lower density to leave space around your text.",
       "fairy-dust": "Sweep from side to side, then pause to watch the dust fall. Increase size for longer star points.",
       "bunting": "Enter a short greeting, one character per flag. Downloads retain the text. For hosting, add data-bunting=\"HAPPY BIRTHDAY\" to the script tag.",
+      "night-owl": "Move the pointer or tap to guide its gaze. Color sets the irises and fireflies. Density controls the firefly count.",
+      "robin": "Tap either side to direct its hops. Color changes the breast feathers. Density adjusts the number of notes. This effect is silent.",
+      "penguins": "Tap the center or ends of the line to change the jump order. Density sets group size, with fewer penguins on narrow screens.",
       "paper-boats": "Tap the water along the lower edge. Density changes the fleet size and size scales the boats and waves.",
       "icicles": "Tap an icicle near the top. Size controls length. Reduce density for wider, easier targets.",
       "red-envelopes": "Tap an envelope to open a greeting. Choose larger envelopes or slower motion for easier tapping on mobile."
@@ -316,6 +319,9 @@
       "hearts": "Soft, translucent hearts drift upwards. Tap anywhere to release a little bouquet.",
       "fairy-dust": "Twinkling dust falls from your cursor. Click to scatter a ring of four-pointed stars.",
       "bunting": "Striped and dotted pennants hang from a curved cord and flutter as you brush past.",
+      "night-owl": "A tufted owl follows your cursor from a branch among drifting fireflies. Tap to make it blink and tilt its head.",
+      "robin": "A robin hops along a leafy branch, folds its wings on landing and lifts its beak to release a trail of musical notes.",
+      "penguins": "Scarf-clad penguins sway on the snow. Tap to start a wave of jumps that travels outward from the nearest penguin.",
       "paper-boats": "Folded paper boats rock on three overlapping waves. Tap the water to launch another boat.",
       "icicles": "Faceted icicles drip along the upper edge. Tap one to watch it break away and slowly grow back.",
       "red-envelopes": "Gold-sealed red envelopes tumble through the air. Tap one to reveal a New Year wish."

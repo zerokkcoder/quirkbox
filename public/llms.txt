@@ -35,6 +35,9 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Night owl](https://starrudder.cc/effects/night-owl): A tufted owl follows your cursor from a branch among drifting fireflies. Tap to make it blink and tilt its head.
+- [Garden robin](https://starrudder.cc/effects/robin): A robin hops along a leafy branch, folds its wings on landing and lifts its beak to release a trail of musical notes.
+- [Penguin parade](https://starrudder.cc/effects/penguins): Scarf-clad penguins sway on the snow. Tap to start a wave of jumps that travels outward from the nearest penguin.
 - [Paper boats](https://starrudder.cc/effects/paper-boats): Folded paper boats rock on three overlapping waves. Tap the water to launch another boat.
 - [Crystal icicles](https://starrudder.cc/effects/icicles): Faceted icicles drip along the upper edge. Tap one to watch it break away and slowly grow back.
 - [Lucky red envelopes](https://starrudder.cc/effects/red-envelopes): Gold-sealed red envelopes tumble through the air. Tap one to reveal a New Year wish.

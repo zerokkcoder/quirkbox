@@ -37,11 +37,17 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { nightOwl } from "./night-owl";
+import { robin } from "./robin";
+import { penguins } from "./penguins";
 import { paperBoats } from "./paper-boats";
 import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "night-owl": nightOwl,
+  "robin": robin,
+  "penguins": penguins,
   "paper-boats": paperBoats,
   "icicles": icicles,
   "red-envelopes": redEnvelopes,
