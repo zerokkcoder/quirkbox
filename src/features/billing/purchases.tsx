@@ -7,7 +7,7 @@ import { effects } from "../effects/catalog";
 import { grantsFor, orderFor, ordersFor } from "./orders";
 import { RenewalButton } from "./renewal-button";
 import { CheckoutButton } from "./checkout-button";
-import { checkoutEnabled, renewalQuote } from "./checkout";
+import { checkoutAmount, checkoutEnabled, renewalQuote } from "./checkout";
 import { proBundle, transactionOffer, transactionScope } from "./pancake";
 import { OrderRefresh } from "./order-refresh";
 import { hostedGrant } from "./sites";
@@ -48,8 +48,18 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
         {l.purchaseNotice}{" "}
         <Link className="font-medium text-primary underline underline-offset-4" href={path("/terms#digital-products")}>{l.purchaseTerms}</Link>
       </p>
-      {offers.map(offer => offer?.active && <CheckoutButton quote={renewalQuote(offer)} confirmation={l.confirmRenewal} key={offer.sku} sku={offer.sku} locale={locale} problem={l.problem}
-        label={[offer.sku === "pro-v1" ? "Pro" : "Business", price(offer, locale), offer.period === "monthly" ? pricing.monthly : pricing.annual].join(" · ")} />)}
+      {offers.map(offer => {
+        if (!offer?.active) return null;
+        const amountMinor = checkoutAmount(offer, userId);
+        const special = amountMinor !== offer.amountMinor;
+        const label = [offer.sku === "pro-v1" ? "Pro" : "Business", price({ currency: offer.currency, amountMinor }, locale),
+          offer.period === "monthly" ? pricing.monthly : pricing.annual].join(" · ");
+        return <div key={offer.sku}>
+          <CheckoutButton quote={renewalQuote(offer, userId)} sku={offer.sku} locale={locale} problem={l.problem} label={label}
+            confirmation={special ? l.liveTestPrice + "\n\n" + l.confirmRenewal : l.confirmRenewal} />
+          {special && <p className="mt-2 text-sm leading-6 font-medium">{l.liveTestPrice}</p>}
+        </div>;
+      })}
     </div>}
     {order?.status === "PENDING" && <OrderRefresh key={order.id} id={order.id} waiting={l.waiting} timeout={l.timeout} retry={l.retryStatus} />}
     {!orders.length && !grants.length && <div className="rounded-xl bg-muted/50 p-6 text-center">

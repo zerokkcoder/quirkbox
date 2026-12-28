@@ -137,6 +137,7 @@
     "timeout": "Payment is still unconfirmed. Check Orders later or contact support with your order ID.",
     "retryStatus": "Check again",
     "liveCheckout": "Waffo subscriptions · Choose a plan to confirm automatic renewal",
+    "liveTestPrice": "Live payment for this account only. Pro renews automatically at USD 1 per month. Check the total at checkout and cancel renewal in Orders after testing.",
     "activeLicense": "Active hosted effects license",
     "manageSites": "Manage licensed sites",
     "confirmRenewal": "Do you accept the purchase terms and agree to automatic renewal at the price and interval shown above? Checkout shows taxes and the final total. Cancel renewal in Orders at any time. Access continues until the end of the paid period.",

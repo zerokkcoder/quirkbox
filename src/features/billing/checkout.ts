@@ -1,7 +1,8 @@
 import { db } from "../../lib/db.ts";
 import { siteConfig } from "../../config/site.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
-import { catalogClient, checkStore, transactionScope, type Offer } from "./pancake.ts";
+import { TaxCategory } from "@waffo/pancake-ts";
+import { catalogClient, checkStore, proBundle, transactionScope, type Offer } from "./pancake.ts";
 
 export function checkoutEnabled() {
   const scope = transactionScope();
@@ -11,20 +12,31 @@ export function checkoutEnabled() {
     !process.env.WAFFO_WEBHOOK_PUBLIC_KEY && process.env.NEXT_PUBLIC_SITE_URL === "https://starrudder.cc" && !!catalogClient("prod");
 }
 
-export function renewalQuote(offer: Offer) {
+export function checkoutAmount(offer: Offer, userId: string) {
+  return offer.environment === "LIVE" && offer.sku === proBundle.sku && offer.period === "monthly" &&
+    offer.currency === "USD" && userId && userId === process.env.WAFFO_PRO_TEST_USER_ID ? 100 : offer.amountMinor;
+}
+
+export function renewalQuote(offer: Offer, userId: string) {
   return [offer.environment, offer.sku, offer.productId, offer.planRevision, offer.currency,
-    offer.amountMinor, offer.period, siteConfig.termsVersion].join("/");
+    checkoutAmount(offer, userId), offer.period, siteConfig.termsVersion].join("/");
 }
 
 export async function checkout(offer: Offer, userId: string, returnUrl: string) {
   if (!checkoutEnabled()) throw Error("Checkout paused");
-  const { merchantId, sku, version, currency, amountMinor, productId } = offer;
+  const { merchantId, sku, version, currency, productId } = offer;
   const scope = transactionScope();
   if (!scope || scope.environment !== offer.environment || scope.merchantId !== merchantId || !offer.active) throw Error("Invalid merchant or offer");
   if (scope.environment === "LIVE" &&
     !["https://starrudder.cc/checkout/result", "https://starrudder.cc/zh/checkout/result"].includes(returnUrl)) throw Error("Live checkout unavailable");
   const client = catalogClient(scope.environment === "LIVE" ? "prod" : "test");
-  if (!client || !await checkStore(client, offer)) throw Error("Product mismatch");
+  const priceInfo = client && await checkStore(client, offer);
+  if (!client || !priceInfo || priceInfo === true) throw Error("Product mismatch");
+  // Verify the public catalog first. Only the buyer's order and checkout session use the override.
+  const amountMinor = checkoutAmount(offer, userId);
+  const priceSnapshot = amountMinor === offer.amountMinor ? undefined :
+    { amount: (amountMinor / 100).toFixed(2), taxCategory: priceInfo.taxCategory };
+  if (priceSnapshot && !Object.values(TaxCategory).includes(priceSnapshot.taxCategory)) throw Error("Invalid tax category");
   const where = { ...scope, userId, sku, billingPeriod: offer.period };
   const expired = await db.order.findFirst({ where: { ...where, status: "PENDING",
     createdAt: { lte: new Date(Date.now() - checkoutSeconds * 1000) } }, select: { id: true } });
@@ -60,7 +72,7 @@ export async function checkout(offer: Offer, userId: string, returnUrl: string) 
   const { orderId, requestId } = attempt;
   if (!requestId) return { orderId };
   const result = await client.checkout.authenticated.create({
-    productId, currency, buyerIdentity: userId, orderMerchantExternalId: orderId,
+    productId, currency, priceSnapshot, buyerIdentity: userId, orderMerchantExternalId: orderId,
     successUrl: returnUrl + "?order=" + orderId, expiresInSeconds: checkoutSeconds,
     metadata: { requestId, sku, version, productId, planId: offer.planId, revision: String(offer.planRevision) },
   }, { idempotencyKey: requestId });

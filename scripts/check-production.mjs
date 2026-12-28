@@ -23,6 +23,13 @@ const paid = process.argv.includes("--paid");
 if (paid) {
   await check("WAFFO_ENV=production", () => assert.equal(env.WAFFO_ENV, "production"));
   await check("LOGIN_ENABLED 开启登录", () => assert.ok(loginEnabled()));
+  if (env.WAFFO_PRO_TEST_USER_ID) {
+    await check("WAFFO_PRO_TEST_USER_ID 对应一个注册用户，Pro 将按 USD 1/月真实扣款", async () => {
+      const id = env.WAFFO_PRO_TEST_USER_ID;
+      assert.match(id, /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
+      assert.equal((await db.user.findUnique({ where: { id }, select: { id: true } }))?.id, id);
+    });
+  }
   for (const key of ["WAFFO_LIVE_PROCESSING_ENABLED", "EFFECT_HOSTING_ENABLED", "NEXT_PUBLIC_EFFECTS_GALLERY"]) {
     await check(key + "=true", () => assert.equal(env[key], "true"));
   }

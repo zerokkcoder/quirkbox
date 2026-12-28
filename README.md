@@ -90,6 +90,10 @@ Signed-in users can review active SEO sources, UTC expiry times and unused free 
 
 To pause new sign-ins and registrations, set `LOGIN_ENABLED=false` in the server environment and restart Node. No rebuild is required. Both login code requests and verification stop. Existing sessions, account management, sign-out and anonymous tools stay available. Set it back to `true` (the default) and restart to resume.
 
+### Single-account live Pro purchase
+
+For a real USD 1/month Pro subscription, set the server-only `WAFFO_PRO_TEST_USER_ID` to one registered user's UUID. Leave it blank by default. The server verifies the catalog price and uses Waffo's price snapshot with the product's tax category for that account. Public pricing, Business and sandbox checkout stay unchanged. Cancel renewal in Orders after testing. Clearing the variable and restarting only changes new checkout sessions. See the [paid rollout guide](DEPLOYMENT.md).
+
 ### Effect and checkout rollout
 
 Follow the [paid rollout guide](DEPLOYMENT.md) for the approved store. Use `npm run build:paid` with checkout closed first. Verify both versions in the admin panel before rebuilding with checkout enabled. Live checkout requires explicit processing, hosting and checkout switches. Keep `WAFFO_LIVE_PROCESSING_ENABLED=false` on the free deployment. There is no one-time purchase checkout.

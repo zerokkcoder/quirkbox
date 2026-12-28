@@ -1,6 +1,6 @@
 import { db } from "../../lib/db.ts";
 import { createPrivateKey } from "node:crypto";
-import { WaffoPancake } from "@waffo/pancake-ts";
+import { WaffoPancake, type TaxCategory } from "@waffo/pancake-ts";
 
 // Historical orders must keep this exact bundle even after the gallery changes.
 export const proBundle = {
@@ -108,14 +108,15 @@ export async function checkStore(client: WaffoPancake, offer: Offer | null) {
     (offer?.environment !== "LIVE" || s.prodEnabled === true))) return false;
   if (!offer) return true;
   const product = await client.graphql.query<{
-    subscriptionProduct: { id: string; storeId: string; billingPeriod: string; status: string; metadata: string | Record<string, unknown>; prices: { currency: string; priceInfo: { amount: string; trialAmount?: string } }[] };
+    subscriptionProduct: { id: string; storeId: string; billingPeriod: string; status: string; metadata: string | Record<string, unknown>; prices: { currency: string; priceInfo: { amount: string; trialAmount?: string; taxCategory: TaxCategory } }[] };
   }>({
-    query: "query ($id: String!) { subscriptionProduct(id: $id) { id storeId billingPeriod status metadata prices { currency priceInfo { amount trialAmount } } } }",
+    query: "query ($id: String!) { subscriptionProduct(id: $id) { id storeId billingPeriod status metadata prices { currency priceInfo { amount trialAmount taxCategory } } } }",
     variables: { id: offer.productId },
   });
   const item = product.data?.subscriptionProduct;
   const metadata = typeof item?.metadata === "string" ? JSON.parse(item.metadata) : item?.metadata;
   return !product.errors?.length && item?.id === offer.productId && item.storeId === storeId && item.billingPeriod === offer.period && (item.status === "active") === offer.active &&
     metadata?.planId === offer.planId && metadata?.revision === String(offer.planRevision) && !metadata.trialDays &&
-    item.prices.length === 1 && item.prices.some(p => p.priceInfo.trialAmount == null && p.currency === offer.currency && cents(p.priceInfo.amount) === offer.amountMinor);
+    item.prices.length === 1 && item.prices[0].priceInfo.trialAmount == null && item.prices[0].currency === offer.currency &&
+    cents(item.prices[0].priceInfo.amount) === offer.amountMinor && item.prices[0].priceInfo;
 }
