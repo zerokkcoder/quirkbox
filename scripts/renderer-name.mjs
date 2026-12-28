@@ -1,3 +1,7 @@
+export function rendererDependencies(item) {
+  return item.category === "website" ? ["site-tool"] : [];
+}
+
 export function rendererSource(item) {
   if (["page-asteroids", "page-breakout", "page-gravity"].includes(item.slug)) return "page-play";
   if (item.slug === "page-snap" || item.slug === "page-burn") return "page-wipe";

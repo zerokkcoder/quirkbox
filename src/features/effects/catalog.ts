@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "announcement-bar", category: "website", name: { zh: "公告栏", en: "Announcement bar" }, tier: "pro", version: "0.1.0",
+    preview: "#16344e", defaults: { color: "#61efd4", density: 28, speed: 25, size: 24, opacity: 100, seed: 125 },
+  },
+  {
+    slug: "image-hotspots", category: "website", name: { zh: "图片热点", en: "Image hotspots" }, tier: "pro", version: "0.1.0",
+    preview: "#14394b", defaults: { color: "#ffbd4a", density: 26, speed: 25, size: 24, opacity: 100, seed: 126 },
+  },
+  {
+    slug: "wishlist-hearts", category: "website", name: { zh: "收藏爱心", en: "Wishlist hearts" }, tier: "pro", version: "0.1.0",
+    preview: "#55203c", defaults: { color: "#ff6786", density: 30, speed: 25, size: 24, opacity: 100, seed: 127 },
+  },
+  {
+    slug: "command-palette", category: "website", name: { zh: "命令面板", en: "Command palette" }, tier: "pro", version: "0.1.0",
+    preview: "#231e54", defaults: { color: "#b29bff", density: 38, speed: 25, size: 24, opacity: 100, seed: 128 },
+  },
+  {
     slug: "page-asteroids", category: "interactive", name: { zh: "页面小行星", en: "Page asteroids" }, tier: "pro", version: "0.1.0",
     preview: "#0a1131", defaults: { color: "#58eaff", density: 68, speed: 25, size: 24, opacity: 100, seed: 121 },
   },

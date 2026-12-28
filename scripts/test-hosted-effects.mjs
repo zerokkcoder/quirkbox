@@ -23,8 +23,15 @@ const server = createServer((req, res) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   const tag = req.url === "/removed" ? "" :
     `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-love-note="见字如面" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
-  res.end(`<!doctype html><button>Host page</button><nav data-sr-nav><a href="#next">Next</a></nav><div data-sr-target><span data-sr-marker>Original</span></div><script nonce="${nonce}">
+  const fixture = {
+    "/announcement-bar": '<span hidden data-sr-announcement>First</span><span hidden data-sr-announcement>&lt;b&gt;Second&lt;/b&gt;</span>',
+    "/image-hotspots": '<div data-sr-image><span hidden data-sr-spot="100,100">Edge</span><span hidden data-sr-spot="500,0">Invalid</span></div>',
+    "/wishlist-hearts": '<a data-sr-wish href="/item">Bag</a><a data-sr-wish href="https://example.invalid/">Foreign</a>',
+    "/command-palette": '<button data-sr-palette>Search</button><a data-sr-command href="#pricing">Pricing</a>',
+  }[req.url] || "";
+  res.end(`<!doctype html><button id="host-click">Host page</button>${fixture}<nav data-sr-nav><a href="#next">Next</a></nav><div data-sr-target><span data-sr-marker>Original</span></div><script nonce="${nonce}">
     window.violations = [];
+    document.querySelector("[data-sr-image]")?.style.setProperty("height", "160px");
     document.addEventListener("securitypolicyviolation", e => violations.push(e.effectiveDirective));
     document.querySelector("button").onclick = () => window.clicked = true;
   </script>${tag}`);
@@ -64,8 +71,9 @@ try {
       await ready(`location.pathname === "${path}" && document.readyState === "complete"`);
     }
     async function clickHost() {
+      const y = await read('document.getElementById("host-click").getBoundingClientRect().top + 10');
       for (const type of ["mousePressed", "mouseReleased"]) {
-        await send("Input.dispatchMouseEvent", { type, x: 30, y: 18, button: "left", clickCount: 1 });
+        await send("Input.dispatchMouseEvent", { type, x: 30, y, button: "left", clickCount: 1 });
       }
       assert.equal(await read("window.clicked"), true);
       await read("window.clicked = false");
@@ -77,7 +85,7 @@ try {
       await db.effectSite.update({ where: { key: id }, data: { revision, connectedAt: null,
         releases: { create: { revision, effect: item.slug, version: item.version, endsAt } } } });
       await visit("/" + item.slug);
-      const widget = ["glass-nav","glass-toasts","dynamic-island","page-transitions","secret-code","marker-highlight","page-snap","page-burn","page-asteroids","page-breakout","page-gravity"].includes(item.slug);
+      const widget = item.category === "website" || ["glass-nav","glass-toasts","dynamic-island","page-transitions","secret-code","marker-highlight","page-snap","page-burn","page-asteroids","page-breakout","page-gravity"].includes(item.slug);
       await ready(widget ? 'document.querySelector("[data-sr-widget]")?.clientWidth === innerWidth'
         : 'document.querySelector("canvas")?.clientWidth === innerWidth');
       if (["black-hole", "glitch", "parallax", "spotlight", "frosted-window"].includes(item.slug)) {
@@ -87,6 +95,39 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "announcement-bar") {
+        await read('document.querySelector("[aria-label=Next]").click()');
+        assert.equal(await read('document.querySelector("[role=region] span").textContent'), "<b>Second</b>");
+        await read('document.querySelector("[role=region] button:nth-of-type(3)").click()');
+        await ready('document.querySelector("[role=region] button:nth-of-type(3)").textContent === "▶"');
+        await read('document.querySelector("[aria-label=Dismiss]").click()');
+        assert.equal(await read('!!document.querySelector("[role=region]")'), false);
+      }
+      if (item.slug === "image-hotspots") {
+        assert.equal(await read('document.querySelectorAll("[data-sr-image] button").length'), 1);
+        await read('document.querySelector("[aria-label=Edge]").click()');
+        await ready('document.querySelector("[data-sr-card]")?.getBoundingClientRect().right <= innerWidth');
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
+        await ready('!document.querySelector("[data-sr-card]")');
+      }
+      if (item.slug === "wishlist-hearts") {
+        assert.equal(await read('document.querySelectorAll("[aria-pressed]").length'), 1);
+        await read('document.querySelector("[aria-pressed]").click()');
+        await visit("/wishlist-hearts");
+        await ready('document.querySelector("[aria-pressed]")?.ariaPressed === "true"');
+        await read('document.querySelector("button[aria-label=Wishlist]").click()');
+        assert.equal(await read('document.querySelector("dialog[open] a").pathname'), "/item");
+        await read('document.querySelector("dialog button[aria-label^=Remove]").click();document.querySelector("dialog").close()');
+        assert.equal(await read('localStorage.getItem("starrudder.wishlist.v1")'), "[]");
+      }
+      if (item.slug === "command-palette") {
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "k", modifiers: 2 });
+        await ready('document.activeElement === document.querySelector("dialog input")');
+        await send("Input.insertText", { text: "pric" });
+        assert.equal(await read('document.querySelectorAll("dialog a").length'), 1);
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter" });
+        await ready('location.hash === "#pricing" && !document.querySelector("dialog[open]")');
+      }
       if (["page-asteroids","page-breakout","page-gravity"].includes(item.slug)) {
         await read(`(() => {
           const panel=document.querySelector("[data-sr-target]");
@@ -259,6 +300,9 @@ try {
         if (endsAt) await ready('!document.querySelector("canvas,[data-sr-widget]")');
         else await read('document.querySelector("script[data-site]").starRudderEffect.destroy()');
         assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 0);
+        if (item.category === "website") {
+          assert.equal(await read('document.querySelectorAll("dialog,button[aria-label],[role=region]").length'), 0);
+        }
         if (widget) {
           assert.equal(await read('document.querySelector("[data-sr-target]").getAnimations({subtree:true}).length'), 0);
           assert.equal(await read('document.querySelector("nav").getAnimations({subtree:true}).length'), 0);

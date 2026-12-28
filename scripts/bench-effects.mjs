@@ -6,10 +6,11 @@ import { gzipSync } from "node:zlib";
 import ts from "typescript";
 import { effects } from "../src/features/effects/catalog.ts";
 import { base, withChrome } from "./chrome.mjs";
+import { rendererDependencies } from "./renderer-name.mjs";
 
 function modules(item) {
   const pro = item.tier === "pro";
-  const names = ["catalog", "particles", "runtime", ...(pro ? [item.slug, "index"] : [item.slug === "snow" ? "snow" : "free"])];
+  const names = ["catalog", "particles", "runtime", ...rendererDependencies(item), ...(pro ? [item.slug, "index"] : [item.slug === "snow" ? "snow" : "free"])];
   return Object.fromEntries(names.map(name => {
     const source = pro ? readFileSync(`build/effects/${item.slug}/${item.version}/${name}.js`, "utf8") :
       ts.transpileModule(readFileSync(`src/features/effects/${name}.ts`, "utf8"), {

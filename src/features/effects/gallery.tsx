@@ -50,7 +50,7 @@ export function Gallery({ locale, labels: l }: { locale: Locale; labels: Message
           className="h-10 rounded-xl bg-card pl-9" />
       </div>
       <div className="flex max-w-full flex-wrap rounded-xl border bg-muted/70 p-1">
-        {(["all", "nature", "celebration", "interactive"] as const).map(key =>
+        {(["all", "nature", "celebration", "interactive", "website"] as const).map(key =>
           <Button key={key} className="h-8 rounded-lg px-2 text-xs aria-pressed:bg-card aria-pressed:shadow-sm sm:px-3 sm:text-sm" variant="ghost"
             aria-pressed={category === key} onClick={() => setCategory(key)}>{l[key]}</Button>)}
       </div>

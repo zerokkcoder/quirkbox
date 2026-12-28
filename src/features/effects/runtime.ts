@@ -8,6 +8,7 @@ export type Draw = {
   eventOnly?: boolean;
   idleOnly?: boolean;
   install?: (layer: HTMLElement, settings: Settings, reduced: boolean) => () => void;
+  demo?: (host: HTMLElement, settings: Settings, paused: () => boolean) => () => void;
   burst?: (x: number, y: number) => void;
   release?: () => void;
 };
@@ -73,6 +74,7 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
   const lighter = (value: Settings) => ({ ...value, density: Math.ceil(value.density / 2) });
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let paused = motion.matches;
+  const removeDemo = draw.demo?.(host, settings, () => paused);
   let waiting = draw.idleOnly;
   let idleTimer: number | undefined;
   const activity = ["pointermove", "pointerdown", "keydown", "scroll", "wheel", "visibilitychange"];
@@ -183,6 +185,7 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
       for (const name of activity) document.removeEventListener(name, wake, { capture: true });
     } else document.removeEventListener("visibilitychange", sync);
     draw.reset?.();
+    removeDemo?.();
     cancelAnimationFrame(frame);
     canvas.remove();
     if (staticHost && host.style.position === "relative") host.style.position = position;

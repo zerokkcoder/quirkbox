@@ -37,6 +37,10 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { announcementBar } from "./announcement-bar";
+import { imageHotspots } from "./image-hotspots";
+import { wishlistHearts } from "./wishlist-hearts";
+import { commandPalette } from "./command-palette";
 import { pageAsteroids, pageBreakout, pageGravity } from "./page-play";
 import { secretCode } from "./secret-code";
 import { markerHighlight } from "./marker-highlight";
@@ -98,6 +102,10 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "announcement-bar": announcementBar,
+  "image-hotspots": imageHotspots,
+  "wishlist-hearts": wishlistHearts,
+  "command-palette": commandPalette,
   "page-asteroids": pageAsteroids,
   "page-breakout": pageBreakout,
   "page-gravity": pageGravity,

@@ -3,6 +3,10 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail, particles } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { announcementBar } from "../src/features/effects/announcement-bar.ts";
+import { imageHotspots } from "../src/features/effects/image-hotspots.ts";
+import { wishlistHearts } from "../src/features/effects/wishlist-hearts.ts";
+import { commandPalette } from "../src/features/effects/command-palette.ts";
 import { pageAsteroids, pageBreakout, pageGravity } from "../src/features/effects/page-play.ts";
 import { secretCode } from "../src/features/effects/secret-code.ts";
 import { markerHighlight } from "../src/features/effects/marker-highlight.ts";
@@ -347,6 +351,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["announcement-bar", announcementBar],
+    ["image-hotspots", imageHotspots],
+    ["wishlist-hearts", wishlistHearts],
+    ["command-palette", commandPalette],
     ["page-asteroids", pageAsteroids],
     ["page-breakout", pageBreakout],
     ["page-gravity", pageGravity],

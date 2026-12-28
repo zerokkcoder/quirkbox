@@ -272,7 +272,30 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 90 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 94 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+
+For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
+
+```html
+<!-- Announcement bar -->
+<span hidden data-sr-announcement>New arrivals</span>
+<span hidden data-sr-announcement>Free delivery this weekend</span>
+
+<!-- Image hotspots. Match the wrapper to the rendered image. -->
+<div data-sr-image>
+  <img src="/lake.webp" alt="Lake and cabin" style="display:block;width:100%">
+  <span hidden data-sr-spot="30,45">Lakeside cabin</span>
+</div>
+
+<!-- Wishlist hearts -->
+<a href="/products/bag" data-sr-wish="Canvas tote">View tote</a>
+
+<!-- Command palette. Links in nav are included automatically. -->
+<button type="button" data-sr-palette>Search pages</button>
+<a href="/pricing" data-sr-command="Pricing">See plans</a>
+```
+
+Hotspots use percentages from the left and top. The wishlist stores same-origin product URLs and names in `localStorage` under `starrudder.wishlist.v1`. Use public product links without secrets. With storage blocked, selections last only for the current page. The gallery demo uses memory only. Open the palette with Ctrl/Cmd + K, then use arrows, Enter or Escape.
 
 All effects support previews and hosting. The [theme checklist](STARRUDDER_EFFECTS.md) tracks the remaining references. With the dev server on port 4000, run `node --experimental-strip-types scripts/test-effect-demos.mjs` to check desktop and mobile layouts, reduced motion, pause, playback and colour changes in Chrome.
 

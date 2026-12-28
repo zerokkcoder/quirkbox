@@ -5,13 +5,13 @@ import ts from "typescript";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
 
 // Keep the standalone entry and its installation API out of the preview bundle.
-import { rendererName, rendererSource } from "./renderer-name.mjs";
+import { rendererName, rendererSource, rendererDependencies } from "./renderer-name.mjs";
 for (const item of effects) {
   const dir = `build/effects/${item.slug}/${item.version}`;
   await mkdir(dir, { recursive: true });
   await writeFile(`${dir}/package.json`, JSON.stringify({ type: "module", private: true, version: item.version }));
   await writeFile(`${dir}/catalog.js`, `export const ranges = ${JSON.stringify(ranges)};\n`);
-  for (const name of ["runtime", "particles", item.slug]) {
+  for (const name of ["runtime", "particles", ...rendererDependencies(item), item.slug]) {
     const sourceName = name === item.slug ? rendererSource(item) : name;
     const source = await readFile(`src/features/effects/${sourceName}.ts`, "utf8");
     const { outputText } = ts.transpileModule(source, {
