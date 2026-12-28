@@ -1,40 +1,42 @@
 import { verifyWebhook, WebhookEventType, type WebhookEventData } from "@waffo/pancake-ts";
 import { db } from "../../lib/db.ts";
-import { cents, proBundle, sandboxMerchant, storeId } from "./pancake.ts";
+import { cents, proBundle, storeId, transactionScope } from "./pancake.ts";
 import { subscriptionEvent } from "./subscription.ts";
 import { readBody } from "./body.ts";
 
 export async function receive(request: Request) {
-  const merchantId = sandboxMerchant();
-  if (!merchantId) return 503;
+  const scope = transactionScope();
+  if (!scope) return 503;
+  const environment = scope.environment === "LIVE" ? "prod" : "test";
+  if (environment === "prod" && process.env.WAFFO_WEBHOOK_PUBLIC_KEY) return 503;
   const signature = request.headers.get("x-waffo-signature");
   if (!signature || signature.length > 2048) return 401;
   let event;
   try {
     const raw = await readBody(request, 65536);
     if (raw === null) return 413;
-    event = verifyWebhook<WebhookEventData>(raw, signature, { environment: "test" });
+    event = verifyWebhook<WebhookEventData>(raw, signature, { environment });
   } catch {
     return 401;
   }
-  if (event?.mode !== "test" || event.storeId !== storeId) return 403;
+  if (event?.mode !== environment || event.storeId !== storeId) return 403;
   const { eventType, data } = event;
   if (eventType !== WebhookEventType.OrderCompleted) {
     try {
-      return await subscriptionEvent(event, merchantId);
+      return await subscriptionEvent(event, scope);
     } catch (error) {
       // MySQL rolled back the whole transaction. Retry once with the same verified event.
-      if (error && typeof error === "object" && "code" in error && error.code === "P2034") return subscriptionEvent(event, merchantId);
+      if (error && typeof error === "object" && "code" in error && error.code === "P2034") return subscriptionEvent(event, scope);
       throw error;
     }
   }
+  if (scope.environment === "LIVE") return 403;
   const meta = data?.orderMetadata;
   const requestId = meta?.requestId;
   if (typeof requestId !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(requestId) ||
     typeof data.paymentId !== "string" || !/^PAY_[a-zA-Z0-9]{1,64}$/.test(data.paymentId) ||
     event.eventId !== data.paymentId || typeof data.orderId !== "string" || !/^ORD_[a-zA-Z0-9]{1,64}$/.test(data.orderId)) return 422;
 
-  const scope = { environment: "SANDBOX" as const, merchantId };
   const eventId = [storeId, eventType, data.paymentId].join(":");
   const providerId = data.paymentId;
   return db.$transaction(async tx => {

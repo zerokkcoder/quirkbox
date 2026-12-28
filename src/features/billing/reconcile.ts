@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "../../lib/db.ts";
-import { cents, proBundle, sandboxClient, sandboxMerchant, storeId } from "./pancake.ts";
+import { catalogClient, cents, proBundle, storeId, transactionScope } from "./pancake.ts";
 import { applyPeriod } from "./subscription.ts";
 
 const query = `query Reconcile($storeId: String!, $ref: String!) {
@@ -40,10 +40,11 @@ function amount(row: Money) {
 export const checkoutSeconds = 1800;
 
 export async function reconcile(id: string, actorId: string) {
-  const client = sandboxClient();
-  const merchantId = sandboxMerchant();
-  if (!client || !merchantId || !storeId) throw Error("Test unavailable");
-  const scope = { merchantId, environment: "SANDBOX" as const };
+  const scope = transactionScope();
+  if (!scope || !storeId) throw Error("Transactions unavailable");
+  const testMode = scope.environment === "SANDBOX";
+  const client = catalogClient(testMode ? "test" : "prod");
+  if (!client) throw Error("Merchant unavailable");
   const order = await db.order.findFirst({ where: { id, ...scope }, include: {
     payments: { orderBy: { periodNumber: "asc" }, include: {
       events: { where: { eventType: "reconcile.review", processedAt: null }, select: { id: true } },
@@ -70,13 +71,13 @@ export async function reconcile(id: string, actorId: string) {
   try { meta = s?.metadata && JSON.parse(s.metadata); }
   catch { return review("identity"); }
   const payments = data.payments;
-  if (data.subscriptionOrders.length !== 1 || payments.length >= 100 || !meta || s.testMode !== true ||
+  if (data.subscriptionOrders.length !== 1 || payments.length >= 100 || !meta || s.testMode !== testMode ||
       s.storeId !== storeId || s.orderMerchantExternalId !== id || s.merchantProvidedBuyerIdentity !== order.userId ||
       !/^ORD_[a-zA-Z0-9]{22}$/.test(s.id) || (order.subscriptionId && order.subscriptionId !== s.id) ||
       s.subscriptionProduct?.id !== order.priceVersion || s.currency !== order.currency || s.billingPeriod !== order.billingPeriod ||
       meta.productId !== order.priceVersion || meta.planId !== order.planId || meta.revision !== String(order.planRevision) ||
       meta.requestId !== first.paymentRequestId || meta.version !== proBundle.version || meta.sku !== order.sku ||
-      payments.some(p => p.testMode !== true || p.orderId !== s.id || p.orderMerchantExternalId !== id)) return review("identity");
+      payments.some(p => p.testMode !== testMode || p.orderId !== s.id || p.orderMerchantExternalId !== id)) return review("identity");
 
   const number = s.currentPeriodNumber;
   const unpaid = (number == null || number === 0) && !s.currentPeriodStart && !s.currentPeriodEnd;

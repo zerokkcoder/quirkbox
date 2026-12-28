@@ -3,7 +3,7 @@ import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import test from "node:test";
 import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
-import { cents, checkStore, sandboxClient, sandboxOffer, storeId } from "../src/features/billing/pancake.ts";
+import { cents, checkStore, sandboxClient, transactionOffer, storeId } from "../src/features/billing/pancake.ts";
 import { requestRefund } from "../src/features/billing/refund.ts";
 import { replayGrants, reviewPeriod } from "../src/features/billing/subscription.ts";
 import { grantsFor } from "../src/features/billing/orders.ts";
@@ -40,9 +40,9 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   process.env.WAFFO_PRIVATE_KEY = privateKey.export({ type: "pkcs8", format: "pem" });
   process.env.WAFFO_ENV = "prod";
   assert.equal(sandboxClient(), null);
-  assert.equal(await sandboxOffer(), null);
+  assert.equal(await transactionOffer(), null);
   process.env.WAFFO_ENV = "test";
-  const offer = { merchantId, productId, planId: randomUUID(), planRevision: 3, sku: "pro-v1", version: "0.1.0", amountMinor: 1234, currency: "USD", period: "monthly", active: true };
+  const offer = { environment: "SANDBOX", merchantId, productId, planId: randomUUID(), planRevision: 3, sku: "pro-v1", version: "0.1.0", amountMinor: 1234, currency: "USD", period: "monthly", active: true };
   assert.equal(offer.amountMinor, 1234);
   for (const bad of ["0", "-1", 1, "12.345", "1e3", "42949672.96", " 12", "NaN"]) assert.equal(cents(bad), null);
   const client = sandboxClient();
@@ -68,6 +68,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   const requests = [];
   const local = globalThis.fetch;
   let host = "checkout.waffo.ai";
+  let responseMode = "test";
   t.mock.method(globalThis, "fetch", async (url, init) => {
     assert.equal(new URL(url).origin, "https://api.waffo.ai");
     const body = JSON.parse(init.body);
@@ -81,7 +82,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
     }
     if (body.query?.includes("query Reconcile")) {
       assert.equal(body.variables.ref, inquiry.subscriptionOrders[0].orderMerchantExternalId);
-      return Response.json({ data: inquiry }, { headers: { "x-waffo-environment": "test" } });
+      return Response.json({ data: inquiry }, { headers: { "x-waffo-environment": responseMode } });
     }
     if (body.orderId === "ORD_2222222222222222222222") {
       assert.ok(url.endsWith("/cancel-order"));
@@ -106,10 +107,10 @@ test("Pancake test checkout, signed notifications and account isolation", async 
       requests.push(body);
       data = { sessionId: "cs_fixture", checkoutUrl: "https://" + host + "/store/checkout/cs_fixture", expiresAt: expiresAt.toISOString() };
     }
-    return Response.json({ data }, { headers: { "x-waffo-environment": "test" } });
+    return Response.json({ data }, { headers: { "x-waffo-environment": responseMode } });
   });
   assert.equal(await checkStore(client, { ...offer, amountMinor: 100 }), false);
-  const pay = () => checkout(client, offer, user.id, origin + "/zh/checkout/result");
+  const pay = () => checkout(offer, user.id, origin + "/zh/checkout/result");
   const [a, b] = await Promise.all([pay(), pay()]);
   assert.ok(a.checkoutUrl.endsWith("#token=fixture"));
   assert.equal(a.orderId, b.orderId);
@@ -140,9 +141,9 @@ test("Pancake test checkout, signed notifications and account isolation", async 
       merchantProvidedBuyerIdentity: user.id, orderMerchantExternalId: a.orderId, orderMetadata: requests[0].metadata,
       currency: "USD", chargedAmount: "12.34", listPrice: { total: "12.34" } },
   };
-  function notify(payload, time = Date.now(), suffix = "") {
+  function notify(payload, time = Date.now(), suffix = "", signer = privateKey) {
     const body = JSON.stringify(payload, null, 2);
-    const signature = sign("sha256", Buffer.from(time + "." + body), privateKey).toString("base64");
+    const signature = sign("sha256", Buffer.from(time + "." + body), signer).toString("base64");
     return receive(new Request(origin, { method: "POST", body: body + suffix,
       headers: { "X-Waffo-Signature": "t=" + time + ",v1=" + signature } }));
   }
@@ -327,7 +328,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   remote.testMode = true;
   const retryOffer = { ...offer, sku: "pro-v1", period: "monthly" };
   offer.period = "monthly";
-  await checkout(client, retryOffer, user.id, origin);
+  await checkout(retryOffer, user.id, origin);
   offer.period = "yearly";
   assert.equal((await db.order.findUnique({ where: { id: pending.id } })).status, "CANCELLED");
 
@@ -568,4 +569,75 @@ test("Pancake test checkout, signed notifications and account isolation", async 
     orderMetadata: { ...event.data.orderMetadata, requestId: legacy.payments[0].paymentRequestId } } };
   assert.equal(await notify(old), 200);
   assert.equal(await db.entitlement.count({ where: { orderId: legacy.id, period: "once", expiresAt: null } }), 6);
+
+  // The same merchant, buyer and provider IDs may exist in both environments.
+  const live = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const liveNotify = payload => notify(payload, Date.now(), "", live.privateKey);
+  Object.assign(process.env, {
+    WAFFO_ENV: "production", WAFFO_LIVE_PROCESSING_ENABLED: "true",
+    WAFFO_PROD_PRIVATE_KEY: live.privateKey.export({ type: "pkcs8", format: "pem" }),
+    WAFFO_WEBHOOK_PROD_PUBLIC_KEY: live.publicKey.export({ type: "spki", format: "pem" }),
+  });
+  assert.equal(await liveNotify(base), 503);
+  process.env.NODE_ENV = "production";
+  process.env.WAFFO_LIVE_PROCESSING_ENABLED = "false";
+  assert.equal(await liveNotify(base), 503);
+  process.env.WAFFO_LIVE_PROCESSING_ENABLED = "true";
+  process.env.WAFFO_WEBHOOK_PUBLIC_KEY = process.env.WAFFO_WEBHOOK_TEST_PUBLIC_KEY;
+  assert.equal(await liveNotify(base), 503);
+  delete process.env.WAFFO_WEBHOOK_PUBLIC_KEY;
+  assert.equal(await notify(charge(1)), 401);
+  assert.equal(await liveNotify(charge(1)), 403);
+  assert.equal(await liveNotify({ ...old, mode: "prod" }), 403);
+  assert.equal(await liveNotify({ ...charge(1), mode: "prod" }), 409);
+  assert.equal(await reconcile(missing.id, user.id), "orderReview");
+  offer.period = "monthly";
+  const resultUrl = "https://starrudder.cc/checkout/result";
+  await assert.rejects(checkout(retryOffer, user.id, resultUrl), /Invalid merchant or offer/);
+  const plan = { id: offer.planId, revision: 3, effects: true, syncState: "synced", productId,
+    period: "monthly", amountMinor: 1234, remoteState: "active", checkedAt: new Date() };
+  const findPlan = db.paidPlan.findUnique;
+  db.paidPlan.findUnique = async () => plan;
+  t.after(() => { db.paidPlan.findUnique = findPlan; });
+  assert.equal(await transactionOffer(), null);
+  plan.liveState = "active";
+  plan.differences = "生产差异";
+  assert.equal(await transactionOffer(), null);
+  plan.differences = null;
+  const liveOffer = await transactionOffer();
+  assert.equal(liveOffer.environment, "LIVE");
+  const liveCheckout = () => checkout(liveOffer, user.id, resultUrl);
+  await assert.rejects(checkout(liveOffer, user.id, origin), /Live checkout unavailable/);
+  await assert.rejects(liveCheckout());
+  assert.equal(await db.order.count({ where: { ...merchant, environment: "LIVE" } }), 0);
+  responseMode = "prod";
+  const { orderId } = await liveCheckout();
+  const metadata = requests.at(-1).metadata;
+  const liveOrder = { ...merchant, environment: "LIVE", id: orderId };
+  assert.equal((await db.order.findFirstOrThrow({ where: liveOrder })).status, "PENDING");
+  process.env.SUBSCRIPTION_CHECKOUT_ENABLED = "false";
+  await assert.rejects(liveCheckout(), /Checkout paused/);
+  const liveEvent = payload => ({ ...payload, mode: "prod", data: { ...payload.data,
+    orderMerchantExternalId: orderId, orderMetadata: metadata } });
+  const liveCharge = liveEvent(charge(1, paid.id));
+  assert.equal(await liveNotify(liveCharge), 200);
+  assert.equal(await liveNotify(liveCharge), 200);
+  assert.equal(await db.entitlement.count({ where: { orderId } }), 0);
+  assert.equal(await liveNotify(liveEvent(period(1, -1, 29))), 200);
+  const subscription = { ...remote, id: event.data.orderId, testMode: false, status: "active", willRenew: true,
+    currentPeriodNumber: 1, currentPeriodStart: day(-1), currentPeriodEnd: day(29), updatedAt: new Date().toISOString(),
+    orderMerchantExternalId: orderId, metadata: JSON.stringify(metadata) };
+  const payment = { ...paid, orderId: subscription.id, orderMerchantExternalId: orderId,
+    refundedAmount: { display: "0.00" }, refunds: [] };
+  inquiry = { subscriptionOrders: [subscription], payments: [payment] };
+  assert.equal(await reconcile(orderId, user.id), "orderReview");
+  payment.testMode = false;
+  assert.equal(await reconcile(orderId, user.id), "orderChecked");
+  assert.equal(await db.entitlement.count({ where: { orderId } }), 7);
+  assert.equal(await db.payment.count({ where: { ...merchant, providerId: paid.id } }), 2);
+  assert.equal((await db.order.findFirstOrThrow({ where: liveOrder })).status, "PAID");
+  process.env.NODE_ENV = "test";
+  process.env.WAFFO_ENV = "test";
+  assert.equal(await notify({ ...liveCharge, mode: "test" }), 409);
+  assert.equal(await reconcile(orderId, user.id), "orderReview");
 });

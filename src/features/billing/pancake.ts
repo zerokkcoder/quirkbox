@@ -20,6 +20,17 @@ export function sandboxMerchant() {
   return process.env.NODE_ENV !== "production" && process.env.WAFFO_ENV === "test" ? merchant() : null;
 }
 
+export function transactionScope() {
+  const test = sandboxMerchant();
+  if (test) return { merchantId: test, environment: "SANDBOX" as const };
+  if (process.env.NODE_ENV === "production" && process.env.WAFFO_ENV === "production" &&
+    process.env.WAFFO_LIVE_PROCESSING_ENABLED === "true") {
+    const merchantId = merchant();
+    if (merchantId) return { merchantId, environment: "LIVE" as const };
+  }
+  return null;
+}
+
 // The first sandbox checkout accepts only a single explicitly configured USD price.
 export function cents(value: unknown) {
   if (typeof value !== "string" || !/^(0|[1-9]\d{0,7})(\.\d{1,2})?$/.test(value)) return null;
@@ -28,19 +39,20 @@ export function cents(value: unknown) {
   return amount > 0 && amount <= 4294967295 ? amount : null;
 }
 
-export async function sandboxOffer(sku = proBundle.sku) {
-  const merchantId = sandboxMerchant();
-  if (!merchantId) return null;
+export async function transactionOffer(sku = proBundle.sku) {
+  const scope = transactionScope();
+  if (!scope) return null;
   const name = sku === proBundle.sku ? "Pro" : sku === "business-v1" ? "Business" : null;
   if (!name) return null;
   const plan = await db.paidPlan.findUnique({ where: { name } });
   if (!plan?.productId || !plan.effects || plan.syncState !== "synced" ||
     plan.period !== (name === "Pro" ? "monthly" : "yearly")) return null;
-  return { merchantId, productId: plan.productId, amountMinor: plan.amountMinor, period: plan.period,
+  if (scope.environment === "LIVE" && (plan.liveState !== "active" || !plan.checkedAt || plan.differences)) return null;
+  return { ...scope, productId: plan.productId, amountMinor: plan.amountMinor, period: plan.period,
     active: plan.remoteState === "active", sku, planId: plan.id, planRevision: plan.revision, version: proBundle.version, currency: "USD" };
 }
 
-export type Offer = NonNullable<Awaited<ReturnType<typeof sandboxOffer>>>;
+export type Offer = NonNullable<Awaited<ReturnType<typeof transactionOffer>>>;
 
 export function merchantKey(value: string | undefined) {
   const input = value?.trim().replaceAll("\\n", "\n");

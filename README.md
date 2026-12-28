@@ -154,6 +154,10 @@ The script shuts down the temporary instance and removes its private data direct
 
 ### Waffo Pancake
 
+Keep `WAFFO_LIVE_PROCESSING_ENABLED=false` and `WAFFO_ENV` empty on the free deployment. The live processing switch defaults to off and is independent of new checkout. The server requires both production mode and the production Waffo environment for live processing. A catalog configuration alone cannot start it. Webhook verification uses the matching SDK environment and rejects a generic `WAFFO_WEBHOOK_PUBLIC_KEY` in production.
+
+`npm run test:waffo` exercises the live branch with simulated SDK responses, disposable signing keys and temporary MySQL orders. Checkout checks the offer environment, merchant, product and return URL. Reconciliation checks the environment on the subscription and every payment. The public checkout route and buttons, scheduled reconciliation, buyer renewal controls, outgoing refunds and receipt delivery remain Test-only. Store approval and production acceptance are pending.
+
 The bilingual workspace at `/dashboard` and `/zh/dashboard` separates website subscriptions from SEO access. It shows domain verification, the three most recent scans and the next setup step. The usage page keeps ten scans. Desktop navigation collapses during client navigation. Mobile navigation opens in a dialog. Business subscribers can view daily impressions at `/dashboard/analytics` or `/zh/dashboard/analytics`. The effect picker is part of My websites.
 
 The `202612270011_effect_sites` migration adds per-order website slots. Open `/dashboard/sites` or `/zh/dashboard/sites` with a paid test subscription. Each hostname uses one slot, including www. Publish the displayed TXT record at `_starrudder.<hostname>` and verify it after propagation. The site key is public and cannot authorize account changes. Unlinking frees the slot. DNS verification does not indicate the hosted script is installed.

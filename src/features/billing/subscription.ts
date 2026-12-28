@@ -16,7 +16,9 @@ function date(value?: string) {
   return Number.isFinite(+parsed) && parsed.toISOString().startsWith(value.slice(0, 10)) ? parsed : null;
 }
 
-async function chargeback(event: WebhookEvent, merchantId: string) {
+type Scope = Pick<Order, "merchantId" | "environment">;
+
+async function chargeback(event: WebhookEvent, scope: Scope) {
   const { data, eventType } = event;
   const item = data?.chargeback;
   const reportedAt = date(event.timestamp);
@@ -29,7 +31,6 @@ async function chargeback(event: WebhookEvent, merchantId: string) {
     typeof paymentId !== "string" || !/^PAY_[a-zA-Z0-9]{1,64}$/.test(paymentId) ||
     (item.deadline != null && !respondBy) || (item.disputedAmount != null && (!amountMinor || item.currency !== "USD")) ||
     (item.status != null && (typeof item.status !== "string" || !item.status.trim() || item.status.length > 64))) return 422;
-  const scope = { merchantId, environment: "SANDBOX" as const };
   const providerId = item.chargebackId;
   const source = await db.payment.findFirst({ where: { ...scope, providerId: paymentId }, select: { orderId: true } });
   if (!source) return 409;
@@ -103,9 +104,9 @@ export async function reviewPeriod(orderId: string, disputeRef: string, updatedA
   });
 }
 
-export async function subscriptionEvent(event: WebhookEvent, merchantId: string) {
+export async function subscriptionEvent(event: WebhookEvent, scope: Scope) {
   const { eventType, data, storeId } = event;
-  if (eventType === "chargeback.filed" || eventType === "chargeback.updated") return chargeback(event, merchantId);
+  if (eventType === "chargeback.filed" || eventType === "chargeback.updated") return chargeback(event, scope);
   const charge = eventType === "subscription.payment_succeeded";
   const failed = eventType === "refund.failed";
   const refund = failed || eventType === "refund.succeeded";
@@ -124,7 +125,6 @@ export async function subscriptionEvent(event: WebhookEvent, merchantId: string)
     ((charge || refund) && (typeof data.paymentId !== "string" || !/^PAY_[a-zA-Z0-9]{1,64}$/.test(data.paymentId))) ||
     (charge && event.eventId !== data.paymentId) || (refund && !/^REF_[a-zA-Z0-9]{1,64}$/.test(event.eventId))) return 422;
 
-  const scope = { environment: "SANDBOX" as const, merchantId };
   return db.$transaction(async tx => {
     // One lock covers both halves of a period, later refunds and out-of-order delivery.
     await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${orderId} FOR UPDATE`;

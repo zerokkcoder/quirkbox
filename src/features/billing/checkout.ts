@@ -1,16 +1,19 @@
-import type { WaffoPancake } from "@waffo/pancake-ts";
 import { db } from "../../lib/db.ts";
 import { siteConfig } from "../../config/site.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
-import { checkStore, type Offer } from "./pancake.ts";
+import { catalogClient, checkStore, transactionScope, type Offer } from "./pancake.ts";
 
 export const checkoutEnabled = () => process.env.SUBSCRIPTION_CHECKOUT_ENABLED !== "false";
 
-export async function checkout(client: WaffoPancake, offer: Offer, userId: string, returnUrl: string) {
+export async function checkout(offer: Offer, userId: string, returnUrl: string) {
   if (!checkoutEnabled()) throw Error("Checkout paused");
   const { merchantId, sku, version, currency, amountMinor, productId } = offer;
-  if (!await checkStore(client, offer)) throw Error("Product mismatch");
-  const scope = { merchantId, environment: "SANDBOX" as const };
+  const scope = transactionScope();
+  if (!scope || scope.environment !== offer.environment || scope.merchantId !== merchantId || !offer.active) throw Error("Invalid merchant or offer");
+  if (scope.environment === "LIVE" && (process.env.SUBSCRIPTION_CHECKOUT_ENABLED !== "true" ||
+    !["https://starrudder.cc/checkout/result", "https://starrudder.cc/zh/checkout/result"].includes(returnUrl))) throw Error("Live checkout unavailable");
+  const client = catalogClient(scope.environment === "LIVE" ? "prod" : "test");
+  if (!client || !await checkStore(client, offer)) throw Error("Product mismatch");
   const where = { ...scope, userId, sku, billingPeriod: offer.period };
   const expired = await db.order.findFirst({ where: { ...where, status: "PENDING",
     createdAt: { lte: new Date(Date.now() - checkoutSeconds * 1000) } }, select: { id: true } });

@@ -8,7 +8,7 @@ import { grantsFor, orderFor, ordersFor } from "./orders";
 import { RenewalButton } from "./renewal-button";
 import { TestCheckout } from "./test-checkout";
 import { checkoutEnabled } from "./checkout";
-import { proBundle, sandboxOffer, sandboxMerchant } from "./pancake";
+import { proBundle, transactionOffer, sandboxMerchant } from "./pancake";
 import { OrderRefresh } from "./order-refresh";
 import { price } from "./money";
 
@@ -22,7 +22,7 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
   const { commerce: l, pricing } = getMessages(locale);
   const merchant = sandboxMerchant();
   const offers = !licenses && !result && !page && merchant && checkoutEnabled()
-    ? await Promise.all([sandboxOffer(), sandboxOffer("business-v1")]) : [];
+    ? await Promise.all([transactionOffer(), transactionOffer("business-v1")]) : [];
   const path = (value: string) => localizePath(locale, value);
   const order = result ? await orderFor(userId, params?.order) : null;
   const orders = result ? (order ? [order] : []) : licenses ? [] : await ordersFor(userId, page);

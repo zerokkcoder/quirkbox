@@ -23,6 +23,9 @@ await check("首版关闭新结账，停用 Waffo Test 和测试收件人", () =
   assert.equal(env.SUBSCRIPTION_CHECKOUT_ENABLED, "false");
   assert.ok(!env.WAFFO_ENV && !env.WAFFO_TEST_RECEIPT_TO);
 });
+await check("首版停用正式交易处理 WAFFO_LIVE_PROCESSING_ENABLED=false", () => {
+  assert.ok(!env.WAFFO_LIVE_PROCESSING_ENABLED || env.WAFFO_LIVE_PROCESSING_ENABLED === "false");
+});
 await check("首版关闭付费托管 EFFECT_HOSTING_ENABLED=false", () => {
   assert.equal(env.EFFECT_HOSTING_ENABLED, "false");
 });
