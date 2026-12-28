@@ -1,0 +1,118 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { setTimeout as wait } from "node:timers/promises";
+import { db } from "../src/lib/db.ts";
+import { sandboxMerchant, proBundle } from "../src/features/billing/pancake.ts";
+import { effects } from "../src/features/effects/catalog.ts";
+import { base, withChrome } from "./chrome.mjs";
+
+const merchantId = sandboxMerchant();
+assert.ok(merchantId && base.origin === "http://127.0.0.1:4000" && process.env.NODE_ENV !== "production");
+assert.ok(["localhost", "127.0.0.1"].includes(new URL(process.env.DATABASE_URL).hostname));
+const paid = effects.filter(item => item.tier === "pro");
+assert.ok(paid.length);
+const id = randomUUID();
+const startsAt = new Date(Date.now() - 60000);
+const expiresAt = new Date(Date.now() + 600000);
+const server = createServer((req, res) => {
+  const nonce = randomUUID();
+  const connect = req.url === "/blocked" ? "'none'" : base.origin;
+  res.setHeader("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce}' 'strict-dynamic'; connect-src ${connect}; base-uri 'none'`);
+  res.setHeader("Content-Type", "text/html");
+  const tag = req.url === "/removed" ? "" :
+    `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" referrerpolicy="no-referrer"></script>`;
+  res.end(`<!doctype html><button>Host page</button><script nonce="${nonce}">
+    window.violations = [];
+    document.addEventListener("securitypolicyviolation", e => violations.push(e.effectiveDirective));
+    document.querySelector("button").onclick = () => window.clicked = true;
+  </script>${tag}`);
+});
+
+try {
+  await db.user.create({ data: { id, email: id + "@example.invalid", termsVersion: "test",
+    orders: { create: { id, environment: "SANDBOX", merchantId, status: "PAID", sku: proBundle.sku,
+      billingPeriod: "days30", providerOrderId: randomUUID(), termsVersion: "test", priceVersion: "test",
+      amountMinor: 100, currency: "USD",
+      payments: { create: { status: "SUCCEEDED", periodNumber: 1, periodStart: startsAt, periodEnd: expiresAt } },
+      entitlements: { create: paid.map(item => ({ resource: item.slug, version: item.version, period: "1", startsAt, expiresAt })) },
+      sites: { create: { key: id, domain: "127.0.0.1", slot: 1, verifiedAt: startsAt } },
+    } },
+  } });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const origin = "http://127.0.0.1:" + server.address().port;
+  await withChrome(async send => {
+    const read = async expression => {
+      const result = await send("Runtime.evaluate", { expression, returnByValue: true });
+      assert.ok(!result.exceptionDetails, expression);
+      return result.result.value;
+    };
+    async function ready(expression) {
+      for (let n = 0; n < 120; n++) {
+        if (await read(expression)) return;
+        await wait(100);
+      }
+      assert.fail(expression + " CSP " + JSON.stringify(await read("window.violations")));
+    }
+    async function visit(path) {
+      await send("Page.navigate", { url: origin + path });
+      await ready(`location.pathname === "${path}" && document.readyState === "complete"`);
+    }
+    async function clickHost() {
+      for (const type of ["mousePressed", "mouseReleased"]) {
+        await send("Input.dispatchMouseEvent", { type, x: 30, y: 18, button: "left", clickCount: 1 });
+      }
+      assert.equal(await read("window.clicked"), true);
+      await read("window.clicked = false");
+    }
+    await send("Network.enable");
+    for (const [i, item] of paid.entries()) {
+      const revision = i + 1;
+      const endsAt = i === paid.length - 1 ? new Date(Date.now() + 6500) : null;
+      await db.effectSite.update({ where: { key: id }, data: { revision, connectedAt: null,
+        releases: { create: { revision, effect: item.slug, version: item.version, endsAt } } } });
+      await visit("/" + item.slug);
+      await ready('document.querySelector("canvas")?.clientWidth === innerWidth');
+      assert.deepEqual(await read("violations"), []);
+      assert.equal(await read('document.querySelectorAll("canvas").length'), 1);
+      await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
+      assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      await clickHost();
+      await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+      try {
+        await clickHost();
+        if (endsAt) await ready('!document.querySelector("canvas")');
+        else await read('document.querySelector("script[data-site]").starRudderEffect.destroy()');
+        assert.equal(await read('document.querySelectorAll("canvas").length'), 0);
+        await clickHost();
+      } finally {
+        await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      }
+      console.log("PASS", item.slug, "strict CSP, offline host interaction and teardown");
+    }
+    await send("Network.setBlockedURLs", { urls: ["*/embed/v1.js"] });
+    await visit("/no-loader");
+    assert.equal(await read('!!document.querySelector("script[data-site]").starRudderEffect'), false);
+    await clickHost();
+    await send("Network.setBlockedURLs", { urls: [] });
+    await visit("/blocked");
+    await ready('window.violations?.includes("connect-src")');
+    assert.equal(await read('document.querySelectorAll("canvas").length'), 0);
+    await clickHost();
+    await visit("/removed");
+    assert.equal(await read('performance.getEntriesByType("resource").some(r => r.name.includes("/embed/"))'), false);
+    await clickHost();
+    console.log("PASS blocked configuration and clean uninstall");
+  });
+} finally {
+  server.close();
+  await db.$transaction([
+    db.entitlement.deleteMany({ where: { orderId: id } }),
+    db.payment.deleteMany({ where: { orderId: id } }),
+    db.order.deleteMany({ where: { id } }),
+    db.user.deleteMany({ where: { id } }),
+  ]);
+  await db.$disconnect();
+}

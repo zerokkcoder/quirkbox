@@ -158,6 +158,15 @@ export function DocsPage({ locale }: { locale: Locale }) {
   <h2>StarRudder</h2>
   <script src="/snow.js"></script>
 </section>`}</code></pre>
+      <section id="hosted" className="scroll-mt-24 space-y-4 rounded-2xl border bg-card p-5">
+        <h2 className="text-xl font-bold">{l.hostedTitle}</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 marker:text-primary">
+          {l.hostedSteps.map(step => <li key={step}>{step}</li>)}
+        </ol>
+        <Link className={buttonVariants({ className: "h-11" })} href={localizePath(locale, "/dashboard/sites")}>{l.manage}</Link>
+        <p className="text-sm leading-6 text-muted-foreground">{l.hostedCsp}</p>
+        <p className="text-sm leading-6 text-muted-foreground">{l.hostedStop}</p>
+      </section>
       <div className="divide-y rounded-2xl border bg-card px-5">
         {Object.entries(l.guides).map(([platform, text]) =>
           <section className="py-5" key={platform}>

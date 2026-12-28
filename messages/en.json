@@ -124,6 +124,7 @@
     "waiting": "Awaiting connection",
     "connected": "Connected",
     "check": "Check connection",
+    "hostedGuide": "Hosted setup and troubleshooting",
     "embed": "Paste the script before </body>, publish your page, then visit the site and check the connection.",
     "delay": "Changes and pauses usually take effect within one minute.",
     "testing": "Local test only. Keep the development server running.",
@@ -228,6 +229,14 @@
     "planned": "Preview and adjust this effect for free. Site use requires a valid license and internet access.",
     "plans": "Compare plans",
     "docs": "Website effect installation guide",
+    "hostedTitle": "Hosted effects for Pro and Business",
+    "hostedSteps": [
+      "Add the exact hostname in My websites. Create the DNS TXT record shown there, wait for propagation and verify it. The root domain and www each use a slot.",
+      "Choose an effect and publish it. Paste the script for that hostname once per page before </body>.",
+      "Visit a page that matches the published path and schedule. Return to My websites to check the connection. A connection confirms the script has run successfully at least once."
+    ],
+    "hostedCsp": "If your site uses a Content Security Policy (CSP), allow scripts and connections to https://starrudder.cc. With strict-dynamic, have your server add the matching per-response nonce to the install tag. Never hardcode the nonce or disable CSP.",
+    "hostedStop": "The page stays usable if the script is blocked or the network drops. An active effect disappears when authorization fails to refresh or expires. Pause it in My websites for a temporary stop. To uninstall, remove the tag from every page and template, clear caches and reload.",
     "intro": "Choose a free effect, adjust its settings and copy the code or download the JS file. Give your target container a height to keep the effect in its own area.",
     "library": "Browse effects",
     "guides": {

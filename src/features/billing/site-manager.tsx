@@ -119,6 +119,7 @@ function Installation({ site, allowed, locale, l, busy, change }: {
       {!site.paused && <>
         <p className="leading-6">{l.embed} {process.env.NODE_ENV !== "production" && l.testing}</p>
         <CopyValue l={l} value={snippet} />
+        <Link className="w-fit font-medium text-primary hover:underline" href={localizePath(locale, "/docs#hosted")}>{l.hostedGuide}</Link>
         {site.connectedAt ? <p className="text-xs text-muted-foreground">{l.first} · {new Intl.DateTimeFormat(locale,
           { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(site.connectedAt)} UTC</p> :
           <div className="flex flex-wrap items-center gap-3">

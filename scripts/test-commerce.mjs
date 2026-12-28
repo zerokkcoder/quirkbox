@@ -126,6 +126,32 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal(plan.sites.length, 1);
       assert.deepEqual(await sitePlans(randomUUID(), fixture.id), []);
       const site = plan.sites[0];
+      const secondToken = randomUUID();
+      const second = await db.user.create({ data: {
+        email: randomUUID() + "@example.invalid", termsVersion: "test", quota: { create: {} },
+        sessions: { create: { digest: digest(secondToken), expiresAt } },
+      } });
+      try {
+        const headers = { cookie: "sr-session=" + secondToken };
+        const api = base + "/api/billing/orders/" + fixture.id;
+        for (const path of ["/dashboard/sites", "/dashboard/licenses", "/dashboard/orders"]) {
+          const page = await fetch(base + path, { headers, redirect: "manual" });
+          assert.equal(page.status, 200);
+          assert.match(page.headers.get("cache-control"), /no-store/);
+          const html = await page.text();
+          for (const value of [email, fixture.id, site.key, site.domain]) assert.ok(!html.includes(value), path);
+        }
+        const remove = { action: "remove", key: site.key };
+        assert.equal((await fetch(api, { headers })).status, 404);
+        assert.equal(await postSite(remove, secondToken), 404);
+        await db.session.update({ where: { digest: digest(secondToken) }, data: { expiresAt: new Date(0) } });
+        assert.equal((await fetch(api, { headers })).status, 401);
+        assert.equal(await postSite(remove, secondToken), 401);
+        assert.equal((await sitePlans(userId, fixture.id))[0].sites[0].key, site.key);
+      } finally {
+        await db.authLimit.deleteMany({ where: { key: digest("sites:" + second.id) } });
+        await db.user.delete({ where: { id: second.id } });
+      }
       const publish = { action: "publish", key: site.key, revision: 0, effect: proBundle.resources[0] };
       assert.equal(await postSite(publish), 409);
       assert.equal(await verifySite(site, { resolveTxt: async () => [["starrudder=wrong"]] }), false);

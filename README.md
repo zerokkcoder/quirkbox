@@ -176,6 +176,10 @@ Publishing immediately replaces the current version, including when the new star
 
 The Test snippet targets localhost port 4000. Install production scripts only after public HTTPS and DNS acceptance. The loader uses the browser Origin to match the registered hostname. The public key and browser origin are not account credentials. A load confirmation is informational and cannot grant access or change a release. Analytics are off by default. The loader sends no page path. Keep `build/hosted` alongside the server and outside the public web root.
 
+For hosted installation, CSP and removal, see [the English guide](/docs#hosted) or [中文指南](/zh/docs#hosted). Allow the loader and module scripts and permit connections to the same StarRudder origin. With a nonce and `strict-dynamic`, put the matching per-response nonce on the loader.
+
+Run `npm run test:hosted` with the Test merchant, local MySQL and the development server on port 4000. A temporary Chrome profile loads a separate loopback site with a nonce-based CSP. The test checks both Pro effects against the local embed API, installation confirmation, offline interaction, expiry, blocked resources and removal. It creates and cleans up a simulated paid order and a verified local site. It skips public DNS and makes no payment.
+
 Apply migration `202612270014_effect_views` and regenerate Prisma Client. On a verified Business website, enable analytics in My websites. Connect your consent manager to the loader on every page. Apply the current choice once the script loads, then forward every change, including withdrawals. If consent is unknown, leave it off.
 
 ```js

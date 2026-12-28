@@ -18,6 +18,7 @@
     "waffo:first-payment": "node --env-file=.env --experimental-strip-types scripts/check-first-payment.mjs",
     "test:waffo": "node --env-file=.env --experimental-strip-types --test scripts/test-waffo.mjs scripts/test-plan-release.mjs",
     "test:commerce": "node --env-file=.env --experimental-strip-types --test --test-isolation=none scripts/test-commerce.mjs",
+    "test:hosted": "node --env-file=.env --experimental-strip-types scripts/test-hosted-effects.mjs",
     "test:recovery": "node --env-file=.env --experimental-strip-types scripts/test-recovery.mjs",
     "test:restore": "node --env-file=.env scripts/test-database-restore.mjs",
     "test:checkout": "node --env-file=.env --experimental-strip-types scripts/test-checkout.mjs",
