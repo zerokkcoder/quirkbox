@@ -37,6 +37,9 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { mouseHouse } from "./mouse-house";
+import { easterBunny } from "./easter-bunny";
+import { googlyEyes } from "./googly-eyes";
 import { snowFox } from "./snow-fox";
 import { pocketDragon } from "./pocket-dragon";
 import { climbingGoat } from "./climbing-goat";
@@ -48,6 +51,9 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "mouse-house": mouseHouse,
+  "easter-bunny": easterBunny,
+  "googly-eyes": googlyEyes,
   "snow-fox": snowFox,
   "pocket-dragon": pocketDragon,
   "climbing-goat": climbingGoat,

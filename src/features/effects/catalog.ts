@@ -8,6 +8,18 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "mouse-house", category: "interactive", name: { zh: "蘑菇鼠屋", en: "Mouse house" }, tier: "pro", version: "0.1.0",
+    preview: "#355359", defaults: { color: "#e95844", density: 46, speed: 29, size: 23, opacity: 100, seed: 22 },
+  },
+  {
+    slug: "easter-bunny", category: "celebration", name: { zh: "彩蛋兔兔", en: "Easter bunny" }, tier: "pro", version: "0.1.0",
+    preview: "#609e7b", defaults: { color: "#ef6f9d", density: 50, speed: 28, size: 25, opacity: 100, seed: 31 },
+  },
+  {
+    slug: "googly-eyes", category: "interactive", name: { zh: "咕噜眼睛", en: "Googly eyes" }, tier: "pro", version: "0.1.0",
+    preview: "#65468e", defaults: { color: "#46d9ce", density: 55, speed: 30, size: 26, opacity: 100, seed: 12 },
+  },
+  {
     slug: "snow-fox", category: "interactive", name: { zh: "踏雪小狐", en: "Snow fox" }, tier: "pro", version: "0.1.0",
     preview: "#526996", defaults: { color: "#db4367", density: 60, speed: 30, size: 25, opacity: 100, seed: 11 },
   },

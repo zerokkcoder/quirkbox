@@ -3,6 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { mouseHouse } from "../src/features/effects/mouse-house.ts";
+import { easterBunny } from "../src/features/effects/easter-bunny.ts";
+import { googlyEyes } from "../src/features/effects/googly-eyes.ts";
 import { snowFox } from "../src/features/effects/snow-fox.ts";
 import { pocketDragon } from "../src/features/effects/pocket-dragon.ts";
 import { climbingGoat } from "../src/features/effects/climbing-goat.ts";
@@ -225,6 +228,7 @@ test("character taps change motion and paused redraws keep the same pose", t => 
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["mouse-house", mouseHouse], ["easter-bunny", easterBunny], ["googly-eyes", googlyEyes],
     ["snow-fox", snowFox], ["pocket-dragon", pocketDragon], ["climbing-goat", climbingGoat],
     ["night-owl", nightOwl], ["robin", robin], ["penguins", penguins],
   ]) {

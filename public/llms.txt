@@ -35,6 +35,9 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Mouse house](https://starrudder.cc/effects/mouse-house): A little mouse peeks out of a glowing mushroom cottage. Tap to leave a wedge of cheese and watch it scurry out and carry it home.
+- [Easter bunny](https://starrudder.cc/effects/easter-bunny): Long ears peek from a painted egg. Tap to pop the shell open and send a bunny bouncing into a shower of confetti.
+- [Googly eyes](https://starrudder.cc/effects/googly-eyes): Curious eyes follow your pointer and glance around when idle. Tap to trigger a ripple of blinks.
 - [Snow fox](https://starrudder.cc/effects/snow-fox): A white fox flicks its ears and swishes its tail. Tap to send it bounding across the snow in a puff of powder.
 - [Pocket dragon](https://starrudder.cc/effects/pocket-dragon): A tiny winged dragon follows your pointer, trailing a curling tail. Tap to breathe a jet of golden flame and sparks.
 - [Climbing goat](https://starrudder.cc/effects/climbing-goat): A sure-footed goat springs between grassy ledges and kicks up dust as it lands. Tap to guide it uphill or back down.

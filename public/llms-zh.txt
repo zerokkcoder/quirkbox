@@ -35,6 +35,9 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [蘑菇鼠屋](https://starrudder.cc/zh/effects/mouse-house): 蘑菇屋的窗户亮着暖光。轻点画面放下奶酪，小老鼠会跑出门，把奶酪搬回家。
+- [彩蛋兔兔](https://starrudder.cc/zh/effects/easter-bunny): 一对长耳朵从彩蛋里冒出来。轻点彩蛋，兔子会顶开彩壳跳起，撒出一阵彩纸。
+- [咕噜眼睛](https://starrudder.cc/zh/effects/googly-eyes): 几双眼睛追着指针转动，停下时还会悄悄张望。点按一下，它们会接力眨眼。
 - [踏雪小狐](https://starrudder.cc/zh/effects/snow-fox): 雪狐抖动耳尖，摇着蓬松的尾巴。点按雪地，它会朝落点飞扑，扬起一圈雪粉。
 - [口袋小龙](https://starrudder.cc/zh/effects/pocket-dragon): 小龙扇动翅膀跟随指针，尾巴随飞行方向摆动。轻点画面，它会喷出一团带火星的金焰。
 - [攀岩山羊](https://starrudder.cc/zh/effects/climbing-goat): 弯角山羊在岩阶间屈膝起跳，落地时蹄边扬起细尘。点按两侧引导它登高或返回。

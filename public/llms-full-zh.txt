@@ -575,6 +575,24 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 蘑菇鼠屋
+
+URL: https://starrudder.cc/zh/effects/mouse-house
+
+蘑菇屋的窗户亮着暖光。轻点画面放下奶酪，小老鼠会跑出门，把奶酪搬回家。
+
+## 彩蛋兔兔
+
+URL: https://starrudder.cc/zh/effects/easter-bunny
+
+一对长耳朵从彩蛋里冒出来。轻点彩蛋，兔子会顶开彩壳跳起，撒出一阵彩纸。
+
+## 咕噜眼睛
+
+URL: https://starrudder.cc/zh/effects/googly-eyes
+
+几双眼睛追着指针转动，停下时还会悄悄张望。点按一下，它们会接力眨眼。
+
 ## 踏雪小狐
 
 URL: https://starrudder.cc/zh/effects/snow-fox
@@ -810,7 +828,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 37 款特效，以及未来新增的付费特效和工具
+全部 40 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供
