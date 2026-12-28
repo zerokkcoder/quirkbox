@@ -35,6 +35,9 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [醒狮纳福](https://starrudder.cc/zh/effects/lion-dance): 金边醒狮摇头舞须，点按时腾空跃起，红金彩纸向四周撒开。
+- [四季变换](https://starrudder.cc/zh/effects/four-seasons): 一棵树从春日繁花走过盛夏绿荫、秋日金叶和冬雪，点按可提前换季。
+- [丘比特之箭](https://starrudder.cc/zh/effects/cupids-arrow): 金色箭杆拖着爱心尾迹划过弧线，在指定落点绽放出一簇小爱心。
 - [雪景水晶球](https://starrudder.cc/zh/effects/snow-globe): 雪松和暖灯小屋藏在水晶球里，点按摇动底座，让雪花重新飞旋。
 - [雪球大战](https://starrudder.cc/zh/effects/snowball-fight): 两只戴毛线帽的雪人隔空抛接雪球，轻触指定落点，看雪球沿弧线飞来，碎成一片雪粉。
 - [冰霜窗](https://starrudder.cc/zh/effects/frosted-window): 六角冰晶沿窗边生长，滑过或轻触擦出一片清晰的视野，再看霜花慢慢合拢。

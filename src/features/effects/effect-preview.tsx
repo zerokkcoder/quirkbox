@@ -37,6 +37,9 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { lionDance } from "./lion-dance";
+import { fourSeasons } from "./four-seasons";
+import { cupidsArrow } from "./cupids-arrow";
 import { snowGlobe } from "./snow-globe";
 import { snowballFight } from "./snowball-fight";
 import { frostedWindow } from "./frosted-window";
@@ -71,6 +74,9 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "lion-dance": lionDance,
+  "four-seasons": fourSeasons,
+  "cupids-arrow": cupidsArrow,
   "snow-globe": snowGlobe,
   "snowball-fight": snowballFight,
   "frosted-window": frostedWindow,

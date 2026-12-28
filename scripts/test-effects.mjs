@@ -3,6 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { lionDance } from "../src/features/effects/lion-dance.ts";
+import { fourSeasons } from "../src/features/effects/four-seasons.ts";
+import { cupidsArrow } from "../src/features/effects/cupids-arrow.ts";
 import { snowGlobe } from "../src/features/effects/snow-globe.ts";
 import { snowballFight } from "../src/features/effects/snowball-fight.ts";
 import { frostedWindow } from "../src/features/effects/frosted-window.ts";
@@ -265,10 +268,31 @@ test("pointer trails replace idle motion, bound input and fade completely", () =
   assert.equal(trail.step(1.5).points.length, 0);
 });
 
+test("hosted Cupid's arrow waits for a tap, lands at the requested point and fades", t => {
+  globalThis.Path2D = class {};
+  t.after(() => { delete globalThis.Path2D; });
+  const settings = effects.find(item => item.slug === "cupids-arrow").defaults;
+  for (const [w,h,x,y] of [[390,844,.18,.12],[1366,768,.85,.73]]) {
+    const arrow = cupidsArrow();
+    const ctx = { ...canvasStub(t), canvas: { parentElement: { style: { position: "fixed" } } },
+      rotate() {}, translate(a,b) { landing ??= [a,b]; } };
+    let landing;
+    arrow(ctx,w,h,1,settings);
+    assert.equal(landing, undefined);
+    arrow.burst(x,y);
+    arrow(ctx,w,h,1.2,settings);
+    assert.deepEqual(landing, [x*w,y*h]);
+    landing = undefined;
+    arrow(ctx,w,h,1.5,settings);
+    assert.equal(landing, undefined);
+  }
+});
+
 test("interactive scene taps change motion and paused redraws keep the same pose", t => {
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["lion-dance", lionDance], ["four-seasons", fourSeasons], ["cupids-arrow", cupidsArrow],
     ["snow-globe", snowGlobe], ["snowball-fight", snowballFight], ["frosted-window", frostedWindow],
     ["liquid-glass", liquidGlass], ["magnetic-buttons", magneticButtons], ["text-scramble", textScramble],
     ["spotlight", spotlight], ["page-doodle", pageDoodle], ["custom-cursor", customCursor],
@@ -285,6 +309,9 @@ test("interactive scene taps change motion and paused redraws keep the same pose
       const transforms = [];
       draw({
         save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {}, clip() {},
+        set fillStyle(color) {
+          if (slug === "four-seasons") transforms.push(parseInt(color.slice(1),16));
+        },
         fillText(glyph,x,y) { transforms.push(glyph.codePointAt(0),x,y); },
         fillRect(x,y,w,h) { transforms.push(x,y,w,h); },
         createRadialGradient: () => ({ addColorStop() {} }),

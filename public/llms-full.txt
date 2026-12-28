@@ -575,6 +575,24 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Lion dance
+
+URL: https://starrudder.cc/effects/lion-dance
+
+A gold-trimmed lion nods to the beat. Tap to send it leaping through a shower of red and gold confetti.
+
+## Four seasons
+
+URL: https://starrudder.cc/effects/four-seasons
+
+Watch spring blossoms turn to summer greens, autumn gold and winter snow. Tap to advance the season.
+
+## Cupid’s arrow
+
+URL: https://starrudder.cc/effects/cupids-arrow
+
+A gold arrow trails tiny hearts along an arc and bursts into a shower of hearts where it lands.
+
 ## Snow globe
 
 URL: https://starrudder.cc/effects/snow-globe
@@ -948,7 +966,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 60 effects and every future paid effect and tool
+All 63 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

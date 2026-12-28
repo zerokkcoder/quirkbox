@@ -8,6 +8,18 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "lion-dance", category: "celebration", name: { zh: "醒狮纳福", en: "Lion dance" }, tier: "pro", version: "0.1.0",
+    preview: "#510e27", defaults: { color: "#eb2838", density: 48, speed: 25, size: 23, opacity: 100, seed: 81 },
+  },
+  {
+    slug: "four-seasons", category: "nature", name: { zh: "四季变换", en: "Four seasons" }, tier: "pro", version: "0.1.0",
+    preview: "#6e91ae", defaults: { color: "#593743", density: 44, speed: 24, size: 25, opacity: 100, seed: 82 },
+  },
+  {
+    slug: "cupids-arrow", category: "celebration", name: { zh: "丘比特之箭", en: "Cupid’s arrow" }, tier: "pro", version: "0.1.0",
+    preview: "#56254d", defaults: { color: "#ff3869", density: 64, speed: 28, size: 24, opacity: 100, seed: 83 },
+  },
+  {
     slug: "snow-globe", category: "nature", name: { zh: "雪景水晶球", en: "Snow globe" }, tier: "pro", version: "0.1.0",
     preview: "#192947", defaults: { color: "#518aca", density: 93, speed: 24, size: 24, opacity: 100, seed: 71 },
   },
