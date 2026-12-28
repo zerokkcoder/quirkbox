@@ -7,7 +7,7 @@
 - [x] 2026-12-28 本机联网复现 **4 项高危告警**。两项源于 [deepmerge-ts 7.1.5 递归合并](https://github.com/advisories/GHSA-ggr8-5vv4-36mx)和 [effect 3.21.0 模板正则](https://github.com/advisories/GHSA-7589-6fvf-x4pw)，另两项沿 @prisma/config 和 prisma 上报。项目通过 Prisma CLI 加载配置，未发现业务接口直接调用上述功能。仅覆盖 @prisma/config 6.19.3 下的两个版本至 8.0.0 和 3.22.1，保留 Prisma 6。更新锁文件后全量和省略开发依赖的在线审计均为 0。
   - 本机独立目录 npm ci --include=dev 安装成功，生成 Prisma Client 6.19.3，审计 630 个包为 0 项告警。另有 ESLint 9.39.5 停止支持提示。
   - 本机 verify:release 通过，52 项通过、1 项联网检查默认跳过，生成 170 页。Prisma validate、账号 3 项、后台 4 项、商业接口 3 项、模拟支付 2 项及 Chrome 159 双语结账和账号切换通过。
-- [ ] 服务器更新后核对 `git rev-parse HEAD`，按部署说明重新安装，执行 [README 的两项在线审计](README.md#deployment)并记录结果。离线审计可能误报为 0。
+- [x] 2026-12-28 用户提供的服务器项目目录输出确认 HEAD 为 `e8f9b7cb0931b69ebce975ee63973eefb75a3cfe`，与远端 main 一致。Prisma 6.19.3 下已安装 deepmerge-ts 8.0.0、effect 3.22.1。[两项在线审计](README.md#deployment)均为 0 项漏洞，原 4 项高危告警已清零。服务器 npm 另提示全局配置 `--init.module` 无法识别，升级 npm 大版本前检查该配置。
 
 ## 版本与交付顺序
 
@@ -339,7 +339,10 @@ Pro 与 Business 在付费期内不限次联网扫描，保留短周期防滥用
   - [x] 用户已部署免费首版。[线上路由验收](scripts/verify-locales.mjs)经本机系统代理核对 https://starrudder.cc，中英文各 41 条公开路由、站点地图、访客状态、私有页登录跳转及中文后台入口通过。Cloudflare 改写邮箱后，Chrome 实测首页、中文条款和中文登录页的联系地址正确。
   - [x] 2026-12-28 经系统代理复验生产路由，中英文各 41 条通过，登录开关开启。Chrome 159 核对首页、中文条款和登录页的联系链接、中文邮箱登录表单和后台密码表单。双语条款及隐私页日期为 2026-12-28，中文隐私页已显示注销清理站点的说明。
   - [x] 本机 SEO_SCAN_LIVE 抓取官网通过。另经用户授权用新游客向生产 /api/seo-scan 提交一次官网首页扫描，HTTP 200，识别为目录页，69 项检查，额度从 3 次变为 2 次，复查一致。试用 Cookie 带 Secure、HttpOnly、SameSite=Strict，报告响应为 private, no-store。
-  - [ ] 生产环境实际收件、登录退出和管理员登录仍待验收。按[部署说明](DEPLOYMENT.md)保留可回退版本。
+  - [x] 2026-12-28 用户确认生产邮箱收到验证码并成功登录，官网管理员也已登录。本机 test:auth 3 项、test:admin 4 项通过。
+  - [x] 免费首版预检要求 EFFECT_HOSTING_ENABLED=false。本机 MySQL 模拟生产配置，开启托管时预检失败，关闭后通过，暂停登录跳过 SMTP。
+  - [x] 2026-12-28 Chrome 159 公网独立访客访问中英文工作台及中文账号安全页，均跳到对应语言的邮箱登录页，next 保留原路径。/api/me 返回未登录且 private, no-store。本机临时账号在安全页退出后回到中文首页，原会话失效、另一设备仍有效，再进工作台跳至登录页。
+  - [x] 2026-12-28 用户在原登录浏览器确认生产账号退出后回到首页，再访问工作台跳转到登录页。
   - [x] [发布开关](README.md#effect-and-checkout-rollout)已覆盖公开特效库、订阅新结账和托管分发。前者构建时生效，后两项重启 Node 生效。买断尚无商品、下单或支付入口，保持关闭，实际开发买断时单独接入开关。
   - [x] 独立生产构建生成 170 个静态页面。关闭展示后，中英文特效库及抽查的飘雪详情返回 404，站点地图移除特效链接，定价、文档及条款仍返回 200。开发环境开启展示时对应页面均返回 200。两种语言条款均含公开联系邮箱。
   - [ ] 本机 Test 套餐为 Pro 月付 USD 19、Business 年付 USD 49，均为已同步启用状态。当前条款版本见 [site.ts](src/config/site.ts)。本机使用开发地址且未配置生产密钥，生产商户、生产商品与回调仍需独立核对，禁止据此开放真实结账。

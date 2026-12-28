@@ -36,7 +36,7 @@ npm run admin:init &&
 npm run build:production
 ```
 
-安装依赖会生成 Prisma Client。构建需要 TypeScript 等开发依赖。迁移命令只应用待执行迁移并补齐缺失套餐。后台初始化仅在管理员表为空时创建超级管理员。构建前会检查域名、结账配置、迁移记录、套餐、管理员和 SMTP 认证，不发邮件。若邮件尚未就绪，可先设置 LOGIN_ENABLED=false，预检会跳过 SMTP，登录暂停期间仍可使用公开工具。
+安装依赖会生成 Prisma Client。构建需要 TypeScript 等开发依赖。迁移命令只应用待执行迁移并补齐缺失套餐。后台初始化仅在管理员表为空时创建超级管理员。免费首版预检要求新结账和付费托管均明确设为 false，沿用 .env.example 中的开发值会阻止构建。预检还会检查域名、迁移记录、套餐、管理员和 SMTP 认证，不发邮件。若邮件尚未就绪，可先设置 LOGIN_ENABLED=false，预检会跳过 SMTP，登录暂停期间仍可使用公开工具。
 
 在面板中设置项目工作目录，启动命令用 `npm start`，使用一个常驻进程以免重复推送飞书告警。已由面板启动时无需再开第二个进程。首次访问 /admin 使用账号 admin 和服务器 .env 里的 ADMIN_INITIAL_PASSWORD，立即改密并删除该配置行。
 
@@ -56,9 +56,12 @@ npm run build:production
 
 ## 验收和回退
 
-在服务器另一个终端执行以下命令。它会检查正式域名、访客状态、站点地图、中英文页面、后台和私有页跳转。
+在服务器实际运行目录的另一个终端核对提交号和两项在线审计，再检查正式域名、访客状态、站点地图、中英文页面、后台和私有页跳转。
 
 ```sh
+git rev-parse HEAD
+npm audit --offline=false --include=dev
+npm audit --offline=false --omit=dev
 npm run verify:routes -- http://127.0.0.1:4000 --production
 ```
 
