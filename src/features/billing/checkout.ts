@@ -3,15 +3,26 @@ import { siteConfig } from "../../config/site.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
 import { catalogClient, checkStore, transactionScope, type Offer } from "./pancake.ts";
 
-export const checkoutEnabled = () => process.env.SUBSCRIPTION_CHECKOUT_ENABLED !== "false";
+export function checkoutEnabled() {
+  const scope = transactionScope();
+  if (!scope) return false;
+  if (scope.environment === "SANDBOX") return process.env.SUBSCRIPTION_CHECKOUT_ENABLED !== "false";
+  return process.env.SUBSCRIPTION_CHECKOUT_ENABLED === "true" && process.env.EFFECT_HOSTING_ENABLED === "true" &&
+    !process.env.WAFFO_WEBHOOK_PUBLIC_KEY && process.env.NEXT_PUBLIC_SITE_URL === "https://starrudder.cc" && !!catalogClient("prod");
+}
+
+export function renewalQuote(offer: Offer) {
+  return [offer.environment, offer.sku, offer.productId, offer.planRevision, offer.currency,
+    offer.amountMinor, offer.period, siteConfig.termsVersion].join("/");
+}
 
 export async function checkout(offer: Offer, userId: string, returnUrl: string) {
   if (!checkoutEnabled()) throw Error("Checkout paused");
   const { merchantId, sku, version, currency, amountMinor, productId } = offer;
   const scope = transactionScope();
   if (!scope || scope.environment !== offer.environment || scope.merchantId !== merchantId || !offer.active) throw Error("Invalid merchant or offer");
-  if (scope.environment === "LIVE" && (process.env.SUBSCRIPTION_CHECKOUT_ENABLED !== "true" ||
-    !["https://starrudder.cc/checkout/result", "https://starrudder.cc/zh/checkout/result"].includes(returnUrl))) throw Error("Live checkout unavailable");
+  if (scope.environment === "LIVE" &&
+    !["https://starrudder.cc/checkout/result", "https://starrudder.cc/zh/checkout/result"].includes(returnUrl)) throw Error("Live checkout unavailable");
   const client = catalogClient(scope.environment === "LIVE" ? "prod" : "test");
   if (!client || !await checkStore(client, offer)) throw Error("Product mismatch");
   const where = { ...scope, userId, sku, billingPeriod: offer.period };
@@ -33,7 +44,7 @@ export async function checkout(offer: Offer, userId: string, returnUrl: string) 
     if (existing) {
       const payment = existing.payments[0];
       if (existing.status !== "PENDING" || payment?.status !== "PENDING" ||
-        existing.subscriptionId || existing.planRevision !== offer.planRevision || existing.priceVersion !== productId ||
+        existing.subscriptionId || existing.termsVersion !== siteConfig.termsVersion || existing.planRevision !== offer.planRevision || existing.priceVersion !== productId ||
         existing.amountMinor !== amountMinor || existing.currency !== currency ||
         Date.now() - existing.createdAt.getTime() >= checkoutSeconds * 1000) return { orderId: existing.id };
       return { orderId: existing.id, requestId: payment.paymentRequestId };

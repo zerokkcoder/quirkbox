@@ -2,6 +2,73 @@
 
 首版开放中英文工具、特效库、邮箱登录、个人中心和中文后台。Pro 与 Business 只展示价格。生产结账和付费托管保持关闭。此版本不接收正式支付回调，不能替换已有真实收款业务的服务。
 
+## 已上线免费站接入 Waffo 正式店铺
+
+本机提交时包含新增的 checkout-button.tsx 和删除的 test-checkout.tsx，核对 git status，切勿提交 .env。推送 main 后按以下顺序操作。免费版继续用下文的 build:production。收费版用 build:paid。
+
+### 第一次构建，接通回调并保留关闭结账
+
+备份数据库和服务器 .env，保留上一版本。若在原目录覆盖构建，先在面板停旧进程。编辑服务器 /xp/www/starrudder.cc/.env 的对应行，保留现有数据库、管理员、SMTP 和告警配置。替换中文占位符，不要覆盖整个文件。检查面板环境变量没有覆盖这些值。
+
+```dotenv
+NEXT_PUBLIC_SITE_URL=https://starrudder.cc
+NEXT_PUBLIC_EFFECTS_GALLERY=true
+LOGIN_ENABLED=true
+SEND_REAL_EMAIL=true
+WAFFO_ENV=production
+WAFFO_STORE_ID=STO_14zmvV0Fbo5KTNi9GOo3DJ
+WAFFO_MERCHANT_ID=同一商户的MER编号
+WAFFO_PRIVATE_KEY=Test私钥
+WAFFO_PROD_PRIVATE_KEY=Production独立私钥
+WAFFO_TEST_RECEIPT_TO=
+WAFFO_LIVE_PROCESSING_ENABLED=true
+EFFECT_HOSTING_ENABLED=true
+SUBSCRIPTION_CHECKOUT_ENABLED=false
+```
+
+私钥使用单行 Base64 PKCS#8 或以字面量 \n 分隔的 PEM。清除手工设置的 WAFFO_WEBHOOK_PUBLIC_KEY、WAFFO_WEBHOOK_TEST_PUBLIC_KEY 和 WAFFO_WEBHOOK_PROD_PUBLIC_KEY，使用 SDK 正式验签公钥。不要把密钥写进命令行、Git 或截图。
+
+```bash
+cd /xp/www/starrudder.cc &&
+git pull --ff-only &&
+npm ci --include=dev &&
+npm run db:migrate &&
+npm run build:paid
+```
+
+成功后在面板启动 npm start，保持单进程。反向代理保留原始 Host 和 Origin，允许 /api/waffo/webhook 接收未改写正文的 HTTPS POST，跳过缓存及浏览器挑战。前往 [后台套餐管理](https://starrudder.cc/admin?view=plans) 对 Pro、Business 分别点「核对版本」，确认两档均已启用且无差异。现有生产商品无需再次发布。核对会保存本库状态，命令行只读检查不会保存。
+
+### 验收回调和开放结账
+
+Waffo Production 的 HTTP 地址为 https://starrudder.cc/api/waffo/webhook 。已查到该地址，不要重复新增。建议此端点只订阅以下 12 项，其他事件可能被拒绝并触发重试。保留其他业务独立端点。
+
+```text
+subscription.activated
+subscription.payment_succeeded
+subscription.renewed
+subscription.recovered
+subscription.canceling
+subscription.uncanceled
+subscription.canceled
+subscription.past_due
+refund.succeeded
+refund.failed
+chargeback.filed
+chargeback.updated
+```
+
+运行 npm run waffo:check -- --production 只读复核两档商品和回调配置。核对 Waffo 投递记录与后台事件，确认生产签名、商店、环境和订单归属正确。没有匹配订单的模拟通知可能被拒绝。配置核对成功不能证明正式付款或投递成功。真实扣款和退款须单独安排。不要用 Test 订单验证生产回调。
+
+准备开放时，只把服务器 SUBSCRIPTION_CHECKOUT_ENABLED 改为 true。先执行 npm run check:paid，若提示核对版本，先回后台处理。通过后在面板停旧服务，执行以下命令，成功后重新启动 npm start。
+
+```bash
+cd /xp/www/starrudder.cc && npm run build:paid
+```
+
+检查 [中文定价](https://starrudder.cc/zh/pricing) 和 [我的订单](https://starrudder.cc/zh/dashboard/orders) 的两档金额及续费提示。取消确认不会创建订单。真实付款须核对 Waffo 投递、后台实收、账期、SEO 和托管授权，回跳本身不授予权益。
+
+紧急停售时先将 SUBSCRIPTION_CHECKOUT_ENABLED=false 并重启，随后重建更新静态定价页。保留正式处理、密钥、回调、托管及数据库，已有收银台链接可能继续有效至超时。已收款后不要切回免费版配置。
+
 ## 首次部署
 
 在服务器的项目根目录使用 Node.js 24 和 MySQL 8.0，默认存储引擎选 InnoDB。将反向代理指向本机 4000 端口，对外只开放 HTTPS。静态文件根目录不要指向项目根目录。代理保留 Host，设置 X-Forwarded-Proto，覆盖 X-Real-IP 和 X-Forwarded-For。不要缓存 /api、/admin、/dashboard、/checkout 及其中文路径。

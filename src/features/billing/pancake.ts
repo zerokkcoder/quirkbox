@@ -101,10 +101,11 @@ function client(merchantId: string | null, key: string | undefined, environment?
 }
 
 export async function checkStore(client: WaffoPancake, offer: Offer | null) {
-  const result = await client.graphql.query<{ stores: { id: string; name: string }[] }>({
-    query: "query { stores { id name } }",
+  const result = await client.graphql.query<{ stores: { id: string; name: string; prodEnabled: boolean }[] }>({
+    query: "query { stores { id name prodEnabled } }",
   });
-  if (result.errors?.length || !result.data?.stores.some(s => s.id === storeId && s.name === "StarRudder")) return false;
+  if (result.errors?.length || !result.data?.stores.some(s => s.id === storeId && s.name === "StarRudder" &&
+    (offer?.environment !== "LIVE" || s.prodEnabled === true))) return false;
   if (!offer) return true;
   const product = await client.graphql.query<{
     subscriptionProduct: { id: string; storeId: string; billingPeriod: string; status: string; metadata: string | Record<string, unknown>; prices: { currency: string; priceInfo: { amount: string; trialAmount?: string } }[] };

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function OrderRefresh({ id, waiting, timeout }: { id: string; waiting: string; timeout: string }) {
+export function OrderRefresh({ id, waiting, timeout, retry }: { retry: string; id: string; waiting: string; timeout: string }) {
   const router = useRouter();
   const [done, setDone] = useState(false);
   useEffect(() => {
@@ -29,5 +29,7 @@ export function OrderRefresh({ id, waiting, timeout }: { id: string; waiting: st
     }
     return () => { clearTimeout(timer); controller.abort(); };
   }, [id, router]);
-  return <p role="status" className="text-sm text-muted-foreground">{done ? timeout : waiting}</p>;
+  return <p role="status" className="text-sm text-muted-foreground">{done ? <>
+    {timeout} <button className="min-h-11 font-medium text-primary underline" onClick={() => location.reload()}>{retry}</button>
+  </> : waiting}</p>;
 }

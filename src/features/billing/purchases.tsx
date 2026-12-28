@@ -6,10 +6,11 @@ import { getMessages } from "@/lib/i18n";
 import { effects } from "../effects/catalog";
 import { grantsFor, orderFor, ordersFor } from "./orders";
 import { RenewalButton } from "./renewal-button";
-import { TestCheckout } from "./test-checkout";
-import { checkoutEnabled } from "./checkout";
+import { CheckoutButton } from "./checkout-button";
+import { checkoutEnabled, renewalQuote } from "./checkout";
 import { proBundle, transactionOffer, transactionScope } from "./pancake";
 import { OrderRefresh } from "./order-refresh";
+import { hostedGrant } from "./sites";
 import { price } from "./money";
 
 export type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -22,7 +23,7 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
   const { commerce: l, pricing } = getMessages(locale);
   const scope = transactionScope();
   const merchant = scope?.environment === "SANDBOX" ? scope.merchantId : null;
-  const offers = !licenses && !result && !page && merchant && checkoutEnabled()
+  const offers = !licenses && !result && !page && checkoutEnabled()
     ? await Promise.all([transactionOffer(), transactionOffer("business-v1")]) : [];
   const path = (value: string) => localizePath(locale, value);
   const order = result ? await orderFor(userId, params?.order) : null;
@@ -42,15 +43,15 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
       </Link>
     </div>
     {offers.some(o => o?.active) && <div className="grid gap-3 rounded-xl border border-dashed bg-muted/30 p-4 sm:grid-cols-2">
-      <strong className="text-sm sm:col-span-2">{l.sandbox}</strong>
+      <strong className="text-sm sm:col-span-2">{merchant ? l.sandbox : l.liveCheckout}</strong>
       <p className="text-sm leading-6 text-muted-foreground sm:col-span-2">
         {l.purchaseNotice}{" "}
         <Link className="font-medium text-primary underline underline-offset-4" href={path("/terms#digital-products")}>{l.purchaseTerms}</Link>
       </p>
-      {offers.map(offer => offer?.active && <TestCheckout key={offer.sku} sku={offer.sku} locale={locale} problem={l.problem}
+      {offers.map(offer => offer?.active && <CheckoutButton quote={renewalQuote(offer)} confirmation={l.confirmRenewal} key={offer.sku} sku={offer.sku} locale={locale} problem={l.problem}
         label={[offer.sku === "pro-v1" ? "Pro" : "Business", price(offer, locale), offer.period === "monthly" ? pricing.monthly : pricing.annual].join(" · ")} />)}
     </div>}
-    {order?.status === "PENDING" && <OrderRefresh key={order.id} id={order.id} waiting={l.waiting} timeout={l.timeout} />}
+    {order?.status === "PENDING" && <OrderRefresh key={order.id} id={order.id} waiting={l.waiting} timeout={l.timeout} retry={l.retryStatus} />}
     {!orders.length && !grants.length && <div className="rounded-xl bg-muted/50 p-6 text-center">
       <p className="text-sm text-muted-foreground">{result ? l.missing : licenses ? l.none : l.empty}</p>
       {!result && siteConfig.effectsGallery && <Link className={link} href={path("/effects")}>{l.browse}</Link>}
@@ -106,14 +107,17 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
       })}
       {Array.from(groups, ([key, files]) => {
         const first = files[0];
+        const live = process.env.NODE_ENV === "production" && hostedGrant(first);
         const preview = merchant && first.order.merchantId === merchant && [proBundle.sku, "business-v1"].includes(first.order.sku);
         return <li key={key} className="space-y-4 py-5">
           <div className="space-y-2 rounded-2xl border border-primary/15 bg-primary/5 p-4">
             <h3 className="flex flex-wrap items-center gap-2 font-semibold">
               <ShieldCheck aria-hidden className="size-5 text-primary" />
               {first.order.sku === proBundle.sku ? "Pro" : first.order.sku === "business-v1" ? "Business" : first.order.sku}
-              <span className="text-xs font-medium">{preview ? l.previewLicense : l.hold}</span>
+              <span className="text-xs font-medium">{preview ? l.previewLicense : live ? l.activeLicense : l.hold}</span>
             </h3>
+            {live &&
+              <Link className={link} href={path("/dashboard/sites")}>{l.manageSites}</Link>}
             {preview && <p className="text-sm leading-relaxed">{l.previewScope}</p>}
             <p className="text-xs text-muted-foreground">
               {date.format(first.startsAt)}{first.expiresAt && <> – {date.format(first.expiresAt)}</>} UTC · {l.termsVersion} {first.order.termsVersion}

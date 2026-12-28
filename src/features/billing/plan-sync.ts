@@ -146,8 +146,8 @@ export async function checkPlan(plan: PaidPlan, publish = false) {
   };
   if (publish && (plan.syncState !== "synced" || changes.length || item.status !== "active" ||
     item.hasProdVersion !== false || !item.store.prodEnabled || !live)) throw Error("Cannot publish");
+  if (!item.store.prodEnabled) return { ...result, liveState: "blocked" };
   if (!item.hasProdVersion) {
-    if (!item.store.prodEnabled) return { ...result, liveState: "blocked" };
     if (!live) return { ...result, liveState: "noKey" };
     if ((await verifyStore(live)).prodEnabled !== true) throw Error("Production unavailable");
     if (!publish) return { ...result, liveState: "ready" };
@@ -156,6 +156,7 @@ export async function checkPlan(plan: PaidPlan, publish = false) {
   }
   if (!live) return { ...result, liveState: "unverified" };
   const actual = await readProduct(live, id);
+  if (actual.store?.prodEnabled !== true) return { ...result, liveState: "blocked" };
   const diff = differences(plan, actual);
   if (item.status !== actual.status) diff.push("启用状态");
   if (JSON.stringify(item.media) !== JSON.stringify(actual.media)) diff.push("商品图片");

@@ -232,7 +232,8 @@ Pro 与 Business 在付费期内不限次联网扫描，保留短周期防滥用
   - [x] [扫描权限](src/features/seo-scan/lib/quota.ts)检查已支付订单、成功支付记录、账号、商户、环境与有效付费周期，验证两档连续扫描、过期与退款。Test Pro 首期已验证实际发放，详见 H04。
   - [x] 2026-12-28 [只读商品检查](scripts/check-waffo.mjs)经真实 Test API 确认 Pro 月付 USD 19、Business 年付 USD 49 均已启用，内容、周期及价格匹配。商店返回 prodEnabled=false，均无生产版本。命令成功仅表示 Test 核对通过。
   - [x] [模拟发布](scripts/test-plan-release.mjs)覆盖未开通、权限值类型错误、重复使用同一密钥、首次发布、重复发布和版本差异。生产商品发布要求两个环境分别明确返回布尔值 true。
-  - [ ] 店铺审核中。待开通生产权限并获授权后核对正式商品和回调。免费首版保持 WAFFO_ENV 为空、WAFFO_LIVE_PROCESSING_ENABLED=false。
+  - [ ] 用户按 [部署步骤](DEPLOYMENT.md) 发布、核对后台版本并验收生产回调和实付。
+  - [x] 生产权限已开通，npm run waffo:check -- --production 只读确认两个正式版本与 Test 匹配且启用。正式 HTTP 回调已覆盖 12 个所需事件，另有未支持事件。build:paid 启用结账前检查后台核验记录。
 - [ ] E02 已按账号、商户、环境和 SKU 串行复用待支付订单，检查商店、商品归属与 USD 标价，已付款跳至订单结果。税费、许可、SEO 授权和已购授权待 A01、A04、S04、F01。
 - [ ] E03 [结账](src/features/billing/checkout.ts)先保存订单和支付尝试，再调用 checkout.authenticated.create，使用 User.id 绑定买家、订单号及元数据，30 分钟内重试复用同一幂等键。超时后重新结账或超级管理员核对时，先按商户订单号查 Waffo，再由平台确认关闭未付款订单。平台无订单、存在付款尝试或状态不明时保留待核对。实测进入收银台后关闭浏览器，原链接可能提前失效，需要先核实平台状态再决定是否新建。
 - [x] E04 仅接受官方 checkout.waffo.ai 与 pancake.waffo.ai/store/{slug}/checkout/{sessionId} 的 HTTPS 会话地址，校验路径、会话号、有效期及令牌片段。回跳不发放权益，拒绝伪造域名。
@@ -283,7 +284,7 @@ Pro 与 Business 在付费期内不限次联网扫描，保留短周期防滥用
 ### 订阅
 
 - [ ] G01 核对合同及[支付方式能力接口](https://waffo.com/docs/api-reference/pay-method-config-inquiry/pay-method-config-inquiry)，确认目标地区、币种、年度周期、失败重试、取消方式和续费模型。未开通的支付方式不展示订阅。
-- [ ] G02 已区分 monthly 与 yearly，保存订阅号、账期边界、续费与取消状态。续费同意记录和平台验收待完成。
+- [ ] G02 已区分 monthly 与 yearly，保存订阅号、账期边界、续费与取消状态。已增加自动续费确认，接口核对环境、商品、版本、金额、周期及条款。独立同意记录与平台验收待完成。
 - [x] G03 实现 POST /api/billing/subscriptions、查询和取消接口。只允许本人操作，重复创建或取消保持幂等。控制台展示下次扣款日、金额、有效期和停止续费结果。
   - [x] Test 本人订单页支持中英文取消与恢复续费。真实 Pro 取消、恢复、再次取消均成功，已付期内权益保留。Waffo GraphQL 确认 currentPeriodEnd 为下次扣款时间，月付和年付关闭续费样本均为 willRenew=false。查单核对自动续费标志。有效自动续费订单按平台账期显示预计扣款日（UTC）和订单金额，取消、扣款失败或已到期时隐藏预估。Chrome 320/390/768/1366px 布局通过。
 - [x] G04 分别接收 subscription.activated、subscription.payment_succeeded、subscription.renewed。按订单和周期匹配实际到账与周期边界。仅接受带 periodNumber 的通知，缺少周期号时不发授权。

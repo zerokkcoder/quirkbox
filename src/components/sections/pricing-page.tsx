@@ -6,6 +6,7 @@ import { Harbor } from "@/components/shared/harbor";
 import { SiteShell } from "@/components/shared/site-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { plans, trialLimit } from "@/config/plans";
+import { checkoutEnabled } from "@/features/billing/checkout";
 import { effects } from "@/features/effects/catalog";
 import { PreviewButton } from "@/features/effects/preview-button";
 import { siteConfig, type Locale } from "@/config/site";
@@ -29,6 +30,7 @@ async function freePlanCopy() {
 }
 
 export async function PricingPage({ locale }: { locale: Locale }) {
+  const selling = process.env.NODE_ENV === "production" && checkoutEnabled();
   const freePlan = await freePlanCopy();
   const intro = locale === "zh" ? freePlan?.descriptionZh : freePlan?.description;
   const benefits = locale === "zh" ? freePlan?.benefitsZh : freePlan?.benefits;
@@ -56,9 +58,9 @@ export async function PricingPage({ locale }: { locale: Locale }) {
                   Pro: "bg-primary/10 text-primary",
                   Business: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
                 }[name])} />
-                <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", free
+                <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", free || selling
                   ? "bg-teal-500/10 text-teal-700 dark:text-teal-300"
-                  : "bg-muted text-muted-foreground")}>{free ? copy.live : copy.planned}</span>
+                  : "bg-muted text-muted-foreground")}>{free || selling ? copy.live : copy.planned}</span>
               </div>
               <div>
                 <h2 className="font-heading text-2xl font-bold tracking-tight">{name}</h2>
@@ -73,14 +75,14 @@ export async function PricingPage({ locale }: { locale: Locale }) {
                   </li>
                 ))}
               </ul>
-              {free && <Link href={localizePath(locale, "/tools")} className={buttonVariants({ className: "mt-auto h-11 rounded-xl" })}>
-                {copy.browse}<ArrowRight aria-hidden />
+              {(free || selling) && <Link href={localizePath(locale, free ? "/tools" : "/dashboard/orders")} className={buttonVariants({ className: "mt-auto h-11 rounded-xl" })}>
+                {free ? copy.browse : copy.subscribe}<ArrowRight aria-hidden />
               </Link>}
             </section>
           );
         })}
       </div>
-      <p className="mt-4 text-center text-sm leading-6 text-muted-foreground">{copy.preview}</p>
+      <p className="mt-4 text-center text-sm leading-6 text-muted-foreground">{selling ? copy.renewal : copy.preview}</p>
       <p className="mt-2 text-center text-sm leading-6 text-muted-foreground">
         {messages.commerce.purchaseNotice}{" "}
         <Link className="font-medium text-primary underline underline-offset-4" href={localizePath(locale, "/terms#digital-products")}>

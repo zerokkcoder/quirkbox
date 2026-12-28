@@ -4,16 +4,17 @@ import { useState } from "react";
 import type { Locale } from "@/config/site";
 import { Button } from "@/components/ui/button";
 
-export function TestCheckout({ sku, locale, label, problem }: {
-  sku: string; locale: Locale; label: string; problem: string;
+export function CheckoutButton({ sku, locale, label, problem, confirmation, quote }: {
+  sku: string; locale: Locale; label: string; problem: string; confirmation: string; quote: string;
 }) {
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   const prefix = locale === "zh" ? "/zh" : "";
   async function open() {
+    if (!window.confirm(label + "\n\n" + confirmation)) return;
     setState("busy");
     try {
       const response = await fetch("/api/billing/checkout", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sku, locale }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sku, locale, acceptRenewal: quote }),
       });
       if (response.status === 401) return location.assign(prefix + "/login?next=" + encodeURIComponent(location.pathname));
       if (!response.ok) throw Error();

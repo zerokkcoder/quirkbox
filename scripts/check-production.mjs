@@ -19,16 +19,29 @@ const env = process.env;
 await check("正式站点 NEXT_PUBLIC_SITE_URL=https://starrudder.cc", () => {
   assert.equal(env.NEXT_PUBLIC_SITE_URL, "https://starrudder.cc");
 });
-await check("首版关闭新结账，停用 Waffo Test 和测试收件人", () => {
-  assert.equal(env.SUBSCRIPTION_CHECKOUT_ENABLED, "false");
-  assert.ok(!env.WAFFO_ENV && !env.WAFFO_TEST_RECEIPT_TO);
-});
-await check("首版停用正式交易处理 WAFFO_LIVE_PROCESSING_ENABLED=false", () => {
-  assert.ok(!env.WAFFO_LIVE_PROCESSING_ENABLED || env.WAFFO_LIVE_PROCESSING_ENABLED === "false");
-});
-await check("首版关闭付费托管 EFFECT_HOSTING_ENABLED=false", () => {
-  assert.equal(env.EFFECT_HOSTING_ENABLED, "false");
-});
+const paid = process.argv.includes("--paid");
+if (paid) {
+  await check("生产店铺、正式处理、登录、托管与结账开关", () => {
+    assert.equal(env.WAFFO_ENV, "production");
+    assert.equal(env.WAFFO_LIVE_PROCESSING_ENABLED, "true");
+    assert.equal(env.EFFECT_HOSTING_ENABLED, "true");
+    assert.ok(loginEnabled() && env.NEXT_PUBLIC_EFFECTS_GALLERY === "true");
+    assert.ok(["false", "true"].includes(env.SUBSCRIPTION_CHECKOUT_ENABLED));
+    assert.ok(!env.WAFFO_TEST_RECEIPT_TO && !env.WAFFO_WEBHOOK_PUBLIC_KEY &&
+      !env.WAFFO_WEBHOOK_TEST_PUBLIC_KEY && !env.WAFFO_WEBHOOK_PROD_PUBLIC_KEY);
+  });
+} else {
+  await check("首版关闭新结账，停用 Waffo Test 和测试收件人", () => {
+    assert.equal(env.SUBSCRIPTION_CHECKOUT_ENABLED, "false");
+    assert.ok(!env.WAFFO_ENV && !env.WAFFO_TEST_RECEIPT_TO);
+  });
+  await check("首版停用正式交易处理 WAFFO_LIVE_PROCESSING_ENABLED=false", () => {
+    assert.ok(!env.WAFFO_LIVE_PROCESSING_ENABLED || env.WAFFO_LIVE_PROCESSING_ENABLED === "false");
+  });
+  await check("首版关闭付费托管 EFFECT_HOSTING_ENABLED=false", () => {
+    assert.equal(env.EFFECT_HOSTING_ENABLED, "false");
+  });
+}
 await check("MySQL 已应用当前源码全部迁移，无未完成迁移", async () => {
   const expected = readdirSync("prisma/migrations", { withFileTypes: true })
     .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();

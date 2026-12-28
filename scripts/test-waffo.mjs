@@ -9,7 +9,8 @@ import { replayGrants, reviewPeriod } from "../src/features/billing/subscription
 import { grantsFor } from "../src/features/billing/orders.ts";
 import { reconcile } from "../src/features/billing/reconcile.ts";
 import { setRenewal } from "../src/features/billing/renewal.ts";
-import { checkout } from "../src/features/billing/checkout.ts";
+import { billingOrigin } from "../src/features/billing/body.ts";
+import { checkout, checkoutEnabled, renewalQuote } from "../src/features/billing/checkout.ts";
 import { accessFor, consume } from "../src/features/seo-scan/lib/quota.ts";
 import nodemailer from "nodemailer";
 import { deliverReceipts, deliverSubscriptionNotices, receipt, resendReceipt, subscriptionNotice } from "../src/features/billing/delivery.ts";
@@ -68,6 +69,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   const requests = [];
   const local = globalThis.fetch;
   let host = "checkout.waffo.ai";
+  let prodEnabled = false;
   let responseMode = "test";
   t.mock.method(globalThis, "fetch", async (url, init) => {
     assert.equal(new URL(url).origin, "https://api.waffo.ai");
@@ -98,7 +100,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
     let data;
     if (url.endsWith("/graphql")) {
       data = body.variables ? { subscriptionProduct: { id: productId, storeId, metadata: { planId: offer.planId, revision: "3" }, status: "active", billingPeriod: offer.period, prices: [{ currency: "USD", priceInfo: { amount: "12.34" } }] } }
-        : { stores: [{ id: storeId, name: "StarRudder" }] };
+        : { stores: [{ id: storeId, name: "StarRudder", prodEnabled }] };
     } else if (url.endsWith("/issue-session-token")) {
       assert.equal(body.buyerIdentity, user.id);
       data = { token: "fixture", expiresAt: expiresAt.toISOString() };
@@ -593,6 +595,18 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await liveNotify({ ...charge(1), mode: "prod" }), 409);
   assert.equal(await reconcile(missing.id, user.id), "orderReview");
   offer.period = "monthly";
+  const source = (origin, host) => billingOrigin(new Request(origin, { headers: { origin, host } }));
+  assert.equal(source(origin, "localhost:4000"), null);
+  assert.equal(source("https://starrudder.cc", "other.test"), null);
+  assert.equal(source("https://starrudder.cc", "starrudder.cc"), "https://starrudder.cc");
+  process.env.NEXT_PUBLIC_SITE_URL = "https://starrudder.cc";
+  process.env.EFFECT_HOSTING_ENABLED = "false";
+  assert.equal(checkoutEnabled(), false);
+  process.env.EFFECT_HOSTING_ENABLED = "true";
+  delete process.env.SUBSCRIPTION_CHECKOUT_ENABLED;
+  assert.equal(checkoutEnabled(), false);
+  process.env.SUBSCRIPTION_CHECKOUT_ENABLED = "true";
+  assert.equal(checkoutEnabled(), true);
   const resultUrl = "https://starrudder.cc/checkout/result";
   await assert.rejects(checkout(retryOffer, user.id, resultUrl), /Invalid merchant or offer/);
   const plan = { id: offer.planId, revision: 3, effects: true, syncState: "synced", productId,
@@ -612,6 +626,9 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   await assert.rejects(liveCheckout());
   assert.equal(await db.order.count({ where: { ...merchant, environment: "LIVE" } }), 0);
   responseMode = "prod";
+  await assert.rejects(liveCheckout(), /Product mismatch/);
+  assert.notEqual(renewalQuote(liveOffer), renewalQuote({ ...liveOffer, amountMinor: 1 }));
+  prodEnabled = true;
   const { orderId } = await liveCheckout();
   const metadata = requests.at(-1).metadata;
   const liveOrder = { ...merchant, environment: "LIVE", id: orderId };

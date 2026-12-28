@@ -86,6 +86,11 @@ test("catalog checks both keys, rejects drift and publishes only once", async t 
   assert.equal((await check(plan, true)).liveState, "active");
   await assert.rejects(check(plan, true));
   assert.equal(published, 1);
+  product.store.prodEnabled = false;
+  assert.equal((await check(plan)).liveState, "blocked");
+  product.store.prodEnabled = true;
+  actual = { ...product, store: { prodEnabled: "false" } };
+  assert.equal((await check(plan)).liveState, "blocked");
   actual = { ...product, billingPeriod: "weekly" };
   assert.match((await check(plan)).differences, /周期/);
 });

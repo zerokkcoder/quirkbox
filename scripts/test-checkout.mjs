@@ -35,6 +35,7 @@ try {
     await restrictStorage(send);
     await send("Page.addScriptToEvaluateOnNewDocument", { source: `
       const original = window.fetch;
+      window.confirm = message => { window.question = message; return !!window.accept; };
       window.attempts = [];
       window.fetch = (url, options) => {
         if (url !== "/api/billing/checkout") return original(url, options);
@@ -56,6 +57,10 @@ try {
       assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"));
       const { nodes } = await send("Accessibility.getFullAXTree");
       assert.ok(nodes.some(node => node.role?.value === "button" && node.name?.value.startsWith(name + " ·")));
+      await evaluate(button + ".click()");
+      assert.match(await evaluate("question"), /automatic renewal|自动续费/);
+      assert.deepEqual(await evaluate("attempts"), []);
+      await evaluate("window.accept = true");
       for (const status of [503, 200]) {
         assert.ok(await evaluate(button + ".focus(); document.activeElement === " + button));
         for (const type of ["keyDown", "keyUp"]) {
@@ -63,7 +68,9 @@ try {
         }
         await ready(button + ".disabled");
         await evaluate(button + ".click()");
-        assert.deepEqual(await evaluate("attempts"), Array(status === 503 ? 1 : 2).fill({ sku, locale }));
+        const acceptRenewal = await evaluate("attempts[0].acceptRenewal");
+        assert.ok(acceptRenewal.startsWith("SANDBOX/" + sku + "/"));
+        assert.deepEqual(await evaluate("attempts"), Array(status === 503 ? 1 : 2).fill({ sku, locale, acceptRenewal }));
         await evaluate("respond(" + status + ")");
         if (status === 503) await ready('document.querySelector("main [role=alert]") && !' + button + ".disabled");
       }
