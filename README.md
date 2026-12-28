@@ -272,7 +272,7 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 87 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 90 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 All effects support previews and hosting. The [theme checklist](STARRUDDER_EFFECTS.md) tracks the remaining references. With the dev server on port 4000, run `node --experimental-strip-types scripts/test-effect-demos.mjs` to check desktop and mobile layouts, reduced motion, pause, playback and colour changes in Chrome.
 
@@ -282,6 +282,8 @@ The glass navigation, glass toasts, dynamic island and page transition detail pa
 - Add `data-sr-toast="Saved"` to a button to display a short plain-text notice on click. Use your application to confirm successful operations.
 - Dynamic island tracks document scroll progress automatically on scrollable pages.
 - Page transitions play on entry, history restoration from cache and hash changes. After client-side routing, use `window.dispatchEvent(new Event("sr:transition"))` to replay the transition.
+
+For Page Asteroids, Prism Paddle or Page Gravity, put a button with `data-sr-play` outside a display panel marked `data-sr-target`. Use visible, non-interactive block children as pieces and leave room for movement below them. The first 32 eligible children participate. Install the hosted script or downloaded JS after the markup. The button toggles play. Escape, scrolling or resizing also restores the panel. Reduced motion disables the installed animation.
 
 Secret code listens for ↑ ↑ ↓ ↓ ← → ← → B A outside editable fields. For touch input, add `data-sr-secret` to a button and tap it five times within three seconds. Marker highlight animates a `span` marked with `data-sr-marker` when it enters the viewport.
 

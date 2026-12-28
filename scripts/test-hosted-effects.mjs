@@ -77,7 +77,7 @@ try {
       await db.effectSite.update({ where: { key: id }, data: { revision, connectedAt: null,
         releases: { create: { revision, effect: item.slug, version: item.version, endsAt } } } });
       await visit("/" + item.slug);
-      const widget = ["glass-nav","glass-toasts","dynamic-island","page-transitions","secret-code","marker-highlight","page-snap","page-burn"].includes(item.slug);
+      const widget = ["glass-nav","glass-toasts","dynamic-island","page-transitions","secret-code","marker-highlight","page-snap","page-burn","page-asteroids","page-breakout","page-gravity"].includes(item.slug);
       await ready(widget ? 'document.querySelector("[data-sr-widget]")?.clientWidth === innerWidth'
         : 'document.querySelector("canvas")?.clientWidth === innerWidth');
       if (["black-hole", "glitch", "parallax", "spotlight", "frosted-window"].includes(item.slug)) {
@@ -87,6 +87,40 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (["page-asteroids","page-breakout","page-gravity"].includes(item.slug)) {
+        await read(`(() => {
+          const panel=document.querySelector("[data-sr-target]");
+          panel.style.cssText="width:400px;height:260px";
+          panel.firstChild.style.cssText="display:block;width:100%;height:64px";
+          document.querySelector("button").dataset.srPlay="";
+        })()`);
+        await clickHost();
+        await ready('document.querySelector("[data-sr-widget] canvas")?.width > 0');
+        const animated = 'document.querySelector("[data-sr-target] span").getAnimations().length';
+        await ready(animated + ' === 1');
+        if (item.slug === "page-gravity") {
+          await read(`(() => {
+            const item=document.querySelector("[data-sr-target] span").getBoundingClientRect();
+            const host=document.querySelector("[data-sr-widget]");
+            const box=host.getBoundingClientRect();
+            for(const [type,y] of [["pointerdown",item.top+item.height/2],["pointermove",box.top+140]]) {
+              host.dispatchEvent(new PointerEvent(type,{isPrimary:true,buttons:1,clientX:box.left+200,clientY:y}));
+            }
+          })()`);
+          const top = 'document.querySelector("[data-sr-target] span").getBoundingClientRect().top-document.querySelector("[data-sr-widget]").getBoundingClientRect().top';
+          await ready("Math.abs((" + top + ") - 108) < 2");
+          await read('window.dispatchEvent(new PointerEvent("pointerup"))');
+          await ready(top + " > 150");
+        }
+        await read('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}))');
+        assert.equal(await read(animated), 0);
+        assert.equal(await read('!!document.querySelector("canvas")'), false);
+        await clickHost();
+        await ready('!!document.querySelector("canvas")');
+        await read('document.dispatchEvent(new Event("scroll"))');
+        assert.equal(await read('!!document.querySelector("canvas")'), false);
+        assert.equal(await read('document.querySelector("[data-sr-target]").textContent'), "Original");
+      }
       if (item.slug === "secret-code") {
         const keys = JSON.stringify(["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"]);
         const enter = target => keys + '.forEach(key=>' + target + '.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true})))';

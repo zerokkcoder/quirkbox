@@ -1,19 +1,19 @@
 # 星舵特效库参考清单
 
-[Fluri 公开目录](https://fluri.xyz/themes/) 共 141 项。已完成 87 项同类效果，54 项待开发。对应关系按核心交互记录，不表示全部细节一致。
+[Fluri 公开目录](https://fluri.xyz/themes/) 共 141 项。已完成 90 项同类效果，51 项待开发。对应关系按核心交互记录，不表示全部细节一致。
 
-全部支持双语演示与付费托管。4 款免费下载，83 款需有效付费授权。上线前检查手机与桌面画面、减少动态效果偏好、暂停与恢复、参数变化、独立标题和预览图。
+全部支持双语演示与付费托管。4 款免费下载，86 款需有效付费授权。上线前检查手机与桌面画面、减少动态效果偏好、暂停与恢复、参数变化、独立标题和预览图。
 
 天气类的 Winter 与 Falling Snow 分开跟踪，已有飘雪不重复计数。月相按平均朔望月估算，本地天空按设备时钟模拟。
 
 ## 完成情况
 
-上次只读检查[官网特效库](https://starrudder.cc/zh/effects)时，目录列出 23 款。第三至第二十一批共 64 款已在本地开发，部署后再复核线上目录。
+上次只读检查[官网特效库](https://starrudder.cc/zh/effects)时，目录列出 23 款。第三至第二十二批共 67 款已在本地开发，部署后再复核线上目录。
 
-| 参考分类 | 官网已列出 | 第三至第二十一批新增 | 待开发 |
+| 参考分类 | 官网已列出 | 第三至第二十二批新增 | 待开发 |
 | --- | --- | --- | ---: |
 | 天气 | 山间浮雾、流星长夜、潮汐叠浪、今夜月相、此刻天空、极光帷幕、交互积雪、玻璃雨滴 | — | 0 |
-| 互动与视觉 | 追光边框、流体鼠标、虹彩泡泡、鼠标星光 | 星尘尾迹、黑洞引力、故障艺术、鼠标视差、舞台聚光灯、页面涂鸦、星晶光标、液态玻璃、宝藏猎人、闲置屏保、玻璃导航、玻璃通知、灵动岛、页面转场、暗号彩蛋、手绘荧光笔、响指消散、页面燃烧 | 3 |
+| 互动与视觉 | 追光边框、流体鼠标、虹彩泡泡、鼠标星光 | 星尘尾迹、黑洞引力、故障艺术、鼠标视差、舞台聚光灯、页面涂鸦、星晶光标、液态玻璃、宝藏猎人、闲置屏保、玻璃导航、玻璃通知、灵动岛、页面转场、暗号彩蛋、手绘荧光笔、响指消散、页面燃烧、页面小行星、页面打砖块、页面重力 | 0 |
 | 季节与节日 | 樱花、万家灯火、飘雪、圣诞灯串 | 玫瑰花雨、漂浮爱心、新春红包、水晶冰凌、雪景水晶球、雪球大战、冰霜窗、醒狮纳福、四季变换、丘比特之箭、滚动雪人、浪漫情书、圣诞帽、圣诞倒数日历 | 0 |
 | 庆祝 | 互动烟花、庆祝彩带 | 指尖仙女棒、节日彩旗、礼物包装、香槟庆祝、迪斯科球、表情爆发、比翼鸟、午夜钟声、幸运转盘、刮刮卡、年度故事、翻页倒计时 | 0 |
 | 微型场景 | 锦鲤池 | 纸船浅湾、山谷小火车、生长花园、星光抓娃娃机、折纸世界、迷你建筑工、月球探索 | 0 |
@@ -22,9 +22,9 @@
 
 ## 本地验收记录
 
-- 87 款分批在 Chrome 中检查离线 HTML、画布内容和播放控制。付费导出使用本地构建文件模拟下载响应，下载权限另由本机 MySQL 商业接口测试覆盖。
-- 83 款付费特效分批检查了 390 与 1366 像素视口下的播放、暂停、调色和减少动态效果偏好，以及跨站托管、断网和卸载。
-- 第三至第二十一批 64 款另在 320 与 1080 像素画布比较相同时间下触碰前后的像素，检查极值参数和连续点按。128 个中英文详情页已检查标题、描述、规范链接、结构化数据和预览图。
+- 90 款分批在 Chrome 中检查离线 HTML、画布内容和播放控制。付费导出使用本地构建文件模拟下载响应，下载权限另由本机 MySQL 商业接口测试覆盖。
+- 86 款付费特效分批检查了 390 与 1366 像素视口下的播放、暂停、调色和减少动态效果偏好，以及跨站托管、断网和卸载。
+- 第三至第二十二批 67 款另在 320 与 1080 像素画布比较相同时间下触碰前后的像素，检查极值参数和连续点按。134 个中英文详情页已检查标题、描述、规范链接、结构化数据和预览图。
 - 第十三批液态玻璃在 390 和 1100 像素视口对比开关前后截图，透镜外接框四角采样与背景一致。磁吸测试覆盖标记按钮、未标记按钮和正常点击，文字扰动覆盖自定义中文下载。
 - 第十四批在 390 与 1366 像素视口检查三款详情页初始和点按后的实际合成画面。另检查冰霜窗托管层透明度和指针经过处的像素变化。
 - 第十五批在 390 与 1366 像素视口检查点按后的详情页截图。另检查四季轮换、醒狮和树的托管位置、爱心箭等待点按及横竖屏落点。
@@ -34,10 +34,12 @@
 - 第十九批检查了跨年和闰年倒计时、罗盘寻宝与重玩。跨站和离线页面实际等待 30 秒验证屏保启动，跨站另测按键清屏。
 - 第二十批在跨站页面检查了导航焦点、链接跳转、通知纯文本与三条上限、滚动进度、锚点及自定义事件转场、卸载清理。
 - 第二十一批跨站验证了暗号输入区域排除、五连点、荧光笔重播、响指与燃烧的自动复原、Esc 中止和卸载后原文保留。
+- 第二十二批跨站验证飞船和弹球命中、卡片拖放、Esc 与滚动退出。下载的 JS 另测按钮切换、暂停恢复、卸载后原链接跳转。安装时请在展示区下方留出运动空间，最多使用 32 个子元素。
 - 以上均为本机验证。手机宽度使用 Chrome 模拟，未在真实手机、Safari 或 Firefox 验收。
 
-## 第三至第二十一批交互范围
+## 第三至第二十二批交互范围
 
+- 页面小行星、页面打砖块、页面重力通过区外 data-sr-play 按钮启动，在 data-sr-target 展示区内操作，退出时恢复子元素。
 - 暗号彩蛋支持方向键序列或五连点。手绘荧光笔在标记文字进入视口时启动。响指消散和页面燃烧只对标记区域生效，可按 Esc 恢复。
 - 玻璃导航增强带 data-sr-nav 的导航，玻璃通知读取触发元素的 data-sr-toast 纯文本。灵动岛跟随页面阅读进度，页面转场支持页面进入、锚点变化和 sr:transition 事件。离线 HTML 与详情页提供交互演示。
 - 年度故事轮播四季插画，翻页倒计时切换本地元旦与午夜，宝藏猎人依照罗盘收集三枚金币。闲置屏保在详情页即时演示，安装后闲置 30 秒启动，操作即退出。
@@ -97,15 +99,15 @@
 | [Treasure Hunt](https://fluri.xyz/treasure-hunt/) | 付费下载与托管 · [treasure-hunt](src/features/effects/treasure-hunt.ts) · 宝藏猎人 |
 | [Fluid Cursor](https://fluri.xyz/fluid-cursor/) | 付费下载与托管 · [fluid-cursor](src/features/effects/fluid-cursor.ts) · 流体鼠标 |
 | [Black Hole](https://fluri.xyz/black-hole/) | 付费下载与托管 · [black-hole](src/features/effects/black-hole.ts) · 黑洞引力 |
-| [Page Asteroids](https://fluri.xyz/page-asteroids/) | 待开发 |
+| [Page Asteroids](https://fluri.xyz/page-asteroids/) | 付费下载与托管 · [page-asteroids](src/features/effects/page-play.ts) · 页面小行星 |
 | [Idle Screensaver](https://fluri.xyz/idle-screensaver/) | 付费下载与托管 · [idle-screensaver](src/features/effects/idle-screensaver.ts) · 闲置屏保 |
 | [Page Snap](https://fluri.xyz/page-snap/) | 付费下载与托管 · [page-snap](src/features/effects/page-wipe.ts) · 响指消散 |
 | [Glitch](https://fluri.xyz/glitch/) | 付费下载与托管 · [glitch](src/features/effects/glitch.ts) · 故障艺术 |
 | [Page Doodle](https://fluri.xyz/page-doodle/) | 付费下载与托管 · [page-doodle](src/features/effects/page-doodle.ts) · 页面涂鸦 |
 | [Page Burn](https://fluri.xyz/page-burn/) | 付费下载与托管 · [page-burn](src/features/effects/page-wipe.ts) · 页面燃烧 |
 | [Spotlight](https://fluri.xyz/spotlight/) | 付费下载与托管 · [spotlight](src/features/effects/spotlight.ts) · 舞台聚光灯 |
-| [Page Breakout](https://fluri.xyz/page-breakout/) | 待开发 |
-| [Page Gravity](https://fluri.xyz/page-gravity/) | 待开发 |
+| [Page Breakout](https://fluri.xyz/page-breakout/) | 付费下载与托管 · [page-breakout](src/features/effects/page-play.ts) · 页面打砖块 |
+| [Page Gravity](https://fluri.xyz/page-gravity/) | 付费下载与托管 · [page-gravity](src/features/effects/page-play.ts) · 页面重力 |
 | [Bubble Pop](https://fluri.xyz/bubble-pop/) | 付费下载与托管 · [bubble-pop](src/features/effects/catalog.ts) · 虹彩泡泡 |
 | [Cursor Trail](https://fluri.xyz/cursor-trail/) | 免费下载与付费托管 · [star-trail](src/features/effects/catalog.ts) · 鼠标星光 |
 | [Fairy Dust](https://fluri.xyz/fairy-dust/) | 付费下载与托管 · [fairy-dust](src/features/effects/fairy-dust.ts) · 星尘尾迹 |

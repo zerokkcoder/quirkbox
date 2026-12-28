@@ -37,6 +37,7 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { pageAsteroids, pageBreakout, pageGravity } from "./page-play";
 import { secretCode } from "./secret-code";
 import { markerHighlight } from "./marker-highlight";
 import { pageSnap, pageBurn } from "./page-wipe";
@@ -97,6 +98,9 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "page-asteroids": pageAsteroids,
+  "page-breakout": pageBreakout,
+  "page-gravity": pageGravity,
   "secret-code": secretCode,
   "marker-highlight": markerHighlight,
   "page-snap": pageSnap,

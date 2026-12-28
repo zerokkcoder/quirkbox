@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail, particles } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { pageAsteroids, pageBreakout, pageGravity } from "../src/features/effects/page-play.ts";
 import { secretCode } from "../src/features/effects/secret-code.ts";
 import { markerHighlight } from "../src/features/effects/marker-highlight.ts";
 import { pageSnap, pageBurn } from "../src/features/effects/page-wipe.ts";
@@ -346,6 +347,9 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["page-asteroids", pageAsteroids],
+    ["page-breakout", pageBreakout],
+    ["page-gravity", pageGravity],
     ["secret-code", secretCode],
     ["marker-highlight", markerHighlight],
     ["page-snap", pageSnap],

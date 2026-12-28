@@ -35,6 +35,9 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Page asteroids](https://starrudder.cc/effects/page-asteroids): Pilot a little starship through drifting crystal rocks. Tap to aim and scatter them into stardust.
+- [Prism paddle](https://starrudder.cc/effects/page-breakout): Catch the ball on a glowing paddle. Angle your rebounds to clear rows of faceted prisms.
+- [Page gravity](https://starrudder.cc/effects/page-gravity): Watch colorful tiles tumble, bounce and pile up. Drag and throw a tile or tap to send the stack flying.
 - [Secret code](https://starrudder.cc/effects/secret-code): Light up the arrow keys to unlock a spinning gold badge and a burst of colorful stars.
 - [Marker highlight](https://starrudder.cc/effects/marker-highlight): A marker sweeps across a paper note, leaving a textured stripe beneath the words.
 - [Page snap](https://starrudder.cc/effects/page-snap): Half a starry postcard dissolves into drifting crystals, then comes back together.

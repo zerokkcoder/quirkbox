@@ -9,6 +9,7 @@ export type Draw = {
   idleOnly?: boolean;
   install?: (layer: HTMLElement, settings: Settings, reduced: boolean) => () => void;
   burst?: (x: number, y: number) => void;
+  release?: () => void;
 };
 
 const mounted = new WeakMap<HTMLElement, () => void>();
@@ -150,6 +151,13 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
     else draw.pointer?.(x, y, (event.buttons & 1) !== 0, event);
   }
   if (draw.pointer) events.addEventListener("pointermove", point, { passive: true });
+  const touchAction = events.style?.touchAction;
+  if (draw.release) {
+    events.style.touchAction = "none";
+    window.addEventListener("pointerup", draw.release);
+    window.addEventListener("pointercancel", draw.release);
+    window.addEventListener("blur", draw.release);
+  }
   if (draw.pointer || draw.burst) events.addEventListener("pointerdown", point, { passive: true });
   window.addEventListener("resize", resize);
   if (draw.idleOnly) {
@@ -161,6 +169,12 @@ export function mount(host: HTMLElement, draw: Draw, settings: Settings, events 
     mounted.delete(host);
     observer.disconnect();
     if (draw.pointer) events.removeEventListener("pointermove", point);
+    if (draw.release) {
+      events.style.touchAction = touchAction;
+      window.removeEventListener("pointerup", draw.release);
+      window.removeEventListener("pointercancel", draw.release);
+      window.removeEventListener("blur", draw.release);
+    }
     if (draw.pointer || draw.burst) events.removeEventListener("pointerdown", point);
     motion.removeEventListener("change", reduceMotion);
     window.removeEventListener("resize", resize);

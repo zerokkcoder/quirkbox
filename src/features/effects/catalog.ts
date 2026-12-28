@@ -8,6 +8,18 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "page-asteroids", category: "interactive", name: { zh: "页面小行星", en: "Page asteroids" }, tier: "pro", version: "0.1.0",
+    preview: "#0a1131", defaults: { color: "#58eaff", density: 68, speed: 25, size: 24, opacity: 100, seed: 121 },
+  },
+  {
+    slug: "page-breakout", category: "interactive", name: { zh: "页面打砖块", en: "Prism paddle" }, tier: "pro", version: "0.1.0",
+    preview: "#141139", defaults: { color: "#70ffdc", density: 40, speed: 25, size: 24, opacity: 100, seed: 122 },
+  },
+  {
+    slug: "page-gravity", category: "interactive", name: { zh: "页面重力", en: "Page gravity" }, tier: "pro", version: "0.1.0",
+    preview: "#46256d", defaults: { color: "#ffca68", density: 24, speed: 25, size: 24, opacity: 100, seed: 123 },
+  },
+  {
     slug: "secret-code", category: "interactive", name: { zh: "暗号彩蛋", en: "Secret code" }, tier: "pro", version: "0.1.0",
     preview: "#241854", defaults: { color: "#ffce53", density: 44, speed: 25, size: 24, opacity: 100, seed: 117 },
   },

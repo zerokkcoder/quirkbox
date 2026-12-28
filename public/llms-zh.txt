@@ -35,6 +35,9 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [页面小行星](https://starrudder.cc/zh/effects/page-asteroids): 驾驶星际飞船，瞄准漂浮的晶岩，发射脉冲让它们碎成星光。
+- [页面打砖块](https://starrudder.cc/zh/effects/page-breakout): 用发光挡板接住弹球，改变反弹角度，逐层击碎彩色棱晶。
+- [页面重力](https://starrudder.cc/zh/effects/page-gravity): 彩色卡片失去支撑，碰撞、反弹、堆叠。拖住卡片甩出，或轻点让它们再次跳起。
 - [暗号彩蛋](https://starrudder.cc/zh/effects/secret-code): 点亮方向键，解锁一枚旋转的金色星章，让彩色星屑从中央飞散。
 - [手绘荧光笔](https://starrudder.cc/zh/effects/marker-highlight): 笔尖滑过纸面，为重点文字铺上一道带有手绘纹理的荧光笔迹。
 - [响指消散](https://starrudder.cc/zh/effects/page-snap): 半幅星空画片化作细小晶粒，向斜上方飘散后重新聚拢。
