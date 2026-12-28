@@ -41,6 +41,10 @@ import { openNow } from "./open-now";
 import { recentlyViewed } from "./recently-viewed";
 import { readingTime } from "./reading-time";
 import { pagePreloader } from "./page-preloader";
+import { lightbox } from "./lightbox";
+import { cartTimer } from "./cart-timer";
+import { countUp } from "./count-up";
+import { sectionDots } from "./section-dots";
 import { testimonialSlider } from "./testimonial-slider";
 import { stickyBuyBar } from "./sticky-buy-bar";
 import { socialProof } from "./social-proof";
@@ -114,6 +118,10 @@ const renderers = {
   "recently-viewed": recentlyViewed,
   "reading-time": readingTime,
   "page-preloader": pagePreloader,
+  "lightbox": lightbox,
+  "cart-timer": cartTimer,
+  "count-up": countUp,
+  "section-dots": sectionDots,
   "testimonial-slider": testimonialSlider,
   "sticky-buy-bar": stickyBuyBar,
   "social-proof": socialProof,

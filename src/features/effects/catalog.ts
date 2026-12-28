@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "lightbox", category: "website", name: { zh: "图片灯箱", en: "Lightbox" }, tier: "pro", version: "0.1.0",
+    preview: "#192d4f", defaults: { color: "#8cebd7", density: 24, speed: 25, size: 24, opacity: 100, seed: 137 },
+  },
+  {
+    slug: "cart-timer", category: "website", name: { zh: "购物车倒计时", en: "Cart timer" }, tier: "pro", version: "0.1.0",
+    preview: "#361d44", defaults: { color: "#ffb778", density: 28, speed: 25, size: 24, opacity: 100, seed: 138 },
+  },
+  {
+    slug: "count-up", category: "website", name: { zh: "数字滚动", en: "Count up" }, tier: "pro", version: "0.1.0",
+    preview: "#122d32", defaults: { color: "#86f4b7", density: 24, speed: 25, size: 24, opacity: 100, seed: 139 },
+  },
+  {
+    slug: "section-dots", category: "website", name: { zh: "页面分区导航", en: "Section dots" }, tier: "pro", version: "0.1.0",
+    preview: "#242955", defaults: { color: "#fdde92", density: 18, speed: 25, size: 24, opacity: 100, seed: 140 },
+  },
+  {
     slug: "testimonial-slider", category: "website", name: { zh: "客户评价轮播", en: "Testimonial slider" }, tier: "pro", version: "0.1.0",
     preview: "#271840", defaults: { color: "#b69bff", density: 24, speed: 25, size: 24, opacity: 100, seed: 133 },
   },

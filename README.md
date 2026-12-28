@@ -272,11 +272,26 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 102 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 106 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Lightbox -->
+<button type="button" data-sr-lightbox><img src="/lake.webp" alt="Mountain lake"></button>
+<button type="button" data-sr-lightbox><img src="/peak.webp" alt="Snow peak"></button>
+
+<!-- Cart timer. Use a non-sensitive identifier for each distinct hold. -->
+<div data-sr-cart-timer="600" data-sr-cart-key="weekend"></div>
+
+<!-- Count up -->
+<span data-sr-count>2,400</span>
+<span data-sr-count>98.5%</span>
+
+<!-- Section dots -->
+<section data-sr-section="Overview">Overview content</section>
+<section data-sr-section="Details">Details content</section>
+
 <!-- Testimonial slider. Replace the placeholders with approved quotes. -->
 <div data-sr-testimonials>
   <span hidden data-sr-quote="Author A">First quote</span>
@@ -323,6 +338,8 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+The lightbox groups marked buttons and uses the current image sources and alt text. Cart timers accept 1–86400 seconds and persist the first deadline in this tab's session storage. Use a new key for a new hold. Storage must be available. The timer only displays a deadline. Enforce inventory and expiry on your server. Count up uses plain text with optional comma groups and up to six decimal places. Section dots follow marked sections in document order.
 
 The testimonial carousel starts manually. Social proof cycles through the supplied text without fetching orders. Publish only consented content. The sticky bar mirrors one product per page and clicks the original cart button. Never attach it to a direct payment action. It tracks text and disabled state changes on the marked elements. The rating control writes an integer from 1 to 5 to the original field and dispatches input and change events. Your server still handles validation and storage.
 

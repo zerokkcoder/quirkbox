@@ -19,11 +19,16 @@ const expiresAt = new Date(Date.now() + 600000);
 const server = createServer((req, res) => {
   const nonce = randomUUID();
   const connect = req.url === "/blocked" ? "'none'" : base.origin;
-  res.setHeader("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce}' 'strict-dynamic'; connect-src ${connect}; base-uri 'none'`);
+  const images = req.url === "/lightbox" ? "img-src data:;" : "";
+  res.setHeader("Content-Security-Policy", `default-src 'none'; ${images} script-src 'nonce-${nonce}' 'strict-dynamic'; connect-src ${connect}; base-uri 'none'`);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   const tag = req.url === "/removed" ? "" :
     `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-love-note="见字如面" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
   const fixture = {
+    "/lightbox": ["First", "Second"].map(alt => `<button type="button" data-sr-lightbox><img alt="${alt}" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="></button>`).join(""),
+    "/cart-timer": '<div data-sr-cart-timer="300" data-sr-cart-key="sample"></div>',
+    "/count-up": '<span data-sr-count>2,400</span><span data-sr-count>invalid</span>',
+    "/section-dots": '<section data-sr-section="One">Intro</section><section data-sr-section="Two">Details</section>',
     "/testimonial-slider": '<div data-sr-testimonials><span hidden data-sr-quote="Mia">First</span><span hidden data-sr-quote="Sam">&lt;b&gt;Second&lt;/b&gt;</span></div>',
     "/sticky-buy-bar": '<span data-sr-product>Flask</span><span data-sr-price>$24</span><button data-sr-buy>Buy</button>',
     "/social-proof": '<span hidden data-sr-proof>New review</span><span hidden data-sr-proof>New comment</span>',
@@ -38,6 +43,7 @@ const server = createServer((req, res) => {
   }[req.url] || "";
   res.end(`<!doctype html><button id="host-click">Host page</button>${fixture}<nav data-sr-nav><a href="#next">Next</a></nav><div data-sr-target><span data-sr-marker>Original</span></div><script nonce="${nonce}">
     window.violations = [];
+    document.querySelectorAll("[data-sr-section]").forEach(s => s.style.height = "100vh");
     if (location.pathname === "/page-preloader") {
       new MutationObserver(records => {
         if (records.some(r => [...r.addedNodes].some(n => n.style?.height === "4px" && n.style.pointerEvents === "none"))) window.sawLoader = true;
@@ -98,7 +104,7 @@ try {
         releases: { create: { revision, effect: item.slug, version: item.version, endsAt } } } });
       await visit("/" + item.slug);
       const widget = item.category === "website" || ["glass-nav","glass-toasts","dynamic-island","page-transitions","secret-code","marker-highlight","page-snap","page-burn","page-asteroids","page-breakout","page-gravity"].includes(item.slug);
-      await ready(widget ? 'document.querySelector("[data-sr-widget]")?.clientWidth === innerWidth'
+      await ready(widget ? 'document.querySelector("[data-sr-widget]")?.clientWidth === document.documentElement.clientWidth'
         : 'document.querySelector("canvas")?.clientWidth === innerWidth');
       if (["black-hole", "glitch", "parallax", "spotlight", "frosted-window"].includes(item.slug)) {
         assert.equal(await read('getComputedStyle(document.querySelector("canvas")).opacity'), "0.18");
@@ -107,6 +113,37 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "lightbox") {
+        await read('document.querySelector("[data-sr-lightbox]").click()');
+        await ready('document.querySelector("dialog[open] img")?.naturalWidth === 1');
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowLeft" });
+        assert.equal(await read('document.querySelector("dialog img").alt'), "Second");
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", windowsVirtualKeyCode: 27 });
+        await ready('!document.querySelector("dialog[open]") && document.activeElement === document.querySelector("[data-sr-lightbox]")');
+      }
+      if (item.slug === "cart-timer") {
+        const key = "starrudder.cart.v1.sample";
+        const deadline = await read(`sessionStorage.getItem("${key}")`);
+        assert.ok(Number(deadline) > Date.now());
+        await visit("/cart-timer");
+        await ready('document.querySelector("[role=timer]")');
+        assert.equal(await read(`sessionStorage.getItem("${key}")`), deadline);
+        await read(`sessionStorage.setItem("${key}", "1")`);
+        await visit("/cart-timer");
+        await ready('document.querySelector("[role=timer]")?.textContent === "00:00"');
+      }
+      if (item.slug === "count-up") {
+        await ready('document.querySelector("[data-sr-count] [aria-hidden=true]")');
+        await ready('document.querySelector("[data-sr-count]").textContent === "2,400"');
+        assert.equal(await read('document.querySelectorAll("[data-sr-count]")[1].textContent'), "invalid");
+      }
+      if (item.slug === "section-dots") {
+        await read('document.querySelector("[aria-label=Two]").click()');
+        await ready('document.querySelector("[aria-label=Two]").ariaCurrent === "location"');
+        await ready('document.querySelector("[data-sr-section=Two]").getBoundingClientRect().top <= 1');
+        await read('scrollTo({top:0,behavior:"instant"})');
+        await ready('scrollY === 0 && document.querySelector("[aria-label=One]").ariaCurrent === "location"');
+      }
       if (item.slug === "testimonial-slider") {
         await read('document.querySelector("[aria-label=Next]").click()');
         assert.equal(await read('document.querySelector("blockquote").textContent'), "“<b>Second</b>”");
@@ -115,9 +152,11 @@ try {
         assert.equal(await read('document.activeElement.ariaLabel'), "Review 1");
       }
       if (item.slug === "sticky-buy-bar") {
+        assert.ok(await read("document.documentElement.scrollHeight <= innerHeight"));
         await read('window.buys=0;document.querySelector("[data-sr-buy]").onclick=()=>window.buys++;document.body.style.height="250vh";scrollTo(0,300)');
         const action = 'document.querySelector("button[aria-label]")';
         await ready(action + '.offsetWidth > 0');
+        assert.ok(await read('document.documentElement.scrollWidth === document.documentElement.clientWidth'));
         await read(action + '.click();document.querySelector("[data-sr-buy]").disabled=true;document.querySelector("[data-sr-price]").textContent="$30"');
         await ready(action + '.disabled && ' + action + '.parentElement.textContent.includes("$30")');
         await read(action + '.click();scrollTo(0,0)');
@@ -363,7 +402,7 @@ try {
         else await read('document.querySelector("script[data-site]").starRudderEffect.destroy()');
         assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 0);
         if (item.category === "website") {
-          assert.equal(await read('document.querySelectorAll("dialog,button[aria-label],[role=region],[data-sr-rating][hidden],[data-sr-reading] div,[data-sr-hours] div,[data-sr-history] div").length'), 0);
+          assert.equal(await read('document.querySelectorAll("dialog,button[aria-label],[role=timer],[role=region],[data-sr-rating][hidden],[data-sr-reading] div,[data-sr-hours] div,[data-sr-history] div").length'), 0);
         }
         if (widget) {
           assert.equal(await read('document.querySelector("[data-sr-target]").getAnimations({subtree:true}).length'), 0);

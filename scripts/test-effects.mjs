@@ -7,6 +7,10 @@ import { isOpen, openNow } from "../src/features/effects/open-now.ts";
 import { recentlyViewed } from "../src/features/effects/recently-viewed.ts";
 import { readingMinutes, readingTime } from "../src/features/effects/reading-time.ts";
 import { pagePreloader } from "../src/features/effects/page-preloader.ts";
+import { lightbox } from "../src/features/effects/lightbox.ts";
+import { cartTimer } from "../src/features/effects/cart-timer.ts";
+import { countFormat, countUp } from "../src/features/effects/count-up.ts";
+import { sectionDots } from "../src/features/effects/section-dots.ts";
 import { testimonialSlider } from "../src/features/effects/testimonial-slider.ts";
 import { stickyBuyBar } from "../src/features/effects/sticky-buy-bar.ts";
 import { socialProof } from "../src/features/effects/social-proof.ts";
@@ -363,6 +367,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["recently-viewed", recentlyViewed],
     ["reading-time", readingTime],
     ["page-preloader", pagePreloader],
+    ["lightbox", lightbox],
+    ["cart-timer", cartTimer],
+    ["count-up", countUp],
+    ["section-dots", sectionDots],
     ["testimonial-slider", testimonialSlider],
     ["sticky-buy-bar", stickyBuyBar],
     ["social-proof", socialProof],
@@ -560,4 +568,13 @@ test("reading estimates count mixed scripts and round up once", () => {
   assert.equal(readingMinutes("风".repeat(400)), 1);
   assert.equal(readingMinutes("wind ".repeat(201)), 2);
   assert.equal(readingMinutes("wind ".repeat(99) + "wind" + "山".repeat(201)), 2);
+});
+
+test("count up keeps the original precision, grouping, signs and suffixes", () => {
+  for (const [text, half] of [["2,400","1,200"], ["98.5%","49.2%"], ["$1.2M","$0.6M"], ["-3.00","-1.50"]]) {
+    const format = countFormat(text);
+    assert.equal(format(.5), half);
+    assert.equal(format(1), text);
+  }
+  for (const text of ["", "1,23", "5.2.0", "3–5", "123456789123456789"]) assert.equal(countFormat(text), undefined);
 });

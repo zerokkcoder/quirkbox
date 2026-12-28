@@ -575,6 +575,30 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 图片灯箱
+
+URL: https://starrudder.cc/zh/effects/lightbox
+
+点开缩略图放大查看，滑动或按左右方向键切换，关闭后焦点回到原图。
+
+## 购物车倒计时
+
+URL: https://starrudder.cc/zh/effects/cart-timer
+
+为购物车展示剩余时间，同一标签页内刷新或切换页面不会重新计时。
+
+## 数字滚动
+
+URL: https://starrudder.cc/zh/effects/count-up
+
+数字进入视口时从零递增，保留千位分隔符、小数位、货币符号和百分号。
+
+## 页面分区导航
+
+URL: https://starrudder.cc/zh/effects/section-dots
+
+侧边圆点跟随阅读位置，悬停或聚焦显示分区名称，点击直达指定内容。
+
 ## 客户评价轮播
 
 URL: https://starrudder.cc/zh/effects/testimonial-slider
@@ -1200,7 +1224,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 102 款特效，以及未来新增的付费特效和工具
+全部 106 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供
