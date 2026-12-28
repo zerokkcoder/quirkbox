@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Secret code
+
+URL: https://starrudder.cc/effects/secret-code
+
+Light up the arrow keys to unlock a spinning gold badge and a burst of colorful stars.
+
+## Marker highlight
+
+URL: https://starrudder.cc/effects/marker-highlight
+
+A marker sweeps across a paper note, leaving a textured stripe beneath the words.
+
+## Page snap
+
+URL: https://starrudder.cc/effects/page-snap
+
+Half a starry postcard dissolves into drifting crystals, then comes back together.
+
+## Page burn
+
+URL: https://starrudder.cc/effects/page-burn
+
+A glowing front climbs a sheet of paper, lifting sparks into the air before the page returns.
+
 ## Glass navigation
 
 URL: https://starrudder.cc/effects/glass-nav
@@ -1086,7 +1110,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 83 effects and every future paid effect and tool
+All 87 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

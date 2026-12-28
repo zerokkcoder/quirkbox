@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "secret-code", category: "interactive", name: { zh: "暗号彩蛋", en: "Secret code" }, tier: "pro", version: "0.1.0",
+    preview: "#241854", defaults: { color: "#ffce53", density: 44, speed: 25, size: 24, opacity: 100, seed: 117 },
+  },
+  {
+    slug: "marker-highlight", category: "interactive", name: { zh: "手绘荧光笔", en: "Marker highlight" }, tier: "pro", version: "0.1.0",
+    preview: "#155051", defaults: { color: "#ffce50", density: 29, speed: 25, size: 24, opacity: 100, seed: 118 },
+  },
+  {
+    slug: "page-snap", category: "interactive", name: { zh: "响指消散", en: "Page snap" }, tier: "pro", version: "0.1.0",
+    preview: "#161738", defaults: { color: "#68eaff", density: 88, speed: 25, size: 24, opacity: 100, seed: 119 },
+  },
+  {
+    slug: "page-burn", category: "interactive", name: { zh: "页面燃烧", en: "Page burn" }, tier: "pro", version: "0.1.0",
+    preview: "#441734", defaults: { color: "#ff7832", density: 66, speed: 25, size: 24, opacity: 100, seed: 120 },
+  },
+  {
     slug: "glass-nav", category: "interactive", name: { zh: "玻璃导航", en: "Glass navigation" }, tier: "pro", version: "0.1.0",
     preview: "#182349", defaults: { color: "#67e9ff", density: 29, speed: 25, size: 24, opacity: 100, seed: 113 },
   },

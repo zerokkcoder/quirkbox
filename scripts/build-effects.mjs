@@ -5,14 +5,14 @@ import ts from "typescript";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
 
 // Keep the standalone entry and its installation API out of the preview bundle.
-import { rendererName } from "./renderer-name.mjs";
+import { rendererName, rendererSource } from "./renderer-name.mjs";
 for (const item of effects) {
   const dir = `build/effects/${item.slug}/${item.version}`;
   await mkdir(dir, { recursive: true });
   await writeFile(`${dir}/package.json`, JSON.stringify({ type: "module", private: true, version: item.version }));
   await writeFile(`${dir}/catalog.js`, `export const ranges = ${JSON.stringify(ranges)};\n`);
   for (const name of ["runtime", "particles", item.slug]) {
-    const sourceName = name === item.slug && item.tier === "free" && name !== "snow" ? "free" : name;
+    const sourceName = name === item.slug ? rendererSource(item) : name;
     const source = await readFile(`src/features/effects/${sourceName}.ts`, "utf8");
     const { outputText } = ts.transpileModule(source, {
       compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, rewriteRelativeImportExtensions: true },

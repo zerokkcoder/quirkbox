@@ -37,6 +37,9 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { secretCode } from "./secret-code";
+import { markerHighlight } from "./marker-highlight";
+import { pageSnap, pageBurn } from "./page-wipe";
 import { glassNav } from "./glass-nav";
 import { glassToasts } from "./glass-toasts";
 import { dynamicIsland } from "./dynamic-island";
@@ -94,6 +97,10 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "secret-code": secretCode,
+  "marker-highlight": markerHighlight,
+  "page-snap": pageSnap,
+  "page-burn": pageBurn,
   "glass-nav": glassNav,
   "glass-toasts": glassToasts,
   "dynamic-island": dynamicIsland,

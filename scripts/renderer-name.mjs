@@ -1,3 +1,8 @@
+export function rendererSource(item) {
+  if (item.slug === "page-snap" || item.slug === "page-burn") return "page-wipe";
+  return item.tier === "free" && item.slug !== "snow" ? "free" : item.slug;
+}
+
 export function rendererName(slug) {
   if (slug === "snow") return "snowfall";
   if (slug === "moon-phase") return "lunarDisc";

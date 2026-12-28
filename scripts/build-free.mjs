@@ -3,14 +3,14 @@ import { Script } from "node:vm";
 import ts from "typescript";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
 
-import { rendererName } from "./renderer-name.mjs";
+import { rendererName, rendererSource } from "./renderer-name.mjs";
 await mkdir("build/paid", { recursive: true });
 await mkdir("build/free", { recursive: true });
 await mkdir("build/hosted", { recursive: true });
 for (const item of effects) {
   const factory = rendererName(item.slug);
   const sources = [`const ranges = ${JSON.stringify(ranges)};`];
-  for (const name of ["runtime", "particles", item.tier === "pro" || item.slug === "snow" ? item.slug : "free"]) {
+  for (const name of ["runtime", "particles", rendererSource(item)]) {
     const code = await readFile(`src/features/effects/${name}.ts`, "utf8");
     const { outputText } = ts.transpileModule(code, {
       compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, removeComments: true },

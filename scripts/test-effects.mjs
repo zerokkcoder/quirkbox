@@ -3,6 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail, particles } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { secretCode } from "../src/features/effects/secret-code.ts";
+import { markerHighlight } from "../src/features/effects/marker-highlight.ts";
+import { pageSnap, pageBurn } from "../src/features/effects/page-wipe.ts";
 import { glassNav } from "../src/features/effects/glass-nav.ts";
 import { glassToasts } from "../src/features/effects/glass-toasts.ts";
 import { dynamicIsland } from "../src/features/effects/dynamic-island.ts";
@@ -343,6 +346,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["secret-code", secretCode],
+    ["marker-highlight", markerHighlight],
+    ["page-snap", pageSnap],
+    ["page-burn", pageBurn],
     ["glass-nav", glassNav],
     ["glass-toasts", glassToasts],
     ["dynamic-island", dynamicIsland],
@@ -489,6 +496,15 @@ test("effects have unique routes, localized names and valid defaults", () => {
   const remaining = (progress.match(/\]\(https:\/\/fluri\.xyz\/[^)]+\) \| 待开发 \|/g) ?? []).length;
   assert.ok(progress.includes("已完成 " + effects.length + " 项同类效果，" + remaining + " 项待开发"));
   assert.equal(completed.length + remaining, 141);
+  for (const section of progress.split(/^## /m)) {
+    const heading = section.match(/^([^\r\n]+)（(\d+)）/);
+    if (!heading) continue;
+    const [, category, total] = heading;
+    const rows = section.split("\n").filter(line => line.startsWith("| ["));
+    const summary = progress.split("\n").find(line => line.startsWith("| " + category + " |"));
+    assert.equal(rows.length, Number(total), category);
+    assert.equal(summary?.split("|").at(-2).trim(), String(rows.filter(row => row.includes("| 待开发 |")).length), category);
+  }
   for (const { slug, name, defaults, preview, version } of effects) {
     assert.match(slug, /^[a-z]+(?:-[a-z]+)*$/);
     assert.match(version, /^\d+\.\d+\.\d+$/);
