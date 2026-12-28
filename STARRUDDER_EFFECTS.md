@@ -1,14 +1,14 @@
 # 星舵特效库参考清单
 
-[Fluri 公开目录](https://fluri.xyz/themes/) 共 141 项。已完成 34 项同类效果，107 项待开发。对应关系按核心交互记录，不表示全部细节一致。
+[Fluri 公开目录](https://fluri.xyz/themes/) 共 141 项。已完成 37 项同类效果，104 项待开发。对应关系按核心交互记录，不表示全部细节一致。
 
-全部支持双语演示与付费托管。4 款免费下载，30 款需有效付费授权。上线前检查手机与桌面画面、减少动态效果偏好、暂停与恢复、参数变化、独立标题和预览图。
+全部支持双语演示与付费托管。4 款免费下载，33 款需有效付费授权。上线前检查手机与桌面画面、减少动态效果偏好、暂停与恢复、参数变化、独立标题和预览图。
 
 天气类的 Winter 与 Falling Snow 分开跟踪，已有飘雪不重复计数。月相按平均朔望月估算，本地天空按设备时钟模拟。
 
 ## 完成情况
 
-上次只读检查[官网特效库](https://starrudder.cc/zh/effects)时，目录列出 23 款。第三至第五批共 11 款已在本地开发，部署后再复核线上目录。
+上次只读检查[官网特效库](https://starrudder.cc/zh/effects)时，目录列出 23 款。第三至第六批共 14 款已在本地开发，部署后再复核线上目录。
 
 | 参考分类 | 官网已列出 | 本批新增 | 待开发 |
 | --- | --- | --- | ---: |
@@ -17,17 +17,19 @@
 | 季节与节日 | 樱花、万家灯火、飘雪、圣诞灯串 | 玫瑰花雨、漂浮爱心、新春红包、水晶冰凌 | 10 |
 | 庆祝 | 互动烟花、庆祝彩带 | 指尖仙女棒、节日彩旗 | 10 |
 | 微型场景 | 锦鲤池 | 纸船浅湾 | 6 |
-| 角色 | 黑猫探头、星夜幽灵 | 月下夜枭、枝头知更鸟、企鹅跳跳队 | 8 |
+| 角色 | 黑猫探头、星夜幽灵 | 月下夜枭、枝头知更鸟、企鹅跳跳队、踏雪小狐、口袋小龙、攀岩山羊 | 5 |
 | 网站工具 | 流彩渐变、星图连线 | — | 53 |
 
 ## 本地验收记录
 
-- 34 款均已在 Chrome 中检查离线 HTML、画布内容和播放控制。付费导出使用本地构建文件模拟下载响应，下载权限另由本机 MySQL 商业接口测试覆盖。
-- 30 款付费特效已检查 390 与 1366 像素视口下的播放、暂停、调色和减少动态效果偏好，以及跨站托管、断网和卸载。
-- 第三至第五批 11 款另在 320 与 1080 像素画布比较相同时间下触碰前后的像素，检查极值参数和连续点按。22 个中英文详情页已检查标题、描述、规范链接、结构化数据和预览图。
+- 37 款均已在 Chrome 中检查离线 HTML、画布内容和播放控制。付费导出使用本地构建文件模拟下载响应，下载权限另由本机 MySQL 商业接口测试覆盖。
+- 33 款付费特效已检查 390 与 1366 像素视口下的播放、暂停、调色和减少动态效果偏好，以及跨站托管、断网和卸载。
+- 第三至第六批 14 款另在 320 与 1080 像素画布比较相同时间下触碰前后的像素，检查极值参数和连续点按。28 个中英文详情页已检查标题、描述、规范链接、结构化数据和预览图。
 - 以上均为本机验证。手机宽度使用 Chrome 模拟，未在真实手机、Safari 或 Firefox 验收。
 
-## 第三至第五批交互范围
+## 第三至第六批交互范围
+
+- 踏雪小狐朝点按方向飞扑，口袋小龙跟随指针并喷火，攀岩山羊按左右点按方向在三个岩阶间跳跃。
 
 - 月下夜枭追视并歪头，枝头知更鸟朝点按方向跳跃并显示无声音符，企鹅跳跳队从点按位置向两侧依次跃起。
 
@@ -138,16 +140,16 @@
 
 | 参考项 | 星舵进度 |
 | --- | --- |
-| [Climbing Goat](https://fluri.xyz/climbing-goat/) | 待开发 |
+| [Climbing Goat](https://fluri.xyz/climbing-goat/) | 付费下载与托管 · [climbing-goat](src/features/effects/climbing-goat.ts) · 攀岩山羊 |
 | [Robin](https://fluri.xyz/robin/) | 付费下载与托管 · [robin](src/features/effects/robin.ts) · 枝头知更鸟 |
-| [Snow Fox](https://fluri.xyz/snow-fox/) | 待开发 |
+| [Snow Fox](https://fluri.xyz/snow-fox/) | 付费下载与托管 · [snow-fox](src/features/effects/snow-fox.ts) · 踏雪小狐 |
 | [Night Owl](https://fluri.xyz/night-owl/) | 付费下载与托管 · [night-owl](src/features/effects/night-owl.ts) · 月下夜枭 |
 | [Mouse House](https://fluri.xyz/mouse-house/) | 待开发 |
 | [Penguins](https://fluri.xyz/penguins/) | 付费下载与托管 · [penguins](src/features/effects/penguins.ts) · 企鹅跳跳队 |
 | [Easter Bunny](https://fluri.xyz/easter-bunny/) | 待开发 |
 | [Googly Eyes](https://fluri.xyz/googly-eyes/) | 待开发 |
 | [Santa’s Sleigh](https://fluri.xyz/santa-sleigh/) | 待开发 |
-| [Pocket Dragon](https://fluri.xyz/pocket-dragon/) | 待开发 |
+| [Pocket Dragon](https://fluri.xyz/pocket-dragon/) | 付费下载与托管 · [pocket-dragon](src/features/effects/pocket-dragon.ts) · 口袋小龙 |
 | [Spider](https://fluri.xyz/spider/) | 待开发 |
 | [Black Cat](https://fluri.xyz/black-cat/) | 付费下载与托管 · [black-cat](src/features/effects/black-cat.ts) · 黑猫探头 |
 | [Ghost](https://fluri.xyz/ghost/) | 付费下载与托管 · [ghost](src/features/effects/ghost.ts) · 星夜幽灵 |

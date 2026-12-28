@@ -35,6 +35,9 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Snow fox](https://starrudder.cc/effects/snow-fox): A white fox flicks its ears and swishes its tail. Tap to send it bounding across the snow in a puff of powder.
+- [Pocket dragon](https://starrudder.cc/effects/pocket-dragon): A tiny winged dragon follows your pointer, trailing a curling tail. Tap to breathe a jet of golden flame and sparks.
+- [Climbing goat](https://starrudder.cc/effects/climbing-goat): A sure-footed goat springs between grassy ledges and kicks up dust as it lands. Tap to guide it uphill or back down.
 - [Night owl](https://starrudder.cc/effects/night-owl): A tufted owl follows your cursor from a branch among drifting fireflies. Tap to make it blink and tilt its head.
 - [Garden robin](https://starrudder.cc/effects/robin): A robin hops along a leafy branch, folds its wings on landing and lifts its beak to release a trail of musical notes.
 - [Penguin parade](https://starrudder.cc/effects/penguins): Scarf-clad penguins sway on the snow. Tap to start a wave of jumps that travels outward from the nearest penguin.

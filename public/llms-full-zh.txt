@@ -575,6 +575,24 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 踏雪小狐
+
+URL: https://starrudder.cc/zh/effects/snow-fox
+
+雪狐抖动耳尖，摇着蓬松的尾巴。点按雪地，它会朝落点飞扑，扬起一圈雪粉。
+
+## 口袋小龙
+
+URL: https://starrudder.cc/zh/effects/pocket-dragon
+
+小龙扇动翅膀跟随指针，尾巴随飞行方向摆动。轻点画面，它会喷出一团带火星的金焰。
+
+## 攀岩山羊
+
+URL: https://starrudder.cc/zh/effects/climbing-goat
+
+弯角山羊在岩阶间屈膝起跳，落地时蹄边扬起细尘。点按两侧引导它登高或返回。
+
 ## 月下夜枭
 
 URL: https://starrudder.cc/zh/effects/night-owl
@@ -792,7 +810,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 34 款特效，以及未来新增的付费特效和工具
+全部 37 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

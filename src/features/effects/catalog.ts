@@ -8,6 +8,18 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "snow-fox", category: "interactive", name: { zh: "踏雪小狐", en: "Snow fox" }, tier: "pro", version: "0.1.0",
+    preview: "#526996", defaults: { color: "#db4367", density: 60, speed: 30, size: 25, opacity: 100, seed: 11 },
+  },
+  {
+    slug: "pocket-dragon", category: "interactive", name: { zh: "口袋小龙", en: "Pocket dragon" }, tier: "pro", version: "0.1.0",
+    preview: "#363263", defaults: { color: "#31c7a5", density: 57, speed: 28, size: 22, opacity: 100, seed: 41 },
+  },
+  {
+    slug: "climbing-goat", category: "interactive", name: { zh: "攀岩山羊", en: "Climbing goat" }, tier: "pro", version: "0.1.0",
+    preview: "#9f7160", defaults: { color: "#63ac70", density: 62, speed: 30, size: 25, opacity: 100, seed: 54 },
+  },
+  {
     slug: "night-owl", category: "interactive", name: { zh: "月下夜枭", en: "Night owl" }, tier: "pro", version: "0.1.0",
     preview: "#232950", defaults: { color: "#ffbe49", density: 46, speed: 27, size: 25, opacity: 100, seed: 16 },
   },

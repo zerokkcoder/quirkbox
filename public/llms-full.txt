@@ -575,6 +575,24 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Snow fox
+
+URL: https://starrudder.cc/effects/snow-fox
+
+A white fox flicks its ears and swishes its tail. Tap to send it bounding across the snow in a puff of powder.
+
+## Pocket dragon
+
+URL: https://starrudder.cc/effects/pocket-dragon
+
+A tiny winged dragon follows your pointer, trailing a curling tail. Tap to breathe a jet of golden flame and sparks.
+
+## Climbing goat
+
+URL: https://starrudder.cc/effects/climbing-goat
+
+A sure-footed goat springs between grassy ledges and kicks up dust as it lands. Tap to guide it uphill or back down.
+
 ## Night owl
 
 URL: https://starrudder.cc/effects/night-owl
@@ -792,7 +810,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 34 effects and every future paid effect and tool
+All 37 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

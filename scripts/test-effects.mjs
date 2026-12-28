@@ -3,6 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { snowFox } from "../src/features/effects/snow-fox.ts";
+import { pocketDragon } from "../src/features/effects/pocket-dragon.ts";
+import { climbingGoat } from "../src/features/effects/climbing-goat.ts";
 import { nightOwl } from "../src/features/effects/night-owl.ts";
 import { robin } from "../src/features/effects/robin.ts";
 import { penguins } from "../src/features/effects/penguins.ts";
@@ -221,7 +224,10 @@ test("pointer trails replace idle motion, bound input and fade completely", () =
 test("character taps change motion and paused redraws keep the same pose", t => {
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
-  for (const [slug, create] of [["night-owl", nightOwl], ["robin", robin], ["penguins", penguins]]) {
+  for (const [slug, create] of [
+    ["snow-fox", snowFox], ["pocket-dragon", pocketDragon], ["climbing-goat", climbingGoat],
+    ["night-owl", nightOwl], ["robin", robin], ["penguins", penguins],
+  ]) {
     const { defaults } = effects.find(item => item.slug === slug);
     function pose(draw, dt) {
       const transforms = [];
