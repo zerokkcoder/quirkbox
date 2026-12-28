@@ -31,6 +31,7 @@ export async function POST(request: NextRequest) {
 ${renderer.replace("export default host =>", "const attach = host =>")}
 const layer = document.createElement("div");
 layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483000";
+layer.dataset.loveNote = document.currentScript.dataset.loveNote?.slice(0, 16) ?? "";
 layer.dataset.scramble = document.currentScript.dataset.scramble?.slice(0, 16) ?? "";
 layer.dataset.bunting = document.currentScript.dataset.bunting ?? "";
 document.body.append(layer);

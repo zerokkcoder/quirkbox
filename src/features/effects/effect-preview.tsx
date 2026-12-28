@@ -37,6 +37,10 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { scrollSnowman } from "./scroll-snowman";
+import { loveNote } from "./love-note";
+import { santaHat } from "./santa-hat";
+import { adventCalendar } from "./advent-calendar";
 import { lionDance } from "./lion-dance";
 import { fourSeasons } from "./four-seasons";
 import { cupidsArrow } from "./cupids-arrow";
@@ -74,6 +78,10 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "scroll-snowman": scrollSnowman,
+  "love-note": loveNote,
+  "santa-hat": santaHat,
+  "advent-calendar": adventCalendar,
   "lion-dance": lionDance,
   "four-seasons": fourSeasons,
   "cupids-arrow": cupidsArrow,
@@ -144,6 +152,12 @@ export default function EffectPreview({ item, locale, close, editor }: {
     : { density: "Density", speed: "Speed", size: "Size", opacity: "Opacity", seed: "Seed" };
   const draw = useRef<ReturnType<typeof fireworks> | null>(null);
   const { slug, defaults } = item;
+  const labelFields: Record<string, [string, string]> = {
+    "love-note": [zh ? "情书文字" : "Note", "With love"],
+    "text-scramble": [zh ? "扰动文字" : "Scramble text", "STARRUDDER"],
+    bunting: [zh ? "旗帜文字" : "Pennant text", zh ? "生日快乐" : "HAPPY BIRTHDAY"],
+  };
+  const labelField = labelFields[slug];
   const dialog = useRef<HTMLDialogElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const instance = useRef<ReturnType<typeof mount> | null>(null);
@@ -199,9 +213,9 @@ export default function EffectPreview({ item, locale, close, editor }: {
   );
   const controls = (
     <div className={"grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:gap-x-7 sm:p-6 " + (editor ? "md:grid-cols-3" : "")}>
-        {(slug === "bunting" || slug === "text-scramble") && <label className="col-span-full grid gap-1 font-medium">
-          {slug === "text-scramble" ? (zh ? "扰动文字（最多 16 字）" : "Scramble text (up to 16 characters)") : zh ? "旗帜文字（最多 16 字）" : "Pennant text (up to 16 characters)"}
-          <input className="h-10 rounded-xl border bg-background px-3" maxLength={16} placeholder={slug === "text-scramble" ? "STARRUDDER" : zh ? "生日快乐" : "HAPPY BIRTHDAY"}
+        {labelField && <label className="col-span-full grid gap-1 font-medium">
+          {labelField[0]}{zh ? "（最多 16 字）" : " (up to 16 characters)"}
+          <input className="h-10 rounded-xl border bg-background px-3" maxLength={16} placeholder={labelField[1]}
             value={settings.label ?? ""} onChange={e => update({ ...settings, label: e.target.value.replace(/[<>]/g, "") })} />
         </label>}
         <label className="flex items-center justify-between gap-2 font-medium">{zh ? "颜色" : "Color"}

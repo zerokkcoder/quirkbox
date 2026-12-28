@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "scroll-snowman", category: "interactive", name: { zh: "滚动雪人", en: "Scroll snowman" }, tier: "pro", version: "0.1.0",
+    preview: "#2466a1", defaults: { color: "#e83354", density: 55, speed: 25, size: 23, opacity: 100, seed: 91 },
+  },
+  {
+    slug: "love-note", category: "celebration", name: { zh: "浪漫情书", en: "Love note" }, tier: "pro", version: "0.1.0",
+    preview: "#75244f", defaults: { color: "#eb305c", density: 30, speed: 22, size: 24, opacity: 100, seed: 92 },
+  },
+  {
+    slug: "santa-hat", category: "celebration", name: { zh: "圣诞帽", en: "Santa hat" }, tier: "pro", version: "0.1.0",
+    preview: "#0c5455", defaults: { color: "#ef283e", density: 48, speed: 24, size: 24, opacity: 100, seed: 93 },
+  },
+  {
+    slug: "advent-calendar", category: "celebration", name: { zh: "圣诞倒数日历", en: "Advent calendar" }, tier: "pro", version: "0.1.0",
+    preview: "#0b3943", defaults: { color: "#bb253e", density: 38, speed: 24, size: 25, opacity: 100, seed: 94 },
+  },
+  {
     slug: "lion-dance", category: "celebration", name: { zh: "醒狮纳福", en: "Lion dance" }, tier: "pro", version: "0.1.0",
     preview: "#510e27", defaults: { color: "#eb2838", density: 48, speed: 25, size: 23, opacity: 100, seed: 81 },
   },

@@ -575,6 +575,30 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 滚动雪人
+
+URL: https://starrudder.cc/zh/effects/scroll-snowman
+
+戴着礼帽的雪人随页面滚动，围巾迎风摆动，点按时跳起来挥手。
+
+## 浪漫情书
+
+URL: https://starrudder.cc/zh/effects/love-note
+
+爱心在信封四周升起，点按可收起或展开写有自定义短句的信纸。
+
+## 圣诞帽
+
+URL: https://starrudder.cc/zh/effects/santa-hat
+
+雪花绣纹和白色绒边装点帽檐，点按让帽子歪向一边，绒球跟着弹动。
+
+## 圣诞倒数日历
+
+URL: https://starrudder.cc/zh/effects/advent-calendar
+
+圣诞倒数日历藏着 24 扇小门，点按数字揭开星星或礼物，再点一次合上。
+
 ## 醒狮纳福
 
 URL: https://starrudder.cc/zh/effects/lion-dance
@@ -966,7 +990,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 63 款特效，以及未来新增的付费特效和工具
+全部 67 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

@@ -35,6 +35,10 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Scroll snowman](https://starrudder.cc/effects/scroll-snowman): A snowman rolls with the page, scarf fluttering. Tap to make it jump and wave.
+- [Love note](https://starrudder.cc/effects/love-note): Hearts rise around a sealed envelope. Tap to fold away your message or reveal it again.
+- [Santa hat](https://starrudder.cc/effects/santa-hat): An embroidered snowflake sits above a fluffy brim. Tap to tilt the hat and bounce the pom-pom.
+- [Advent calendar](https://starrudder.cc/effects/advent-calendar): Count down to Christmas and tap each of 24 numbered doors to reveal a star or gift. Tap again to close it.
 - [Lion dance](https://starrudder.cc/effects/lion-dance): A gold-trimmed lion nods to the beat. Tap to send it leaping through a shower of red and gold confetti.
 - [Four seasons](https://starrudder.cc/effects/four-seasons): Watch spring blossoms turn to summer greens, autumn gold and winter snow. Tap to advance the season.
 - [Cupid’s arrow](https://starrudder.cc/effects/cupids-arrow): A gold arrow trails tiny hearts along an arc and bursts into a shower of hearts where it lands.

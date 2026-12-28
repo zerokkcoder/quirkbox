@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Scroll snowman
+
+URL: https://starrudder.cc/effects/scroll-snowman
+
+A snowman rolls with the page, scarf fluttering. Tap to make it jump and wave.
+
+## Love note
+
+URL: https://starrudder.cc/effects/love-note
+
+Hearts rise around a sealed envelope. Tap to fold away your message or reveal it again.
+
+## Santa hat
+
+URL: https://starrudder.cc/effects/santa-hat
+
+An embroidered snowflake sits above a fluffy brim. Tap to tilt the hat and bounce the pom-pom.
+
+## Advent calendar
+
+URL: https://starrudder.cc/effects/advent-calendar
+
+Count down to Christmas and tap each of 24 numbered doors to reveal a star or gift. Tap again to close it.
+
 ## Lion dance
 
 URL: https://starrudder.cc/effects/lion-dance
@@ -966,7 +990,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 63 effects and every future paid effect and tool
+All 67 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

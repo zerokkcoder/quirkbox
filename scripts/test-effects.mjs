@@ -3,6 +3,10 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { scrollSnowman } from "../src/features/effects/scroll-snowman.ts";
+import { loveNote } from "../src/features/effects/love-note.ts";
+import { santaHat } from "../src/features/effects/santa-hat.ts";
+import { adventCalendar, daysToChristmas } from "../src/features/effects/advent-calendar.ts";
 import { lionDance } from "../src/features/effects/lion-dance.ts";
 import { fourSeasons } from "../src/features/effects/four-seasons.ts";
 import { cupidsArrow } from "../src/features/effects/cupids-arrow.ts";
@@ -241,15 +245,24 @@ test("snow is reproducible, moves over time and caps the particle count", t => {
   assert.equal(frame(0, { density: 100000 }).length, ranges.density[1]);
 });
 
-test("bunting and text scramble accept short plain text and preserve literal replacement tokens", () => {
+test("Christmas countdown uses local dates across the year boundary and leap day", () => {
+  assert.equal(daysToChristmas(new Date(2027,11,24,23,59)),1);
+  assert.equal(daysToChristmas(new Date(2027,11,25)),0);
+  assert.equal(daysToChristmas(new Date(2027,11,26)),365);
+  assert.equal(daysToChristmas(new Date(2028,11,26)),364);
+});
+
+test("bunting, love note and text scramble accept short plain text and preserve literal replacement tokens", () => {
   const item = effects.find(e => e.slug === "bunting");
   const settings = { ...item.defaults, label: "生日快乐 $&" };
   assert.ok(validSettings(settings, item.slug));
   assert.ok(validSettings(settings, "text-scramble"));
+  assert.ok(validSettings(settings, "love-note"));
   assert.ok(!validSettings(settings, "sparkler"));
   for (const label of [null, 42, "</script>", "a".repeat(17)]) {
     assert.ok(!validSettings({ ...settings, label }, item.slug));
     assert.ok(!validSettings({ ...settings, label }, "text-scramble"));
+    assert.ok(!validSettings({ ...settings, label }, "love-note"));
   }
   const template = "/* StarRudder bunting v" + item.version + " */\n__SETTINGS__";
   assert.ok(freeScript(item, template, settings, "pro").includes(settings.label));
@@ -292,6 +305,7 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["scroll-snowman", scrollSnowman], ["love-note", loveNote], ["santa-hat", santaHat], ["advent-calendar", adventCalendar],
     ["lion-dance", lionDance], ["four-seasons", fourSeasons], ["cupids-arrow", cupidsArrow],
     ["snow-globe", snowGlobe], ["snowball-fight", snowballFight], ["frosted-window", frostedWindow],
     ["liquid-glass", liquidGlass], ["magnetic-buttons", magneticButtons], ["text-scramble", textScramble],
@@ -325,7 +339,21 @@ test("interactive scene taps change motion and paused redraws keep the same pose
       return transforms;
     }
     const draw = create();
-    draw.burst(.9,.2);
+    if (slug === "advent-calendar") {
+      const closed = pose(draw,0);
+      draw.burst(.05,.05);
+      assert.deepEqual(pose(draw,0),closed);
+      const cell = 260 / 6.35;
+      for (let i=0; i<24; i++) {
+        const x = .5+(i%6-2.5)*cell/320;
+        const y = .5+(Math.floor(i/6)-.93)*cell/260;
+        draw.burst(x,y);
+        assert.notDeepEqual(pose(draw,0),closed);
+        draw.burst(x,y);
+        assert.deepEqual(pose(draw,0),closed);
+      }
+      draw.burst(.55,.5);
+    } else draw.burst(.9,.2);
     const tapped = pose(draw, .15);
     assert.notDeepEqual(tapped, pose(create(), .15), slug);
     assert.deepEqual(pose(draw, 0), tapped, slug);

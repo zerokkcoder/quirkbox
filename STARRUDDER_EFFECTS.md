@@ -1,20 +1,20 @@
 # 星舵特效库参考清单
 
-[Fluri 公开目录](https://fluri.xyz/themes/) 共 141 项。已完成 63 项同类效果，78 项待开发。对应关系按核心交互记录，不表示全部细节一致。
+[Fluri 公开目录](https://fluri.xyz/themes/) 共 141 项。已完成 67 项同类效果，74 项待开发。对应关系按核心交互记录，不表示全部细节一致。
 
-全部支持双语演示与付费托管。4 款免费下载，59 款需有效付费授权。上线前检查手机与桌面画面、减少动态效果偏好、暂停与恢复、参数变化、独立标题和预览图。
+全部支持双语演示与付费托管。4 款免费下载，63 款需有效付费授权。上线前检查手机与桌面画面、减少动态效果偏好、暂停与恢复、参数变化、独立标题和预览图。
 
 天气类的 Winter 与 Falling Snow 分开跟踪，已有飘雪不重复计数。月相按平均朔望月估算，本地天空按设备时钟模拟。
 
 ## 完成情况
 
-上次只读检查[官网特效库](https://starrudder.cc/zh/effects)时，目录列出 23 款。第三至第十五批共 40 款已在本地开发，部署后再复核线上目录。
+上次只读检查[官网特效库](https://starrudder.cc/zh/effects)时，目录列出 23 款。第三至第十六批共 44 款已在本地开发，部署后再复核线上目录。
 
-| 参考分类 | 官网已列出 | 第三至第十五批新增 | 待开发 |
+| 参考分类 | 官网已列出 | 第三至第十六批新增 | 待开发 |
 | --- | --- | --- | ---: |
 | 天气 | 山间浮雾、流星长夜、潮汐叠浪、今夜月相、此刻天空、极光帷幕、交互积雪、玻璃雨滴 | — | 0 |
 | 互动与视觉 | 追光边框、流体鼠标、虹彩泡泡、鼠标星光 | 星尘尾迹、黑洞引力、故障艺术、鼠标视差、舞台聚光灯、页面涂鸦、星晶光标、液态玻璃、磁吸按钮、文字扰动 | 11 |
-| 季节与节日 | 樱花、万家灯火、飘雪、圣诞灯串 | 玫瑰花雨、漂浮爱心、新春红包、水晶冰凌、雪景水晶球、雪球大战、冰霜窗、醒狮纳福、四季变换、丘比特之箭 | 4 |
+| 季节与节日 | 樱花、万家灯火、飘雪、圣诞灯串 | 玫瑰花雨、漂浮爱心、新春红包、水晶冰凌、雪景水晶球、雪球大战、冰霜窗、醒狮纳福、四季变换、丘比特之箭、滚动雪人、浪漫情书、圣诞帽、圣诞倒数日历 | 0 |
 | 庆祝 | 互动烟花、庆祝彩带 | 指尖仙女棒、节日彩旗 | 10 |
 | 微型场景 | 锦鲤池 | 纸船浅湾、山谷小火车、生长花园、星光抓娃娃机、折纸世界、迷你建筑工、月球探索 | 0 |
 | 角色 | 黑猫探头、星夜幽灵 | 月下夜枭、枝头知更鸟、企鹅跳跳队、踏雪小狐、口袋小龙、攀岩山羊、蘑菇鼠屋、彩蛋兔兔、咕噜眼睛、星夜雪橇、蛛丝秋千 | 0 |
@@ -22,16 +22,18 @@
 
 ## 本地验收记录
 
-- 63 款分批在 Chrome 中检查离线 HTML、画布内容和播放控制。付费导出使用本地构建文件模拟下载响应，下载权限另由本机 MySQL 商业接口测试覆盖。
-- 59 款付费特效分批检查了 390 与 1366 像素视口下的播放、暂停、调色和减少动态效果偏好，以及跨站托管、断网和卸载。
-- 第三至第十五批 40 款另在 320 与 1080 像素画布比较相同时间下触碰前后的像素，检查极值参数和连续点按。80 个中英文详情页已检查标题、描述、规范链接、结构化数据和预览图。
+- 67 款分批在 Chrome 中检查离线 HTML、画布内容和播放控制。付费导出使用本地构建文件模拟下载响应，下载权限另由本机 MySQL 商业接口测试覆盖。
+- 63 款付费特效分批检查了 390 与 1366 像素视口下的播放、暂停、调色和减少动态效果偏好，以及跨站托管、断网和卸载。
+- 第三至第十六批 44 款另在 320 与 1080 像素画布比较相同时间下触碰前后的像素，检查极值参数和连续点按。88 个中英文详情页已检查标题、描述、规范链接、结构化数据和预览图。
 - 第十三批液态玻璃在 390 和 1100 像素视口对比开关前后截图，透镜外接框四角采样与背景一致。磁吸测试覆盖标记按钮、未标记按钮和正常点击，文字扰动覆盖自定义中文下载。
 - 第十四批在 390 与 1366 像素视口检查三款详情页初始和点按后的实际合成画面。另检查冰霜窗托管层透明度和指针经过处的像素变化。
 - 第十五批在 390 与 1366 像素视口检查点按后的详情页截图。另检查四季轮换、醒狮和树的托管位置、爱心箭等待点按及横竖屏落点。
+- 第十六批检查了跨站滚动定位、情书短句、圣诞帽跟随目标及日历跨年、闰年、24 扇门开合和空白区域点按。
 - 以上均为本机验证。手机宽度使用 Chrome 模拟，未在真实手机、Safari 或 Firefox 验收。
 
-## 第三至第十五批交互范围
+## 第三至第十六批交互范围
 
+- 滚动雪人随页面进度移动。浪漫情书支持公开短句，圣诞帽跟随首个标记元素。圣诞倒数日历按本地日期倒数，24 扇小门可自由开合，刷新后重置。
 - 醒狮纳福点按起跳，四季变换点按换季，丘比特之箭点按指定落点。托管时醒狮和树分别靠右下角和左下角，爱心箭只在点按时发射。
 - 雪景水晶球点按摇雪，雪球大战点按投掷，冰霜窗可擦开并重新结霜。托管时水晶球和雪人缩小靠边，冰霜窗整层不透明度为 18%。
 - 液态玻璃用浏览器背景滤镜实现局部模糊。磁吸托管只响应带 `data-sr-magnet` 的按钮和链接，保留原点击行为。文字扰动支持短句，托管在安装脚本上用 `data-scramble="你好"` 设置，点击时显示。
@@ -104,21 +106,21 @@
 | --- | --- |
 | [Lion Dance](https://fluri.xyz/lion-dance/) | 付费下载与托管 · [lion-dance](src/features/effects/lion-dance.ts) · 醒狮纳福 |
 | [Rose Petals](https://fluri.xyz/rose-petals/) | 付费下载与托管 · [rose-petals](src/features/effects/rose-petals.ts) · 玫瑰花雨 |
-| [Scroll Snowman](https://fluri.xyz/scroll-snowman/) | 待开发 |
-| [Love Note](https://fluri.xyz/love-note/) | 待开发 |
+| [Scroll Snowman](https://fluri.xyz/scroll-snowman/) | 付费下载与托管 · [scroll-snowman](src/features/effects/scroll-snowman.ts) · 滚动雪人 |
+| [Love Note](https://fluri.xyz/love-note/) | 付费下载与托管 · [love-note](src/features/effects/love-note.ts) · 浪漫情书 |
 | [Red Envelopes](https://fluri.xyz/red-envelopes/) | 付费下载与托管 · [red-envelopes](src/features/effects/red-envelopes.ts) · 新春红包 |
 | [Icicles](https://fluri.xyz/icicles/) | 付费下载与托管 · [icicles](src/features/effects/icicles.ts) · 水晶冰凌 |
 | [Cupid’s Arrow](https://fluri.xyz/cupids-arrow/) | 付费下载与托管 · [cupids-arrow](src/features/effects/cupids-arrow.ts) · 丘比特之箭 |
 | [Cherry Blossom](https://fluri.xyz/cherry-blossom/) | 免费下载与付费托管 · [cherry-blossoms](src/features/effects/catalog.ts) · 樱花 |
 | [Lanterns](https://fluri.xyz/lanterns/) | 付费下载与托管 · [lanterns](src/features/effects/catalog.ts) · 万家灯火 |
 | [Hearts](https://fluri.xyz/hearts/) | 付费下载与托管 · [hearts](src/features/effects/hearts.ts) · 漂浮爱心 |
-| [Santa Hat](https://fluri.xyz/santa-hat/) | 待开发 |
+| [Santa Hat](https://fluri.xyz/santa-hat/) | 付费下载与托管 · [santa-hat](src/features/effects/santa-hat.ts) · 圣诞帽 |
 | [Four Seasons](https://fluri.xyz/four-seasons/) | 付费下载与托管 · [four-seasons](src/features/effects/four-seasons.ts) · 四季变换 |
 | [Falling Snow](https://fluri.xyz/falling-snow/) | 免费下载与付费托管 · [snow](src/features/effects/catalog.ts) · 飘雪 |
 | [Snowball Fight](https://fluri.xyz/snowball-fight/) | 付费下载与托管 · [snowball-fight](src/features/effects/snowball-fight.ts) · 雪球大战 |
 | [Snow Globe](https://fluri.xyz/snow-globe/) | 付费下载与托管 · [snow-globe](src/features/effects/snow-globe.ts) · 雪景水晶球 |
 | [Frosted Window](https://fluri.xyz/frosted-window/) | 付费下载与托管 · [frosted-window](src/features/effects/frosted-window.ts) · 冰霜窗 |
-| [Advent Calendar](https://fluri.xyz/advent-calendar/) | 待开发 |
+| [Advent Calendar](https://fluri.xyz/advent-calendar/) | 付费下载与托管 · [advent-calendar](src/features/effects/advent-calendar.ts) · 圣诞倒数日历 |
 | [Fairy Lights](https://fluri.xyz/fairy-lights/) | 付费下载与托管 · [fairy-lights](src/features/effects/fairy-lights.ts) · 圣诞灯串 |
 
 ## 庆祝（14）

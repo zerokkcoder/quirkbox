@@ -22,7 +22,7 @@ const server = createServer((req, res) => {
   res.setHeader("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce}' 'strict-dynamic'; connect-src ${connect}; base-uri 'none'`);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   const tag = req.url === "/removed" ? "" :
-    `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
+    `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-love-note="见字如面" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
   res.end(`<!doctype html><button>Host page</button><script nonce="${nonce}">
     window.violations = [];
     document.addEventListener("securitypolicyviolation", e => violations.push(e.effectiveDirective));
@@ -85,6 +85,31 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "love-note") {
+        assert.equal(await read('document.querySelector("canvas").parentElement.dataset.loveNote'), "见字如面");
+      }
+      if (item.slug === "scroll-snowman" || item.slug === "santa-hat") {
+        const right = `(() => {
+          const c = document.querySelector("canvas");
+          return c.getContext("2d").getImageData(c.width/2,0,c.width/2,c.height).data.some((v,i)=>i%4===3 && v>0);
+        })()`;
+        if (item.slug === "scroll-snowman") {
+          await read('document.body.style.height="300vh"');
+          await ready("!" + right);
+          await read("scrollTo(0,document.body.scrollHeight)");
+          await ready(right);
+          await read("scrollTo(0,0)");
+        } else {
+          await ready(right);
+          await read(`const target = document.createElement("button");
+            target.style.marginTop="180px";
+            target.textContent="Target";
+            target.dataset.srHat="";
+            document.body.append(target)`);
+          await ready("!" + right);
+          await read("target.remove()");
+        }
+      }
       if (item.slug === "frosted-window") {
         const alpha = `(() => {
           const c = document.querySelector("canvas");

@@ -272,11 +272,13 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 63 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 67 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 All effects support previews and hosting. The [theme checklist](STARRUDDER_EFFECTS.md) tracks the remaining references. With the dev server on port 4000, run `node --experimental-strip-types scripts/test-effect-demos.mjs` to check desktop and mobile layouts, reduced motion, pause, playback and colour changes in Chrome.
 
 For magnetic buttons, mark each participating button or link with `data-sr-magnet`. The hosted effect leaves unmarked elements alone. Add `data-scramble="Hello"` to the text scramble installation script to display a short message near each tap. Standalone text exports use the detail page input.
+
+Add `data-love-note="With love"` to the hosted script for a public note of up to 16 characters. Mark a target with `data-sr-hat` to position the Santa hat above it. Leave enough space for the hat.
 
 Add `data-bunting="HAPPY BIRTHDAY"` to the hosted script for custom pennants. The detail page also embeds your text in standalone downloads. Rose petals rest on visible h1, h2 and h3 headings within their container or on the hosted page.
 

@@ -35,6 +35,10 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [滚动雪人](https://starrudder.cc/zh/effects/scroll-snowman): 戴着礼帽的雪人随页面滚动，围巾迎风摆动，点按时跳起来挥手。
+- [浪漫情书](https://starrudder.cc/zh/effects/love-note): 爱心在信封四周升起，点按可收起或展开写有自定义短句的信纸。
+- [圣诞帽](https://starrudder.cc/zh/effects/santa-hat): 雪花绣纹和白色绒边装点帽檐，点按让帽子歪向一边，绒球跟着弹动。
+- [圣诞倒数日历](https://starrudder.cc/zh/effects/advent-calendar): 圣诞倒数日历藏着 24 扇小门，点按数字揭开星星或礼物，再点一次合上。
 - [醒狮纳福](https://starrudder.cc/zh/effects/lion-dance): 金边醒狮摇头舞须，点按时腾空跃起，红金彩纸向四周撒开。
 - [四季变换](https://starrudder.cc/zh/effects/four-seasons): 一棵树从春日繁花走过盛夏绿荫、秋日金叶和冬雪，点按可提前换季。
 - [丘比特之箭](https://starrudder.cc/zh/effects/cupids-arrow): 金色箭杆拖着爱心尾迹划过弧线，在指定落点绽放出一簇小爱心。

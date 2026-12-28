@@ -6,6 +6,7 @@
   const endpoint = new URL("/api/embed/" + key + "?rules=1", script.src).href;
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
+  if (script.dataset.loveNote) host.dataset.loveNote = script.dataset.loveNote.slice(0, 16);
   if (script.dataset.scramble) host.dataset.scramble = script.dataset.scramble.slice(0, 16);
   if (script.dataset.bunting) host.dataset.bunting = script.dataset.bunting;
   host.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483000";
