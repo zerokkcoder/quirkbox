@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import test from "node:test";
+import { editions, orderBenefits, matchesBenefits } from "../src/features/billing/benefits.ts";
 import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
 import { cents, checkStore, sandboxClient, transactionOffer, storeId } from "../src/features/billing/pancake.ts";
@@ -42,7 +43,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(sandboxClient(), null);
   assert.equal(await transactionOffer(), null);
   process.env.WAFFO_ENV = "test";
-  const offer = { environment: "SANDBOX", merchantId, productId, planId: randomUUID(), planRevision: 3, sku: "pro-v1", version: "0.1.0", amountMinor: 1234, currency: "USD", period: "days30", active: true };
+  const offer = { benefits: editions[0], environment: "SANDBOX", merchantId, productId, planId: randomUUID(), planRevision: 3, sku: "pro-v1", version: "0.1.0", amountMinor: 1234, currency: "USD", period: "days30", active: true };
   assert.equal(offer.amountMinor, 1234);
   for (const bad of ["0", "-1", 1, "12.345", "1e3", "42949672.96", " 12", "NaN"]) assert.equal(cents(bad), null);
   const client = sandboxClient();
@@ -115,6 +116,11 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(a.orderId, b.orderId);
   assert.equal(requests[0].metadata.requestId, requests[1].metadata.requestId);
   assert.equal(requests[0].priceSnapshot, undefined);
+  const snapshot = await db.order.findUniqueOrThrow({ where: { id: a.orderId } });
+  assert.deepEqual(snapshot.benefitSnapshot, editions[0]);
+  assert.equal(requests[0].metadata.benefitId, "pro-hosted-v1");
+  assert.equal(orderBenefits({ ...snapshot, benefitSnapshot: { ...editions[0], domains: 100 } }), undefined);
+  assert.ok(matchesBenefits({ ...snapshot, benefitSnapshot: null }, { version: "0.1.0" }));
   assert.equal(checkoutAmount(offer, user.id), 1234);
   assert.equal(await db.payment.count({ where: merchant }), 1);
   host = "checkout.waffo.ai.example.invalid";
@@ -152,6 +158,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await db.paymentEvent.count({ where: merchant }), 0);
   const wrong = (id, fields) => notify({ ...event, eventId: id, data: { ...event.data, paymentId: id, ...fields } });
   assert.equal(await wrong("PAY_other", { merchantProvidedBuyerIdentity: randomUUID() }), 409);
+  assert.equal(await wrong("PAY_benefits", { orderMetadata: { ...event.data.orderMetadata, benefitId: "business-hosted-v1" } }), 409);
   assert.equal(await wrong("PAY_price", { chargedAmount: "0.01" }), 409);
   assert.deepEqual(await status(), { status: "PENDING" });
   const base = { ...event, timestamp: new Date().toISOString() };
@@ -175,6 +182,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   host = "checkout.waffo.ai";
   offer.sku = "business-v1";
   offer.period = "days365";
+  offer.benefits = editions[1];
   const pending = await pay();
   const unpaid = { id: "ORD_2222222222222222222222", storeId, testMode: true, status: "pending",
     merchantProvidedBuyerIdentity: user.id, orderMerchantExternalId: pending.orderId, currency: "USD",
@@ -187,6 +195,15 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await reconcile(pending.orderId, user.id), "orderClosed");
   const annual = await pay();
   assert.notEqual(annual.orderId, pending.orderId);
+  const ended = new Date(Date.now() - 60000);
+  const started = new Date(+ended - 365 * 86400000);
+  const old = await db.order.create({ data: { userId: user.id, environment: "SANDBOX", merchantId, sku: "business-v1",
+    status: "PAID", billingPeriod: "days365", termsVersion: "test", priceVersion: "old", amountMinor: 4900, currency: "USD",
+    payments: { create: { status: "SUCCEEDED", periodNumber: 1, periodStart: started, periodEnd: ended } },
+    entitlements: { create: { resource: "snow", version: "0.1.0", period: "1", startsAt: started, expiresAt: ended } },
+    sites: { create: { slot: 1, domain: "paused.example.com", verifiedAt: started, revision: 1, paused: true,
+      releases: { create: { revision: 1, effect: "snow", version: "0.1.0", path: "/blog" } } } },
+  }, include: { sites: true } });
   const business = { ...base, eventId: "PAY_business", data: { ...base.data, paymentId: "PAY_business",
     orderId: "ORD_business", orderMerchantExternalId: annual.orderId, orderMetadata: requests.at(-1).metadata } };
   const refund = (id, value) => ({ ...business, eventType: "refund.succeeded", eventId: id, data: {
@@ -194,6 +211,10 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await notify(refund("REF_1", "2.34")), 200);
   assert.equal(await notify(business), 200);
   await checkDays(annual.orderId, 365);
+  const retained = await db.effectSite.findUniqueOrThrow({ where: { key: old.sites[0].key }, include: { releases: true } });
+  assert.equal(retained.orderId, annual.orderId);
+  assert.equal(retained.paused, true);
+  assert.equal(retained.releases[0].path, "/blog");
   assert.equal(await notify(refund("REF_1", "2.34")), 200);
   assert.equal(await notify(refund("REF_2", "10.00")), 200);
   assert.equal(await db.entitlement.count({ where: { orderId: annual.orderId, revokedAt: null } }), 0);
@@ -201,6 +222,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal((await db.order.findUniqueOrThrow({ where: { id: annual.orderId } })).status, "REFUNDED");
   offer.sku = "pro-v1";
   offer.period = "days30";
+  offer.benefits = editions[0];
   const retryOffer = { ...offer };
   const paid = { id: base.data.paymentId, testMode: true, status: "succeeded" };
   const remote = { storeId, merchantProvidedBuyerIdentity: user.id, currency: "USD", onetimeProduct: { id: productId } };
@@ -251,7 +273,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(checkoutEnabled(), true);
   const resultUrl = "https://starrudder.cc/checkout/result";
   await assert.rejects(checkout(retryOffer, user.id, resultUrl), /Invalid merchant or offer/);
-  const plan = { id: offer.planId, revision: 3, effects: true, syncState: "synced", productId,
+  const plan = { id: offer.planId, revision: 3, domains: 1, hosting: true, clientSites: false, seoScans: null, effects: true, syncState: "synced", productId,
     period: "days30", amountMinor: 1900, remoteState: "active", checkedAt: new Date() };
   const findPlan = db.paidPlan.findUnique;
   db.paidPlan.findUnique = async () => plan;
@@ -261,6 +283,9 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   plan.differences = "生产差异";
   assert.equal(await transactionOffer(), null);
   plan.differences = null;
+  plan.domains = 3;
+  assert.equal(await transactionOffer(), null);
+  plan.domains = 1;
   const liveOffer = await transactionOffer();
   assert.equal(liveOffer.environment, "LIVE");
   const liveCheckout = () => checkout(liveOffer, user.id, resultUrl);

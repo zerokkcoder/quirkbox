@@ -215,6 +215,7 @@ model Order {
   sku            String             @db.VarChar(80)
   termsVersion   String             @db.VarChar(32)
   priceVersion   String             @db.VarChar(32)
+  benefitSnapshot Json?
   planId         String?            @db.Char(36)
   planRevision   Int?
   billingPeriod  String?            @db.VarChar(16)

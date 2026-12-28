@@ -1,5 +1,6 @@
 import type { Order, Payment, Prisma } from "@prisma/client";
 import type { WebhookEvent } from "@waffo/pancake-ts";
+import { orderBenefits } from "./benefits.ts";
 import { db } from "../../lib/db.ts";
 import { cents, proBundle, sandboxMerchant, storeId } from "./pancake.ts";
 
@@ -97,20 +98,20 @@ export async function reviewPeriod(orderId: string, disputeRef: string, updatedA
   });
 }
 
-export function durationMs(sku: string, period: string | null) {
-  if (sku === proBundle.sku && period === "days30") return 30 * 86400000;
-  if (sku === "business-v1" && period === "days365") return 365 * 86400000;
-  return 0;
+export function durationMs(order: Order) {
+  return (orderBenefits(order)?.days ?? 0) * 86400000;
 }
 
-async function issueGrants(tx: Prisma.TransactionClient, payment: Payment, startsAt: Date, expiresAt: Date) {
+async function issueGrants(tx: Prisma.TransactionClient, order: Order, payment: Payment, startsAt: Date, expiresAt: Date) {
+  const benefits = orderBenefits(order);
+  if (!benefits) throw Error("Unknown order benefits");
   const { orderId, paymentRequestId } = payment;
   const period = String(payment.periodNumber);
   const cases = await tx.dispute.findMany({ where: { paymentRequestId }, select: { decision: true, held: true } });
   if (cases.some(d => d.decision === "lostRevoked")) return { count: 0 };
   const suspended = cases.some(d => d.held);
-  return tx.entitlement.createMany({ skipDuplicates: true, data: [...proBundle.resources, "seo-unlimited"].map(resource => ({
-    orderId, resource, period, version: proBundle.version, startsAt, expiresAt, suspended,
+  return tx.entitlement.createMany({ skipDuplicates: true, data: [...benefits.resources, benefits.seo].map(resource => ({
+    orderId, resource, period, version: benefits.version, startsAt, expiresAt, suspended,
   })) });
 }
 
@@ -132,14 +133,39 @@ export async function replayGrants(orderId: string, paymentEventId: number, acto
     });
     const payment = event?.payment;
     let result = "blocked";
-    if (event && payment?.periodStart && payment.periodEnd && payment.providerId &&
+    if (event && payment?.periodStart && orderBenefits(payment.order) && payment.periodEnd && payment.providerId &&
       event.eventId === [storeId, event.eventType, payment.providerId].join(":") &&
       event.amountMinor === payment.order.amountMinor && payment.refundedMinor < event.amountMinor) {
-      const issued = await issueGrants(tx, payment, payment.periodStart, payment.periodEnd);
+      const issued = await issueGrants(tx, payment.order, payment, payment.periodStart, payment.periodEnd);
       result = String(issued.count);
     }
     await tx.adminAudit.create({ data: { actorId, reference: orderId, action: "REPLAY_GRANTS", requestId, paymentEventId, reason, result } });
     return result === "blocked" ? "replayBlocked" : result === "0" ? "replayUnchanged" : "replayRestored";
+  });
+}
+
+async function carrySites(tx: Prisma.TransactionClient, order: Order, startsAt: Date) {
+  const { userId, environment, merchantId, sku, billingPeriod } = order;
+  const benefits = orderBenefits(order);
+  if (!userId || !benefits?.hosting) return;
+  // Look at the last purchase even if it has no sites. Never resurrect an older binding.
+  const previous = await tx.payment.findFirst({
+    where: { environment, merchantId, status: "SUCCEEDED", periodNumber: 1, orderId: { not: order.id },
+      order: { userId, sku, billingPeriod } },
+    orderBy: [{ periodEnd: "desc" }, { createdAt: "desc" }],
+    include: { order: { include: { entitlements: true } } },
+  });
+  if (!previous?.periodStart || !previous.periodEnd || previous.periodEnd > startsAt ||
+      previous.order.status !== "PAID" || previous.refundedMinor >= previous.order.amountMinor ||
+      orderBenefits(previous.order)?.id !== benefits.id) return;
+  const { periodStart, periodEnd } = previous;
+  const eligible = previous.order.entitlements.some(g => g.period === "1" && !g.suspended && !g.revokedAt &&
+    g.version === benefits.version && benefits.resources.includes(g.resource) &&
+    +g.startsAt === +periodStart && g.expiresAt?.getTime() === +periodEnd);
+  if (!eligible) return;
+  await tx.effectSite.updateMany({
+    where: { orderId: previous.orderId, verifiedAt: { not: null }, slot: { lte: benefits.domains } },
+    data: { orderId: order.id, connectedAt: null },
   });
 }
 
@@ -152,7 +178,8 @@ export async function applyPeriod(tx: Prisma.TransactionClient, order: Order, pa
     await tx.entitlement.updateMany({ where: { orderId, period, revokedAt: null }, data: { revokedAt: now } });
     if (!await tx.entitlement.count({ where: { orderId, revokedAt: null, expiresAt: { gt: now } } })) next = "REFUNDED";
   } else if (grant && payment.status === "SUCCEEDED" && periodStart && periodEnd) {
-    await issueGrants(tx, payment, periodStart, periodEnd);
+    const issued = await issueGrants(tx, order, payment, periodStart, periodEnd);
+    if (next === "PENDING" && issued.count && periodEnd > now) await carrySites(tx, order, periodStart);
     if (next === "PENDING" && order.checkoutLocale && !order.receiptStatus && periodEnd > now) {
       await tx.order.update({ where: { id: orderId }, data: { receiptStatus: "queued" } });
     }

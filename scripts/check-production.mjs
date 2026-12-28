@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { db } from "../src/lib/db.ts";
+import { planBenefits } from "../src/features/billing/benefits.ts";
 import { plans } from "../src/config/plans.ts";
 import { loginEnabled } from "../src/features/account/server/auth.ts";
 import { mailTransport } from "../src/features/account/server/mail.ts";
@@ -58,11 +59,12 @@ await check("MySQL 已应用当前源码全部迁移，无未完成迁移", asyn
   assert.ok(expected.length && rows.every(row => row.finished_at));
   assert.deepEqual(rows.map(row => row.migration_name).sort(), expected);
 });
-await check("Free、Pro、Business 套餐价格及周期与定价页一致", async () => {
-  const catalog = await db.paidPlan.findMany({ select: { name: true, period: true, amountMinor: true } });
+await check("Free、Pro、Business 价格、周期及付费套餐权益与当前版本一致", async () => {
+  const catalog = await db.paidPlan.findMany();
   for (const { name, billing, usd } of plans) {
     const period = billing;
-    assert.ok(catalog.some(p => p.name === name && p.period === period && p.amountMinor === usd * 100));
+    assert.ok(catalog.some(p => p.name === name && p.period === period && p.amountMinor === usd * 100 &&
+      (name === "Free" || planBenefits(name === "Pro" ? "pro-v1" : "business-v1", p))));
   }
 });
 await check("存在可用超级管理员，首次登录后移除临时密码", async () => {

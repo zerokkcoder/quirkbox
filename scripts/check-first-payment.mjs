@@ -1,6 +1,7 @@
+import { orderBenefits } from "../src/features/billing/benefits.ts";
 import { durationMs } from "../src/features/billing/fulfillment.ts";
 import { db } from "../src/lib/db.ts";
-import { catalogClient, cents, proBundle, storeId, transactionScope } from "../src/features/billing/pancake.ts";
+import { catalogClient, cents, storeId, transactionScope } from "../src/features/billing/pancake.ts";
 import { amount, readInquiry } from "../src/features/billing/reconcile.ts";
 
 export async function firstPayment(id) {
@@ -20,7 +21,9 @@ export async function firstPayment(id) {
   const charges = payments.filter(p => p.status === "succeeded");
   const [charge] = charges;
   const now = new Date();
-  const granted = resource => order.entitlements.some(g => g.resource === resource && g.version === proBundle.version &&
+  const benefits = orderBenefits(order);
+  if (!benefits) throw Error("Unknown order benefits");
+  const granted = resource => order.entitlements.some(g => g.resource === resource && g.version === benefits.version &&
     !g.revokedAt && !g.suspended && +g.startsAt === +first.periodStart && +g.expiresAt === +first.periodEnd);
   return {
     "正式订单、购买账号和商品匹配": onetimeOrders.length === 1 && remote.testMode === false &&
@@ -28,7 +31,7 @@ export async function firstPayment(id) {
       remote.merchantProvidedBuyerIdentity === order.userId && !!order.providerOrderId && remote.id === order.providerOrderId &&
       remote.onetimeProduct?.id === order.priceVersion && remote.status === "completed",
     "授权期限有效": first.periodStart && first.periodEnd && first.periodStart <= now && first.periodEnd > now &&
-      +first.periodEnd - +first.periodStart === durationMs(order.sku, order.billingPeriod),
+      +first.periodEnd - +first.periodStart === durationMs(order),
     "唯一成功扣款与订单金额一致": order.status === "PAID" && first.status === "SUCCEEDED" &&
       payments.length < 100 && charges.length === 1 && charge.testMode === false &&
       charge.orderMerchantExternalId === id && charge.orderId === order.providerOrderId &&
@@ -39,8 +42,8 @@ export async function firstPayment(id) {
     "付款回调已处理": first.events.some(e => e.eventType === "order.completed" && e.processedAt &&
       e.providerStatus === "succeeded" && e.amountMinor === order.amountMinor && e.eventId === [storeId, e.eventType, first.providerId].join(":")),
     "无待处理事件": first.events.every(e => e.processedAt),
-    "六项特效授权与账期一致": proBundle.resources.every(granted),
-    "SEO 不限次授权与账期一致": granted("seo-unlimited"),
+    "六项特效授权与账期一致": benefits.resources.every(granted),
+    "SEO 不限次授权与账期一致": granted(benefits.seo),
     "确认邮件已交给 SMTP": order.receiptStatus === "sent" && !!order.receiptAt,
   };
 }

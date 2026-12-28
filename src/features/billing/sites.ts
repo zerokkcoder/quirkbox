@@ -3,6 +3,7 @@ import { isIP } from "node:net";
 import { domainToASCII } from "node:url";
 import { db } from "../../lib/db.ts";
 import { grantsFor, paidSeoOrder } from "./orders.ts";
+import { orderBenefits } from "./benefits.ts";
 import { proBundle } from "./pancake.ts";
 
 export const hostingEnabled = () => process.env.EFFECT_HOSTING_ENABLED !== "false";
@@ -18,22 +19,22 @@ export function siteDomain(value: unknown) {
 
 export function hostedGrant(grant: Awaited<ReturnType<typeof grantsFor>>[number]) {
   const { order } = grant;
+  const benefits = orderBenefits(order);
   return grant.expiresAt && order.merchantId && order.merchantId === process.env.WAFFO_MERCHANT_ID?.trim() &&
-    ((order.sku === proBundle.sku && order.billingPeriod === "days30") ||
-      (order.sku === "business-v1" && order.billingPeriod === "days365")) &&
-    grant.version === proBundle.version && proBundle.resources.includes(grant.resource);
+    benefits?.hosting && grant.version === benefits.version && benefits.resources.includes(grant.resource) ? benefits : null;
 }
 
 export async function sitePlans(userId: string, orderId?: string) {
-  const plans = new Map<string, { id: string; name: string; limit: number; expiresAt: Date; effects: string[] }>();
+  const plans = new Map<string, { id: string; name: string; version: string; limit: number; expiresAt: Date; effects: string[] }>();
   for (const grant of await grantsFor(userId, orderId)) {
     const { order } = grant;
     const business = order.sku === "business-v1";
-    if (!grant.expiresAt || !hostedGrant(grant)) continue;
+    const benefits = hostedGrant(grant);
+    if (!grant.expiresAt || !benefits) continue;
     const current = plans.get(grant.orderId);
     if (current) current.effects.push(grant.resource);
     else plans.set(grant.orderId, { effects: [grant.resource], id: grant.orderId, name: business ? "Business" : "Pro",
-      limit: business ? 3 : 1, expiresAt: grant.expiresAt });
+      version: benefits.version, limit: benefits.domains, expiresAt: grant.expiresAt });
   }
   const sites = await db.effectSite.findMany({ where: { orderId: { in: [...plans.keys()] } }, orderBy: { slot: "asc" },
     include: { releases: { orderBy: { revision: "desc" }, take: 2 } } });

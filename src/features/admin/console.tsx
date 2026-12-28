@@ -325,7 +325,7 @@ export function AdminConsole() {
                 !item.revision ? "待发布" : item.paused ? "已暂停" : item.connectedAt ? "已连接" : "待连接";
               const manage = (action: "PAUSE_SITE" | "RESUME_SITE" | "ROLLBACK_SITE" | "REMOVE_SITE") =>
                 <Button variant="outline" size="sm" className={action === "REMOVE_SITE" ? "text-destructive" : ""}
-                  disabled={pending} aria-haspopup="dialog" onClick={() => open({ action, label: item.domain, reference: item.key,
+                  disabled={pending} aria-haspopup="dialog" onClick={() => open({ action, label: item.domain, reference: item.key, orderId: item.orderId,
                     revision: item.revision, paused: item.paused, requestId: crypto.randomUUID() })}>{l[action]}</Button>;
               return <details key={item.key} className="group">
                 <summary className={rowClass}>
@@ -384,6 +384,8 @@ export function AdminConsole() {
                 </summary>
                 <div className="grid min-w-0 gap-3 bg-muted/30 p-4 text-sm sm:px-6">
                 <p className="break-all font-medium">订单号 · {item.id}</p>
+                {item.benefits && <p className={small}>购买权益 · {item.benefits.days} 天 · {item.benefits.domains} 个托管域名 ·
+                  {item.benefits.resources.length} 款特效 v{item.benefits.version} · SEO 不限次 · {item.benefits.id}</p>}
                 {item.providerOrderId && <p className={small}>平台订单 · {item.providerOrderId}</p>}
                 {item.canReconcile && (item.status === "PENDING" || refunding) && item.nextCheckAt && <p className={small}>下次自动核对 · {date(item.nextCheckAt)}</p>}
                 {item.reminders.map(reminder => <div key={reminder.days} className={small}>

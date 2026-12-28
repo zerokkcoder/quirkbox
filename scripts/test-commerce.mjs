@@ -10,6 +10,8 @@ import { parseRules, releaseRules } from "../src/features/billing/release-rules.
 import { grantsFor, orderFor, ordersFor } from "../src/features/billing/orders.ts";
 import { accessFor, billingFor, consume } from "../src/features/seo-scan/lib/quota.ts";
 import { proBundle, sandboxMerchant } from "../src/features/billing/pancake.ts";
+import { applyPeriod } from "../src/features/billing/fulfillment.ts";
+import { editions } from "../src/features/billing/benefits.ts";
 import { deliverExpiryReminders, expiryMessage, reminderFailure } from "../src/features/billing/expiry.ts";
 import { price } from "../src/features/billing/money.ts";
 
@@ -251,7 +253,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       }
       const manage = (action, fields = {}) => fetch(base + "/api/admin", {
         method: "POST", headers: { origin: base, "content-type": "application/json", cookie: "sr-admin=" + adminToken },
-        body: JSON.stringify({ action, reference: site.key, revision: "3", paused: "false", confirm: "yes",
+        body: JSON.stringify({ action, reference: site.key, orderId: fixture.id, revision: "3", paused: "false", confirm: "yes",
           reason: "Site support test", requestId: randomUUID(), ...fields }),
       });
       const expiring = await manage("list", { view: "orders", page: 0, query: "7 天内到期" });
@@ -263,6 +265,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal(row.key, site.key);
       assert.equal(row.order.user.email, email);
       assert.equal((await manage("PAUSE_SITE", { reason: "" })).status, 400);
+      assert.equal((await manage("PAUSE_SITE", { orderId: randomUUID() })).status, 409);
       assert.equal((await manage("PAUSE_SITE", { revision: "2" })).status, 409);
       const requestId = randomUUID();
       assert.equal((await manage("PAUSE_SITE", { requestId })).status, 200);
@@ -371,8 +374,32 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal((await download()).status, 404);
       assert.equal((await grantsFor(userId, fixture.id))[0].id, replacementGrant.id);
       assert.equal((await totals())[0].views, 2);
-      assert.equal(await postSite({ action: "remove", key: tracked.key }), 204);
-      assert.deepEqual(await totals(), []);
+      await db.entitlement.delete({ where: { id: replacementGrant.id } });
+      await db.payment.delete({ where: { paymentRequestId: replacement.paymentRequestId } });
+      assert.equal((await fetch(moduleUrl, { headers })).status, 404);
+      const repurchase = await db.order.create({ data: { ...data, ...scoped, sku: "business-v1", billingPeriod: "days365",
+        benefitSnapshot: editions[1], providerOrderId: randomUUID(),
+        payments: { create: { status: "SUCCEEDED", periodNumber: 1, periodStart: new Date(), periodEnd: expiresAt } },
+      }, include: { payments: true } });
+      const nextOrder = { orderId: repurchase.id };
+      try {
+        await db.$transaction(async tx => {
+          const status = await applyPeriod(tx, repurchase, repurchase.payments[0], true, new Date());
+          await tx.order.update({ where: { id: repurchase.id }, data: { status } });
+        });
+        assert.equal((await fetch(moduleUrl, { headers })).status, 200);
+        assert.equal((await totals())[0].views, 2);
+        const [renewed] = await sitePlans(userId, repurchase.id);
+        assert.equal(renewed.limit, 3);
+        assert.deepEqual(renewed.sites.map(s => s.key), [tracked.key]);
+        assert.equal(await postSite({ action: "remove", key: tracked.key }), 404);
+        assert.equal(await postSite({ action: "remove", key: tracked.key, ...nextOrder }), 204);
+        assert.deepEqual(await totals(), []);
+      } finally {
+        await db.entitlement.deleteMany({ where: nextOrder });
+        await db.payment.deleteMany({ where: nextOrder });
+        await db.order.delete({ where: { id: repurchase.id } });
+      }
     } finally {
       await db.entitlement.deleteMany({ where });
       await db.payment.deleteMany({ where });

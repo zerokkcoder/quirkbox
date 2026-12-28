@@ -1,4 +1,5 @@
 import initialPlans from "../../../prisma/plans.json";
+import { orderBenefits } from "../billing/benefits";
 import { expiryMessage } from "../billing/expiry";
 import { receipt } from "../billing/delivery";
 import { proBundle, sandboxMerchant, transactionScope } from "../billing/pancake";
@@ -166,7 +167,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
             entitlements: { select: { period: true, resource: true, revokedAt: true, suspended: true, startsAt: true, expiresAt: true } },
             sites: { select: { domain: true, verifiedAt: true, revision: true, paused: true, connectedAt: true }, orderBy: { slot: "asc" } },
             reminders: { orderBy: { days: "desc" } },
-            receiptStatus: true, receiptAt: true, checkoutLocale: true, nextCheckAt: true,
+            benefitSnapshot: true, receiptStatus: true, receiptAt: true, checkoutLocale: true, nextCheckAt: true,
             merchantId: true, billingPeriod: true, id: true, createdAt: true, environment: true, sku: true, providerOrderId: true, status: true, currency: true, amountMinor: true,
             user: { select: { email: true } },
             payments: { orderBy: { periodNumber: "desc" }, select: {
@@ -183,9 +184,10 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
               } },
             } },
           },
-        })).map(({ merchantId, billingPeriod, entitlements, ...item }) => {
+        })).map(({ merchantId, billingPeriod, benefitSnapshot, entitlements, ...item }) => {
           const current = scope?.merchantId === merchantId && scope.environment === item.environment;
           return { kind: "order" as const, ...item,
+          benefits: orderBenefits({ sku: item.sku, billingPeriod, benefitSnapshot }),
           previewOnly: item.environment === "SANDBOX" && !process.env.WAFFO_TEST_RECEIPT_TO?.trim(),
           reviewable: item.environment === "SANDBOX" && merchantId === sandboxMerchant(),
           canResend: current && item.status === "PAID" && !!item.user && ["en", "zh"].includes(item.checkoutLocale ?? "") &&

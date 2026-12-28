@@ -22,10 +22,10 @@ test("production disables Test checkout even with a configured Test merchant", (
   assert.equal(sandboxMerchant(), null);
 });
 
-test("recurring grants require a successful charge and a complete period, and respect dispute decisions", async () => {
+test("fixed-term grants require a successful charge and a complete period, and respect dispute decisions", async () => {
   const now = new Date("2028-02-29T00:00:00Z");
   const periodEnd = new Date("2028-03-29T00:00:00Z");
-  const order = { id: "fixture", status: "PENDING", amountMinor: 1900 };
+  const order = { id: "fixture", sku: "pro-v1", billingPeriod: "days30", benefitSnapshot: null, status: "PENDING", amountMinor: 1900 };
   const payment = { status: "SUCCEEDED", periodNumber: 2, orderId: order.id, paymentRequestId: "second",
     periodStart: now, periodEnd, refundedMinor: 0 };
   const cases = [];
@@ -38,6 +38,7 @@ test("recurring grants require a successful charge and a complete period, and re
     entitlement: { createMany: ({ data, skipDuplicates }) => {
       assert.equal(skipDuplicates, true);
       grants.push(...data);
+      return { count: data.length };
     } },
   };
   for (const change of [{ status: "PENDING" }, { status: "FAILED" }, { periodStart: null }, { periodEnd: null }]) {

@@ -3,7 +3,6 @@ import { siteConfig } from "@/config/site";
 import { db } from "@/lib/db";
 import { allow, session } from "@/features/account/server/auth";
 import { readBody } from "@/features/billing/body";
-import { proBundle } from "@/features/billing/pancake";
 import { parseRules, releaseRules } from "@/features/billing/release-rules";
 import { siteDomain, sitePlans, verifySite } from "@/features/billing/sites";
 
@@ -55,7 +54,7 @@ export async function POST(request: NextRequest) {
         live.startsAt?.getTime() === rules.startsAt?.getTime() && live.endsAt?.getTime() === rules.endsAt?.getTime()) return reply(409);
       const revision = site.revision + 1;
       await db.effectSite.update({ where, data: { revision, connectedAt: null, paused: false,
-        releases: { create: { ...rules, effect: body.effect, version: proBundle.version, revision } } } });
+        releases: { create: { ...rules, effect: body.effect, version: plan.version, revision } } } });
       return reply(204);
     }
     if (site.revision && (body.action === "pause" || body.action === "resume")) {

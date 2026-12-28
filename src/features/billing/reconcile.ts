@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { db } from "../../lib/db.ts";
-import { catalogClient, cents, proBundle, storeId, transactionScope } from "./pancake.ts";
+import { catalogClient, cents, storeId, transactionScope } from "./pancake.ts";
+import { matchesBenefits } from "./benefits.ts";
 import { applyPeriod, durationMs } from "./fulfillment.ts";
 
 const query = `query Reconcile($storeId: String!, $ref: String!) {
@@ -58,7 +59,7 @@ export async function reconcile(id: string, actorId: string) {
   const first = order?.payments[0];
   if (!order?.userId || !order.planId || first?.periodNumber !== 1 || order.currency !== "USD" ||
       !["PENDING", "PAID", "REFUNDED"].includes(order.status) ||
-      order.payments.length !== 1 || !durationMs(order.sku, order.billingPeriod)) return "orderReview";
+      order.payments.length !== 1 || !durationMs(order)) return "orderReview";
 
   const review = async (reason: string, tx: Prisma.TransactionClient = db) => {
     await tx.paymentEvent.create({ data: { ...scope, paymentRequestId: first.paymentRequestId,
@@ -79,7 +80,7 @@ export async function reconcile(id: string, actorId: string) {
       !/^ORD_[a-zA-Z0-9]{22}$/.test(s.id) || (order.providerOrderId && order.providerOrderId !== s.id) ||
       s.onetimeProduct?.id !== order.priceVersion || s.currency !== order.currency ||
       meta.productId !== order.priceVersion || meta.planId !== order.planId || meta.revision !== String(order.planRevision) ||
-      meta.requestId !== first.paymentRequestId || meta.version !== proBundle.version || meta.sku !== order.sku ||
+      meta.requestId !== first.paymentRequestId || !matchesBenefits(order, meta) || meta.sku !== order.sku ||
       payments.some(p => p.testMode !== testMode || p.orderId !== s.id || p.orderMerchantExternalId !== id)) return review("identity");
 
   if (s.status !== "completed") {
@@ -112,7 +113,7 @@ export async function reconcile(id: string, actorId: string) {
   const matches = payments.filter(p => p.status === "succeeded");
   const [p] = matches;
   const start = first.periodStart ?? new Date();
-  const end = new Date(+start + durationMs(order.sku, order.billingPeriod));
+  const end = new Date(+start + durationMs(order));
   if (matches.length !== 1 || (first.providerId && first.providerId !== p.id) ||
       (first.periodEnd && +first.periodEnd !== +end) || !Array.isArray(p.refunds)) return review("period");
   if (!/^PAY_[a-zA-Z0-9]{22}$/.test(p.id) || amount(p) !== order.amountMinor ||

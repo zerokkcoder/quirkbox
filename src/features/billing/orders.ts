@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { editions, orderBenefits } from "./benefits.ts";
 import { db } from "../../lib/db.ts";
 
 const environment = process.env.NODE_ENV === "production" ? "LIVE" : "SANDBOX";
@@ -19,7 +20,9 @@ export function paidSeoPeriods(now: Date) {
       AND p.periodStart = e.startsAt AND p.periodEnd = e.expiresAt
     WHERE o.environment = ${environment} AND o.merchantId = ${process.env.WAFFO_MERCHANT_ID?.trim() || null}
       AND o.status = 'PAID' AND o.subscriptionId IS NOT NULL
-      AND ((o.sku = 'pro-v1' AND o.billingPeriod = 'days30') OR (o.sku = 'business-v1' AND o.billingPeriod = 'days365'))
+      AND (${Prisma.join(editions.map(b => Prisma.sql`(o.sku = ${b.sku} AND o.billingPeriod = ${b.period}
+        AND (o.benefitSnapshot IS NULL OR (JSON_CONTAINS(o.benefitSnapshot, ${JSON.stringify(b)})
+          AND JSON_CONTAINS(${JSON.stringify(b)}, o.benefitSnapshot) AND e.version = ${b.version})))`), " OR ")})
       AND p.periodNumber > 0 AND p.status = 'SUCCEEDED' AND p.refundedMinor < o.amountMinor
       AND e.resource = 'seo-unlimited' AND e.revokedAt IS NULL AND e.suspended = FALSE
       AND e.startsAt <= ${now} AND e.expiresAt > ${now}`;
@@ -57,12 +60,18 @@ export async function grantsFor(userId: string, orderId?: string) {
       resource: { not: "seo-unlimited" }, revokedAt: null, suspended: false, startsAt: { lte: now }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
     },
     select: { id: true, resource: true, version: true, startsAt: true, expiresAt: true, period: true, orderId: true,
-      order: { select: { merchantId: true, sku: true, termsVersion: true, billingPeriod: true, amountMinor: true,
+      order: { select: { merchantId: true, benefitSnapshot: true, sku: true, termsVersion: true, billingPeriod: true, amountMinor: true,
         payments: { where: { status: "SUCCEEDED", periodStart: { lte: now }, periodEnd: { gt: now } },
           select: { periodNumber: true, periodStart: true, periodEnd: true, refundedMinor: true } } } } },
     orderBy: { id: "desc" },
   });
-  return grants.filter(g => !g.order.billingPeriod || g.order.payments.some(p =>
-    p.periodNumber && String(p.periodNumber) === g.period && p.refundedMinor < g.order.amountMinor &&
-    p.periodStart?.getTime() === g.startsAt.getTime() && p.periodEnd?.getTime() === g.expiresAt?.getTime()));
+  return grants.filter(g => {
+    if (g.order.benefitSnapshot !== null) {
+      const benefits = orderBenefits(g.order);
+      if (!benefits || g.version !== benefits.version || !benefits.resources.includes(g.resource)) return false;
+    }
+    return !g.order.billingPeriod || g.order.payments.some(p =>
+      p.periodNumber && String(p.periodNumber) === g.period && p.refundedMinor < g.order.amountMinor &&
+      p.periodStart?.getTime() === g.startsAt.getTime() && p.periodEnd?.getTime() === g.expiresAt?.getTime());
+  });
 }

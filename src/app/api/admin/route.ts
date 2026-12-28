@@ -103,11 +103,11 @@ export async function POST(req: NextRequest) {
       if (!reason || reason.length > 255) return fail("reasonRequired");
       if (typeof reference !== "string" || !uuid.test(reference) || typeof body.requestId !== "string" ||
         !uuid.test(body.requestId) || typeof body.revision !== "string" || !/^\d{1,10}$/.test(body.revision) ||
-        !["true", "false"].includes(body.paused)) return fail("invalid");
+        typeof body.orderId !== "string" || !uuid.test(body.orderId) || !["true", "false"].includes(body.paused)) return fail("invalid");
       if (!await allow("admin-sites:" + actorId, 20, 60)) return fail("limited", 429);
       const revision = Number(body.revision);
       const paused = body.paused === "true";
-      const where = { key: reference, order: scope, revision, paused };
+      const where = { key: reference, orderId: body.orderId, order: scope, revision, paused };
       const site = await db.effectSite.findFirst({ where, select: { domain: true, verifiedAt: true, orderId: true,
         order: { select: { userId: true } } } });
       if (!site) return fail("stale", 409);

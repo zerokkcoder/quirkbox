@@ -9,7 +9,7 @@ import type { PaidPlan } from "@prisma/client";
 import { PlanFields } from "./plan-fields";
 
 export type Operation =
-  | { action: "PAUSE_SITE" | "RESUME_SITE" | "ROLLBACK_SITE" | "REMOVE_SITE"; reference: string; label: string; requestId: string; revision: number; paused: boolean }
+  | { action: "PAUSE_SITE" | "RESUME_SITE" | "ROLLBACK_SITE" | "REMOVE_SITE"; reference: string; label: string; requestId: string; orderId: string; revision: number; paused: boolean }
   | { action: "HOLD_PERIOD" | "RELEASE_PERIOD" | "CLOSE_DISPUTE" | "EXPORT_EVIDENCE"; reference: string; label: string; requestId: string; disputeRef: string; updatedAt: Date; canRevoke: boolean }
   | { action: "REPLAY_GRANTS"; reference: string; label: string; requestId: string; eventId: number }
   | { action: "RESEND_RECEIPT"; reference: string; label: string; requestId: string; previewOnly: boolean; live: boolean }
@@ -114,6 +114,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
               已在 Waffo 核实案件状态及对应账期，确认执行。</label>
           </>}
           {"paused" in operation && <>
+            <input type="hidden" name="orderId" value={operation.orderId} />
             <input type="hidden" name="revision" value={operation.revision} />
             <input type="hidden" name="paused" value={String(operation.paused)} />
             <input type="hidden" name="requestId" value={operation.requestId} />

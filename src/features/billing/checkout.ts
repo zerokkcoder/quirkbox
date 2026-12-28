@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { db } from "../../lib/db.ts";
 import { siteConfig } from "../../config/site.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
+import { orderBenefits } from "./benefits.ts";
 import { grantsFor } from "./orders.ts";
 import { TaxCategory } from "@waffo/pancake-ts";
 import { catalogClient, checkStore, proBundle, transactionOffer, transactionScope, type Offer } from "./pancake.ts";
@@ -21,7 +22,7 @@ export function checkoutAmount(offer: Offer, userId: string) {
 
 export function purchaseQuote(offer: Offer, userId: string) {
   return [offer.environment, offer.sku, offer.productId, offer.planRevision, offer.currency,
-    checkoutAmount(offer, userId), offer.period, siteConfig.termsVersion].join("/");
+    checkoutAmount(offer, userId), offer.period, offer.benefits.id, siteConfig.termsVersion].join("/");
 }
 
 // Read the same blocking orders again under the buyer lock before creating a payment.
@@ -52,8 +53,8 @@ async function existingPurchase(tx: Prisma.TransactionClient, userId: string, of
   if (existing.status !== "PENDING" || payment?.status !== "PENDING" || existing.providerOrderId ||
       existing.termsVersion !== siteConfig.termsVersion || existing.planRevision !== offer.planRevision ||
       existing.priceVersion !== offer.productId || existing.amountMinor !== checkoutAmount(offer, userId) ||
-      existing.currency !== offer.currency) return { kind: "review", orderId } as const;
-  return { kind: "resume", orderId, requestId: payment.paymentRequestId } as const;
+      existing.currency !== offer.currency || orderBenefits(existing)?.id !== offer.benefits.id) return { kind: "review", orderId } as const;
+  return { kind: "resume", orderId, requestId: payment.paymentRequestId, legacy: existing.benefitSnapshot === null } as const;
 }
 
 export async function purchaseChoices(userId: string) {
@@ -100,13 +101,14 @@ export async function checkout(offer: Offer, userId: string, returnUrl: string) 
   const attempt = await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
     const existing = await existingPurchase(tx, userId, offer);
-    if (existing) return { orderId: existing.orderId, requestId: existing.kind === "resume" ? existing.requestId : undefined };
+    if (existing) return { orderId: existing.orderId, requestId: existing.kind === "resume" ? existing.requestId : undefined,
+      legacy: existing.kind === "resume" && existing.legacy };
     const order = await tx.order.create({ data: {
-      ...where, checkoutLocale: new URL(returnUrl).pathname.startsWith("/zh/") ? "zh" : "en",
+      ...where, benefitSnapshot: offer.benefits, checkoutLocale: new URL(returnUrl).pathname.startsWith("/zh/") ? "zh" : "en",
       nextCheckAt: new Date(Date.now() + checkoutSeconds * 1000), planId: offer.planId, planRevision: offer.planRevision, termsVersion: siteConfig.termsVersion, priceVersion: productId, amountMinor, currency,
       payments: { create: { periodNumber: 1 } },
     }, include: { payments: true } });
-    return { orderId: order.id, requestId: order.payments[0].paymentRequestId };
+    return { orderId: order.id, requestId: order.payments[0].paymentRequestId, legacy: false };
   });
 
   const { orderId, requestId } = attempt;
@@ -114,7 +116,7 @@ export async function checkout(offer: Offer, userId: string, returnUrl: string) 
   const result = await client.checkout.authenticated.create({
     productId, currency, priceSnapshot, buyerIdentity: userId, orderMerchantExternalId: orderId,
     successUrl: returnUrl + "?order=" + orderId, expiresInSeconds: checkoutSeconds,
-    metadata: { requestId, sku, version, productId, planId: offer.planId, revision: String(offer.planRevision) },
+    metadata: { requestId, sku, version, ...(attempt.legacy ? {} : { benefitId: offer.benefits.id }), productId, planId: offer.planId, revision: String(offer.planRevision) },
   }, { idempotencyKey: requestId });
   const url = new URL(result.checkoutUrl);
   const hosted = url.origin === "https://checkout.waffo.ai" ||

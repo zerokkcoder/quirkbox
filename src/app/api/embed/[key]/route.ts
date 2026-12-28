@@ -20,7 +20,7 @@ async function deliver(request: Request, context: RouteContext<"/api/embed/[key]
     const release = site.releases[0];
     if (!release || release.revision !== site.revision) return fail();
     const grant = (await grantsFor(site.order.userId, site.orderId)).find(g =>
-      g.resource === release.effect && g.version === release.version && hostedGrant(g));
+      g.resource === release.effect && g.version === release.version && (hostedGrant(g)?.domains ?? 0) >= site.slot);
     const now = Date.now();
     if (!grant?.expiresAt || (release.startsAt && now < release.startsAt.getTime())) return fail();
     const ttl = Math.min(60000, Math.min(grant.expiresAt.getTime(), release.endsAt?.getTime() ?? Infinity) - now);

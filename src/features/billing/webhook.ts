@@ -1,6 +1,7 @@
 import { verifyWebhook, WebhookEventType, type WebhookEventData } from "@waffo/pancake-ts";
 import { db } from "../../lib/db.ts";
-import { cents, proBundle, storeId, transactionScope } from "./pancake.ts";
+import { cents, storeId, transactionScope } from "./pancake.ts";
+import { matchesBenefits } from "./benefits.ts";
 import { applyPeriod, chargeback, durationMs } from "./fulfillment.ts";
 import { readBody } from "./body.ts";
 
@@ -47,14 +48,14 @@ export async function receive(request: Request) {
     const seen = await tx.paymentEvent.findFirst({ where: { ...scope, eventId } });
     if (seen) return seen.paymentRequestId === requestId && seen.processedAt &&
       payment.providerId === providerId && order.providerOrderId === providerOrderId ? 200 : 409;
-    const duration = durationMs(order.sku, order.billingPeriod);
+    const duration = durationMs(order);
     const now = new Date();
     const valid = duration && order.planId && order.userId && order.id === orderId &&
       (!order.providerOrderId || order.providerOrderId === providerOrderId) &&
       (!payment.providerId || payment.providerId === providerId) &&
       ["PENDING", "PAID", "REFUNDED"].includes(order.status) &&
       data.merchantProvidedBuyerIdentity === order.userId && meta?.sku === order.sku &&
-      meta.version === proBundle.version && meta.productId === order.priceVersion &&
+      matchesBenefits(order, meta) && meta.productId === order.priceVersion &&
       meta.planId === order.planId && meta.revision === String(order.planRevision) &&
       order.currency === "USD" && data.currency === order.currency && amount &&
       (sale ? data.orderStatus === "completed" && data.paymentStatus === "succeeded" &&

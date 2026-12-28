@@ -2,11 +2,8 @@ import { db } from "../../lib/db.ts";
 import { createPrivateKey } from "node:crypto";
 import { WaffoPancake, type TaxCategory } from "@waffo/pancake-ts";
 
-// Historical orders must keep this exact bundle even after the gallery changes.
-export const proBundle = {
-  sku: "pro-v1", version: "0.1.0",
-  resources: ["snow", "cherry-blossoms", "confetti", "star-trail", "fireworks", "glass-rain"],
-};
+import { planBenefits, proBundle } from "./benefits.ts";
+export { proBundle };
 
 export const storeId = process.env.WAFFO_STORE_ID?.trim();
 
@@ -45,11 +42,12 @@ export async function transactionOffer(sku = proBundle.sku) {
   const name = sku === proBundle.sku ? "Pro" : sku === "business-v1" ? "Business" : null;
   if (!name) return null;
   const plan = await db.paidPlan.findUnique({ where: { name } });
-  if (!plan?.productId || !plan.effects || plan.syncState !== "synced" ||
-    plan.period !== (name === "Pro" ? "days30" : "days365")) return null;
+  if (!plan?.productId || plan.syncState !== "synced") return null;
+  const benefits = planBenefits(sku, plan);
+  if (!benefits) return null;
   if (scope.environment === "LIVE" && (plan.liveState !== "active" || !plan.checkedAt || plan.differences)) return null;
   return { ...scope, productId: plan.productId, amountMinor: plan.amountMinor, period: plan.period,
-    active: plan.remoteState === "active", sku, planId: plan.id, planRevision: plan.revision, version: proBundle.version, currency: "USD" };
+    active: plan.remoteState === "active", sku, planId: plan.id, planRevision: plan.revision, benefits, version: benefits.version, currency: "USD" };
 }
 
 export type Offer = NonNullable<Awaited<ReturnType<typeof transactionOffer>>>;

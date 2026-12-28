@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
 import { hashPassword } from "../src/features/admin/auth.ts";
+import { editions } from "../src/features/billing/benefits.ts";
 import { proBundle, sandboxMerchant, storeId } from "../src/features/billing/pancake.ts";
 
 const url = new URL(process.env.DATABASE_URL);
@@ -65,7 +66,7 @@ try {
       superAdmin: true, mustChange: false, sessions: { create: { digest: digest(token), expiresAt } } } });
     await tx.user.create({ data: { id: userId, email: userId + "@example.invalid", termsVersion: "test" } });
     await tx.order.create({ data: { id, userId, environment: "SANDBOX", merchantId: sandboxMerchant(),
-      sku: proBundle.sku, termsVersion: "test", priceVersion: "test", amountMinor, currency: "USD",
+      sku: proBundle.sku, benefitSnapshot: editions[0], termsVersion: "test", priceVersion: "test", amountMinor, currency: "USD",
       status: "PAID", billingPeriod: "days30", providerOrderId: "ORD_" + id,
       payments: { create: { paymentRequestId, providerId, status: "SUCCEEDED", periodNumber: 1,
         periodStart: startsAt, periodEnd: expiresAt, events: { create: { eventType, amountMinor,

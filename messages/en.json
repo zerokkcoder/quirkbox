@@ -30,7 +30,7 @@
     "analytics": "Site analytics",
     "hosting": "Website plan",
     "history": "Expired plans and websites",
-    "historyHint": "Effects stop when access expires. After a new purchase, reconnect your sites and replace the script.",
+    "historyHint": "Effects stop at expiry. Buy the same plan again with this account to keep the scripts and settings of verified sites from your last purchase. Paused sites stay paused.",
     "expiredAt": "Access ended",
     "unpublished": "Not published",
     "reviewOrder": "View original order",
@@ -180,7 +180,7 @@
     "retry": "Payment failed · Try again",
     "loginBuy": "Sign in to buy",
     "verifyRetry": "We will check the original order first. A new order is created only if the previous one is confirmed closed.",
-    "confirmPurchase": "Do you agree to the purchase terms and a one-time payment? Access starts on payment confirmation and expires automatically. Check the total and taxes at checkout."
+    "confirmPurchase": "Do you agree to the purchase terms and a one-time payment? Access starts on payment confirmation and expires automatically. Buying the same plan again on this account keeps the scripts and settings of previously verified sites from your last purchase. Check the total and taxes at checkout."
   },
   "effects": {
     "title": "Website effects",
