@@ -35,6 +35,10 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Page feedback](https://starrudder.cc/effects/page-feedback): Ask readers whether the page helped and let them explain what was missing.
+- [Anchor links](https://starrudder.cc/effects/anchor-links): Copy a direct link to a section using the hash beside its heading.
+- [Offline notice](https://starrudder.cc/effects/offline-notice): Notify visitors when the browser goes offline and briefly confirm when it reconnects.
+- [Contact button](https://starrudder.cc/effects/contact-button): Open a floating contact menu with email, phone, text or booking links.
 - [Newsletter slide](https://starrudder.cc/effects/newsletter-slide): Invite readers to sign up after scrolling a third of the page. Dismiss once per tab session.
 - [Link preview](https://starrudder.cc/effects/link-preview): Hover or focus a same-site link to preview its title, summary and image before navigating.
 - [Footnotes](https://starrudder.cc/effects/footnotes): Read notes beside their references without losing your place. Use a tap or keyboard focus and press Escape to close.

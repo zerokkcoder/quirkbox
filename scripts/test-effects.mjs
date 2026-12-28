@@ -7,6 +7,10 @@ import { isOpen, openNow } from "../src/features/effects/open-now.ts";
 import { recentlyViewed } from "../src/features/effects/recently-viewed.ts";
 import { readingMinutes, readingTime } from "../src/features/effects/reading-time.ts";
 import { pagePreloader } from "../src/features/effects/page-preloader.ts";
+import { pageFeedback } from "../src/features/effects/page-feedback.ts";
+import { anchorLinks } from "../src/features/effects/anchor-links.ts";
+import { offlineNotice } from "../src/features/effects/offline-notice.ts";
+import { contactButton } from "../src/features/effects/contact-button.ts";
 import { newsletterSlide } from "../src/features/effects/newsletter-slide.ts";
 import { linkPreview, footnotes } from "../src/features/effects/reading-cards.ts";
 import { formAutosave } from "../src/features/effects/form-autosave.ts";
@@ -370,6 +374,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["recently-viewed", recentlyViewed],
     ["reading-time", readingTime],
     ["page-preloader", pagePreloader],
+    ["page-feedback", pageFeedback],
+    ["anchor-links", anchorLinks],
+    ["offline-notice", offlineNotice],
+    ["contact-button", contactButton],
     ["newsletter-slide", newsletterSlide],
     ["link-preview", linkPreview],
     ["footnotes", footnotes],

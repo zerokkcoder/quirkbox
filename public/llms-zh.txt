@@ -35,6 +35,10 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [页面反馈](https://starrudder.cc/zh/effects/page-feedback): 在文末询问内容是否有帮助。选择没有帮助时，可以补充缺少的信息。
+- [锚点链接](https://starrudder.cc/zh/effects/anchor-links): 点标题旁的井号复制段落地址，方便读者直接分享指定内容。
+- [离线提醒](https://starrudder.cc/zh/effects/offline-notice): 断网时提示访客，网络恢复后短暂显示重新连接的消息。
+- [联系按钮](https://starrudder.cc/zh/effects/contact-button): 展开浮动联系按钮，选择邮件、电话、短信或在线预约等联系方式。
 - [邮件订阅侧栏](https://starrudder.cc/zh/effects/newsletter-slide): 阅读到页面约三分之一时滑出邮件订阅卡，关闭后本次会话不再出现。
 - [链接预览](https://starrudder.cc/zh/effects/link-preview): 悬停或聚焦站内链接，先看标题、摘要和配图，再决定是否打开。
 - [脚注](https://starrudder.cc/zh/effects/footnotes): 在正文旁展开注释，保留阅读位置。支持点按、键盘聚焦与 Esc 关闭。

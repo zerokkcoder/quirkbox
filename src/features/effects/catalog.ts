@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "page-feedback", category: "website", name: { zh: "页面反馈", en: "Page feedback" }, tier: "pro", version: "0.1.0",
+    preview: "#203a51", defaults: { color: "#91e9c4", density: 28, speed: 25, size: 24, opacity: 100, seed: 145 },
+  },
+  {
+    slug: "anchor-links", category: "website", name: { zh: "锚点链接", en: "Anchor links" }, tier: "pro", version: "0.1.0",
+    preview: "#303348", defaults: { color: "#94ddff", density: 24, speed: 25, size: 24, opacity: 100, seed: 146 },
+  },
+  {
+    slug: "offline-notice", category: "website", name: { zh: "离线提醒", en: "Offline notice" }, tier: "pro", version: "0.1.0",
+    preview: "#402747", defaults: { color: "#ffc888", density: 18, speed: 25, size: 24, opacity: 100, seed: 147 },
+  },
+  {
+    slug: "contact-button", category: "website", name: { zh: "联系按钮", en: "Contact button" }, tier: "pro", version: "0.1.0",
+    preview: "#162e44", defaults: { color: "#76e8da", density: 27, speed: 25, size: 24, opacity: 100, seed: 148 },
+  },
+  {
     slug: "newsletter-slide", category: "website", name: { zh: "邮件订阅侧栏", en: "Newsletter slide" }, tier: "pro", version: "0.1.0",
     preview: "#243c54", defaults: { color: "#97f2cc", density: 24, speed: 25, size: 24, opacity: 100, seed: 141 },
   },

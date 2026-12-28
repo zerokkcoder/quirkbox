@@ -41,6 +41,10 @@ import { openNow } from "./open-now";
 import { recentlyViewed } from "./recently-viewed";
 import { readingTime } from "./reading-time";
 import { pagePreloader } from "./page-preloader";
+import { pageFeedback } from "./page-feedback";
+import { anchorLinks } from "./anchor-links";
+import { offlineNotice } from "./offline-notice";
+import { contactButton } from "./contact-button";
 import { newsletterSlide } from "./newsletter-slide";
 import { linkPreview, footnotes } from "./reading-cards";
 import { formAutosave } from "./form-autosave";
@@ -121,6 +125,10 @@ const renderers = {
   "recently-viewed": recentlyViewed,
   "reading-time": readingTime,
   "page-preloader": pagePreloader,
+  "page-feedback": pageFeedback,
+  "anchor-links": anchorLinks,
+  "offline-notice": offlineNotice,
+  "contact-button": contactButton,
   "newsletter-slide": newsletterSlide,
   "link-preview": linkPreview,
   "footnotes": footnotes,

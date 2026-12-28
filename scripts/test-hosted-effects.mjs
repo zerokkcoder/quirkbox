@@ -25,6 +25,9 @@ const server = createServer((req, res) => {
   const tag = req.url === "/removed" ? "" :
     `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-love-note="见字如面" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
   const fixture = {
+    "/page-feedback": '<form method="post" data-sr-feedback><input type="hidden" name="page" value="guide"></form>',
+    "/anchor-links": '<h2 id="lake trail">Guide</h2><h3>Skip</h3>',
+    "/contact-button": '<a hidden data-sr-contact href="mailto:demo@example.invalid">Email</a><a hidden data-sr-contact href="data:text/plain,skip">Skip</a>',
     "/newsletter-slide": '<form hidden data-sr-newsletter><input type="email"></form>',
     "/link-preview": '<a data-sr-preview="Lake walks" href="#lake">Guide</a><a data-sr-preview="External" href="https://example.invalid/">External</a>',
     "/footnotes": '<a data-sr-note href="#fn" aria-describedby="extra">1</a><span id="fn">&lt;b&gt;Note&lt;/b&gt;</span>',
@@ -118,6 +121,40 @@ try {
       assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "page-feedback") {
+        await read(`document.querySelector("form").onsubmit = e => {
+          e.preventDefault();
+          window.fields = Object.fromEntries(new FormData(e.target));
+        }`);
+        await read('document.querySelector("[aria-label=No]").click()');
+        await read('document.querySelector("textarea").value="Missing map";document.querySelector("button[type=submit]").click()');
+        assert.deepEqual(await read("window.fields"), { page: "guide", helpful: "no", comment: "Missing map" });
+        await read('document.querySelector("[aria-label=Yes]").click()');
+        assert.deepEqual(await read("window.fields"), { page: "guide", helpful: "yes" });
+      }
+      if (item.slug === "anchor-links") {
+        await read(`history.replaceState(null, "", "?private=1#old");
+          Object.defineProperty(navigator, "clipboard", {value: {writeText: async url => {window.copied = url;}}});
+          document.querySelector("h2 button").click()`);
+        assert.equal(await read("window.copied"), origin + "/anchor-links#lake%20trail");
+        assert.equal(await read('!!document.querySelector("h3 button")'), false);
+        await read('navigator.clipboard.writeText = async () => {throw Error("blocked")};document.querySelector("h2 button").click()');
+        await ready('document.activeElement.readOnly && document.activeElement.value === window.copied');
+      }
+      if (item.slug === "offline-notice") {
+        await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+        await ready('document.querySelector("[role=status]")?.innerText.includes("offline")');
+        await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+        await ready('document.querySelector("[role=status]")?.innerText.includes("Back online")');
+        await ready('!document.querySelector("[role=status]")');
+      }
+      if (item.slug === "contact-button") {
+        await read('document.querySelector("[aria-expanded=false]").click()');
+        assert.equal(await read('document.activeElement.protocol'), "mailto:");
+        assert.equal(await read('document.querySelectorAll("a[href^=data]").length'), 1);
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
+        await ready('document.activeElement.ariaExpanded === "false"');
+      }
       if (item.slug === "newsletter-slide") {
         assert.equal(await read('document.querySelector("form").hidden'), true);
         await read('document.body.style.height="250vh";scrollTo(0,innerHeight)');

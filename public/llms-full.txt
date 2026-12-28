@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Page feedback
+
+URL: https://starrudder.cc/effects/page-feedback
+
+Ask readers whether the page helped and let them explain what was missing.
+
+## Anchor links
+
+URL: https://starrudder.cc/effects/anchor-links
+
+Copy a direct link to a section using the hash beside its heading.
+
+## Offline notice
+
+URL: https://starrudder.cc/effects/offline-notice
+
+Notify visitors when the browser goes offline and briefly confirm when it reconnects.
+
+## Contact button
+
+URL: https://starrudder.cc/effects/contact-button
+
+Open a floating contact menu with email, phone, text or booking links.
+
 ## Newsletter slide
 
 URL: https://starrudder.cc/effects/newsletter-slide
@@ -1248,7 +1272,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 110 effects and every future paid effect and tool
+All 114 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

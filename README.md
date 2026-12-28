@@ -272,11 +272,23 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 110 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 114 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Page feedback. Replace the action with your own endpoint. -->
+<form method="post" action="/feedback" data-sr-feedback>
+  <input type="hidden" name="page" value="guide">
+</form>
+
+<!-- Anchor links -->
+<h2 id="scenic-stops">Scenic stops</h2>
+
+<!-- Contact button. Replace these examples with your contact details. -->
+<a data-sr-contact href="mailto:hello@example.org">Email</a>
+<a data-sr-contact href="https://example.org/booking">Book a visit</a>
+
 <!-- Newsletter slide. Mark your existing signup form and keep its real endpoint. -->
 <form hidden data-sr-newsletter action="/newsletter" method="post">
   <label>Email <input type="email" name="email" required></label>
@@ -356,6 +368,10 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+Page feedback needs a dedicated POST form. Keep the existing page identifier, validation and CSRF protection. Yes posts `helpful=yes` immediately. No reveals a comment box and posts `helpful=no` plus an optional `comment` of up to 1,000 characters on confirmation. StarRudder does not collect the response. Anchor links use the IDs already on h2–h4 headings, omit query strings and allow manual copying. The demo copies example.org URLs.
+
+Offline notice needs no markup. It reflects browser connectivity, which cannot guarantee that your server is reachable. The contact menu uses the text and destination of marked HTTPS, mailto, tel and sms links. The demo simulates contact actions.
 
 The newsletter card opens after one third of the available scroll distance. Dismissal lasts for the tab session if session storage is available. StarRudder does not send email or provide a subscription endpoint. Link previews use supplied metadata and only load the optional image on demand. Footnotes show the text of a same-page target.
 
