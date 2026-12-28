@@ -23,7 +23,9 @@ export function CatalogRow({ item, edit, check, publish }: {
         <p className="mt-1 text-muted-foreground">{item.billing}</p>
         {item.plan?.productId && <p className="mt-1 break-all text-xs text-muted-foreground">Waffo · 版本 {item.plan.revision}<br />{item.plan.productId}</p>}
         {item.plan?.productId && <div className="mt-3 grid gap-1 text-xs leading-5">
-          <span>生产 · {liveLabels[item.plan.liveState ?? ""] ?? "待核对"}</span>
+          <strong>生产商品 · {liveLabels[item.plan.liveState ?? ""] ?? "待核对"}</strong>
+          <span>测试商品 · {liveLabels[item.plan.remoteState ?? ""] ?? "待核对"}</span>
+          <span>官网新订阅开关 · {item.liveCheckoutSwitch ? "已开启" : "已关闭"}</span>
           {item.plan.differences && <span className="text-destructive">{item.plan.differences}</span>}
           {item.plan.checkedAt && <span className="text-muted-foreground">上次核对 {new Date(item.plan.checkedAt).toLocaleString("zh-CN")}</span>}
           {check && item.editable && <Button className="mt-1" size="sm" variant="outline" onClick={() => check(item.plan!)}>核对版本</Button>}

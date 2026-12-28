@@ -193,16 +193,17 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
       case "plans": {
         const copy = getMessages("zh").pricing;
         const saved = await db.paidPlan.findMany({ orderBy: { name: "asc" } });
+        const liveCheckoutSwitch = process.env.NODE_ENV === "production" && process.env.SUBSCRIPTION_CHECKOUT_ENABLED === "true";
         const names = new Set([...plans.map(p => p.name), ...saved.map(p => p.name)]);
         return Array.from(names, name => {
           const base = plans.find(p => p.name === name);
           const plan = saved.find(p => p.name === name);
           const initial = initialPlans.find(p => p.id === plan?.id && p.description === plan.description && p.benefits === plan.benefits);
           const linked = plan?.syncState === "synced";
-          const state = linked ? (plan.remoteState === "active" ? "已同步 · 测试启用" : plan.remoteState === "inactive" ? "已同步 · 测试停用" : "状态待核对")
+          const state = linked ? (plan.differences ? "存在差异" : "已同步")
             : plan?.syncState === "pending" ? "同步中" : plan?.syncState === "review" ? "待核对" : "本地草稿";
           return {
-            kind: "plan" as const, name: name === "Free" ? "免费版" : name, fixed: !!base, plan,
+            kind: "plan" as const, name: name === "Free" ? "免费版" : name, fixed: !!base, plan, liveCheckoutSwitch,
             editable: name === "Free" ? !!plan : plan?.syncState !== "pending" || plan.updatedAt.getTime() <= Date.now() - 360000,
             status: name === "Free" ? copy.live : plan ? state : copy.planned,
             billing: name === "Free" ? copy.free : plan ? periodLabels[plan.period as keyof typeof periodLabels] + " · USD " + (plan.amountMinor / 100).toFixed(2) : copy[base!.billing],

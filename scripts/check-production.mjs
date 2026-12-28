@@ -21,15 +21,17 @@ await check("正式站点 NEXT_PUBLIC_SITE_URL=https://starrudder.cc", () => {
 });
 const paid = process.argv.includes("--paid");
 if (paid) {
-  await check("生产店铺、正式处理、登录、托管与结账开关", () => {
-    assert.equal(env.WAFFO_ENV, "production");
-    assert.equal(env.WAFFO_LIVE_PROCESSING_ENABLED, "true");
-    assert.equal(env.EFFECT_HOSTING_ENABLED, "true");
-    assert.ok(loginEnabled() && env.NEXT_PUBLIC_EFFECTS_GALLERY === "true");
-    assert.ok(["false", "true"].includes(env.SUBSCRIPTION_CHECKOUT_ENABLED));
-    assert.ok(!env.WAFFO_TEST_RECEIPT_TO && !env.WAFFO_WEBHOOK_PUBLIC_KEY &&
-      !env.WAFFO_WEBHOOK_TEST_PUBLIC_KEY && !env.WAFFO_WEBHOOK_PROD_PUBLIC_KEY);
-  });
+  await check("WAFFO_ENV=production", () => assert.equal(env.WAFFO_ENV, "production"));
+  await check("LOGIN_ENABLED 开启登录", () => assert.ok(loginEnabled()));
+  for (const key of ["WAFFO_LIVE_PROCESSING_ENABLED", "EFFECT_HOSTING_ENABLED", "NEXT_PUBLIC_EFFECTS_GALLERY"]) {
+    await check(key + "=true", () => assert.equal(env[key], "true"));
+  }
+  await check("SUBSCRIPTION_CHECKOUT_ENABLED 必须为 false 或 true，首次接入填 false",
+    () => assert.ok(["false", "true"].includes(env.SUBSCRIPTION_CHECKOUT_ENABLED)));
+  for (const key of ["WAFFO_TEST_RECEIPT_TO", "WAFFO_WEBHOOK_PUBLIC_KEY",
+    "WAFFO_WEBHOOK_TEST_PUBLIC_KEY", "WAFFO_WEBHOOK_PROD_PUBLIC_KEY"]) {
+    await check(key + " 留空或删除", () => assert.ok(!env[key]));
+  }
 } else {
   await check("首版关闭新结账，停用 Waffo Test 和测试收件人", () => {
     assert.equal(env.SUBSCRIPTION_CHECKOUT_ENABLED, "false");
