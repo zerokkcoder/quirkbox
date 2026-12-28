@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "glass-nav", category: "interactive", name: { zh: "玻璃导航", en: "Glass navigation" }, tier: "pro", version: "0.1.0",
+    preview: "#182349", defaults: { color: "#67e9ff", density: 29, speed: 25, size: 24, opacity: 100, seed: 113 },
+  },
+  {
+    slug: "glass-toasts", category: "interactive", name: { zh: "玻璃通知", en: "Glass toasts" }, tier: "pro", version: "0.1.0",
+    preview: "#222355", defaults: { color: "#6cf5c2", density: 24, speed: 25, size: 24, opacity: 100, seed: 114 },
+  },
+  {
+    slug: "dynamic-island", category: "interactive", name: { zh: "灵动岛", en: "Dynamic island" }, tier: "pro", version: "0.1.0",
+    preview: "#482783", defaults: { color: "#aa91ff", density: 28, speed: 25, size: 24, opacity: 100, seed: 115 },
+  },
+  {
+    slug: "page-transitions", category: "interactive", name: { zh: "页面转场", en: "Page transitions" }, tier: "pro", version: "0.1.0",
+    preview: "#102d4e", defaults: { color: "#3bddcd", density: 32, speed: 25, size: 24, opacity: 100, seed: 116 },
+  },
+  {
     slug: "wrapped-story", category: "celebration", name: { zh: "年度故事", en: "Wrapped story" }, tier: "pro", version: "0.1.0",
     preview: "#301955", defaults: { color: "#ff9880", density: 36, speed: 25, size: 24, opacity: 100, seed: 109 },
   },

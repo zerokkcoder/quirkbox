@@ -35,6 +35,10 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [玻璃导航](https://starrudder.cc/zh/effects/glass-nav): 磨砂玻璃导航栏上，透亮的选中块在四个图标之间流畅滑动。
+- [玻璃通知](https://starrudder.cc/zh/effects/glass-toasts): 半透明通知逐层弹出，进度线滑过玻璃边缘，卡片依次淡出。
+- [灵动岛](https://starrudder.cc/zh/effects/dynamic-island): 黑色胶囊随滚动展开，用彩色刻度和百分比显示阅读进度。
+- [页面转场](https://starrudder.cc/zh/effects/page-transitions): 层叠色幕依次掠过画面，在日出与月夜之间切换。
 - [年度故事](https://starrudder.cc/zh/effects/wrapped-story): 翻阅春樱、夏海、秋山和冬夜四张插画，沿着四季回看这一年。
 - [翻页倒计时](https://starrudder.cc/zh/effects/flip-countdown): 机械翻页时钟逐秒倒数，点按在元旦与今晚零点之间切换。
 - [宝藏猎人](https://starrudder.cc/zh/effects/treasure-hunt): 跟着罗盘找出海岛上藏着金币的棕榈树，集齐三枚解锁宝箱。

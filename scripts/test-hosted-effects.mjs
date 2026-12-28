@@ -23,7 +23,7 @@ const server = createServer((req, res) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   const tag = req.url === "/removed" ? "" :
     `<script nonce="${nonce}" defer src="${base.origin}/embed/v1.js" data-site="${id}" data-love-note="见字如面" data-scramble="星舵" data-bunting="生日快乐" referrerpolicy="no-referrer"></script>`;
-  res.end(`<!doctype html><button>Host page</button><script nonce="${nonce}">
+  res.end(`<!doctype html><button>Host page</button><nav data-sr-nav><a href="#next">Next</a></nav><script nonce="${nonce}">
     window.violations = [];
     document.addEventListener("securitypolicyviolation", e => violations.push(e.effectiveDirective));
     document.querySelector("button").onclick = () => window.clicked = true;
@@ -77,14 +77,46 @@ try {
       await db.effectSite.update({ where: { key: id }, data: { revision, connectedAt: null,
         releases: { create: { revision, effect: item.slug, version: item.version, endsAt } } } });
       await visit("/" + item.slug);
-      await ready('document.querySelector("canvas")?.clientWidth === innerWidth');
+      const widget = ["glass-nav","glass-toasts","dynamic-island","page-transitions"].includes(item.slug);
+      await ready(widget ? 'document.querySelector("[data-sr-widget]")?.clientWidth === innerWidth'
+        : 'document.querySelector("canvas")?.clientWidth === innerWidth');
       if (["black-hole", "glitch", "parallax", "spotlight", "frosted-window"].includes(item.slug)) {
         assert.equal(await read('getComputedStyle(document.querySelector("canvas")).opacity'), "0.18");
       }
       assert.deepEqual(await read("violations"), []);
-      assert.equal(await read('document.querySelectorAll("canvas").length'), 1);
+      assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "glass-nav") {
+        assert.equal(await read('document.querySelector("nav").getAnimations().length'), 1);
+        await send("Emulation.setFocusEmulationEnabled",{enabled:true});
+        await read('document.querySelector("nav a").focus()');
+        await ready('document.querySelector("nav a").getAnimations().length === 1');
+        await read('document.querySelector("nav a").click()');
+        await ready('location.hash === "#next"');
+      }
+      if (item.slug === "glass-toasts") {
+        await read('document.querySelector("button").dataset.srToast = "<b>Saved</b>"');
+        await clickHost();
+        await ready('document.querySelector("[role=status]")?.textContent === "<b>Saved</b>"');
+        assert.equal(await read('!!document.querySelector("[role=status] b")'), false);
+        await read('for(let i=0;i<5;i++)document.querySelector("button").click()');
+        assert.equal(await read('document.querySelector("[role=status]").childElementCount'), 3);
+      }
+      if (item.slug === "dynamic-island") {
+        await read('document.body.style.height="300vh"; scrollTo(0,document.body.scrollHeight)');
+        await ready('document.querySelector("[data-sr-widget]").textContent === "100%"');
+        await read('scrollTo(0,0)');
+        await ready('document.querySelector("[data-sr-widget]").textContent === "0%"');
+      }
+      if (item.slug === "page-transitions") {
+        await ready('!document.querySelector("[data-sr-widget]").childElementCount');
+        await read('location.hash="next"');
+        await ready('document.querySelector("[data-sr-widget]").childElementCount > 0');
+        await ready('!document.querySelector("[data-sr-widget]").childElementCount');
+        await read('window.dispatchEvent(new Event("sr:transition"))');
+        await ready('document.querySelector("[data-sr-widget]").childElementCount > 0');
+      }
       if (item.slug === "love-note") {
         assert.equal(await read('document.querySelector("canvas").parentElement.dataset.loveNote'), "见字如面");
       }
@@ -158,9 +190,14 @@ try {
       await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
       try {
         await clickHost();
-        if (endsAt) await ready('!document.querySelector("canvas")');
+        if (endsAt) await ready('!document.querySelector("canvas,[data-sr-widget]")');
         else await read('document.querySelector("script[data-site]").starRudderEffect.destroy()');
-        assert.equal(await read('document.querySelectorAll("canvas").length'), 0);
+        assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 0);
+        if (widget) {
+          assert.equal(await read('document.querySelector("nav").getAnimations({subtree:true}).length'), 0);
+          assert.equal(await read('!!document.querySelector("[role=status]")'), false);
+          assert.deepEqual(await read("violations"), []);
+        }
         await clickHost();
       } finally {
         await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
@@ -174,7 +211,7 @@ try {
     await send("Network.setBlockedURLs", { urls: [] });
     await visit("/blocked");
     await ready('window.violations?.includes("connect-src")');
-    assert.equal(await read('document.querySelectorAll("canvas").length'), 0);
+    assert.equal(await read('document.querySelectorAll("canvas,[data-sr-widget]").length'), 0);
     await clickHost();
     await visit("/removed");
     assert.equal(await read('performance.getEntriesByType("resource").some(r => r.name.includes("/embed/"))'), false);

@@ -575,6 +575,30 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 玻璃导航
+
+URL: https://starrudder.cc/zh/effects/glass-nav
+
+磨砂玻璃导航栏上，透亮的选中块在四个图标之间流畅滑动。
+
+## 玻璃通知
+
+URL: https://starrudder.cc/zh/effects/glass-toasts
+
+半透明通知逐层弹出，进度线滑过玻璃边缘，卡片依次淡出。
+
+## 灵动岛
+
+URL: https://starrudder.cc/zh/effects/dynamic-island
+
+黑色胶囊随滚动展开，用彩色刻度和百分比显示阅读进度。
+
+## 页面转场
+
+URL: https://starrudder.cc/zh/effects/page-transitions
+
+层叠色幕依次掠过画面，在日出与月夜之间切换。
+
 ## 年度故事
 
 URL: https://starrudder.cc/zh/effects/wrapped-story
@@ -1062,7 +1086,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 79 款特效，以及未来新增的付费特效和工具
+全部 83 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

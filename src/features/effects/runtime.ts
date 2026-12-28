@@ -7,12 +7,53 @@ export type Draw = {
   reset?: () => void;
   eventOnly?: boolean;
   idleOnly?: boolean;
+  install?: (layer: HTMLElement, settings: Settings, reduced: boolean) => () => void;
   burst?: (x: number, y: number) => void;
 };
 
 const mounted = new WeakMap<HTMLElement, () => void>();
 
 export function mount(host: HTMLElement, draw: Draw, settings: Settings, events = host) {
+  if (draw.install && !host.hasAttribute("data-sr-demo")) {
+    mounted.get(host)?.();
+    const layer = document.createElement("div");
+    layer.dataset.srWidget = "";
+    layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483000";
+    host.append(layer);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let paused = false;
+    let cleanup: (() => void) | undefined;
+    function refresh() {
+      cleanup?.();
+      layer.replaceChildren();
+      cleanup = paused ? undefined : draw.install?.(layer, settings, motion.matches);
+    }
+    function destroy() {
+      if (mounted.get(host) !== destroy) return;
+      mounted.delete(host);
+      motion.removeEventListener("change", refresh);
+      cleanup?.();
+      cleanup = undefined;
+      layer.replaceChildren();
+      layer.remove();
+    }
+    mounted.set(host, destroy);
+    motion.addEventListener("change", refresh);
+    refresh();
+    return {
+      destroy,
+      update(next: Settings) {
+        if (mounted.get(host) !== destroy) return;
+        settings = next;
+        refresh();
+      },
+      pause(value = true) {
+        if (mounted.get(host) !== destroy || paused === value) return;
+        paused = value;
+        refresh();
+      },
+    };
+  }
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D unavailable");

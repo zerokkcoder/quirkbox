@@ -37,6 +37,10 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { glassNav } from "./glass-nav";
+import { glassToasts } from "./glass-toasts";
+import { dynamicIsland } from "./dynamic-island";
+import { pageTransitions } from "./page-transitions";
 import { wrappedStory } from "./wrapped-story";
 import { flipCountdown } from "./flip-countdown";
 import { treasureHunt } from "./treasure-hunt";
@@ -90,6 +94,10 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "glass-nav": glassNav,
+  "glass-toasts": glassToasts,
+  "dynamic-island": dynamicIsland,
+  "page-transitions": pageTransitions,
   "wrapped-story": wrappedStory,
   "flip-countdown": flipCountdown,
   "treasure-hunt": treasureHunt,
@@ -221,7 +229,7 @@ export default function EffectPreview({ item, locale, close, editor }: {
   useLayoutEffect(() => instance.current?.pause(paused), [paused]);
 
   const stage = (
-    <div ref={scene} className={"relative overflow-hidden bg-cover bg-center " + (editor ?
+    <div ref={scene} data-sr-demo="" className={"relative overflow-hidden bg-cover bg-center " + (editor ?
         "w-full " + (phone ? "h-[clamp(17rem,46dvh,29rem)] max-w-[240px] rounded-2xl ring-4 ring-slate-600" : "h-[clamp(16rem,48vw,34rem)]") :
         "h-[clamp(10rem,32dvh,18rem)]")}
         style={background !== "scene" ? { backgroundColor: background === "dark" ? "#101828" : "#f1f5f9" } : { backgroundColor: item.preview, backgroundImage: `url(/data/scenes/${slug}.webp)` }}>

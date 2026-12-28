@@ -22,7 +22,7 @@ export function ExportPanel({ item, locale, labels: l, source, settings }: {
   const code = "<script>\n" + script + "\n</script>";
   const html = (js: string) => `<!doctype html><html lang="${locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${item.name[locale]} · StarRudder</title><style>body{margin:0;background:radial-gradient(ellipse at bottom,${item.preview},#090e22)}main{height:100dvh}button{position:fixed;bottom:20px;left:20px;padding:10px 18px;border:0;border-radius:18px;cursor:pointer}</style>
-<main><script>\n${js}\n</script></main><button type="button"></button><script>
+<main data-sr-demo><script>\n${js}\n</script></main><button type="button"></button><script>
 const toggle=document.querySelector("button"),fx=document.querySelector("main").starRudderEffect;
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
 function pause(value){fx.pause(value);toggle.textContent=value?"${l.play}":"${l.pause}";toggle.onclick=()=>pause(!value)}

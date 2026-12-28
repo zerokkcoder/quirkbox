@@ -3,6 +3,10 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail, particles } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { glassNav } from "../src/features/effects/glass-nav.ts";
+import { glassToasts } from "../src/features/effects/glass-toasts.ts";
+import { dynamicIsland } from "../src/features/effects/dynamic-island.ts";
+import { pageTransitions } from "../src/features/effects/page-transitions.ts";
 import { wrappedStory } from "../src/features/effects/wrapped-story.ts";
 import { countdownParts, flipCountdown } from "../src/features/effects/flip-countdown.ts";
 import { treasureHunt } from "../src/features/effects/treasure-hunt.ts";
@@ -339,6 +343,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["glass-nav", glassNav],
+    ["glass-toasts", glassToasts],
+    ["dynamic-island", dynamicIsland],
+    ["page-transitions", pageTransitions],
     ["wrapped-story", wrappedStory],
     ["flip-countdown", flipCountdown],
     ["treasure-hunt", treasureHunt],
@@ -373,7 +381,7 @@ test("interactive scene taps change motion and paused redraws keep the same pose
         fillRect(x,y,w,h) { transforms.push(x,y,w,h); },
         createRadialGradient: () => ({ addColorStop() {} }),
         createLinearGradient: () => ({ addColorStop() {} }),
-        ellipse() {}, roundRect() {}, moveTo() {}, lineTo(x,y) { transforms.push(x,y); }, quadraticCurveTo() {},
+        ellipse() {}, roundRect(x,y,w,h) { transforms.push(x,y,w,h); }, moveTo() {}, lineTo(x,y) { transforms.push(x,y); }, quadraticCurveTo() {},
         rotate(a) { transforms.push(a); },
         scale(x,y) { transforms.push(x,y); },
         translate(x,y) { transforms.push(x,y); },

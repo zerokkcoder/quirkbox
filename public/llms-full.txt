@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Glass navigation
+
+URL: https://starrudder.cc/effects/glass-nav
+
+A luminous selection glides between four icons on a frosted glass navigation bar.
+
+## Glass toasts
+
+URL: https://starrudder.cc/effects/glass-toasts
+
+Translucent notices stack and fade as a timer glides along the edge of each card.
+
+## Dynamic island
+
+URL: https://starrudder.cc/effects/dynamic-island
+
+A dark capsule expands as you scroll, showing reading progress in color and as a percentage.
+
+## Page transitions
+
+URL: https://starrudder.cc/effects/page-transitions
+
+Staggered bands sweep across an illustrated landscape, revealing sunrise or moonlight.
+
 ## Wrapped story
 
 URL: https://starrudder.cc/effects/wrapped-story
@@ -1062,7 +1086,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 79 effects and every future paid effect and tool
+All 83 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates
