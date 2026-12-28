@@ -35,8 +35,8 @@ const columns = {
 };
 const small = "text-xs leading-5 text-muted-foreground break-all";
 const control = "h-11 rounded-xl";
-const orderFilters = ["已付款", "待确认", "已退款", "付款失败", "权益缺失", "对账差异", "异常通知", "退款处理中", "退款失败", "拒付记录", "待结案"];
-const deliveryStates: Record<string, string> = { queued: "待处理", sending: "投递中", preview: "仅预览",
+const orderFilters = ["已付款", "7 天内到期", "已到期", "待确认", "已退款", "付款失败", "权益缺失", "对账差异", "异常通知", "退款处理中", "退款失败", "拒付记录", "待结案"];
+const deliveryStates: Record<string, string> = { retry: "等待重试", failed: "发送失败", queued: "待处理", sending: "投递中", preview: "仅预览",
   sent: "已提交邮件服务器", unconfirmed: "投递结果待核实", skipped: "已跳过" };
 
 export function AdminConsole() {
@@ -372,6 +372,7 @@ export function AdminConsole() {
                   <div className="grid justify-items-start gap-1">
                     <span className={badge} data-tone={item.status === "PAID" ? "good" : item.status === "FAILED" || item.status === "DISPUTED" ? "warn" : undefined}>{item.statusLabel}</span>
                     {item.status === "PAID" && <span className={small}>{expired ? "授权已到期" : `有效权益 ${active} 项`}</span>}
+                    {payment?.periodEnd && <time className={small}>到期 · {date(payment.periodEnd)}</time>}
                     {events.some(e => e.eventType === "reconcile.review") && <strong className="text-destructive">对账差异</strong>}
                     {events.some(e => e.providerStatus === "review") && <strong className="text-destructive">异常通知</strong>}
                     {item.payments.some(p => p.disputes.some(d => !d.decision)) && <strong className="text-destructive">拒付待结案</strong>}
@@ -385,6 +386,10 @@ export function AdminConsole() {
                 <p className="break-all font-medium">订单号 · {item.id}</p>
                 {item.providerOrderId && <p className={small}>平台订单 · {item.providerOrderId}</p>}
                 {item.canReconcile && (item.status === "PENDING" || refunding) && item.nextCheckAt && <p className={small}>下次自动核对 · {date(item.nextCheckAt)}</p>}
+                {item.reminders.map(reminder => <div key={reminder.days} className={small}>
+                  到期前 {reminder.days} 天 · {deliveryStates[reminder.status]} · 第 {reminder.attempts} 次 · {date(reminder.updatedAt)}
+                  {reminder.preview && <p className="whitespace-pre-wrap">{reminder.preview}</p>}
+                </div>)}
                 {item.preview && <details className={small}>
                   <summary className="min-h-9 cursor-pointer py-2 text-primary">
                     购买确认邮件 · {deliveryStates[item.receiptStatus!]}

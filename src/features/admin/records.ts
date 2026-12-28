@@ -1,4 +1,5 @@
 import initialPlans from "../../../prisma/plans.json";
+import { expiryMessage } from "../billing/expiry";
 import { receipt } from "../billing/delivery";
 import { proBundle, sandboxMerchant, transactionScope } from "../billing/pancake";
 import { checkoutSeconds } from "../billing/reconcile";
@@ -139,12 +140,18 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
         const scope = transactionScope();
         const labels = getMessages("zh").commerce;
         const status = Object.values(OrderStatus).find(s => labels[s] === query || s === query.toUpperCase());
+        const expiry = query === "7 天内到期" || query === "已到期";
+        if (expiry && !scope) return [];
         const filters = alertFilters(now);
         const missing = query === "权益缺失" ? await db.$queryRaw<{ id: string }[]>`
           SELECT o.id ${missingGrants(now)} ORDER BY o.createdAt DESC, o.id DESC LIMIT ${paging.take} OFFSET ${paging.skip}` : null;
         return (await db.order.findMany({
           ...(missing ? {} : paging), orderBy: [{ createdAt: "desc" }, newest],
-          where: missing ? { id: { in: missing.map(row => row.id) } } : Object.hasOwn(filters, query) ? filters[query] :
+          where: expiry ? {
+            ...scope, userId: { not: null }, status: "PAID", billingPeriod: { in: ["days30", "days365"] },
+            payments: { some: { status: "SUCCEEDED", periodNumber: 1, periodEnd: query === "已到期"
+              ? { lte: now } : { gt: now, lte: new Date(+now + 7 * 86400000) } } },
+          } : missing ? { id: { in: missing.map(row => row.id) } } : Object.hasOwn(filters, query) ? filters[query] :
             query === "拒付记录" ? { payments: { some: { disputes: { some: {} } } } } :
             query === "退款处理中" || query === "退款失败" ? { payments: { some: { refunds: { some: {
               status: query === "退款处理中" ? "PENDING" : "FAILED",
@@ -158,6 +165,7 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           select: {
             entitlements: { select: { period: true, resource: true, revokedAt: true, suspended: true, startsAt: true, expiresAt: true } },
             sites: { select: { domain: true, verifiedAt: true, revision: true, paused: true, connectedAt: true }, orderBy: { slot: "asc" } },
+            reminders: { orderBy: { days: "desc" } },
             receiptStatus: true, receiptAt: true, checkoutLocale: true, nextCheckAt: true,
             merchantId: true, billingPeriod: true, id: true, createdAt: true, environment: true, sku: true, providerOrderId: true, status: true, currency: true, amountMinor: true,
             user: { select: { email: true } },
@@ -196,6 +204,11 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
               !p.refunds.some(r => r.status === "PENDING") &&
               !item.payments.some(other => other.events.some(e => e.eventType === "reconcile.review" && !e.processedAt)),
           })),
+          reminders: item.reminders.map(reminder => {
+            const end = item.payments.find(p => p.periodNumber === 1)?.periodEnd;
+            return { ...reminder, preview: reminder.status === "preview" && end && item.checkoutLocale
+              ? expiryMessage(item.sku, item.checkoutLocale, end).text : null };
+          }),
           preview: item.receiptStatus && current ? receipt(item) : null,
           canReconcile: ["days30", "days365"].includes(billingPeriod ?? "") && current && ["PENDING", "PAID", "REFUNDED"].includes(item.status),
           statusLabel: labels[item.status] };

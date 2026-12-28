@@ -18,6 +18,7 @@ import { SiteAnalytics } from "@/features/billing/site-analytics";
 import { SiteManager } from "@/features/billing/site-manager";
 import { expiredSitePlans, hostingEnabled, sitePlans } from "@/features/billing/sites";
 import { effects } from "@/features/effects/catalog";
+import { checkoutEnabled } from "@/features/billing/checkout";
 import { Purchases, type Search } from "@/features/billing/purchases";
 import { WorkspaceNav } from "@/features/account/workspace-nav";
 import { AccountActions } from "@/features/account/account-actions";
@@ -72,8 +73,9 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
   const usage = (tab === "billing" || tab === "dashboard") && access ? await db.seoUsage.findMany({
     where: { reference: access.reference }, orderBy: { id: "desc" }, take: tab === "dashboard" ? 3 : 10,
   }) : [];
+  const now = new Date();
   const sessions = tab === "security" ? await db.session.findMany({
-    where: { userId, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" },
+    where: { userId, expiresAt: { gt: now } }, orderBy: { createdAt: "desc" },
   }) : [];
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const time = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
@@ -162,10 +164,16 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
                 <Link prefetch={false} href={path(expired ? "/dashboard/sites" : "/dashboard/licenses")} className={panel + " col-span-2 hover:border-primary/40 max-sm:gap-1 sm:col-span-1"}>
                   <h2 className="flex items-center gap-2 text-sm font-semibold"><BadgeCheck className="size-5 text-primary" aria-hidden />{w.hosting}</h2>
                   <p className="text-xl font-bold">{planName}</p>
-                  {plans.length ? plans.map(plan => <p key={plan.id} className="text-xs leading-5 text-muted-foreground">
-                    {process.env.NODE_ENV !== "production" && <span className="block font-semibold text-amber-700 dark:text-amber-300">{w.test}</span>}
-                    {plans.length > 1 && plan.name + " · "}{messages.sites.until} {date.format(plan.expiresAt)} UTC
-                  </p>) : <p className="text-xs leading-5 text-muted-foreground">{expired ? history[0].name + " · " + date.format(history[0].expiresAt) + " UTC" : w.empty}</p>}
+                  {plans.length ? plans.map(plan => {
+                    const days = Math.ceil((+plan.expiresAt - +now) / 86400000);
+                    return <p key={plan.id} className="text-xs leading-5 text-muted-foreground">
+                      {process.env.NODE_ENV !== "production" && <span className="block font-semibold text-amber-700 dark:text-amber-300">{w.test}</span>}
+                      {plans.length > 1 && plan.name + " · "}{messages.sites.until} {time.format(plan.expiresAt)} UTC
+                      <strong className={days <= 7 ? "block text-amber-800 dark:text-amber-300" : "block"}>
+                        {days <= 1 ? w.lastDay : w.daysLeft.replace("{count}", String(days))}
+                      </strong>
+                    </p>;
+                  }) : <p className="text-xs leading-5 text-muted-foreground">{expired ? history[0].name + " · " + date.format(history[0].expiresAt) + " UTC" : w.empty}</p>}
                 </Link>
                 <Link prefetch={false} href={path("/dashboard/sites")} className={panel + " hover:border-primary/40 max-sm:gap-2 max-sm:p-3"}>
                   <h2 className="flex items-center gap-2 text-sm font-semibold"><Globe className="size-5 text-teal-600 dark:text-teal-300" aria-hidden />{messages.sites.limit}</h2>
@@ -183,6 +191,9 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
               {overview && expired && <section className={panel}>
                 <h2 className="font-semibold">{w.inactive}</h2>
                 <p className="text-sm leading-6 text-muted-foreground">{w.historyHint}</p>
+                {checkoutEnabled() && <Link prefetch={false} className={link} href={path("/dashboard/orders") + "#" + history[0].name.toLowerCase() + "-v1"}>
+                  {w.buyAgain} · {history[0].name}<ArrowUpRight aria-hidden className="size-4" />
+                </Link>}
                 <Link className={link + " mt-auto"} href={path("/dashboard/sites")}>{w.history}<ArrowUpRight aria-hidden className="size-4" /></Link>
               </section>}
               {overview && !expired && <section className={panel}>

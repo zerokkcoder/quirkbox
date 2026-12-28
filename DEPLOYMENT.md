@@ -33,6 +33,8 @@ npm run waffo:check -- --production --save &&
 npm run build:paid
 ```
 
+到期提醒为可选功能。先确认迁移 `202612280002_expiry_reminders` 已应用，再决定是否在服务器 .env 中开启 `EXPIRY_REMINDERS_ENABLED=true`。需要 `SEND_REAL_EMAIL=true` 和有效 SMTP。进程启动后会立即检查已有订单，每 5 分钟再检查一次。无需另设定时任务。到期前 7、3、1 天各提醒一次，错过窗口不补发。后台「订单与收款」可查看投递状态。暂停提醒只需将提醒开关设为 false 并重启，保留登录发信开关。
+
 5. 成功后从面板启动 npm start，解除维护。核对[中文定价](https://starrudder.cc/zh/pricing)及[我的订单](https://starrudder.cc/zh/dashboard/orders)。官网回调 https://starrudder.cc/api/waffo/webhook 已配置 order.completed、refund.succeeded、refund.failed、chargeback.filed、chargeback.updated。配置通过仍需验收真实投递。
 
 紧急停售时将 CHECKOUT_ENABLED=false 并重启，重建静态页。保留正式处理、密钥、回调和托管。已签发的收银台链接可能继续有效至超时。

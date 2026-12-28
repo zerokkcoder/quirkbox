@@ -8,7 +8,7 @@ const now = Date.now();
 const reference = "sample-".repeat(6);
 const order = { kind: "order", id: reference, createdAt: now, canReconcile: true, sku: "pro-v1",
   environment: "LIVE", status: "PAID", statusLabel: "已付款", user: { email: "buyer@example.invalid" },
-  amountMinor: 100, currency: "USD", sites: [], nextCheckAt: now,
+  amountMinor: 100, currency: "USD", sites: [], reminders: [], nextCheckAt: now,
   payments: [{ status: "SUCCEEDED", paymentRequestId: reference, periodNumber: 1, providerId: "fixture",
     events: [], refunds: [], disputes: [], grants: Array.from({ length: 7 }, (_, i) => ({ resource: "权益" + i, state: "有效" })) }] };
 const quota = { kind: "quota", reference, grants: [], used: 1, expiresAt: now };

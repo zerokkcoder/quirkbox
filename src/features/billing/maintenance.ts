@@ -1,5 +1,6 @@
 import { db } from "../../lib/db.ts";
 import { deliverReceipts } from "./delivery.ts";
+import { deliverExpiryReminders } from "./expiry.ts";
 import { proBundle, transactionScope } from "./pancake.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
 
@@ -38,5 +39,6 @@ export async function maintainOrders() {
     }
   }
   await deliverReceipts();
+  await deliverExpiryReminders();
   return counts;
 }

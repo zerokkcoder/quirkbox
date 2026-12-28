@@ -86,6 +86,12 @@ Use Node 24, MySQL 8.0 (InnoDB) and a private `.env` based on `.env.example`. UR
 2. The grants migration copies active grants once and retains SeoQuota.proUntil for reconciliation. Manual and legacy access comes from SeoGrant. Paid access requires a current, unsuspended SEO entitlement matching a successful charge on the same order, period number and exact start and end dates. Full refunds invalidate that charge. The scanner and admin console use the same criteria.
 3. Run `npm run test:auth` on a development database. It creates and removes temporary records and simulates delivery. Build and start the app. The Node.js server schedules a cleanup at startup and every 24 hours while running. Use `npm run auth:cleanup` for a manual run. Both paths remove expired sessions, codes, rate limits and expired guest quotas without active grants. They only log aggregate counts. Expiry checks apply immediately, even when cleanup is delayed.
 
+### Fixed-term expiry reminders
+
+Deploy `202612280002_expiry_reminders` before starting the new build. Set `EXPIRY_REMINDERS_ENABLED=true` to enable the five-minute order maintenance job's reminder checks. Test records previews only. Production also requires `SEND_REAL_EMAIL=true` and working SMTP. When enabled, existing paid orders in the current window are eligible immediately.
+
+For each eligible order, one notice is due with 6–7, 2–3 or 0–1 days remaining (lower bound excluded). Missed windows are skipped. A temporary SMTP 4xx rejection allows up to three total attempts at least 15 minutes apart within the window. Verify uncertain delivery with the mail provider before taking any action. Review the delivery state in the expanded admin order. The expiry filters group paid orders by payment end time, so a returning customer may also have an expired order.
+
 Signed-in users can review active SEO sources, UTC expiry times and unused free scans under `/dashboard/billing` or `/zh/dashboard/billing`. Overlapping grants keep access active until the last valid grant expires. The scan and session APIs return the effective access without the source list.
 
 To pause new sign-ins and registrations, set `LOGIN_ENABLED=false` in the server environment and restart Node. No rebuild is required. Both login code requests and verification stop. Existing sessions, account management, sign-out and anonymous tools stay available. Set it back to `true` (the default) and restart to resume.

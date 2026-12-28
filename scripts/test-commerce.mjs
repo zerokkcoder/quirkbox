@@ -10,6 +10,7 @@ import { parseRules, releaseRules } from "../src/features/billing/release-rules.
 import { grantsFor, orderFor, ordersFor } from "../src/features/billing/orders.ts";
 import { accessFor, billingFor, consume } from "../src/features/seo-scan/lib/quota.ts";
 import { proBundle, sandboxMerchant } from "../src/features/billing/pancake.ts";
+import { deliverExpiryReminders, expiryMessage, reminderFailure } from "../src/features/billing/expiry.ts";
 import { price } from "../src/features/billing/money.ts";
 
 test("release times round-trip across midnight and reject ambiguous paths and invalid dates", () => {
@@ -29,6 +30,15 @@ test("website domains accept public hostnames only", () => {
     "user@example.com", "example.com:443", "-bad.example.com", "example.com?x", "a..b"]) {
     assert.equal(siteDomain(value), null);
   }
+});
+
+test("expiry mail uses localized order links and retries only temporary SMTP rejections", () => {
+  assert.match(expiryMessage("pro-v1", "zh", new Date()).text, /zh\/dashboard\/orders#pro-v1/);
+  assert.match(expiryMessage("business-v1", "en", new Date()).text, /cc\/dashboard\/orders#business-v1/);
+  assert.equal(reminderFailure({ responseCode: 451 }, 2), "retry");
+  assert.equal(reminderFailure({ responseCode: 451 }, 3), "failed");
+  assert.equal(reminderFailure({ responseCode: 550 }, 1), "failed");
+  assert.equal(reminderFailure(new Error("timeout"), 1), "unconfirmed");
 });
 
 test("private orders, scoped payment identifiers and independent licenses", async t => {
@@ -87,6 +97,30 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       const { reference } = await accessFor({ userId });
       const manual = await db.seoGrant.create({ data: { reference, origin: reference, source: "MANUAL", expiresAt: new Date(+expiresAt - 60000) } });
       const seo = await db.entitlement.create({ data: { ...where, resource: "seo-unlimited", version: proBundle.version, period: "1", startsAt, expiresAt } });
+      await db.order.update({ where: { id: fixture.id }, data: { checkoutLocale: "zh" } });
+      const flag = process.env.EXPIRY_REMINDERS_ENABLED;
+      try {
+        process.env.EXPIRY_REMINDERS_ENABLED = "false";
+        await deliverExpiryReminders();
+        assert.equal(await db.expiryReminder.count({ where }), 0);
+        process.env.EXPIRY_REMINDERS_ENABLED = "true";
+        for (const days of [7, 3, 1]) {
+          const end = days === 1 ? expiresAt : new Date(Date.now() + (days - 0.5) * 86400000);
+          await db.payment.updateMany({ where, data: { periodEnd: end } });
+          await db.entitlement.updateMany({ where, data: { expiresAt: end, suspended: true } });
+          await deliverExpiryReminders();
+          assert.equal(await db.expiryReminder.count({ where: { ...where, days } }), 0);
+          await db.entitlement.updateMany({ where, data: { suspended: false } });
+          await Promise.all([deliverExpiryReminders(), deliverExpiryReminders()]);
+          assert.equal(await db.expiryReminder.count({ where: { ...where, days, status: "preview", attempts: 1 } }), 1);
+        }
+        await db.expiryReminder.updateMany({ where: { ...where, days: 1 }, data: { status: "retry", updatedAt: new Date(0) } });
+        await deliverExpiryReminders();
+        assert.equal(await db.expiryReminder.count({ where: { ...where, days: 1, status: "preview", attempts: 2 } }), 1);
+      } finally {
+        if (flag === undefined) delete process.env.EXPIRY_REMINDERS_ENABLED;
+        else process.env.EXPIRY_REMINDERS_ENABLED = flag;
+      }
       const combined = await billingFor(userId);
       assert.deepEqual(combined.sources.map(s => s.source), ["Pro", "MANUAL"]);
       assert.deepEqual(combined.access.proUntil, expiresAt);
@@ -204,6 +238,7 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         assert.match(overview.headers.get("cache-control"), /no-store/);
         const home = await overview.text();
         assert.ok(home.includes('data-testid="account-quota"'));
+        assert.ok(home.includes(prefix ? "将在 24 小时内到期" : "Expires within 24 hours"));
         assert.ok(home.includes(prefix ? "测试订单" : "Test order"));
         assert.ok(home.includes(prefix + "/dashboard/sites"));
         assert.ok(!home.includes(site.key));
@@ -219,6 +254,10 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         body: JSON.stringify({ action, reference: site.key, revision: "3", paused: "false", confirm: "yes",
           reason: "Site support test", requestId: randomUUID(), ...fields }),
       });
+      const expiring = await manage("list", { view: "orders", page: 0, query: "7 天内到期" });
+      const expiringOrder = (await expiring.json()).rows.find(o => o.id === fixture.id);
+      assert.deepEqual(expiringOrder.reminders.map(r => r.days), [7, 3, 1]);
+      assert.match(expiringOrder.reminders[0].preview, /zh\/dashboard\/orders#pro-v1/);
       const listSites = await manage("list", { view: "sites", page: 0, query: fixture.id });
       const [row] = (await listSites.json()).rows;
       assert.equal(row.key, site.key);
@@ -291,6 +330,8 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       await db.payment.updateMany({ where, data: { periodEnd: boundary } });
       await db.entitlement.update({ where: { id }, data: { expiresAt: boundary, revokedAt: null } });
       assert.deepEqual(await expiredSitePlans(randomUUID()), []);
+      const ended = await manage("list", { view: "orders", page: 0, query: "已到期" });
+      assert.ok((await ended.json()).rows.some(o => o.id === fixture.id));
       const [past] = await expiredSitePlans(userId);
       assert.equal(past.name, "Business");
       assert.equal(past.sites[0].domain, tracked.domain);
@@ -308,7 +349,8 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         assert.ok(page.includes(prefix + "/checkout/result?order=" + fixture.id));
         assert.ok(page.includes(prefix ? ">重新选择套餐<" : ">Choose a new plan<"));
       }
-      assert.ok((await workspace("/zh/dashboard")).includes(">过期套餐与网站<"));
+      const expiredHome = await workspace("/zh/dashboard");
+      assert.ok(expiredHome.includes(">过期套餐与网站<") && expiredHome.includes("/zh/dashboard/orders#business-v1"));
       const moduleUrl = tracking + "?rules=1&revision=1";
       assert.equal((await fetch(tracking, { headers })).status, 404);
       assert.equal((await fetch(moduleUrl, { headers })).status, 404);

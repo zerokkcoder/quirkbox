@@ -235,11 +235,23 @@ model Order {
   payments       Payment[]
   entitlements   Entitlement[]
   sites          EffectSite[]
+  reminders      ExpiryReminder[]
 
   @@unique([id, environment, merchantId])
   @@unique([environment, merchantId, providerOrderId], map: "Order_environment_merchantId_subscriptionId_key")
   @@index([environment, merchantId, nextCheckAt])
   @@index([userId, createdAt])
+}
+
+model ExpiryReminder {
+  orderId   String   @db.Char(36)
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  days      Int      @db.UnsignedTinyInt
+  status    String   @db.VarChar(16)
+  attempts  Int      @default(1) @db.UnsignedTinyInt
+  updatedAt DateTime @updatedAt
+
+  @@id([orderId, days])
 }
 
 model Payment {

@@ -34,6 +34,9 @@
     "expiredAt": "Access ended",
     "unpublished": "Not published",
     "reviewOrder": "View original order",
+    "daysLeft": "{count} days left",
+    "lastDay": "Expires within 24 hours",
+    "buyAgain": "Buy again",
     "inactive": "Access expired",
     "test": "Test order",
     "unlimited": "Unlimited",
@@ -2445,7 +2448,7 @@
         },
         "account": {
           "title": "Email and accounts",
-          "body": "Our email provider receives your address to send verification codes. We store your account ID, email, registration date and the terms version at registration. Codes expire after 10 minutes and sessions last up to 30 days. We store digests of codes and session tokens. We use identifiers derived from email or IP addresses to limit requests. Expired codes, sessions and rate limits are cleared daily."
+          "body": "Our email provider receives your address to send verification codes, purchase confirmations and plan expiry reminders. We store your account ID, email, registration date and the terms version at registration. Codes expire after 10 minutes and sessions last up to 30 days. We store digests of codes and session tokens. We use identifiers derived from email or IP addresses to limit requests. Expired codes, sessions and rate limits are cleared daily."
         }
       }
     },
