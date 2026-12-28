@@ -65,7 +65,7 @@ export default function EffectPreview({ item, locale, close, editor }: {
 
   const stage = (
     <div ref={scene} className={"relative overflow-hidden bg-cover bg-center " + (editor ?
-        "w-full " + (phone ? "h-[clamp(17rem,46dvh,29rem)] max-w-[240px] rounded-2xl ring-4 ring-slate-600" : "h-[clamp(10rem,26dvh,16rem)] lg:h-[clamp(15rem,47dvh,31rem)]") :
+        "w-full " + (phone ? "h-[clamp(17rem,46dvh,29rem)] max-w-[240px] rounded-2xl ring-4 ring-slate-600" : "h-[clamp(16rem,48vw,34rem)]") :
         "h-[clamp(10rem,32dvh,18rem)]")}
         style={background !== "scene" ? { backgroundColor: background === "dark" ? "#101828" : "#f1f5f9" } : { backgroundColor: item.preview, backgroundImage: `url(/data/scenes/${slug}.webp)` }}>
         {slug === "fireworks" && <button type="button" disabled={paused}
@@ -78,7 +78,7 @@ export default function EffectPreview({ item, locale, close, editor }: {
       </div>
   );
   const controls = (
-    <div className={"grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:gap-x-7 sm:p-6 " + (editor ? "lg:grid-cols-1" : "")}>
+    <div className={"grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:gap-x-7 sm:p-6 " + (editor ? "md:grid-cols-3" : "")}>
         <label className="flex items-center justify-between gap-2 font-medium">{zh ? "颜色" : "Color"}
           <span className="ml-auto hidden font-mono text-xs text-muted-foreground sm:block">{settings.color}</span>
           <input type="color" className="h-10 w-12 cursor-pointer rounded-lg border p-1" value={settings.color}
@@ -96,28 +96,34 @@ export default function EffectPreview({ item, locale, close, editor }: {
 
   if (editor) {
     const l = editor.labels;
-    return <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <section className="min-w-0 overflow-hidden rounded-3xl border bg-card shadow-sm lg:sticky lg:top-20">
-        <div className="flex flex-wrap items-center gap-1 p-3 sm:px-5">
-          <h2 className="mr-auto text-base font-bold">{l.preview}</h2>
+    return <div className="grid min-w-0 gap-5">
+      <section className="min-w-0">
+        <div className="mb-3 flex flex-wrap items-center gap-1">
+          <h2 className="mr-auto flex items-center gap-2 text-sm font-semibold">
+            <span aria-hidden className={`size-2 rounded-full ring-4 ${paused ? "bg-slate-400 ring-slate-400/15" : "bg-emerald-500 ring-emerald-500/15"}`} />{l.demo}
+          </h2>
           <Button size="icon" variant={phone ? "ghost" : "secondary"} aria-pressed={!phone} aria-label={l.desktop} onClick={() => setPhone(false)}><Monitor /></Button>
           <Button size="icon" variant={phone ? "secondary" : "ghost"} aria-pressed={phone} aria-label={l.phone} onClick={() => setPhone(true)}><Smartphone /></Button>
           <Button variant="outline" className="ml-1 h-9" onClick={() => setPaused(!paused)}>{paused ? <><Play />{l.play}</> : <><Pause />{l.pause}</>}</Button>
         </div>
-        <div className={"grid place-items-center border-y bg-muted " + (phone ? "p-4" : "")}>{stage}</div>
+        <div className={"grid place-items-center overflow-hidden rounded-3xl bg-muted shadow-sm " + (phone ? "p-4" : "")}>{stage}</div>
         <div className="flex justify-center gap-1 p-3">
           {(["scene","light","dark"] as const).map(key => <Button key={key} variant={background === key ? "secondary" : "ghost"}
             aria-pressed={background === key} onClick={() => setBackground(key)}>{l[key]}</Button>)}
         </div>
       </section>
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[1fr_22rem]">
       <section className="min-w-0 rounded-3xl border bg-card shadow-sm">
         <div className="flex items-center justify-between border-b px-5 py-3">
           <h2 className="text-base font-bold">{l.controls}</h2>
           <Button variant="ghost" onClick={() => update(defaults)}><RotateCcw />{l.reset}</Button>
         </div>
         {controls}
-        <ExportPanel item={item} locale={locale} labels={l} source={editor.source} settings={settings} />
       </section>
+      <div className="min-w-0 rounded-3xl border bg-card shadow-sm">
+        <ExportPanel item={item} locale={locale} labels={l} source={editor.source} settings={settings} />
+      </div>
+      </div>
     </div>;
   }
 

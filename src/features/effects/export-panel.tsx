@@ -15,7 +15,7 @@ export function ExportPanel({ item, locale, labels: l, source, settings }: {
 }) {
   const manual = useRef<HTMLTextAreaElement>(null);
   const [result, setResult] = useState<{ settings: Settings; message: string }>();
-  const panel = "grid gap-3 border-t p-5 text-sm";
+  const panel = "grid gap-3 p-5 text-sm";
   if (item.tier === "pro") return <div className={panel}>
     <p className="text-muted-foreground">{l.planned}</p>
     <Link className={buttonVariants({ variant: "outline", className: "h-11" })} href={localizePath(locale, "/pricing")}>{l.plans}</Link>

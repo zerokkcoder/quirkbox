@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { plans, trialLimit } from "@/config/plans";
 import { checkoutEnabled } from "@/features/billing/checkout";
 import { effects } from "@/features/effects/catalog";
-import { PreviewButton } from "@/features/effects/preview-button";
+import { EffectCard } from "@/features/effects/gallery";
 import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import { getMessages } from "@/lib/i18n";
@@ -113,7 +113,7 @@ export async function PricingPage({ locale }: { locale: Locale }) {
         </div>
         <p className="mt-1 text-sm text-muted-foreground">{copy.tryEffects}</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {effects.map(item => <PreviewButton key={item.slug} item={item} locale={locale} />)}
+          {effects.map(item => <EffectCard key={item.slug} item={item} locale={locale} labels={messages.effects} />)}
         </div>
       </section>}
       <section className="mx-auto mt-10 w-full max-w-3xl">

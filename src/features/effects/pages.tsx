@@ -1,15 +1,17 @@
 import { readFileSync } from "node:fs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import { JsonLd } from "@/components/shared/json-ld";
+import { plans } from "@/config/plans";
 import { SiteShell } from "@/components/shared/site-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig, type Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import { getMessages } from "@/lib/i18n";
-import { buildMetadata } from "@/lib/seo";
-import { effects } from "./catalog";
-import { Gallery } from "./gallery";
+import { absoluteUrl, buildMetadata } from "@/lib/seo";
+import { effects, type Effect } from "./catalog";
+import { EffectCard, Gallery } from "./gallery";
 import { Preview } from "./preview-button";
 
 export function effectsMetadata(locale: Locale) {
@@ -17,19 +19,42 @@ export function effectsMetadata(locale: Locale) {
   return buildMetadata({ locale, title, description, pathname: "/effects" });
 }
 
+function Trail({ locale, item }: { locale: Locale; item?: Effect }) {
+  const l = getMessages(locale).effects;
+  const links = [{ name: l.home, path: "/" }, { name: l.title, path: "/effects" }];
+  if (item) links.push({ name: item.name[locale], path: "/effects/" + item.slug });
+  return <>
+    <JsonLd value={{ "@context": "https://schema.org", "@type": "BreadcrumbList",
+      itemListElement: links.map(({ name, path }, i) => ({ "@type": "ListItem", position: i + 1, name,
+        item: absoluteUrl(localizePath(locale, path)) })) }} />
+    <nav aria-label={locale === "zh" ? "面包屑导航" : "Breadcrumb"} className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      {links.map(({ name, path }, i) => i === links.length - 1 ? <span key={path} aria-current="page">{name}</span> :
+        <span key={path}><Link className="text-foreground hover:underline" href={localizePath(locale, path)}>{name}</Link><span className="ml-2" aria-hidden>/</span></span>)}
+    </nav>
+  </>;
+}
+
 export function EffectsPage({ locale }: { locale: Locale }) {
   if (!siteConfig.effectsGallery) notFound();
   const messages = getMessages(locale);
   const l = messages.effects;
-  return <SiteShell locale={locale} messages={messages} pathname={localizePath(locale, "/effects")}>
-    <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-      <div className="max-w-2xl">
-        <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">{l.title}</h1>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">{l.description}</p>
+  return <SiteShell flush locale={locale} messages={messages} pathname={localizePath(locale, "/effects")}>
+    <JsonLd value={{ "@context": "https://schema.org", "@type": "ItemList",
+      itemListElement: effects.map((effect, i) => ({ "@type": "ListItem", position: i + 1, name: effect.name[locale],
+        url: absoluteUrl(localizePath(locale, "/effects/" + effect.slug)) })) }} />
+    <div className="border-b bg-[radial-gradient(ellipse_at_top_right,#9577f330,transparent_45%),radial-gradient(ellipse_at_bottom_left,#f4bd5324,transparent_36%)] bg-muted/50">
+      <div className="page-shell py-10 sm:pt-14 sm:pb-16">
+        <Trail locale={locale} />
+        <h1 className="mt-5 max-w-2xl text-balance font-heading text-4xl leading-[1.08] font-bold tracking-tight sm:text-6xl">{l.heading}</h1>
+        <p className="mt-6 max-w-4xl text-base leading-relaxed text-muted-foreground sm:text-xl">{l.subtitle}</p>
       </div>
-      <Link className={buttonVariants({ variant: "outline", className: "h-10" })} href={localizePath(locale, "/docs")}><BookOpen />{l.install}</Link>
     </div>
-    <Gallery locale={locale} labels={l} />
+    <div className="bg-card">
+      <div className="page-shell py-10 sm:py-16">
+        <Gallery locale={locale} labels={l} />
+        <Link className="mt-12 self-start font-medium text-primary hover:underline" href={localizePath(locale, "/docs")}>{l.install} →</Link>
+      </div>
+    </div>
   </SiteShell>;
 }
 
@@ -42,27 +67,78 @@ async function detail({ params }: Props) {
   return { item, locale, pathname: "/effects/" + item.slug } as const;
 }
 
+function effectSeo(item: Effect, locale: Locale) {
+  const l = getMessages(locale).effects;
+  const free = item.tier === "free";
+  const name = item.name[locale];
+  const title = locale === "zh" ? name + "网页特效" + (free ? " - 免费在线调试与 JS 嵌入代码" : " - 在线演示与网站托管")
+    : name + " effect for websites" + (free ? " – Free JavaScript embed" : " – Live demo and hosting");
+  const description = l.descriptions[item.slug] + (locale === "zh" ? "" : " ") + (free ? l.freeNote : l.planned);
+  return { title, description };
+}
+
 export async function detailMetadata(props: Props) {
   const { item, locale, pathname } = await detail(props);
-  const l = getMessages(locale).effects;
-  return buildMetadata({ locale, pathname, title: item.name[locale] + " · " + l.title, description: l.descriptions[item.slug] });
+  return buildMetadata({ locale, pathname, ...effectSeo(item, locale), keywords: [item.name[locale], getMessages(locale).effects.title] });
 }
 
 export async function EffectDetail(props: Props) {
   const { item, locale, pathname } = await detail(props);
   const messages = getMessages(locale);
-  const labels = messages.effects;
-  const source = item.tier === "free" ? readFileSync(`build/free/${item.slug}.js`, "utf8") : "";
-  return <SiteShell locale={locale} messages={messages} pathname={localizePath(locale, pathname)}>
-    <Link className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary" href={localizePath(locale, "/effects")}>
-      <ArrowLeft size={16} />{labels.title}
-    </Link>
-    <div className="mt-4 flex items-center gap-3">
-      <h1 className="font-heading text-3xl font-bold tracking-tight">{item.name[locale]}</h1>
-      <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{item.tier === "pro" ? "Pro" : labels.free}</span>
+  const l = messages.effects;
+  const free = item.tier === "free";
+  const source = free ? readFileSync(`build/free/${item.slug}.js`, "utf8") : "";
+  const path = localizePath(locale, pathname);
+  const { title, description } = effectSeo(item, locale);
+  const rest = effects.filter(e => e !== item).sort((a, b) => Number(b.category === item.category) - Number(a.category === item.category));
+  return <SiteShell flush locale={locale} messages={messages} pathname={path}>
+    <JsonLd value={{ "@context": "https://schema.org", "@type": "WebPage", name: title, description, url: absoluteUrl(path),
+      inLanguage: locale === "zh" ? "zh-CN" : "en", image: absoluteUrl("/data/scenes/" + item.slug + "-preview.webp"),
+      isPartOf: { "@type": "CollectionPage", url: absoluteUrl(localizePath(locale, "/effects")), name: l.title } }} />
+    <div style={{ background: `radial-gradient(ellipse at 85% 12%, ${item.preview}35, transparent 58%)` }}>
+      <div className="page-shell pt-7 pb-6">
+        <Trail locale={locale} item={item} />
+        <div className="mt-7 grid items-end gap-7 lg:grid-cols-[1fr_21rem] lg:gap-16">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 text-sm shadow-sm">
+              <span className="size-2 rounded-full bg-primary" />{l[item.category]}
+            </span>
+            <h1 className="mt-4 font-heading text-5xl font-bold tracking-tight sm:text-7xl">{item.name[locale]}</h1>
+            <p className="mt-5 max-w-2xl text-xl leading-relaxed sm:text-2xl">{l.descriptions[item.slug]}</p>
+          </div>
+          <aside className="grid gap-4 rounded-3xl border bg-card p-5 shadow-lg shadow-slate-950/5">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <strong className="text-3xl font-bold tracking-tight">{free ? l.free : "USD " + plans[1].usd}</strong>
+              <span className="text-sm text-muted-foreground">{free ? "HTML · JavaScript" : "Pro · " + messages.pricing.days30}</span>
+            </div>
+            <Link href={free ? "#customize" : localizePath(locale, "/pricing")} className={buttonVariants({ className: "h-12 text-base" })}>
+              {free ? l.use : l.plans}<ArrowRight />
+            </Link>
+            <p className="text-sm leading-6 text-muted-foreground">{free ? l.freeNote : l.proNote}</p>
+            <Link className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+              href={localizePath(locale, free ? "/docs" : "/dashboard/sites")}><Check size={16} />{free ? l.install : l.manage}</Link>
+          </aside>
+        </div>
+      </div>
     </div>
-    <p className="mt-2 mb-6 text-sm leading-6 text-muted-foreground">{labels.descriptions[item.slug]}</p>
-    <Preview key={item.slug} item={item} locale={locale} editor={{ labels, source }} />
+    <div className="page-shell pb-16">
+      <div id="customize" className="scroll-mt-20">
+        <Preview key={item.slug} item={item} locale={locale} editor={{ labels: l, source }} />
+      </div>
+      <section className="mt-12 max-w-3xl">
+        <h2 className="text-2xl font-bold">{l.tipsTitle}</h2>
+        <p className="mt-3 leading-7 text-muted-foreground">{l.tips[item.slug]}</p>
+      </section>
+      <section className="mt-12 border-t pt-10">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold">{l.more}</h2>
+          <Link className="text-sm font-semibold text-primary hover:underline" href={localizePath(locale, "/effects")}>{l.library} →</Link>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {rest.slice(0, 3).map(effect => <EffectCard key={effect.slug} item={effect} locale={locale} labels={l} />)}
+        </div>
+      </section>
+    </div>
   </SiteShell>;
 }
 

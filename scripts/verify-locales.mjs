@@ -122,6 +122,23 @@ for (const locale of ["en", "zh"]) {
       const href = html.match(new RegExp('hreflang="' + lang + '" href="([^"]+)"', "i"))?.[1];
       assert.equal(new URL(href).href, origin + expected, current + " → " + lang);
     }
+    if (path === "/effects" || path.startsWith("/effects/")) {
+      const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .map(([, json]) => JSON.parse(json));
+      const crumbs = schemas.find(s => s["@type"] === "BreadcrumbList");
+      assert.equal(crumbs?.itemListElement.at(-1).item, canonical, current);
+      if (path === "/effects") {
+        const list = schemas.find(s => s["@type"] === "ItemList");
+        assert.deepEqual(list?.itemListElement.map(i => i.url), effects.map(e => canonical + "/" + e.slug));
+      } else {
+        const page = schemas.find(s => s["@type"] === "WebPage");
+        assert.equal(page?.url, canonical, current);
+        assert.equal(page.inLanguage, locale === "zh" ? "zh-CN" : "en");
+        assert(title.includes(page.name) && page.description, current);
+        assert(html.includes('property="og:image" content="' + page.image + '"'), current);
+        assert(html.includes('name="twitter:image" content="' + page.image + '"'), current);
+      }
+    }
     if (path === "/pricing") {
       const url = "https://starrudder.cc" + current;
       assert(short.includes("(" + url + ")") && sections.some(part => part.includes("\nURL: " + url + "\n")), url);

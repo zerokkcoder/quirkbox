@@ -2,6 +2,7 @@ import type { Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/seo";
+import { JsonLd } from "./json-ld";
 import geoContent from "@/lib/geo-content.json";
 
 type GeoEntry = {
@@ -15,17 +16,6 @@ function getGeo(pathname: string, locale: Locale): GeoEntry | null {
   const slug = pathname.split("/").filter(Boolean).pop() ?? "";
   const entry = (geoContent as Record<string, Record<Locale, GeoEntry> | undefined>)[slug];
   return entry?.[locale] ?? null;
-}
-
-function JsonLd({ value }: { value: object }) {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(value).replace(/</g, "\\u003c"),
-      }}
-    />
-  );
 }
 
 /** Concise how-to block plus crawlable, AI-quotable content and structured data. */

@@ -43,14 +43,15 @@ await withChrome(async send => {
   await ready('document.querySelectorAll("main article").length === 4');
   await evaluate('control("Nature").click()');
   await ready('document.querySelectorAll("main article").length === 2');
-  await evaluate('control("Preview").click()');
-  await ready('document.querySelector("dialog[open] canvas")');
-  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
-  await ready('!document.querySelector("canvas")');
+  assert.equal(await evaluate('document.querySelectorAll("main article button").length'), 0);
+  await evaluate('document.querySelector("main article a").click()');
+  await ready('location.pathname === "/effects/snow" && document.querySelector("main canvas")');
+  assert.equal(await evaluate('!!document.querySelector("dialog[open]")'), false);
 
   for (const item of effects) {
     const path = "/effects/" + item.slug;
     await visit(path, "main canvas");
+    assert.ok(await evaluate('document.querySelector("main #customize input[type=range]") !== null'));
     await evaluate('control("Phone").click(); control("Dark").click()');
     await ready('document.querySelector("canvas").clientWidth <= 240');
     await evaluate(`const slider = document.querySelector("input[type=range]");

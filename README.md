@@ -262,9 +262,9 @@ Pro costs USD 19 for 30 days and Business costs USD 49 for 365 days. Both includ
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter six effects and open an editor. The pricing page and admin catalog use the same renderer. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter six effects. Gallery and pricing cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
-The four free editors export a transparent embed script, external JS and an offline HTML demo. See [/docs](/docs) or [/zh/docs](/zh/docs) for installation and CSP guidance. The demo background is separate from the exported overlay. Pro editors only offer previews.
+The four free effects export a transparent embed script, external JS and an offline HTML demo. See [/docs](/docs) or [/zh/docs](/zh/docs) for installation and CSP guidance. The demo background is separate from the exported overlay. Pro pages link to pricing and hosted site management. Their settings are for the demo only.
 
 `npm run dev` and `npm run build` generate the free scripts in `build/free`. Run `npm run predev` before invoking Next directly or after editing the renderers during development. With a local server running, use `node --experimental-strip-types scripts/test-effect-pages.mjs http://127.0.0.1:4000` to check filtering, simulated login return, clipboard fallback and offline playback in Chrome.
 
