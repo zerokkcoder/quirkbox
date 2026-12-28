@@ -170,6 +170,13 @@
     "REFUNDING": "Refund pending",
     "REFUNDED": "Refunded",
     "DISPUTED": "Under review",
+    "owned": "Purchased · View order",
+    "resume": "Pending · Continue payment",
+    "review": "View order status",
+    "checkRetry": "Check expired checkout and retry",
+    "retry": "Payment failed · Try again",
+    "loginBuy": "Sign in to buy",
+    "verifyRetry": "We will check the original order first. A new order is created only if the previous one is confirmed closed.",
     "confirmPurchase": "Do you agree to the purchase terms and a one-time payment? Access starts on payment confirmation and expires automatically. Check the total and taxes at checkout."
   },
   "effects": {

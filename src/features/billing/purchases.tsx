@@ -6,8 +6,8 @@ import { getMessages } from "@/lib/i18n";
 import { effects } from "../effects/catalog";
 import { grantsFor, orderFor, ordersFor } from "./orders";
 import { CheckoutButton } from "./checkout-button";
-import { checkoutAmount, checkoutEnabled, purchaseQuote } from "./checkout";
-import { proBundle, transactionOffer, transactionScope } from "./pancake";
+import { checkoutAmount, checkoutEnabled, purchaseChoices, purchaseQuote } from "./checkout";
+import { proBundle, transactionScope } from "./pancake";
 import { OrderRefresh } from "./order-refresh";
 import { hostedGrant } from "./sites";
 import { price } from "./money";
@@ -23,7 +23,7 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
   const scope = transactionScope();
   const merchant = scope?.environment === "SANDBOX" ? scope.merchantId : null;
   const offers = !licenses && !result && !page && checkoutEnabled()
-    ? await Promise.all([transactionOffer(), transactionOffer("business-v1")]) : [];
+    ? await purchaseChoices(userId) : [];
   const path = (value: string) => localizePath(locale, value);
   const order = result ? await orderFor(userId, params?.order) : null;
   const orders = result ? (order ? [order] : []) : licenses ? [] : await ordersFor(userId, page);
@@ -41,21 +41,30 @@ export async function Purchases({ locale, userId, licenses, result, search }: {
         {result || licenses ? l.orders : l.licenses}<ArrowUpRight aria-hidden className="size-4" />
       </Link>
     </div>
-    {offers.some(o => o?.active) && <div className="grid gap-3 rounded-xl border border-dashed bg-muted/30 p-4 sm:grid-cols-2">
+    {offers.some(Boolean) && <div className="grid gap-3 rounded-xl border border-dashed bg-muted/30 p-4 sm:grid-cols-2">
       <strong className="text-sm sm:col-span-2">{merchant ? l.sandbox : l.liveCheckout}</strong>
       <p className="text-sm leading-6 text-muted-foreground sm:col-span-2">
         {l.purchaseNotice}{" "}
         <Link className="font-medium text-primary underline underline-offset-4" href={path("/terms#digital-products")}>{l.purchaseTerms}</Link>
       </p>
-      {offers.map(offer => {
-        if (!offer?.active) return null;
+      {offers.map(choice => {
+        if (!choice) return null;
+        const { offer, kind } = choice;
+        const name = offer.sku === proBundle.sku ? "Pro" : "Business";
+        if (kind === "owned" || kind === "review") return <Link key={offer.sku} id={offer.sku} prefetch={false}
+          className={link + " scroll-mt-24 justify-center rounded-lg border bg-card px-3 text-center"}
+          href={path("/checkout/result") + "?order=" + choice.orderId}>
+          {name} · {l[kind]}<ArrowUpRight aria-hidden className="size-4 shrink-0" />
+        </Link>;
         const amountMinor = checkoutAmount(offer, userId);
         const special = amountMinor !== offer.amountMinor;
-        const label = [offer.sku === "pro-v1" ? "Pro" : "Business", price({ currency: offer.currency, amountMinor }, locale),
+        const label = [name, ...(kind === "buy" ? [] : [l[kind]]), price({ currency: offer.currency, amountMinor }, locale),
           offer.period === "days30" ? pricing.days30 : pricing.days365].join(" · ");
-        return <div key={offer.sku}>
+        return <div key={offer.sku} id={offer.sku} className="scroll-mt-24">
           <CheckoutButton quote={purchaseQuote(offer, userId)} sku={offer.sku} locale={locale} problem={l.problem} label={label}
-            confirmation={special ? l.liveTestPrice + "\n\n" + l.confirmPurchase : l.confirmPurchase} />
+            confirmation={[special && l.liveTestPrice, kind === "checkRetry" && l.verifyRetry, l.confirmPurchase].filter(Boolean).join("\n\n")} />
+          {(kind === "resume" || kind === "checkRetry") && <Link prefetch={false} className={link}
+            href={path("/checkout/result") + "?order=" + choice.orderId}>{l.review}<ArrowUpRight aria-hidden className="size-4" /></Link>}
           {special && <p className="mt-2 text-sm leading-6 font-medium">{l.liveTestPrice}</p>}
         </div>;
       })}

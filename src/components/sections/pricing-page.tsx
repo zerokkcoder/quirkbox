@@ -6,6 +6,7 @@ import { Harbor } from "@/components/shared/harbor";
 import { SiteShell } from "@/components/shared/site-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { plans, trialLimit } from "@/config/plans";
+import { PricingLink } from "@/features/billing/checkout-button";
 import { checkoutEnabled } from "@/features/billing/checkout";
 import { effects } from "@/features/effects/catalog";
 import { EffectCard } from "@/features/effects/gallery";
@@ -75,9 +76,9 @@ export async function PricingPage({ locale }: { locale: Locale }) {
                   </li>
                 ))}
               </ul>
-              {(free || selling) && <Link href={localizePath(locale, free ? "/tools" : "/dashboard/orders")} className={buttonVariants({ className: "mt-auto h-11 rounded-xl" })}>
-                {free ? copy.browse : copy.purchase}<ArrowRight aria-hidden />
-              </Link>}
+              {free ? <Link href={localizePath(locale, "/tools")} className={buttonVariants({ className: "mt-auto h-11 rounded-xl" })}>
+                {copy.browse}<ArrowRight aria-hidden />
+              </Link> : <PricingLink name={name} locale={locale} selling={selling} labels={messages.commerce} buy={copy.purchase} />}
             </section>
           );
         })}

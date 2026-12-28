@@ -1,6 +1,6 @@
 "use client";
 
-import { useSessionStatus } from "@/features/account/use-session-status";
+import { PricingContext, useSessionStatus } from "@/features/account/use-session-status";
 import type { ReactNode } from "react";
 import type { Locale } from "@/config/site";
 import type { Messages } from "@/lib/i18n";
@@ -23,7 +23,7 @@ export function SiteShell({
   flush?: boolean;
   accountEmail?: string;
 }) {
-  const { main, signedIn, loginEnabled, unavailable } = useSessionStatus(pathname, accountEmail);
+  const { main, signedIn, loginEnabled, unavailable, purchases } = useSessionStatus(pathname, accountEmail);
   return (
     <LocaleProvider locale={locale} messages={messages}>
       <div lang={locale} className="mesh-surface flex min-h-screen flex-col">
@@ -48,7 +48,7 @@ export function SiteShell({
               : "page-shell py-7 sm:py-10 [--tool-sticky-top:5rem]"
           }
         >
-          {children}
+          <PricingContext value={purchases}>{children}</PricingContext>
         </main>
         <SiteFooter locale={locale} messages={messages} />
       </div>

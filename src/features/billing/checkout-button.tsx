@@ -1,8 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { PricingContext } from "@/features/account/use-session-status";
+import { localizePath } from "@/i18n/navigation";
+import type { Messages } from "@/lib/i18n";
+import { useContext, useState } from "react";
 import type { Locale } from "@/config/site";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+
+export function PricingLink({ name, locale, selling, labels, buy }: {
+  name: "Pro" | "Business"; locale: Locale; selling: boolean; labels: Messages["commerce"]; buy: string;
+}) {
+  const purchases = useContext(PricingContext);
+  const sku = name === "Pro" ? "pro-v1" : "business-v1";
+  const kind = purchases && purchases !== "guest" ? purchases[sku] : null;
+  if (!selling && (!kind || kind === "buy")) return null;
+  if (purchases && purchases !== "guest" && !kind) return null;
+  const orders = localizePath(locale, "/dashboard/orders");
+  const guest = purchases === "guest";
+  const label = guest ? labels.loginBuy : !kind ? labels.orders : kind === "buy" ? buy : labels[kind];
+  return <Link prefetch={false} href={guest ? localizePath(locale, "/login") + "?next=" + encodeURIComponent(orders) : orders + "#" + sku}
+    className={buttonVariants({ variant: kind === "owned" ? "outline" : "default",
+      className: "mt-auto h-auto min-h-11 rounded-xl text-center whitespace-normal" })}>
+    {label}<ArrowRight aria-hidden />
+  </Link>;
+}
 
 export function CheckoutButton({ sku, locale, label, problem, confirmation, quote }: {
   sku: string; locale: Locale; label: string; problem: string; confirmation: string; quote: string;

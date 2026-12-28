@@ -4,7 +4,8 @@ import { setTimeout as wait } from "node:timers/promises";
 import { base, restrictStorage, withChrome } from "./chrome.mjs";
 import { db } from "../src/lib/db.ts";
 import { digest } from "../src/features/account/server/auth.ts";
-import { sandboxMerchant } from "../src/features/billing/pancake.ts";
+import { proBundle, sandboxMerchant, transactionOffer } from "../src/features/billing/pancake.ts";
+import { siteConfig } from "../src/config/site.ts";
 
 assert.ok(sandboxMerchant() && base.port === "4000", "Start the local Test server on port 4000");
 const token = randomUUID();
@@ -80,16 +81,51 @@ try {
     assert.equal(await db.order.count({ where: { userId: user.id } }), 0);
     const otherToken = randomUUID();
     const orderId = randomUUID();
+    const offer = await transactionOffer();
+    assert.ok(offer?.active);
     const other = await db.user.create({ data: {
       email: randomUUID() + "@example.invalid", termsVersion: "test", quota: { create: {} },
       sessions: { create: { digest: digest(otherToken), expiresAt: new Date(Date.now() + 600000) } },
-      orders: { create: { id: orderId, sku: "fixture", status: "CANCELLED", environment: "SANDBOX",
-        merchantId: randomUUID(), termsVersion: "test", priceVersion: "test", amountMinor: 1900, currency: "USD" } },
+      orders: { create: { id: orderId, sku: offer.sku, billingPeriod: offer.period, environment: offer.environment,
+        merchantId: offer.merchantId, termsVersion: siteConfig.termsVersion, priceVersion: offer.productId,
+        planRevision: offer.planRevision, amountMinor: offer.amountMinor, currency: offer.currency,
+        payments: { create: { periodNumber: 1 } } } },
     } });
+    const where = { orderId };
     try {
+      async function check(kind, session = otherToken) {
+        const response = await fetch(new URL("/api/me?plans=1", base), { headers: { cookie: "sr-session=" + session } });
+        assert.match(response.headers.get("cache-control"), /private, no-store/);
+        assert.deepEqual((await response.json()).user.plans, { "pro-v1": kind, "business-v1": "buy" });
+      }
+      const update = data => db.order.update({ where: { id: orderId }, data });
+      await check("resume");
+      await check("buy", token);
+      await update({ amountMinor: offer.amountMinor + 1 });
+      await check("review");
+      await update({ createdAt: new Date(Date.now() - 3600000) });
+      await check("checkRetry");
+      await update({ status: "FAILED" });
+      await check("retry");
+      const startsAt = new Date(Date.now() - 60000);
+      const expiresAt = new Date(Date.now() + 3600000);
+      await update({ status: "PAID", amountMinor: offer.amountMinor, payments: { updateMany: {
+        where: {}, data: { status: "SUCCEEDED", periodStart: startsAt, periodEnd: expiresAt },
+      } } });
+      await check("review");
+      await update({ entitlements: { create: { resource: proBundle.resources[0], version: proBundle.version,
+        period: "1", startsAt, expiresAt } } });
+      await check("owned");
       for (const prefix of ["/zh", ""]) {
         await send("Network.setCookie", { url: base.origin, name: "sr-session", value: otherToken, httpOnly: true });
-        await send("Page.navigate", { url: base.origin + prefix + "/checkout/result?order=" + orderId });
+        await send("Page.navigate", { url: base.origin + prefix + "/pricing" });
+        const link = 'document.querySelector(\'main a[href$="/dashboard/orders#pro-v1"]\')';
+        await ready(link + '?.innerText.includes("' + (prefix ? "已购买" : "Purchased") + '")');
+        await evaluate(link + ".click()");
+        await ready('location.hash === "#pro-v1" && document.getElementById("pro-v1")?.href?.endsWith("?order=' + orderId + '") && !!plan("Business")');
+        assert.ok(!await evaluate('plan("Pro")'));
+        await evaluate('document.getElementById("pro-v1").click()');
+        await ready('location.pathname.endsWith("/checkout/result")');
         await ready('document.querySelector("main")?.innerText.includes("' + orderId + '") && document.readyState === "complete"');
         await send("Network.setCookie", { url: base.origin, name: "sr-session", value: token, httpOnly: true });
         await evaluate('new BroadcastChannel("starrudder-session").postMessage("changed")');
@@ -97,8 +133,16 @@ try {
         assert.equal(await evaluate("location.search"), "");
         assert.ok(!await evaluate('document.body.innerText.includes("' + orderId + '")'));
       }
+      await db.entitlement.updateMany({ where, data: { suspended: true } });
+      await check("review");
+      const end = new Date(Date.now() - 1000);
+      await db.entitlement.updateMany({ where, data: { suspended: false, expiresAt: end } });
+      await db.payment.updateMany({ where, data: { periodEnd: end } });
+      await check("buy");
       console.log("PASS account switch clears the previous order and keeps the language");
     } finally {
+      await db.entitlement.deleteMany({ where });
+      await db.payment.deleteMany({ where });
       await db.order.delete({ where: { id: orderId } });
       await db.user.delete({ where: { id: other.id } });
     }

@@ -124,7 +124,9 @@ The release command stops on the first failing test, translation key, model or O
 
 To keep the development server on port 4000, set `$env:NEXT_DIST_DIR=".next-build"` in PowerShell before running `npm run verify:release`. Start the resulting build in the same shell with `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4100`. Pass `http://127.0.0.1:4100` to both `verify:routes` and `test:tools` in another terminal. The route check covers public sitemap entries, pricing, login and private dashboard and checkout redirects in both languages.
 
-Run `npm run test:checkout` against the development server on port 4000 with the local Test merchant and both synced Test products active. It uses two disposable MySQL accounts and a temporary Chrome profile. It checks that switching accounts on a result page clears the previous order number and keeps the current language. The browser blocks checkout traffic and simulates a failed request and a retry. It checks keyboard activation, pending buttons, request contents and localized result pages, then verifies that checkout created no order. The separate account switch check uses a temporary cancelled order. Run the separate `test:waffo` and `test:commerce` suites for payment and entitlement handling.
+Run `npm run test:checkout` against the development server on port 4000 with the local Test merchant and both synced Test products active. It uses two disposable MySQL accounts and a temporary Chrome profile. The browser blocks checkout traffic and simulates a failed request and a retry. It checks keyboard activation, pending buttons, request contents and localized result pages, then verifies that checkout created no order.
+
+A temporary Pro order exercises pending payments, price changes, timeouts, failed payments, missing or suspended grants and expiry. Chrome follows the purchased plan from pricing to the original order in both languages, then switches accounts and checks that the order number disappears. Run `test:waffo` and `test:commerce` for payment and entitlement handling.
 
 ### Rollback and recovery drill
 

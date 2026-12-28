@@ -1,9 +1,15 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import type { PurchaseKind } from "@/features/billing/checkout";
+import { createContext, useLayoutEffect, useRef, useState } from "react";
 import { clearAccountHistory, sessionChannel } from "./session-sync";
 
+type PricingState = Partial<Record<string, PurchaseKind>> | "guest" | null;
+export const PricingContext = createContext<PricingState>(null);
+
 export function useSessionStatus(pathname: string, accountEmail?: string) {
+  const pricing = pathname.endsWith("/pricing");
+  const [purchases, setPurchases] = useState<PricingState>(null);
   const main = useRef<HTMLElement>(null);
   const previous = useRef<{ email: string | null; reference?: string } | undefined>(undefined);
   const [signedIn, setSignedIn] = useState(Boolean(accountEmail));
@@ -19,6 +25,7 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
     let request: AbortController | undefined;
 
     function conceal() {
+      if (pricing) setPurchases(null);
       if (sensitive) content.style.visibility = "hidden";
     }
 
@@ -28,7 +35,7 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
       request = controller;
       const timeout = setTimeout(() => controller.abort(), 10000);
       try {
-        const response = await fetch("/api/me", {
+        const response = await fetch(pricing ? "/api/me?plans=1" : "/api/me", {
           cache: "no-store", signal: controller.signal,
         });
         if (!response.ok) throw Error();
@@ -45,12 +52,14 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
           return;
         }
         previous.current = { email, reference };
+        if (pricing) setPurchases(user ? user.plans ?? {} : loginEnabled === false ? {} : "guest");
         setSignedIn(Boolean(user));
         setLoginEnabled(loginEnabled !== false);
         setUnavailable(false);
         content.style.visibility = "";
       } catch {
         if (request !== controller) return;
+        if (pricing) setPurchases(null);
         if (accountEmail || (sensitive && previous.current?.email)) {
           conceal();
           setUnavailable(true);
@@ -91,7 +100,7 @@ export function useSessionStatus(pathname: string, accountEmail?: string) {
       window.removeEventListener("pageshow", onRestore);
       window.removeEventListener("pagehide", conceal);
     };
-  }, [accountEmail, pathname, sensitive]);
+  }, [accountEmail, pathname, pricing, sensitive]);
 
-  return { main, signedIn, loginEnabled, unavailable };
+  return { main, signedIn, loginEnabled, unavailable, purchases };
 }

@@ -170,6 +170,13 @@
     "REFUNDING": "退款处理中",
     "REFUNDED": "已退款",
     "DISPUTED": "争议处理中",
+    "owned": "已购买 · 查看订单",
+    "resume": "待付款 · 继续付款",
+    "review": "查看订单状态",
+    "checkRetry": "核对超时订单并重试",
+    "retry": "付款失败 · 重新购买",
+    "loginBuy": "登录后购买",
+    "verifyRetry": "将先查询原订单。仅在确认原订单已关闭后，才会为你创建新订单。",
     "confirmPurchase": "确认接受购买条款并一次性付款？付款确认后生效，到期不自动扣款。税费及总额以收银台为准。"
   },
   "effects": {

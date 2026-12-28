@@ -1,8 +1,10 @@
+import type { Prisma } from "@prisma/client";
 import { db } from "../../lib/db.ts";
 import { siteConfig } from "../../config/site.ts";
 import { checkoutSeconds, reconcile } from "./reconcile.ts";
+import { grantsFor } from "./orders.ts";
 import { TaxCategory } from "@waffo/pancake-ts";
-import { catalogClient, checkStore, proBundle, transactionScope, type Offer } from "./pancake.ts";
+import { catalogClient, checkStore, proBundle, transactionOffer, transactionScope, type Offer } from "./pancake.ts";
 
 export function checkoutEnabled() {
   const scope = transactionScope();
@@ -21,6 +23,59 @@ export function purchaseQuote(offer: Offer, userId: string) {
   return [offer.environment, offer.sku, offer.productId, offer.planRevision, offer.currency,
     checkoutAmount(offer, userId), offer.period, siteConfig.termsVersion].join("/");
 }
+
+// Read the same blocking orders again under the buyer lock before creating a payment.
+async function existingPurchase(tx: Prisma.TransactionClient, userId: string, offer: Offer) {
+  const { environment, merchantId, sku, period: billingPeriod } = offer;
+  const where = { environment, merchantId, userId, sku, billingPeriod };
+  const now = new Date();
+  const paid = await tx.order.findFirst({
+    where: { ...where, status: "PAID", OR: [
+      { entitlements: { some: { revokedAt: null, expiresAt: { gt: now } } } },
+      { payments: { some: { status: "SUCCEEDED", periodEnd: { gt: now } } } },
+    ] },
+    orderBy: { createdAt: "desc" },
+    select: { id: true },
+  });
+  if (paid) return { kind: "paid", orderId: paid.id } as const;
+  const existing = await tx.order.findFirst({
+    where: { ...where, status: { in: ["PENDING", "REFUNDING", "DISPUTED"] } },
+    orderBy: { createdAt: "desc" },
+    include: { payments: { take: 1, orderBy: { createdAt: "desc" } } },
+  });
+  if (!existing) return null;
+  const orderId = existing.id;
+  const payment = existing.payments[0];
+  if (existing.status === "PENDING" && Date.now() - existing.createdAt.getTime() >= checkoutSeconds * 1000) {
+    return { kind: "checkRetry", orderId } as const;
+  }
+  if (existing.status !== "PENDING" || payment?.status !== "PENDING" || existing.providerOrderId ||
+      existing.termsVersion !== siteConfig.termsVersion || existing.planRevision !== offer.planRevision ||
+      existing.priceVersion !== offer.productId || existing.amountMinor !== checkoutAmount(offer, userId) ||
+      existing.currency !== offer.currency) return { kind: "review", orderId } as const;
+  return { kind: "resume", orderId, requestId: payment.paymentRequestId } as const;
+}
+
+export async function purchaseChoices(userId: string) {
+  return Promise.all([proBundle.sku, "business-v1"].map(async sku => {
+    const offer = await transactionOffer(sku);
+    if (!offer?.active) return null;
+    const existing = await existingPurchase(db, userId, offer);
+    if (existing) {
+      const kind = existing.kind === "paid"
+        ? (await grantsFor(userId, existing.orderId)).length ? "owned" : "review"
+        : existing.kind;
+      return { offer, kind, orderId: existing.orderId } as const;
+    }
+    const latest = await db.order.findFirst({
+      where: { userId, merchantId: offer.merchantId, environment: offer.environment, sku, billingPeriod: offer.period },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }], select: { status: true },
+    });
+    return { offer, kind: latest?.status === "FAILED" ? "retry" : "buy" } as const;
+  }));
+}
+
+export type PurchaseKind = NonNullable<Awaited<ReturnType<typeof purchaseChoices>>[number]>["kind"];
 
 export async function checkout(offer: Offer, userId: string, returnUrl: string) {
   if (!checkoutEnabled()) throw Error("Checkout paused");
@@ -44,22 +99,8 @@ export async function checkout(offer: Offer, userId: string, returnUrl: string) 
 
   const attempt = await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
-    const paid = await tx.order.findFirst({ where: { ...where, status: "PAID",
-      entitlements: { some: { revokedAt: null, expiresAt: { gt: new Date() } } },
-    } });
-    if (paid) return { orderId: paid.id };
-    const existing = await tx.order.findFirst({
-      where: { ...where, status: { in: ["PENDING", "REFUNDING", "DISPUTED"] } },
-      include: { payments: { take: 1, orderBy: { createdAt: "desc" } } },
-    });
-    if (existing) {
-      const payment = existing.payments[0];
-      if (existing.status !== "PENDING" || payment?.status !== "PENDING" ||
-        existing.providerOrderId || existing.termsVersion !== siteConfig.termsVersion || existing.planRevision !== offer.planRevision || existing.priceVersion !== productId ||
-        existing.amountMinor !== amountMinor || existing.currency !== currency ||
-        Date.now() - existing.createdAt.getTime() >= checkoutSeconds * 1000) return { orderId: existing.id };
-      return { orderId: existing.id, requestId: payment.paymentRequestId };
-    }
+    const existing = await existingPurchase(tx, userId, offer);
+    if (existing) return { orderId: existing.orderId, requestId: existing.kind === "resume" ? existing.requestId : undefined };
     const order = await tx.order.create({ data: {
       ...where, checkoutLocale: new URL(returnUrl).pathname.startsWith("/zh/") ? "zh" : "en",
       nextCheckAt: new Date(Date.now() + checkoutSeconds * 1000), planId: offer.planId, planRevision: offer.planRevision, termsVersion: siteConfig.termsVersion, priceVersion: productId, amountMinor, currency,
