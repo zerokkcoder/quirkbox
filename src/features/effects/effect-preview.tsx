@@ -37,6 +37,9 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { spotlight } from "./spotlight";
+import { pageDoodle } from "./page-doodle";
+import { customCursor } from "./custom-cursor";
 import { blackHole } from "./black-hole";
 import { glitch } from "./glitch";
 import { parallax } from "./parallax";
@@ -62,6 +65,9 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "spotlight": spotlight,
+  "page-doodle": pageDoodle,
+  "custom-cursor": customCursor,
   "black-hole": blackHole,
   "glitch": glitch,
   "parallax": parallax,

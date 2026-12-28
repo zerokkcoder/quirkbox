@@ -3,6 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { spotlight } from "../src/features/effects/spotlight.ts";
+import { pageDoodle } from "../src/features/effects/page-doodle.ts";
+import { customCursor } from "../src/features/effects/custom-cursor.ts";
 import { blackHole } from "../src/features/effects/black-hole.ts";
 import { glitch } from "../src/features/effects/glitch.ts";
 import { parallax } from "../src/features/effects/parallax.ts";
@@ -154,6 +157,25 @@ function canvasStub(t) {
   return ctx;
 }
 
+test("hosted doodles ignore hover, keep strokes separate and expire", t => {
+  const settings = effects.find(item => item.slug === "page-doodle").defaults;
+  const draw = pageDoodle(false);
+  const starts = [];
+  const ctx = { ...canvasStub(t), moveTo(x,y) { starts.push([x,y]); } };
+  draw.pointer(.4,.3,false);
+  draw(ctx,100,100,0,settings);
+  assert.deepEqual(starts, []);
+  draw.burst(.1,.2);
+  draw.pointer(.3,.4,true);
+  draw.pointer(.6,.7,false);
+  draw.burst(.8,.9);
+  draw(ctx,100,100,.5,settings);
+  assert.deepEqual(starts, [[10,20],[10,20],[80,90]]);
+  starts.length = 0;
+  draw(ctx,100,100,10,settings);
+  assert.deepEqual(starts, []);
+});
+
 test("rain uses a single sprite per color and holds still when paused", t => {
   const ctx = canvasStub(t);
   const settings = effects.find(item => item.slug === "glass-rain").defaults;
@@ -239,6 +261,7 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["spotlight", spotlight], ["page-doodle", pageDoodle], ["custom-cursor", customCursor],
     ["black-hole", blackHole], ["glitch", glitch], ["parallax", parallax],
     ["origami", origami], ["tiny-builders", tinyBuilders], ["moon-explorer", moonExplorer],
     ["tiny-train", tinyTrain], ["living-garden", livingGarden], ["claw-machine", clawMachine],

@@ -78,13 +78,27 @@ try {
         releases: { create: { revision, effect: item.slug, version: item.version, endsAt } } } });
       await visit("/" + item.slug);
       await ready('document.querySelector("canvas")?.clientWidth === innerWidth');
-      if (["black-hole", "glitch", "parallax"].includes(item.slug)) {
+      if (["black-hole", "glitch", "parallax", "spotlight"].includes(item.slug)) {
         assert.equal(await read('getComputedStyle(document.querySelector("canvas")).opacity'), "0.18");
       }
       assert.deepEqual(await read("violations"), []);
       assert.equal(await read('document.querySelectorAll("canvas").length'), 1);
       await ready('performance.getEntriesByType("resource").some(r => r.name.includes("&revision=") && r.initiatorType === "fetch")');
       assert.ok((await db.effectSite.findUniqueOrThrow({ where: { key: id } })).connectedAt);
+      if (item.slug === "page-doodle") {
+        const move = (x, buttons) => send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y: 120, buttons });
+        const pixel = x => `(() => {
+          const c = document.querySelector("canvas"), scale = c.width / innerWidth;
+          return c.getContext("2d").getImageData(${x} * scale,120 * scale,1,1).data[3];
+        })()`;
+        await move(100, 0);
+        await send("Input.dispatchMouseEvent", { type:"mousePressed", x:100, y:120, button:"left", buttons:1 });
+        await move(200, 1);
+        await send("Input.dispatchMouseEvent", { type:"mouseReleased", x:200, y:120, button:"left" });
+        await move(300, 0);
+        await ready(pixel(150));
+        assert.equal(await read(pixel(250)), 0);
+      }
       if (item.slug === "bunting") assert.equal(await read('document.querySelector("canvas").parentElement.dataset.bunting'), "生日快乐");
       await clickHost();
       await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });

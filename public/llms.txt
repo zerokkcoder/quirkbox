@@ -35,6 +35,9 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Stage spotlight](https://starrudder.cc/effects/spotlight): A beam sweeps through floating dust. Guide its pool of light across the stage and tap to widen it.
+- [Page doodle](https://starrudder.cc/effects/page-doodle): Draw in color and watch the ink fade. Your first mark clears the sample heart.
+- [Crystal cursor](https://starrudder.cc/effects/custom-cursor): A faceted arrow follows your pointer, surrounded by orbiting stars that scatter with a ripple on click.
 - [Black hole](https://starrudder.cc/effects/black-hole): A glowing accretion disk curls around a dark core as stardust spirals inward. Guide it with your pointer and tap to pull the dust in faster.
 - [Glitch art](https://starrudder.cc/effects/glitch): A neon sun breaks into misaligned scan lines above a moving perspective grid. Tap for a burst of chromatic interference.
 - [Forest parallax](https://starrudder.cc/effects/parallax): Move your pointer to shift distant peaks, pine trees and nearby fireflies at different speeds. Tap to scatter the lights.

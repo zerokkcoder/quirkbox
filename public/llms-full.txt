@@ -575,6 +575,24 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Stage spotlight
+
+URL: https://starrudder.cc/effects/spotlight
+
+A beam sweeps through floating dust. Guide its pool of light across the stage and tap to widen it.
+
+## Page doodle
+
+URL: https://starrudder.cc/effects/page-doodle
+
+Draw in color and watch the ink fade. Your first mark clears the sample heart.
+
+## Crystal cursor
+
+URL: https://starrudder.cc/effects/custom-cursor
+
+A faceted arrow follows your pointer, surrounded by orbiting stars that scatter with a ripple on click.
+
 ## Black hole
 
 URL: https://starrudder.cc/effects/black-hole
@@ -894,7 +912,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 51 effects and every future paid effect and tool
+All 54 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

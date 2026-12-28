@@ -8,6 +8,18 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "spotlight", category: "interactive", name: { zh: "舞台聚光灯", en: "Stage spotlight" }, tier: "pro", version: "0.1.0",
+    preview: "#17132e", defaults: { color: "#ffcd78", density: 86, speed: 25, size: 24, opacity: 100, seed: 43 },
+  },
+  {
+    slug: "page-doodle", category: "interactive", name: { zh: "页面涂鸦", en: "Page doodle" }, tier: "pro", version: "0.1.0",
+    preview: "#152740", defaults: { color: "#ff7599", density: 60, speed: 25, size: 22, opacity: 100, seed: 44 },
+  },
+  {
+    slug: "custom-cursor", category: "interactive", name: { zh: "星晶光标", en: "Crystal cursor" }, tier: "pro", version: "0.1.0",
+    preview: "#161335", defaults: { color: "#68f5ff", density: 45, speed: 30, size: 26, opacity: 100, seed: 45 },
+  },
+  {
     slug: "black-hole", category: "interactive", name: { zh: "黑洞引力", en: "Black hole" }, tier: "pro", version: "0.1.0",
     preview: "#0d0c24", defaults: { color: "#ff8843", density: 86, speed: 28, size: 25, opacity: 100, seed: 56 },
   },
