@@ -276,7 +276,9 @@ Pro costs USD 19 for 30 days and Business costs USD 49 for 365 days. Both includ
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter six effects. Gallery and pricing cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 16 effects. Gallery and pricing cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+
+Ten gallery entries are marked `demo`. They support local controls and live previews only. The pricing page, free exports, standalone builds and hosted builds exclude them. The [theme checklist](STARRUDDER_EFFECTS.md) tracks the remaining references. With the dev server on port 4000, run `node --experimental-strip-types scripts/test-effect-demos.mjs` to check desktop and mobile layouts, reduced motion, pause, playback and colour changes in Chrome.
 
 The four free effects export a transparent embed script, external JS and an offline HTML demo. See [/docs](/docs) or [/zh/docs](/zh/docs) for installation and CSP guidance. The demo background is separate from the exported overlay. Pro pages link to pricing and hosted site management. Their settings are for the demo only.
 
