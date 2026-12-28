@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Love birds
+
+URL: https://starrudder.cc/effects/love-birds
+
+Two birds sway on a flowering branch. Tap for a kiss and a flurry of floating hearts.
+
+## Midnight
+
+URL: https://starrudder.cc/effects/midnight
+
+Bring the hands of a starlit clock together at twelve and set off a ring of fireworks.
+
+## Prize wheel
+
+URL: https://starrudder.cc/effects/prize-wheel
+
+Spin a carnival wheel lined with chasing lights. Watch the golden pointer settle on a number.
+
+## Scratch card
+
+URL: https://starrudder.cc/effects/scratch-card
+
+Rub away shimmering silver foil to uncover a golden star inside a keepsake ticket.
+
 ## Gift wrap
 
 URL: https://starrudder.cc/effects/gift-wrap
@@ -1014,7 +1038,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 71 effects and every future paid effect and tool
+All 75 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

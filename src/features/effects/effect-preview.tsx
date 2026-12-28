@@ -37,6 +37,10 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { loveBirds } from "./love-birds";
+import { midnight } from "./midnight";
+import { prizeWheel } from "./prize-wheel";
+import { scratchCard } from "./scratch-card";
 import { giftWrap } from "./gift-wrap";
 import { champagne } from "./champagne";
 import { discoBall } from "./disco-ball";
@@ -82,6 +86,10 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "love-birds": loveBirds,
+  "midnight": midnight,
+  "prize-wheel": prizeWheel,
+  "scratch-card": scratchCard,
   "gift-wrap": giftWrap,
   "champagne": champagne,
   "disco-ball": discoBall,

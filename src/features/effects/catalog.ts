@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "love-birds", category: "celebration", name: { zh: "比翼鸟", en: "Love birds" }, tier: "pro", version: "0.1.0",
+    preview: "#662747", defaults: { color: "#f25e76", density: 24, speed: 25, size: 24, opacity: 100, seed: 105 },
+  },
+  {
+    slug: "midnight", category: "celebration", name: { zh: "午夜钟声", en: "Midnight" }, tier: "pro", version: "0.1.0",
+    preview: "#16264d", defaults: { color: "#ffce71", density: 72, speed: 25, size: 24, opacity: 100, seed: 106 },
+  },
+  {
+    slug: "prize-wheel", category: "celebration", name: { zh: "幸运转盘", en: "Prize wheel" }, tier: "pro", version: "0.1.0",
+    preview: "#561f63", defaults: { color: "#ee4063", density: 40, speed: 25, size: 24, opacity: 100, seed: 107 },
+  },
+  {
+    slug: "scratch-card", category: "celebration", name: { zh: "刮刮卡", en: "Scratch card" }, tier: "pro", version: "0.1.0",
+    preview: "#103e50", defaults: { color: "#14a999", density: 36, speed: 25, size: 24, opacity: 100, seed: 108 },
+  },
+  {
     slug: "gift-wrap", category: "celebration", name: { zh: "礼物包装", en: "Gift wrap" }, tier: "pro", version: "0.1.0",
     preview: "#462448", defaults: { color: "#f23c65", density: 62, speed: 24, size: 24, opacity: 100, seed: 101 },
   },

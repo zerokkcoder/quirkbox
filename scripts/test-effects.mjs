@@ -3,6 +3,10 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { loveBirds } from "../src/features/effects/love-birds.ts";
+import { midnight } from "../src/features/effects/midnight.ts";
+import { prizeWheel } from "../src/features/effects/prize-wheel.ts";
+import { scratchCard } from "../src/features/effects/scratch-card.ts";
 import { giftWrap } from "../src/features/effects/gift-wrap.ts";
 import { champagne } from "../src/features/effects/champagne.ts";
 import { discoBall } from "../src/features/effects/disco-ball.ts";
@@ -309,6 +313,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["love-birds", loveBirds],
+    ["midnight", midnight],
+    ["prize-wheel", prizeWheel],
+    ["scratch-card", scratchCard],
     ["gift-wrap", giftWrap], ["champagne", champagne], ["disco-ball", discoBall], ["emoji-burst", emojiBurst],
     ["scroll-snowman", scrollSnowman], ["love-note", loveNote], ["santa-hat", santaHat], ["advent-calendar", adventCalendar],
     ["lion-dance", lionDance], ["four-seasons", fourSeasons], ["cupids-arrow", cupidsArrow],
@@ -344,7 +352,18 @@ test("interactive scene taps change motion and paused redraws keep the same pose
       return transforms;
     }
     const draw = create();
-    if (slug === "advent-calendar") {
+    if (slug === "scratch-card") {
+      const foil = pose(draw,0);
+      draw.burst(0,0);
+      assert.deepEqual(pose(draw,0),foil);
+      draw.pointer(.5,.5,false);
+      assert.deepEqual(pose(draw,0),foil);
+      for(const y of [.39,.61]) for(const x of [.24,.41,.59,.76]) draw.pointer(x,y,true);
+      assert.notDeepEqual(pose(draw,0),foil);
+      draw.burst(.5,.5);
+      assert.deepEqual(pose(draw,0),foil);
+      draw.burst(.5,.5);
+    } else if (slug === "advent-calendar") {
       const closed = pose(draw,0);
       draw.burst(.05,.05);
       assert.deepEqual(pose(draw,0),closed);

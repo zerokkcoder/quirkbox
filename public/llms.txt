@@ -35,6 +35,10 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Love birds](https://starrudder.cc/effects/love-birds): Two birds sway on a flowering branch. Tap for a kiss and a flurry of floating hearts.
+- [Midnight](https://starrudder.cc/effects/midnight): Bring the hands of a starlit clock together at twelve and set off a ring of fireworks.
+- [Prize wheel](https://starrudder.cc/effects/prize-wheel): Spin a carnival wheel lined with chasing lights. Watch the golden pointer settle on a number.
+- [Scratch card](https://starrudder.cc/effects/scratch-card): Rub away shimmering silver foil to uncover a golden star inside a keepsake ticket.
 - [Gift wrap](https://starrudder.cc/effects/gift-wrap): A gold bow sways on a wrapped present. Tap to lift the lid and release a shower of stars.
 - [Champagne](https://starrudder.cc/effects/champagne): Pop the cork with a tap and watch golden bubbles spray from the bottle in a sparkling arc.
 - [Disco ball](https://starrudder.cc/effects/disco-ball): A rotating mirror ball casts drifting spots of color. Tap to speed up its spin.

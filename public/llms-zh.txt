@@ -35,6 +35,10 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [比翼鸟](https://starrudder.cc/zh/effects/love-birds): 两只小鸟在花枝上相依，轻点让它们靠近，心形花瓣从喙间飘起。
+- [午夜钟声](https://starrudder.cc/zh/effects/midnight): 星光环绕午夜表盘，点按让指针合拢到十二点，绽放金色焰火。
+- [幸运转盘](https://starrudder.cc/zh/effects/prize-wheel): 点按启动彩色转盘，看灯光追逐轮缘，等待金色指针选出数字。
+- [刮刮卡](https://starrudder.cc/zh/effects/scratch-card): 擦开闪亮的银色涂层，找到藏在票券里的金色星星。
 - [礼物包装](https://starrudder.cc/zh/effects/gift-wrap): 金色蝴蝶结随礼盒轻轻摇摆，点按揭开盒盖，星星从盒中跃出。
 - [香槟庆祝](https://starrudder.cc/zh/effects/champagne): 点按弹出瓶塞，金色气泡从瓶口喷出，沿着弧线落下。
 - [迪斯科球](https://starrudder.cc/zh/effects/disco-ball): 镜面球缓缓转动，彩色光斑划过背景，点按时加速旋转。
