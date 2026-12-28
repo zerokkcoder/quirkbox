@@ -67,6 +67,7 @@ export function catalogClient(environment: "test" | "prod") {
 function client(merchantId: string | null, key: string | undefined, environment?: "test" | "prod") {
   const privateKey = merchantKey(key);
   if (!merchantId || !privateKey) return null;
+  if (environment === "prod" && privateKey === merchantKey(process.env.WAFFO_PRIVATE_KEY)) return null;
   try {
     return new WaffoPancake({
       merchantId, privateKey,

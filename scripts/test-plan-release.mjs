@@ -23,12 +23,13 @@ test("catalog checks both keys, rejects drift and publishes only once", async t 
   let live = false;
   let compare = false;
   let wrongKey = false;
+  let livePermission = true;
   let actual = product;
   let writes = 0;
   t.mock.method(globalThis, "fetch", async (url, init) => {
     const body = JSON.parse(init.body);
     if (url.endsWith("/graphql")) {
-      if (!body.variables) return Response.json({ data: { stores: [{ id: storeId, prodEnabled: true }] } },
+      if (!body.variables) return Response.json({ data: { stores: [{ id: storeId, prodEnabled: livePermission }] } },
         { headers: { "x-waffo-environment": live ? "prod" : "test" } });
       const response = Response.json({ data: { product: live ? actual : product } },
         { headers: { "x-waffo-environment": live || wrongKey ? "prod" : "test" } });
@@ -64,6 +65,21 @@ test("catalog checks both keys, rejects drift and publishes only once", async t 
     live = false;
     return checkPlan(input, publish);
   }
+  product.store.prodEnabled = false;
+  assert.equal((await check(plan)).liveState, "blocked");
+  await assert.rejects(check(plan, true));
+  product.store.prodEnabled = "false";
+  await assert.rejects(check(plan, true));
+  product.store.prodEnabled = true;
+  const productionKey = process.env.WAFFO_PROD_PRIVATE_KEY;
+  process.env.WAFFO_PROD_PRIVATE_KEY = process.env.WAFFO_PRIVATE_KEY.replaceAll("\n", "\\n");
+  assert.equal((await check(plan)).liveState, "noKey");
+  await assert.rejects(check(plan, true));
+  process.env.WAFFO_PROD_PRIVATE_KEY = productionKey;
+  livePermission = "false";
+  await assert.rejects(check(plan, true));
+  livePermission = true;
+  assert.equal(published, 0);
   assert.equal((await check(plan)).liveState, "ready");
   await assert.rejects(check({ ...plan, amountMinor: 100 }, true));
   assert.equal(published, 0);

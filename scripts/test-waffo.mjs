@@ -146,6 +146,9 @@ test("Pancake test checkout, signed notifications and account isolation", async 
     return receive(new Request(origin, { method: "POST", body: body + suffix,
       headers: { "X-Waffo-Signature": "t=" + time + ",v1=" + signature } }));
   }
+  process.env.WAFFO_ENV = "production";
+  assert.equal(await notify(event), 503);
+  process.env.WAFFO_ENV = "test";
   assert.equal(await notify(event, Date.now(), " "), 401);
   assert.equal(await notify(event, 1), 401);
   assert.equal(await notify({ ...event, mode: "prod" }), 403);

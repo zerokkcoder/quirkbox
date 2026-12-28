@@ -10,7 +10,7 @@ const icons = { snow: Snowflake, "cherry-blossoms": Flower2, confetti: PartyPopp
 const fields = { density: "密度", speed: "速度", size: "尺寸", opacity: "不透明度", seed: "随机种子" };
 
 const liveLabels: Record<string, string> = {
-  blocked: "未开通生产权限", noKey: "未配置生产密钥", ready: "待首次发布",
+  blocked: "未开通生产权限", noKey: "缺少可用的独立生产密钥", ready: "待首次发布",
   unverified: "已发布，待核对", active: "已启用", inactive: "已停用",
 };
 

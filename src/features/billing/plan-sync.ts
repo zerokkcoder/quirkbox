@@ -138,7 +138,7 @@ export async function checkPlan(plan: PaidPlan, publish = false) {
   const id = plan.productId;
   if (!test || !id) throw Error("Missing binding");
   const item = await readProduct(test, id);
-  if (typeof item.hasProdVersion !== "boolean") throw Error("Missing version status");
+  if (typeof item.hasProdVersion !== "boolean" || typeof item.store?.prodEnabled !== "boolean") throw Error("Missing version or permission status");
   const changes = differences(plan, item);
   const result = {
     ...chineseCopy(item), remoteState: item.status, syncState: changes.length ? "review" : "synced",
@@ -149,7 +149,7 @@ export async function checkPlan(plan: PaidPlan, publish = false) {
   if (!item.hasProdVersion) {
     if (!item.store.prodEnabled) return { ...result, liveState: "blocked" };
     if (!live) return { ...result, liveState: "noKey" };
-    if (!(await verifyStore(live)).prodEnabled) throw Error("Production unavailable");
+    if ((await verifyStore(live)).prodEnabled !== true) throw Error("Production unavailable");
     if (!publish) return { ...result, liveState: "ready" };
     const response = await live.subscriptionProducts.publish({ id }, { idempotencyKey: "publish-" + id });
     if (response.product.id !== id) throw Error("Wrong published product");
