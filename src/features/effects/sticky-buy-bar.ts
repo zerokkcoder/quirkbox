@@ -3,7 +3,7 @@ import { siteTool, toolButton, ui } from "./site-tool.ts";
 export function stickyBuyBar(){
   return siteTool((root,demo,zh,s,paused)=>{
     const accent=demo?"var(--accent)":s.color;
-    const scroll=demo?ui("div","height:216px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:18px;background:#e0f5ec"):null;
+    const scroll=demo?ui("div","height:216px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;border-radius:18px;background:#e0f5ec"):null;
     if(scroll){
       const title=ui("strong","",zh?"山野水壶":"Trail flask");
       title.dataset.srProduct="";

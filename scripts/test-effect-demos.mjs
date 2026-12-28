@@ -24,6 +24,13 @@ await withChrome(async send => {
       assert.ok(await read('document.querySelector("#customize")?.innerText.includes("' + play + '")'), path);
       assert.equal(await read('document.querySelectorAll("#customize textarea").length'), 0, path);
       assert.ok(await read("document.documentElement.scrollWidth <= innerWidth"), path);
+      if (slug === "sticky-buy-bar") {
+        assert.ok(await read(`(() => {
+          const frame = document.querySelector("#customize [data-sr-demo] > div");
+          const pane = frame.shadowRoot.querySelector("section > div");
+          return getComputedStyle(pane).scrollbarWidth === "none" && pane.scrollWidth === pane.clientWidth && pane.scrollHeight > pane.clientHeight;
+        })()`), path);
+      }
       const fps = await read(`(async () => {
         const root = document.querySelector("#customize");
         const c = root.querySelector("canvas");
