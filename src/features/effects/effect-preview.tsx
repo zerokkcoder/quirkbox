@@ -37,6 +37,8 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { santaSleigh } from "./santa-sleigh";
+import { spider } from "./spider";
 import { mouseHouse } from "./mouse-house";
 import { easterBunny } from "./easter-bunny";
 import { googlyEyes } from "./googly-eyes";
@@ -51,6 +53,8 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "santa-sleigh": santaSleigh,
+  "spider": spider,
   "mouse-house": mouseHouse,
   "easter-bunny": easterBunny,
   "googly-eyes": googlyEyes,

@@ -575,6 +575,18 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Santa’s sleigh
+
+URL: https://starrudder.cc/effects/santa-sleigh
+
+A reindeer gallops through the stars pulling Santa’s sleigh. Tap to send a wrapped present soaring to your chosen spot in a burst of gold.
+
+## Spider swing
+
+URL: https://starrudder.cc/effects/spider
+
+A little spider watches your pointer as eight jointed legs flex on a silk swing. Tap to send it swooping down and back up.
+
 ## Mouse house
 
 URL: https://starrudder.cc/effects/mouse-house
@@ -828,7 +840,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 40 effects and every future paid effect and tool
+All 42 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

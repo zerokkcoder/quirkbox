@@ -3,6 +3,8 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { santaSleigh } from "../src/features/effects/santa-sleigh.ts";
+import { spider } from "../src/features/effects/spider.ts";
 import { mouseHouse } from "../src/features/effects/mouse-house.ts";
 import { easterBunny } from "../src/features/effects/easter-bunny.ts";
 import { googlyEyes } from "../src/features/effects/googly-eyes.ts";
@@ -228,6 +230,7 @@ test("character taps change motion and paused redraws keep the same pose", t => 
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["santa-sleigh", santaSleigh], ["spider", spider],
     ["mouse-house", mouseHouse], ["easter-bunny", easterBunny], ["googly-eyes", googlyEyes],
     ["snow-fox", snowFox], ["pocket-dragon", pocketDragon], ["climbing-goat", climbingGoat],
     ["night-owl", nightOwl], ["robin", robin], ["penguins", penguins],
@@ -250,6 +253,13 @@ test("character taps change motion and paused redraws keep the same pose", t => 
     const tapped = pose(draw, .15);
     assert.notDeepEqual(tapped, pose(create(), .15), slug);
     assert.deepEqual(pose(draw, 0), tapped, slug);
+    if (slug === "santa-sleigh") {
+      for (let i=0; i<7; i++) draw.burst(.4,.5);
+      const full = pose(draw, 0).length;
+      draw.burst(.2,.3);
+      assert.equal(pose(draw, 0).length, full);
+      assert.deepEqual(pose(draw, 1.5), pose(create(), 1.65));
+    }
   }
 });
 

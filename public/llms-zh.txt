@@ -35,6 +35,8 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [星夜雪橇](https://starrudder.cc/zh/effects/santa-sleigh): 驯鹿踏着星光牵引雪橇，圣诞老人一路挥手。点按画面，礼盒会飞向落点，绽开一圈金星。
+- [蛛丝秋千](https://starrudder.cc/zh/effects/spider): 小蜘蛛悬在蛛丝上，八条腿随摆动轻轻屈伸，眼睛跟随指针。点按画面，它会放丝荡下再收回。
 - [蘑菇鼠屋](https://starrudder.cc/zh/effects/mouse-house): 蘑菇屋的窗户亮着暖光。轻点画面放下奶酪，小老鼠会跑出门，把奶酪搬回家。
 - [彩蛋兔兔](https://starrudder.cc/zh/effects/easter-bunny): 一对长耳朵从彩蛋里冒出来。轻点彩蛋，兔子会顶开彩壳跳起，撒出一阵彩纸。
 - [咕噜眼睛](https://starrudder.cc/zh/effects/googly-eyes): 几双眼睛追着指针转动，停下时还会悄悄张望。点按一下，它们会接力眨眼。

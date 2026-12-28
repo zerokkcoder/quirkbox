@@ -8,6 +8,14 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "santa-sleigh", category: "celebration", name: { zh: "星夜雪橇", en: "Santa’s sleigh" }, tier: "pro", version: "0.1.0",
+    preview: "#25325a", defaults: { color: "#ea354c", density: 66, speed: 28, size: 25, opacity: 100, seed: 34 },
+  },
+  {
+    slug: "spider", category: "interactive", name: { zh: "蛛丝秋千", en: "Spider swing" }, tier: "pro", version: "0.1.0",
+    preview: "#393459", defaults: { color: "#b687fa", density: 53, speed: 30, size: 23, opacity: 100, seed: 18 },
+  },
+  {
     slug: "mouse-house", category: "interactive", name: { zh: "蘑菇鼠屋", en: "Mouse house" }, tier: "pro", version: "0.1.0",
     preview: "#355359", defaults: { color: "#e95844", density: 46, speed: 29, size: 23, opacity: 100, seed: 22 },
   },

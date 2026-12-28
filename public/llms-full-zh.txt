@@ -575,6 +575,18 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 星夜雪橇
+
+URL: https://starrudder.cc/zh/effects/santa-sleigh
+
+驯鹿踏着星光牵引雪橇，圣诞老人一路挥手。点按画面，礼盒会飞向落点，绽开一圈金星。
+
+## 蛛丝秋千
+
+URL: https://starrudder.cc/zh/effects/spider
+
+小蜘蛛悬在蛛丝上，八条腿随摆动轻轻屈伸，眼睛跟随指针。点按画面，它会放丝荡下再收回。
+
 ## 蘑菇鼠屋
 
 URL: https://starrudder.cc/zh/effects/mouse-house
@@ -828,7 +840,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 40 款特效，以及未来新增的付费特效和工具
+全部 42 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

@@ -35,6 +35,8 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Santa’s sleigh](https://starrudder.cc/effects/santa-sleigh): A reindeer gallops through the stars pulling Santa’s sleigh. Tap to send a wrapped present soaring to your chosen spot in a burst of gold.
+- [Spider swing](https://starrudder.cc/effects/spider): A little spider watches your pointer as eight jointed legs flex on a silk swing. Tap to send it swooping down and back up.
 - [Mouse house](https://starrudder.cc/effects/mouse-house): A little mouse peeks out of a glowing mushroom cottage. Tap to leave a wedge of cheese and watch it scurry out and carry it home.
 - [Easter bunny](https://starrudder.cc/effects/easter-bunny): Long ears peek from a painted egg. Tap to pop the shell open and send a bunny bouncing into a shower of confetti.
 - [Googly eyes](https://starrudder.cc/effects/googly-eyes): Curious eyes follow your pointer and glance around when idle. Tap to trigger a ripple of blinks.
