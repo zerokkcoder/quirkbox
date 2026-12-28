@@ -138,7 +138,7 @@ Signed-in users can open `/dashboard/orders`, `/dashboard/licenses` and `/checko
 
 The migration adds six tables. Roll back to the previous application build while keeping these tables and migration history intact. Before requesting a deletion code and again during final verification, the server checks for open transactions, pending refunds, unresolved disputes, and unexpired paid grants. Wait for access to expire. Deletion removes linked sites, releases and daily views, and detaches orders while retaining transaction records for reconciliation and disputes.
 
-Run `npm run test:commerce` with the development server on port 4000 and the local database in `.env`. The test creates and removes temporary accounts and transaction records without contacting a provider.
+Run `npm run test:commerce` with the development server on port 4000 and the local database in `.env`. With a Test merchant configured, it checks that the Add website button submits the form and enforces the site limit through the API. The test creates and removes temporary accounts and transaction records without contacting a provider.
 
 The Chrome checkout test and the final snow editor check in `scripts/test-effect-pages.mjs` restrict third-party cookies and simulate denied access to localStorage and sessionStorage. First-party session cookies remain available. The tests inspect the accessible names of the plan buttons and density slider. Safari, Firefox and manual screen reader testing are outside this release's acceptance scope.
 

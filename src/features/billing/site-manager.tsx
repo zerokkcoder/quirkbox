@@ -167,7 +167,7 @@ function PlanSites({ plan, locale, l }: { plan: Plans[number]; locale: Locale; l
       <div className="flex flex-wrap gap-2">
         <Input id={plan.id} name="domain" autoCapitalize="none" spellCheck={false} inputMode="url" required
           className="h-11 min-w-0 flex-[1_1_15rem]" placeholder="example.com" maxLength={256} />
-        <Button disabled={busy} className="h-11"><Plus aria-hidden />{l.add}</Button>
+        <Button type="submit" disabled={busy} className="h-11"><Plus aria-hidden />{l.add}</Button>
       </div>
       <p className="text-xs text-muted-foreground">{l.hint}</p>
     </form>}

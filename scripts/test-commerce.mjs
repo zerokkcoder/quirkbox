@@ -110,6 +110,9 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal((await accessFor({ userId })).pro, false);
       await db.entitlement.delete({ where: { id: seo.id } });
       const base = "http://localhost:4000";
+      const sitesPage = await fetch(base + "/zh/dashboard/sites", { headers: { cookie: "sr-session=" + token } });
+      const domainForm = (await sitesPage.text()).split('name="domain"')[1]?.split("</form>")[0];
+      assert.match(domainForm ?? "", /<button\b[^>]*type="submit"/);
       const postSite = async (fields, cookie = token) => (await fetch(base + "/api/me/sites", {
         method: "POST", headers: { origin: base, "content-type": "application/json", cookie: "sr-session=" + cookie },
         body: JSON.stringify({ orderId: fixture.id, action: "add", ...fields }),
