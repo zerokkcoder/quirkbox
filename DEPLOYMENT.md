@@ -69,6 +69,21 @@ cd /xp/www/starrudder.cc && npm run build:paid
 
 紧急停售时先将 SUBSCRIPTION_CHECKOUT_ENABLED=false 并重启，随后重建更新静态定价页。保留正式处理、密钥、回调、托管及数据库，已有收银台链接可能继续有效至超时。已收款后不要切回免费版配置。
 
+### 只读验收一笔正式首期订单
+
+仅用于已经付款、仍在首个有效账期、未退款且无争议的订单。用户取消自动续费但仍在付费期内时也可以检查。在服务器项目目录使用 Bash，按提示粘贴「我的订单」中的星舵订单 UUID。不要填 Waffo 的 ORD_ 编号。命令不需要把订单号写进历史记录。
+
+```bash
+cd /xp/www/starrudder.cc &&
+read -rs -p '星舵订单号：' order_id && echo &&
+ORDER_ID="$order_id" npm run waffo:first-payment
+unset order_id
+```
+
+命令按正式商户和 LIVE 环境读取 MySQL，使用 Waffo Production 查询同一订单。输出不包含邮箱、订单号或密钥，不创建支付、不补发、不修改订单。每项通过才返回成功。支付与激活通知分别核对，不能用对账补齐的数据证明回调投递。SMTP 接收仍需与买家实际收件区分。
+
+若通知尚在投递，稍后对同一订单复查。若出现多笔成功扣款、金额差异或授权缺失，保留原订单，先在 Waffo 核对付款和投递记录，再查后台异常通知及对账差异。不要重复购买或自动退款。
+
 ## 首次部署
 
 在服务器的项目根目录使用 Node.js 24 和 MySQL 8.0，默认存储引擎选 InnoDB。将反向代理指向本机 4000 端口，对外只开放 HTTPS。静态文件根目录不要指向项目根目录。代理保留 Host，设置 X-Forwarded-Proto，覆盖 X-Real-IP 和 X-Forwarded-For。不要缓存 /api、/admin、/dashboard、/checkout 及其中文路径。

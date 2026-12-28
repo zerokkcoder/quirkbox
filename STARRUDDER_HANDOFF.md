@@ -1,22 +1,22 @@
 # StarRudder 星舵工坊 · 新窗口交接
 
-更新于 2026-12-28。项目根目录 `C:\Codes\quirkbox`，分支 `main`。线上 [starrudder.cc](https://starrudder.cc/) 已发布免费首版，正式收费尚未开放。
+更新于 2026-12-28。项目根目录 `C:\Codes\quirkbox`，分支 `main`。线上 [starrudder.cc](https://starrudder.cc/) 已部署正式收款环境，首期实付尚待验收。
 
 ## 新窗口从这里开始
 
 1. 先读 [AGENTS.md](AGENTS.md)、[开发清单](STARRUDDER_PRO_TODO.md)、[SEO 规划](SEO_PRO_RESEARCH.md)、[README](README.md) 和 [服务器部署说明](DEPLOYMENT.md)。本文件是交接快照，进度以实际代码、工作区和最新 TODO 为准。
 2. 运行 `git status --short --branch`、`git log -5 --oneline`、`git diff --stat`、`git diff --cached --stat`。保留用户改动及未跟踪文件。确认 4000 端口现有服务，避免重复启动。
 3. 服务器原 **4 项 npm 高危告警**已清零。用户提供的服务器输出确认依赖修复已安装，全量和省略开发依赖的在线审计均为 0。另有 npm 全局配置 `--init.module` 警告，详见 TODO 顶部。
-4. 用户已确认生产邮箱收件、账号登录、退出后回到首页、再进工作台跳到登录页及管理员登录。不要再次发信。生产交易保持关闭。用户确认本阶段免验 Safari、Firefox 和真实读屏。
+4. 用户已确认生产邮箱收件、账号登录、退出后回到首页、再进工作台跳到登录页及管理员登录。不要再次发信。官网已开放订阅，不要自行发起真实交易。用户确认本阶段免验 Safari、Firefox 和真实读屏。
 
 ## 版本边界
 
 | 状态 | 内容 |
 | --- | --- |
 | 用户确认已上线 | 免费工具、特效展示、登录、工作台、价格展示及中文后台。公网已核对中英文各 41 条公开路由、站点地图、访客状态、私有页面跳转。 |
-| 服务器与远端分支 | 用户上次提供的服务器项目目录 HEAD 与远端 main 均为 e8f9b7c。本地 0748b9a 领先 5 个提交，包含浏览器回归、免费首版托管开关预检、商品核对和交易隔离。 |
+| 服务器与远端分支 | 本轮开始时本地与 origin/main 均为 c2ef79a。用户确认正式部署，未直接读取服务器提交号。 |
 | 已进入远端 | 8955fea 修复账号切换遗留订单号和分页，1649ee9 核对 SEO 付款账期及权益来源，9d76e41 加入注销校验和站点清理，e8f9b7c 修复 Prisma 配置依赖告警。 |
-| 本轮工作区 | 自动对账、续费管理、退款和订单邮件按环境隔离，详见 H07。已补充 .env.example 中文注释。只在本机模拟 LIVE，未修改真实 .env、商店、线上配置或数据库结构。 |
+| 本轮工作区 | 新增只读首期验收命令 npm run waffo:first-payment，详见 H07。公网双语订阅入口、登录跳转及未登录结账 401 已验证。未进行真实付款或退款。 |
 
 公网直连曾遇到 ECONNRESET，使用系统代理后路由及本机 SEO_SCAN_LIVE 验收通过。Chrome 已确认首页、中文条款和登录页的联系邮箱渲染正确，中文登录与后台登录表单可见。经用户授权的单次生产 SEO 首页扫描已完成，游客剩余额度从 3 次变为 2 次，详见 H06。该授权已用完。
 
@@ -34,13 +34,13 @@
 - 使用本机 `.env` 和现有 MySQL，已应用 21 条迁移。不要重置数据库、重复建表、迁回 SQLite 或输出任何凭据。数据库专项只用本机测试环境。不要将本地配置和测试库复制到生产。
 - 邮箱验证码登录，首次自动注册。工作台支持中英文、明暗主题和移动端，不在工作台菜单加入特效库。游客联网 SEO 共 3 次，登录合并、跨设备共享，失败不扣费，粘贴 HTML 免费。付费期内不限次。见 [额度逻辑](src/features/seo-scan/lib/quota.ts) 和 [订阅账期](src/features/billing/orders.ts)。
 - Pro 月付 USD 19，限 1 个自有域名。Business 年付 USD 49，限 3 个域名，含客户项目。到期停止使用，付费特效只在线托管，工作台「我的网站」管理站点 Key。无离线付费包，不使用 R2。免费特效可按现有规则导出。保证真实自然、可商用，不在网站展示竞品信息，不恢复赞助。
-- Waffo Pancake 商店 StarRudder，商店 ID 为 STO_14zmvV0Fbo5KTNi9GOo3DJ。正式接入前使用已安装的 waffo-pancake-sdk 技能。商品描述用英文、自动翻译开启。Test 已完成两档真实沙箱首付与部分公网回调，见 H04。生产权限已开通，两档正式商品及回调配置已只读核对，额外事件需收窄。已支持受开关控制的官网结账。用户自行推送并按 [付费部署步骤](DEPLOYMENT.md) 部署，未验收正式投递与实付。
+- Waffo Pancake 商店 StarRudder，商店 ID 为 STO_14zmvV0Fbo5KTNi9GOo3DJ。正式接入前使用已安装的 waffo-pancake-sdk 技能。商品描述用英文、自动翻译开启。Test 已完成两档真实沙箱首付与部分公网回调，见 H04。生产权限已开通，两档正式商品及回调配置已只读核对，最新检查未提示额外事件。已支持受开关控制的官网结账。用户自行推送并按 [付费部署步骤](DEPLOYMENT.md) 部署，未验收正式投递与实付。
 - 数字产品原则上不退款，前台不设退款申请入口。联系邮箱 huanggz0315@gmail.com。后台独立管理员用户表，中文路由 /admin 和 /admin/dashboard，不要 /zh/admin。超级管理员独享订单预警和运营操作。站外告警只用飞书 FEISHU_WEBHOOK_URL，无签名配置、不用邮件告警。登录验证码仍走 SMTP。
 - 本机曾完成 MySQL 整库临时实例恢复演练，生产独立备份、私有文件备份及恢复策略仍需落实。
 
 ## 本机与服务器
 
 - 本机 PowerShell 使用 `npm.cmd run dev`。开发服务默认 4000。完整发布检查在独立 PowerShell 设置 `$env:NEXT_DIST_DIR=".next-build"` 后运行 `npm.cmd run verify:release`，避免覆盖开发缓存。常用专项为 test:auth、test:commerce、test:admin、test:waffo、test:checkout，具体条件见 README。
-- 服务器由用户直接拉源码在线构建，不打包上传。只有提交并推送到服务器所用分支的代码才能通过 git pull 更新。更新前核对远端和备份，同目录构建先停旧服务。按 DEPLOYMENT.md 运行 git pull --ff-only、npm ci --include=dev、npm run db:migrate、npm run build:production，成功后由面板启动 npm start。不要在服务器跑本地数据库测试。
-- 首版使用正式站点地址，公开特效库开启，新订阅结账及付费托管关闭，Waffo 测试配置留空。只读复验命令为 `npm run verify:routes -- https://starrudder.cc --production`。
+- 服务器由用户直接拉源码在线构建，不打包上传。只有提交并推送到服务器所用分支的代码才能通过 git pull 更新。更新前核对远端和备份，同目录构建先停旧服务。按 DEPLOYMENT.md 运行 git pull --ff-only、npm ci --include=dev、npm run db:migrate、npm run build:paid，成功后由面板启动 npm start。不要在服务器跑本地数据库测试。
+- 当前官网使用付费部署配置，保留 LIVE 回调及托管，不要套用免费首版预检。只读复验命令为 `npm run verify:routes -- https://starrudder.cc --production`。
 - 用户偏好中文、直接开发，常规技术决策无需反复询问。每阶段同步更新 TODO 和 README，明确区分本地模拟、沙箱、公网和生产结果。未获明确授权不要推送、部署、真实收款、发送消息或修改线上数据。

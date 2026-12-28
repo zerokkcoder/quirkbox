@@ -16,6 +16,7 @@ import nodemailer from "nodemailer";
 import { deliverReceipts, deliverSubscriptionNotices, receipt, resendReceipt, subscriptionNotice } from "../src/features/billing/delivery.ts";
 import { maintainOrders } from "../src/features/billing/maintenance.ts";
 import { receive } from "../src/features/billing/webhook.ts";
+import { firstPayment } from "./check-first-payment.mjs";
 
 test("Pancake test checkout, signed notifications and account isolation", async t => {
   assert.notEqual(process.env.NODE_ENV, "production");
@@ -648,6 +649,8 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   const payment = { ...paid, orderId: subscription.id, orderMerchantExternalId: orderId,
     refundedAmount: { display: "0.00" }, refunds: [] };
   inquiry = { subscriptionOrders: [subscription], payments: [payment] };
+  await assert.rejects(firstPayment(a.orderId), /Expected first period/);
+  assert.equal((await firstPayment(orderId))["唯一成功扣款与订单金额一致"], false);
   assert.equal(await reconcile(orderId, user.id), "orderReview");
   payment.testMode = false;
   assert.equal(await reconcile(orderId, user.id), "orderChecked");
@@ -660,6 +663,17 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal((await maintainOrders()).checked, 1);
   assert.equal((await maintainOrders()).checked, 0);
   assert.equal(await receiptState(orderId), "sent");
+  const beforeCheck = await db.order.findUnique({ where: { id: orderId }, include: {
+    payments: { include: { events: true } }, entitlements: true,
+  } });
+  const report = await firstPayment(orderId);
+  assert.deepEqual(Object.keys(report).filter(key => !report[key]), []);
+  inquiry.payments.push({ ...payment, id: "PAY_5555555555555555555555" });
+  assert.equal((await firstPayment(orderId))["唯一成功扣款与订单金额一致"], false);
+  inquiry.payments.pop();
+  assert.deepEqual(await db.order.findUnique({ where: { id: orderId }, include: {
+    payments: { include: { events: true } }, entitlements: true,
+  } }), beforeCheck);
   assert.equal(mail.length, beforeLive + 1);
   assert.equal(await resendReceipt(orderId, actorId, randomUUID(), "模拟正式补发"), "sent");
   assert.equal(await resendReceipt(preview.id, actorId, randomUUID(), "跨环境"), null);
@@ -678,6 +692,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   const liveRefund = () => requestRefund(metadata.requestId, actorId, "12.34", "模拟正式退款");
   const beforeRefund = tickets.length;
   assert.equal(await liveRefund(), "refundSubmitted");
+  assert.equal((await firstPayment(orderId))["无退款或争议记录"], false);
   assert.equal(await liveRefund(), "refundInvalid");
   assert.equal(tickets.length, beforeRefund + 1);
   const reservation = await db.refund.findUniqueOrThrow({ where: { refundRequestId: tickets.at(-1).refundTicketMerchantExternalId } });

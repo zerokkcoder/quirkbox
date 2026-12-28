@@ -31,13 +31,19 @@ type Remote = {
   })[];
 };
 
-function amount(row: Money) {
+export function amount(row: Money) {
   const actual = row.pspAmountDetails;
   return row.amount?.currency === "USD" && actual?.currency === "USD" && cents(actual.amount) === cents(row.amount.display)
     ? cents(actual.amount) : null;
 }
 
 export const checkoutSeconds = 1800;
+
+export async function readInquiry(client: NonNullable<ReturnType<typeof catalogClient>>, id: string) {
+  const { data, errors } = await client.graphql.query<Remote>({ query, variables: { storeId, ref: id } });
+  if (errors?.length || !Array.isArray(data?.subscriptionOrders) || !Array.isArray(data.payments)) throw Error("Inquiry failed");
+  return data;
+}
 
 export async function reconcile(id: string, actorId: string) {
   const scope = transactionScope();
@@ -64,8 +70,7 @@ export async function reconcile(id: string, actorId: string) {
   const resolve = (tx: Prisma.TransactionClient) => tx.paymentEvent.updateMany({
     where: { id: { in: first.events.map(e => e.id) }, processedAt: null }, data: { processedAt: new Date() },
   });
-  const { data, errors } = await client.graphql.query<Remote>({ query, variables: { storeId, ref: id } });
-  if (errors?.length || !Array.isArray(data?.subscriptionOrders) || !Array.isArray(data.payments)) throw Error("Inquiry failed");
+  const data = await readInquiry(client, id);
   const [s] = data.subscriptionOrders;
   let meta;
   try { meta = s?.metadata && JSON.parse(s.metadata); }

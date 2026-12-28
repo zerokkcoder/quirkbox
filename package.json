@@ -15,6 +15,7 @@
     "waffo:reconcile": "node --env-file=.env --experimental-strip-types scripts/reconcile-orders.mjs",
     "waffo:listen": "node --env-file=.env --experimental-strip-types scripts/listen-waffo.mjs",
     "waffo:check": "node --env-file=.env --experimental-strip-types scripts/check-waffo.mjs",
+    "waffo:first-payment": "node --env-file=.env --experimental-strip-types scripts/check-first-payment.mjs",
     "test:waffo": "node --env-file=.env --experimental-strip-types --test scripts/test-waffo.mjs scripts/test-plan-release.mjs",
     "test:commerce": "node --env-file=.env --experimental-strip-types --test --test-isolation=none scripts/test-commerce.mjs",
     "test:recovery": "node --env-file=.env --experimental-strip-types scripts/test-recovery.mjs",
