@@ -8,6 +8,30 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "origami", category: "interactive", name: { zh: "折纸世界", en: "Origami world" }, tier: "pro", version: "0.1.0",
+    preview: "#ca7580", defaults: { color: "#ea4856", density: 51, speed: 27, size: 24, opacity: 100, seed: 37 },
+  },
+  {
+    slug: "tiny-builders", category: "interactive", name: { zh: "迷你建筑工", en: "Tiny builders" }, tier: "pro", version: "0.1.0",
+    preview: "#4982a9", defaults: { color: "#f29639", density: 65, speed: 30, size: 25, opacity: 100, seed: 19 },
+  },
+  {
+    slug: "moon-explorer", category: "interactive", name: { zh: "月球探索", en: "Moon explorer" }, tier: "pro", version: "0.1.0",
+    preview: "#252553", defaults: { color: "#ffad42", density: 54, speed: 30, size: 23, opacity: 100, seed: 17 },
+  },
+  {
+    slug: "tiny-train", category: "interactive", name: { zh: "山谷小火车", en: "Valley train" }, tier: "pro", version: "0.1.0",
+    preview: "#5386a7", defaults: { color: "#da493d", density: 48, speed: 28, size: 23, opacity: 100, seed: 23 },
+  },
+  {
+    slug: "living-garden", category: "nature", name: { zh: "生长花园", en: "Living garden" }, tier: "pro", version: "0.1.0",
+    preview: "#417967", defaults: { color: "#eb628c", density: 55, speed: 27, size: 24, opacity: 100, seed: 42 },
+  },
+  {
+    slug: "claw-machine", category: "interactive", name: { zh: "星光抓娃娃机", en: "Claw machine" }, tier: "pro", version: "0.1.0",
+    preview: "#44367d", defaults: { color: "#ed518e", density: 60, speed: 30, size: 24, opacity: 100, seed: 8 },
+  },
+  {
     slug: "santa-sleigh", category: "celebration", name: { zh: "星夜雪橇", en: "Santa’s sleigh" }, tier: "pro", version: "0.1.0",
     preview: "#25325a", defaults: { color: "#ea354c", density: 66, speed: 28, size: 25, opacity: 100, seed: 34 },
   },

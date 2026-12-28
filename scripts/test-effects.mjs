@@ -3,6 +3,12 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { lightTrail } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
+import { origami } from "../src/features/effects/origami.ts";
+import { tinyBuilders } from "../src/features/effects/tiny-builders.ts";
+import { moonExplorer } from "../src/features/effects/moon-explorer.ts";
+import { tinyTrain } from "../src/features/effects/tiny-train.ts";
+import { livingGarden } from "../src/features/effects/living-garden.ts";
+import { clawMachine } from "../src/features/effects/claw-machine.ts";
 import { santaSleigh } from "../src/features/effects/santa-sleigh.ts";
 import { spider } from "../src/features/effects/spider.ts";
 import { mouseHouse } from "../src/features/effects/mouse-house.ts";
@@ -226,10 +232,12 @@ test("pointer trails replace idle motion, bound input and fade completely", () =
   assert.equal(trail.step(1.5).points.length, 0);
 });
 
-test("character taps change motion and paused redraws keep the same pose", t => {
+test("interactive scene taps change motion and paused redraws keep the same pose", t => {
   globalThis.Path2D = class {};
   t.after(() => { delete globalThis.Path2D; });
   for (const [slug, create] of [
+    ["origami", origami], ["tiny-builders", tinyBuilders], ["moon-explorer", moonExplorer],
+    ["tiny-train", tinyTrain], ["living-garden", livingGarden], ["claw-machine", clawMachine],
     ["santa-sleigh", santaSleigh], ["spider", spider],
     ["mouse-house", mouseHouse], ["easter-bunny", easterBunny], ["googly-eyes", googlyEyes],
     ["snow-fox", snowFox], ["pocket-dragon", pocketDragon], ["climbing-goat", climbingGoat],
@@ -239,7 +247,8 @@ test("character taps change motion and paused redraws keep the same pose", t => 
     function pose(draw, dt) {
       const transforms = [];
       draw({
-        save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {}, fillRect() {},
+        save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {},
+        fillRect(x,y,w,h) { transforms.push(x,y,w,h); },
         ellipse() {}, roundRect() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {},
         rotate(a) { transforms.push(a); },
         scale(x,y) { transforms.push(x,y); },
@@ -253,6 +262,36 @@ test("character taps change motion and paused redraws keep the same pose", t => 
     const tapped = pose(draw, .15);
     assert.notDeepEqual(tapped, pose(create(), .15), slug);
     assert.deepEqual(pose(draw, 0), tapped, slug);
+    if (slug === "tiny-builders") {
+      const cycle = create();
+      for (let i=0;i<5;i++) {
+        cycle.burst(.5,.5);
+        pose(cycle,.5);
+        cycle.burst(.5,.5);
+        pose(cycle,2);
+      }
+      // Two starting floors, three lifts to the top, then two lifts on a fresh build.
+      assert.deepEqual(pose(cycle,0),pose(create(),12.5));
+    }
+    if (slug === "origami") {
+      const flock = create();
+      for (let i=0;i<10;i++) flock.burst(.3,.4);
+      const full = pose(flock,0).length;
+      flock.burst(.6,.5);
+      assert.equal(pose(flock,0).length,full);
+      assert.deepEqual(pose(flock,6),pose(create(),6));
+    }
+    if (slug === "moon-explorer") {
+      draw.burst(.5,.5);
+      assert.deepEqual(pose(draw,1.25),pose(create(),1.4), "no second jump in midair");
+    }
+    if (slug === "claw-machine") {
+      const single = create();
+      single.burst(.9,.2);
+      draw.burst(.1,.2);
+      assert.deepEqual(pose(draw, .85), pose(single, 1), "a second tap cannot change the current catch");
+      assert.deepEqual(pose(draw, 2.25), pose(create(), 3.25), "the claw and toys reset");
+    }
     if (slug === "santa-sleigh") {
       for (let i=0; i<7; i++) draw.burst(.4,.5);
       const full = pose(draw, 0).length;

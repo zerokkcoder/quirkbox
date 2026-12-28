@@ -35,6 +35,12 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Origami world](https://starrudder.cc/effects/origami): Folded cranes glide over the hills, their paper wings catching the light. Tap to release another crane.
+- [Tiny builders](https://starrudder.cc/effects/tiny-builders): A tower crane carries prefabricated floors above two tiny builders. Tap to add a story and watch the windows light up at the top.
+- [Moon explorer](https://starrudder.cc/effects/moon-explorer): A rover rolls across lunar ridges on articulated wheels. Tap for a low-gravity leap and a spray of moon dust on landing.
+- [Valley train](https://starrudder.cc/effects/tiny-train): A miniature steam train rolls along the bottom of your page with turning wheels and moving rods. Tap for a burst of steam and speed.
+- [Living garden](https://starrudder.cc/effects/living-garden): Butterflies drift over swaying flowers. Tap to grow a new stem and watch leaves unfurl before the petals open.
+- [Claw machine](https://starrudder.cc/effects/claw-machine): A row of teddy bears waits under a canopy of lights. Tap a bear to watch the claw lift it and carry it to the chute on the left.
 - [Santa’s sleigh](https://starrudder.cc/effects/santa-sleigh): A reindeer gallops through the stars pulling Santa’s sleigh. Tap to send a wrapped present soaring to your chosen spot in a burst of gold.
 - [Spider swing](https://starrudder.cc/effects/spider): A little spider watches your pointer as eight jointed legs flex on a silk swing. Tap to send it swooping down and back up.
 - [Mouse house](https://starrudder.cc/effects/mouse-house): A little mouse peeks out of a glowing mushroom cottage. Tap to leave a wedge of cheese and watch it scurry out and carry it home.

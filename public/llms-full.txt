@@ -575,6 +575,42 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Origami world
+
+URL: https://starrudder.cc/effects/origami
+
+Folded cranes glide over the hills, their paper wings catching the light. Tap to release another crane.
+
+## Tiny builders
+
+URL: https://starrudder.cc/effects/tiny-builders
+
+A tower crane carries prefabricated floors above two tiny builders. Tap to add a story and watch the windows light up at the top.
+
+## Moon explorer
+
+URL: https://starrudder.cc/effects/moon-explorer
+
+A rover rolls across lunar ridges on articulated wheels. Tap for a low-gravity leap and a spray of moon dust on landing.
+
+## Valley train
+
+URL: https://starrudder.cc/effects/tiny-train
+
+A miniature steam train rolls along the bottom of your page with turning wheels and moving rods. Tap for a burst of steam and speed.
+
+## Living garden
+
+URL: https://starrudder.cc/effects/living-garden
+
+Butterflies drift over swaying flowers. Tap to grow a new stem and watch leaves unfurl before the petals open.
+
+## Claw machine
+
+URL: https://starrudder.cc/effects/claw-machine
+
+A row of teddy bears waits under a canopy of lights. Tap a bear to watch the claw lift it and carry it to the chute on the left.
+
 ## Santa’s sleigh
 
 URL: https://starrudder.cc/effects/santa-sleigh
@@ -840,7 +876,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 42 effects and every future paid effect and tool
+All 48 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

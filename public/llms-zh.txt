@@ -35,6 +35,12 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [折纸世界](https://starrudder.cc/zh/effects/origami): 纸鹤在山间舒展折翼，纸面随角度变换明暗。点按画面放飞新的纸鹤。
+- [迷你建筑工](https://starrudder.cc/zh/effects/tiny-builders): 塔吊沿横梁运送预制楼层，两位建筑工在地面指挥。点按加盖一层，封顶后亮起灯光。
+- [月球探索](https://starrudder.cc/zh/effects/moon-explorer): 月球车驶过起伏的月面，车轮随地形升降。点按让它低重力腾跃，着陆时扬起月尘。
+- [山谷小火车](https://starrudder.cc/zh/effects/tiny-train): 蒸汽小火车沿页面底部驶过，车轮与连杆同步转动。轻点画面，火车会喷出一串蒸汽并加速。
+- [生长花园](https://starrudder.cc/zh/effects/living-garden): 蝴蝶在花丛间穿梭，花枝随风摇曳。轻点一处，看新芽从地面长出，舒展叶片并开花。
+- [星光抓娃娃机](https://starrudder.cc/zh/effects/claw-machine): 小熊在灯光下排成一列。点按喜欢的小熊，机械爪会移过去，夹起它送到左边的出口。
 - [星夜雪橇](https://starrudder.cc/zh/effects/santa-sleigh): 驯鹿踏着星光牵引雪橇，圣诞老人一路挥手。点按画面，礼盒会飞向落点，绽开一圈金星。
 - [蛛丝秋千](https://starrudder.cc/zh/effects/spider): 小蜘蛛悬在蛛丝上，八条腿随摆动轻轻屈伸，眼睛跟随指针。点按画面，它会放丝荡下再收回。
 - [蘑菇鼠屋](https://starrudder.cc/zh/effects/mouse-house): 蘑菇屋的窗户亮着暖光。轻点画面放下奶酪，小老鼠会跑出门，把奶酪搬回家。

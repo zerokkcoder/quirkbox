@@ -575,6 +575,42 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 折纸世界
+
+URL: https://starrudder.cc/zh/effects/origami
+
+纸鹤在山间舒展折翼，纸面随角度变换明暗。点按画面放飞新的纸鹤。
+
+## 迷你建筑工
+
+URL: https://starrudder.cc/zh/effects/tiny-builders
+
+塔吊沿横梁运送预制楼层，两位建筑工在地面指挥。点按加盖一层，封顶后亮起灯光。
+
+## 月球探索
+
+URL: https://starrudder.cc/zh/effects/moon-explorer
+
+月球车驶过起伏的月面，车轮随地形升降。点按让它低重力腾跃，着陆时扬起月尘。
+
+## 山谷小火车
+
+URL: https://starrudder.cc/zh/effects/tiny-train
+
+蒸汽小火车沿页面底部驶过，车轮与连杆同步转动。轻点画面，火车会喷出一串蒸汽并加速。
+
+## 生长花园
+
+URL: https://starrudder.cc/zh/effects/living-garden
+
+蝴蝶在花丛间穿梭，花枝随风摇曳。轻点一处，看新芽从地面长出，舒展叶片并开花。
+
+## 星光抓娃娃机
+
+URL: https://starrudder.cc/zh/effects/claw-machine
+
+小熊在灯光下排成一列。点按喜欢的小熊，机械爪会移过去，夹起它送到左边的出口。
+
 ## 星夜雪橇
 
 URL: https://starrudder.cc/zh/effects/santa-sleigh
@@ -840,7 +876,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 42 款特效，以及未来新增的付费特效和工具
+全部 48 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

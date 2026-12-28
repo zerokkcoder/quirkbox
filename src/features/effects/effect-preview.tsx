@@ -37,6 +37,12 @@ import { hearts } from "./hearts";
 import { fairyDust } from "./fairy-dust";
 import { bunting } from "./bunting";
 
+import { origami } from "./origami";
+import { tinyBuilders } from "./tiny-builders";
+import { moonExplorer } from "./moon-explorer";
+import { tinyTrain } from "./tiny-train";
+import { livingGarden } from "./living-garden";
+import { clawMachine } from "./claw-machine";
 import { santaSleigh } from "./santa-sleigh";
 import { spider } from "./spider";
 import { mouseHouse } from "./mouse-house";
@@ -53,6 +59,12 @@ import { icicles } from "./icicles";
 import { redEnvelopes } from "./red-envelopes";
 
 const renderers = {
+  "origami": origami,
+  "tiny-builders": tinyBuilders,
+  "moon-explorer": moonExplorer,
+  "tiny-train": tinyTrain,
+  "living-garden": livingGarden,
+  "claw-machine": clawMachine,
   "santa-sleigh": santaSleigh,
   "spider": spider,
   "mouse-house": mouseHouse,
