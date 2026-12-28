@@ -203,7 +203,7 @@ The loader and six shared modules occupy 62,357 bytes on disk. No extra asset co
 
 ### Order confirmation and reconciliation
 
-In **订单与收款**, super administrators can filter **对账差异** for unresolved inquiry discrepancies, **异常通知** for webhook exceptions. Review the event history and compare the original order, payment period, amount and refunds in Waffo before using **核对订单**. A consistent inquiry resolves the previously observed discrepancies and retains their history. It does not clear webhook exceptions.
+In **订单与收款**, super administrators can filter **对账差异** for unresolved inquiry discrepancies, **异常通知** for webhook exceptions. Review the event history and compare the original order, payment period, amount and refunds in Waffo before using **展开 → 手动同步订单**. A consistent inquiry resolves the previously observed discrepancies and retains their history. It does not clear webhook exceptions.
 
 In Test, a closed first checkout with only failed first-period attempts and no established billing period can be recorded as failed. Uncertain results stay open for review. An overdue retry without a successful payment cannot extend access. When an inquiry confirms only failed attempts for the next period, the scheduler checks back after 15 minutes. A recovery event alone cannot replace the matching successful payment.
 
@@ -220,7 +220,7 @@ Apply `202612270015_admin_delivery` and regenerate Prisma Client before using th
 
 After migration `202612270016_replay_grants` and Prisma Client regeneration, inspect **本期权益** under a payment. A super-admin can open **对账与退款记录 → 重放权益发放** for a processed Test `order.completed` event. Confirm the payment and period and enter a reason. The server checks the stored verified event against the current merchant, order, provider payment ID, amount and active period. Resolve open reconciliation differences, disputes and pending refunds first.
 
-Replay only inserts missing grants for the original period. The order lock and unique grant keys preserve existing grants, including revoked ones. Payment state, billing dates and emails remain unchanged. The audit entry includes the order, event number, operator, time, reason and number of grants inserted or a blocked result. Raw webhook bodies are not stored. For a missing payment or period, use **核对订单**.
+Replay only inserts missing grants for the original period. The order lock and unique grant keys preserve existing grants, including revoked ones. Payment state, billing dates and emails remain unchanged. The audit entry includes the order, event number, operator, time, reason and number of grants inserted or a blocked result. Raw webhook bodies are not stored. For a missing payment or period, use **展开 → 手动同步订单**.
 
 In Test, the first successful grant queues one confirmation in the checkout language. The signed webhook returns before SMTP runs. The default is a preview in **订单与收款**. To route Test confirmations to a single designated test mailbox, configure `WAFFO_TEST_RECEIPT_TO` along with SMTP and `SEND_REAL_EMAIL=true`. Confirmations link only to the authenticated order page on `NEXT_PUBLIC_SITE_URL`. Keep that origin on the same environment as checkout. If delivery is unconfirmed, inspect the SMTP log before considering a resend. No automatic resend occurs after an uncertain SMTP handoff.
 
@@ -228,7 +228,7 @@ When transaction processing is enabled, due orders are checked on startup and ev
 
 The `/api/waffo/webhook` endpoint handles `order.completed`, `refund.succeeded`, `refund.failed`, `chargeback.filed` and `chargeback.updated`. Verify signed delivery against the payment and grants in MySQL.
 
-In Test, super administrators can use **订单与收款 → 核对订单** to reconcile the purchase against Waffo. Retrying checkout after 30 minutes also checks the pending order. Both the local and remote order must be at least 30 minutes old before requesting cancellation of an unpaid pending order. A missing order or ambiguous payment stays open for review.
+In Test, super administrators can use **订单与收款 → 展开 → 手动同步订单** to reconcile the purchase against Waffo. Retrying checkout after 30 minutes also checks the pending order. Both the local and remote order must be at least 30 minutes old before requesting cancellation of an unpaid pending order. A missing order or ambiguous payment stays open for review.
 
 Digital purchases are generally non-refundable, subject to mandatory legal rights. Pricing and Test checkout link to the [purchase terms](/terms#digital-products). Order details direct customers to the support email configured in `siteConfig.contact`. Test orders grant no commercial rights.
 
@@ -284,7 +284,7 @@ The countdown generator keeps its own short, offline celebration inside the expo
 
 ### Administration
 
-Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard](/admin/dashboard) shows the four summary counts. Other views fetch only the selected list. Use the left sidebar or the mobile menu to browse accounts, SEO usage, effect drafts and plan benefits. Effect previews are read-only. Super administrators manage Test plans in the plans view. Super administrators can inspect payment attempts under 订单与收款. The console restores the selected menu from the view query parameter. Run `node --experimental-strip-types scripts/test-admin-menu.mjs` against the local dev server to test menu reloads with simulated admin responses. The public account and the administrator account use separate tables, credentials, cookies and sessions. The public login switch does not control administrator access.
+Sign in to the Chinese-only console at [/admin](/admin). The default [dashboard](/admin/dashboard) shows the four summary counts. Other views fetch only the selected list. Use the left sidebar or the mobile menu to browse accounts, SEO usage, effect drafts and plan benefits. Effect previews are read-only. Super administrators manage Test plans in the plans view. Super administrators can inspect payment attempts under 订单与收款. The console restores the selected menu from the view query parameter. Run `node --experimental-strip-types scripts/test-admin-menu.mjs` against the local dev server to check all nine lists, search, order warnings, responsive layouts and menu reloads with simulated admin responses. The public account and the administrator account use separate tables, credentials, cookies and sessions. The public login switch does not control administrator access.
 
 Super administrators see order alerts on the dashboard. Select a count to inspect matching Test and production orders. Each alert counts distinct orders. Pending orders appear after 30 minutes. Payment and refund failures cover the last 24 hours. The entitlement check matches six effects and unlimited SEO to the current paid period and allows five minutes for missing period dates. It excludes fully refunded payments and disputes with suspended or permanently revoked access. Other alerts cover reconciliation differences, notifications awaiting review, and unresolved disputes.
 

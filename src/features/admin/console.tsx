@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useEffectEvent, useRef, useState, type FormEvent } from "react";
-import { ChevronDown, Plus, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
+import { Plus, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { price } from "../billing/money";
@@ -9,7 +9,7 @@ import { trialLimit } from "@/config/plans";
 import l from "./labels.json";
 import { ActionDialog, type Operation } from "./action-dialog";
 import { Dashboard, type Summary } from "./dashboard";
-import { CatalogRow } from "./catalog-row";
+import { CatalogRow, rowClass, expand, badge } from "./catalog-row";
 import { brand, Navigation, theme } from "./navigation";
 import { adminView, differences } from "./views";
 import { downloadBlob } from "@/features/image-studio/lib/output";
@@ -21,10 +21,20 @@ type Data = Awaited<ReturnType<typeof records>>;
 type Filter = { view: View; query: string; page: number };
 const initial: Filter = { view: "dashboard", query: "", page: 0 };
 const panel = "rounded-2xl border bg-card shadow-xs";
-const rowClass = "flex flex-wrap items-center gap-x-5 gap-y-2 p-4 text-sm sm:px-6";
+const columns = {
+  users: ["账号 / 注册时间", "免费剩余", "SEO 权益", "详情"],
+  guests: ["游客 / 到期时间", "免费剩余", "SEO 权益", "详情"],
+  grants: ["授权来源 / 额度编号", "授权状态", "到期时间", "创建时间"],
+  usage: ["额度编号", "扫描权益", "扫描时间", "关联记录"],
+  audit: ["操作 / 目标", "操作者", "操作时间", "详情"],
+  admins: ["管理员 / 创建时间", "角色", "账号状态", "操作"],
+  orders: ["套餐 / 购买账号", "订单金额", "付款状态 / 权益", "订单详情"],
+  plans: ["套餐 / 版本", "价格与期限", "商品状态", "套餐详情"],
+  effects: ["特效模板", "适用套餐", "版本", "参数与预览"],
+};
 const small = "text-xs leading-5 text-muted-foreground break-all";
 const control = "h-11 rounded-xl";
-const orderFilters = ["对账差异", "异常通知", "退款处理中", "退款失败", "拒付记录", "待结案"];
+const orderFilters = ["已付款", "待确认", "已退款", "付款失败", "权益缺失", "对账差异", "异常通知", "退款处理中", "退款失败", "拒付记录", "待结案"];
 const deliveryStates: Record<string, string> = { queued: "待处理", sending: "投递中", preview: "仅预览",
   sent: "已提交邮件服务器", unconfirmed: "投递结果待核实", skipped: "已跳过" };
 
@@ -234,7 +244,7 @@ export function AdminConsole() {
   );
   const root = identity.superAdmin;
   const placeholders: Partial<Record<View, string>> = {
-    orders: "订单号、域名、平台订单号、支付号、退款申请号、工单号、邮箱或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
+    guests: "完整额度编号", orders: "邮箱、域名、订单号、支付号或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
   };
   function go(view: View, query = "", page = 0) {
     const next = { view, query, page };
@@ -258,15 +268,23 @@ export function AdminConsole() {
         {!operation && feedback}
         {filter.view === "dashboard" && <Dashboard summary={summary} pending={pending} refresh={refresh} select={go} />}
         {filter.view !== "dashboard" && <section className={panel + " flex min-w-0 flex-1 flex-col divide-y"} aria-busy={pending}>
-          <div className="flex flex-wrap items-center gap-2 p-3 sm:px-5 sm:py-4">
-            <Button variant="outline" className="h-10" aria-haspopup="dialog" disabled={pending} onClick={() => open({ action: "search" })}>
-              <Search aria-hidden />{l.search}
-            </Button>
-            {filter.query && <Button variant="secondary" className="max-w-full" disabled={pending} onClick={() => go(filter.view)} aria-label="清除查询">
-              <span className="truncate">{filter.query}</span><X aria-hidden />
-            </Button>}
-            {filter.view === "orders" && !filter.query && orderFilters.map(label =>
-              <Button key={label} variant="outline" disabled={pending} className="h-10" onClick={() => go("orders", label)}>{label}</Button>)}
+          <div className="flex flex-wrap items-center gap-2 p-4 sm:px-6">
+            <form key={filter.view + filter.query} name="search" role="search" onSubmit={submit}
+              className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1">
+              <div className="relative min-w-0 max-w-md flex-1">
+                <Search aria-hidden className="absolute top-3 left-3 size-4 text-muted-foreground" />
+                <Input type="search" name="query" aria-label={"查询" + l[filter.view]} className="h-10 pl-9" autoComplete="off"
+                  maxLength={254} defaultValue={filter.query} placeholder={placeholders[filter.view] ?? l.placeholder} />
+              </div>
+              <Button type="submit" disabled={pending} className="h-10">{l.search}</Button>
+              {filter.query && <Button type="button" variant="ghost" size="icon" disabled={pending}
+                onClick={() => go(filter.view)} aria-label="清除查询"><X aria-hidden /></Button>}
+            </form>
+            {filter.view === "orders" && <select aria-label="筛选订单" className="h-10 min-w-32 flex-1 rounded-lg border bg-card px-3 text-sm sm:hidden"
+              value={orderFilters.includes(filter.query) ? filter.query : ""} disabled={pending} onChange={e => go("orders", e.target.value)}>
+              <option value="">全部订单</option>
+              {orderFilters.map(label => <option key={label}>{label}</option>)}
+            </select>}
             {root && filter.view === "orders" && filter.query === "对账差异" &&
               <Button disabled={pending} className="h-10" aria-haspopup="dialog" onClick={() => open({ action: "EXPORT_REVIEWS" })}>{l.EXPORT_REVIEWS}</Button>}
             {filter.view === "plans" && root && <Button className="h-10" disabled={pending} aria-haspopup="dialog" onClick={() => open({ action: "SAVE_PLAN" })}>
@@ -279,19 +297,58 @@ export function AdminConsole() {
               <RefreshCw aria-hidden className={pending ? "motion-safe:animate-spin" : ""} />
             </Button>
           </div>
-          {data?.rows.length === 0 && <p className="grid flex-1 place-items-center p-8 text-sm text-muted-foreground">{l.empty}</p>}
+          {filter.view === "orders" && <div className="hidden flex-wrap gap-1 px-5 py-2 sm:flex">
+            {["", ...orderFilters].map(label => <Button key={label} variant="ghost" size="sm" aria-pressed={filter.query === label}
+              className="h-9 aria-pressed:bg-primary/10 aria-pressed:text-primary" disabled={pending}
+              onClick={() => go("orders", label)}>{label || "全部"}</Button>)}
+          </div>}
+          <div className="@container flex-1 divide-y">
+          <div aria-hidden className={rowClass + " bg-muted/50 font-medium text-muted-foreground @max-3xl:hidden"}>
+            {columns[filter.view].map(label => <span key={label} className="text-xs">{label}</span>)}
+          </div>
+          {data?.rows.length === 0 && <div className="grid justify-items-center gap-3 p-10 text-center text-sm text-muted-foreground">
+            {filter.query ? "没有匹配的记录" : l.empty}
+            {filter.query && <Button variant="outline" disabled={pending} onClick={() => go(filter.view)}>查看全部</Button>}
+          </div>}
           {data?.rows.map((item, i) => {
-            if (item.kind === "plan" || item.kind === "effect") return <CatalogRow key={i} item={item}
+            if (item.kind === "plan" || item.kind === "effect") return <CatalogRow key={item.kind === "plan" ? item.name : item.slug} item={item}
               check={root && !pending ? plan => run("CHECK_PLAN", { reference: plan.id, revision: plan.revision }) : undefined}
               publish={root && !pending && item.kind === "plan" ? plan => open({ action: "PUBLISH_PLAN", plan, billing: item.billing }) : undefined}
               edit={root && item.kind === "plan" && item.editable && !pending ? () => open({
                 action: "SAVE_PLAN", plan: item.plan, name: item.fixed ? item.name : undefined,
               }) : undefined} />;
-            if (item.kind === "order") return <div key={item.id} className={rowClass}>
-              <div className="min-w-0 flex-1 basis-60"><strong className="break-all">{item.sku} · {item.environment === "LIVE" ? "正式" : "沙箱"}</strong>
-                <p className={small}>{item.id}</p><p className={small}>{item.user?.email ?? "已注销"}</p>
+            if (item.kind === "order") {
+              const payment = item.payments.find(p => p.status === "SUCCEEDED");
+              const events = item.payments.flatMap(p => p.events).filter(e => !e.processedAt);
+              const refunding = item.payments.some(p => p.refunds.some(r => r.status === "PENDING"));
+              const active = payment?.grants.filter(g => g.state === "有效").length ?? 0;
+              const expired = payment?.periodEnd && new Date(payment.periodEnd) <= new Date();
+              const product = item.sku === "pro-v1" ? "Pro" : item.sku === "business-v1" ? "Business" : item.sku;
+              return <details key={item.id} className="group">
+                <summary className={rowClass}>
+                  <div className="min-w-0">
+                    <strong>{product}</strong>
+                    <span className={badge + " ml-2"}>{item.environment === "LIVE" ? "正式" : "沙箱"}</span>
+                    <p className="mt-1 break-all">{item.user?.email ?? "已注销"}</p>
+                    <p className={small}>{date(item.createdAt)} · 尾号 {item.id.slice(-8)}</p>
+                  </div>
+                  <strong className="tabular-nums">{price(item, "zh")}</strong>
+                  <div className="grid justify-items-start gap-1">
+                    <span className={badge} data-tone={item.status === "PAID" ? "good" : item.status === "FAILED" || item.status === "DISPUTED" ? "warn" : undefined}>{item.statusLabel}</span>
+                    {item.status === "PAID" && <span className={small}>{expired ? "授权已到期" : `有效权益 ${active} 项`}</span>}
+                    {events.some(e => e.eventType === "reconcile.review") && <strong className="text-destructive">对账差异</strong>}
+                    {events.some(e => e.providerStatus === "review") && <strong className="text-destructive">异常通知</strong>}
+                    {item.payments.some(p => p.disputes.some(d => !d.decision)) && <strong className="text-destructive">拒付待结案</strong>}
+                    {refunding && <span>退款处理中</span>}
+                    {item.payments.some(p => p.refunds.some(r => r.status === "FAILED")) && <strong className="text-destructive">有退款失败记录</strong>}
+                    {!!payment?.refundedMinor && item.status === "PAID" && <span>部分退款</span>}
+                  </div>
+                  {expand}
+                </summary>
+                <div className="grid min-w-0 gap-3 bg-muted/30 p-4 text-sm sm:px-6">
+                <p className="break-all font-medium">订单号 · {item.id}</p>
                 {item.providerOrderId && <p className={small}>平台订单 · {item.providerOrderId}</p>}
-                {item.canReconcile && item.nextCheckAt && <p className={small}>下次自动核对 · {date(item.nextCheckAt)}</p>}
+                {item.canReconcile && (item.status === "PENDING" || refunding) && item.nextCheckAt && <p className={small}>下次自动核对 · {date(item.nextCheckAt)}</p>}
                 {item.preview && <details className={small}>
                   <summary className="min-h-9 cursor-pointer py-2 text-primary">
                     购买确认邮件 · {deliveryStates[item.receiptStatus!]}
@@ -309,7 +366,7 @@ export function AdminConsole() {
                   {site.domain} · {site.paused ? "已暂停" : site.connectedAt ? "已连接" : site.revision ? "待连接" : site.verifiedAt ? "域名已验证" : "域名待验证"}{site.revision > 0 && " · v" + site.revision}
                 </p>)}
                 {item.payments.map(p => <div key={p.paymentRequestId} className={small}>
-                  {p.periodNumber && <>第 {p.periodNumber} 期 · {p.periodStart && p.periodEnd && <>{date(p.periodStart)} 至 {date(p.periodEnd)} · </>}</>}
+                  {p.periodStart && p.periodEnd && <p>授权期限 · {date(p.periodStart)} 至 {date(p.periodEnd)}</p>}
                   {{ SUCCEEDED: "收款成功", PENDING: "待确认", FAILED: "失败", CANCELLED: "已取消" }[p.status]} · {p.providerId ?? p.paymentRequestId}
                   {p.refundedMinor > 0 && <> · 已退 {price({ currency: item.currency, amountMinor: p.refundedMinor }, "zh")}</>}
                   {p.events.some(e => e.providerStatus === "review" && !e.processedAt) && <strong className="text-destructive"> · 通知待核对</strong>}
@@ -338,7 +395,7 @@ export function AdminConsole() {
                     </div>}
                   </details>)}
                   {p.periodNumber && <details className="mt-1">
-                    <summary className="cursor-pointer text-primary">本期权益（{p.grants.length}）</summary>
+                    <summary className="cursor-pointer text-primary">授权明细（{p.grants.length}）</summary>
                     {p.grants.map(g => <p key={g.resource}>{g.resource} · {g.state}</p>)}
                   </details>}
                   {p.refunds.map(r => <details key={r.refundRequestId} className="mt-1">
@@ -372,55 +429,73 @@ export function AdminConsole() {
                     </p>)}
                   </details>}
                 </div>)}
-              </div>
-              <span>{price(item, "zh")} · {item.statusLabel}</span><time>{date(item.createdAt)}</time>
-              {root && item.canReconcile && actionButton("RECONCILE", item.id, (item.environment === "LIVE" ? "正式" : "沙箱") + " · " + item.sku + " · " + price(item, "zh"))}
+              <div className="flex flex-wrap items-center gap-2">
+              {root && item.canReconcile && actionButton("RECONCILE", item.id, (item.environment === "LIVE" ? "正式" : "沙箱") + " · " + product + " · " + price(item, "zh"))}
               {root && item.canReconcile && item.status === "PAID" && item.payments.slice(0, 1).map(p =>
                 p.status === "SUCCEEDED" && p.providerId && p.periodNumber && !p.refundedMinor && !p.disputes.length &&
                 !p.refunds.some(r => r.status === "PENDING" || r.status === "SUCCEEDED") &&
                 <Button key={p.paymentRequestId} variant="outline" size="sm" className="h-9 text-destructive"
                   aria-haspopup="dialog" disabled={pending} onClick={() => open({ action: "REFUND", reference: p.paymentRequestId, live: item.environment === "LIVE",
-                    label: item.sku + " · 第 " + p.periodNumber + " 期 · " + p.providerId, amount: (item.amountMinor / 100).toFixed(2) })}>{l.REFUND}</Button>)}
-            </div>;
+                    label: product + " · " + p.providerId, amount: (item.amountMinor / 100).toFixed(2) })}>{l.REFUND}</Button>)}
+              </div>
+              </div>
+            </details>;
+            }
             if (item.kind === "admin") return <div className={rowClass} key={item.id}>
-              <div className="min-w-0 flex-1 basis-52"><strong className="break-all">{item.username}</strong><p className={small}>{item.id}</p></div>
+              <div><strong>{item.username}</strong><p className={small}>创建于 {date(item.createdAt)}</p><p className={small}>{item.id}</p></div>
               <span>{item.superAdmin ? l.root : l.staff}</span>
-              <span>{item.disabled ? l.disabled : item.mustChange ? l.pending : l.active}</span>
-              {!item.superAdmin && actionButton(item.disabled ? "ENABLE_ADMIN" : "DISABLE_ADMIN", item.id, item.username)}
+              <span className={badge} data-tone={item.disabled ? undefined : item.mustChange ? "warn" : "good"}>{item.disabled ? l.disabled : item.mustChange ? l.pending : l.active}</span>
+              {item.superAdmin ? <span className={small}>受保护</span> : actionButton(item.disabled ? "ENABLE_ADMIN" : "DISABLE_ADMIN", item.id, item.username)}
             </div>;
-            if (item.kind === "audit") return <div key={item.id} className={rowClass}>
-              <div className="min-w-0 flex-1 basis-60"><strong>{l[item.action]}{item.revision && " · 版本 " + item.revision}</strong>
-                <p className={small}>{l.actor} · {item.actorId}</p><p className={small}>{l.target} · {item.reference}</p>
+            if (item.kind === "audit") return <details key={item.id} className="group">
+              <summary className={rowClass}>
+                <div><strong>{l[item.action]}{item.revision && " · 版本 " + item.revision}</strong>
+                  <p className={small}>{l.target} · {item.reference}</p></div>
+                <span className={small}>{l.actor} · {item.actorId}</span>
+                <time>{date(item.createdAt)}</time>
+                {expand}
+              </summary>
+              <div className="grid gap-2 break-all bg-muted/30 p-4 text-sm sm:px-6">
+                  <p>审计记录 #{item.id} · {l[item.action]}</p>
                   {item.reason && <p className={small}>原因 · {item.reason}</p>}
                   {item.disputeRef && <p className={small}>案件号 · {item.disputeRef}</p>}
                   {item.result && <p className={small}>结果 · {item.action === "REPLAY_GRANTS" ? "事件 #" + item.paymentEventId + " · " +
                     (item.result === "blocked" ? "未通过核验" : "补发 " + item.result + " 项权益") :
                     item.action === "EXPORT_REVIEWS" ? "生成 " + item.result + " 条记录" : item.disputeRef ? l[item.result as keyof Labels] : deliveryStates[item.result]}</p>}
+                {item.expiresAt && <span>{l.expires} · {date(item.expiresAt)}</span>}
               </div>
-              {item.expiresAt && <span>{l.expires} · {date(item.expiresAt)}</span>}
-              <time>{date(item.createdAt)}</time>
+            </details>;
+            if (item.kind === "grant") {
+              const status = item.revokedAt ? l.revoked : new Date(item.expiresAt) <= new Date() ? l.ended : l.active;
+              return <div className={rowClass} key={item.id}>
+              <div><strong>{l[item.source]} #{item.id}</strong><p className={small}>{item.reference}</p></div>
+              <span className={badge} data-tone={status === l.active ? "good" : undefined}>{status}</span>
+              <time><span className="@3xl:sr-only">到期 </span>{date(item.expiresAt)}</time>
+              <time><span className="@3xl:sr-only">创建 </span>{date(item.createdAt)}</time>
             </div>;
-            if (item.kind === "grant" || item.kind === "usage") return <div className={rowClass} key={i}>
-              <div className="min-w-0 flex-1 basis-52">
-                <strong>{item.kind === "grant" ? l[item.source] + " #" + item.id : item.pro ? item.grantId ? "SEO Pro #" + item.grantId : "授权期内不限次" : "免费版"}</strong>
-                <p className={small}>{item.reference}</p>
-              </div>
-              {item.kind === "grant" && <span>{item.revokedAt ? l.revoked : new Date(item.expiresAt) <= new Date() ? l.ended : l.active} · {l.expires} {date(item.expiresAt)}</span>}
+            }
+            if (item.kind === "usage") return <div className={rowClass} key={i}>
+              <span className={small}>{item.reference}</span>
+              <span className={badge} data-tone={item.pro ? "good" : undefined}>{item.pro ? "不限次" : "免费版"}</span>
               <time>{date(item.createdAt)}</time>
+              <Button variant="outline" size="sm" disabled={pending} onClick={() => go("grants", item.reference)}>
+                {item.grantId ? "授权 #" + item.grantId : "授权记录"}
+              </Button>
             </div>;
             const grant = item.grants[0];
             const paid = item.paidUntil;
             return <details key={item.reference} className="group">
-              <summary className={rowClass + " cursor-pointer list-none hover:bg-muted/50"}>
-                <div className="min-w-0 flex-1 basis-60">
-                  <strong className="break-all">{item.user?.email ?? l.guest}</strong>
-                  <p className={small}>{item.reference}</p>
+              <summary className={rowClass}>
+                <div>
+                  <strong>{item.user?.email ?? l.guest + " · " + item.reference.slice(-8)}</strong>
+                  <p className={small}>{item.user ? l.joined + " " + date(item.user.createdAt) : item.expiresAt && l.expires + " " + date(item.expiresAt)}</p>
                 </div>
-                <span>{l.balance} · {Math.max(0, trialLimit - item.used)} / {trialLimit}</span>
-                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{paid || grant ? "SEO Pro" : "免费版"}</span>
-                <span className="inline-flex items-center gap-1 text-primary">{root ? l.manage : l.details}<ChevronDown aria-hidden size={16} className="group-open:rotate-180" /></span>
+                <span className="tabular-nums"><span className="@3xl:sr-only">{l.balance} </span>{Math.max(0, trialLimit - item.used)} / {trialLimit}</span>
+                <span className={badge} data-tone={paid || grant ? "good" : undefined}>{paid ? "付费不限次" : grant ? "授权不限次" : "免费版"}</span>
+                {expand}
               </summary>
               <div className="grid gap-4 bg-muted/30 p-4 text-sm sm:px-6">
+                <p className="break-all">额度编号 · {item.reference}</p>
                 {item.user && <p className="break-all">{l.joined} · {date(item.user.createdAt)} · {l.sessions} {item.user._count.sessions} · ID {item.user.id}</p>}
                 {item.expiresAt && <p>{l.guest} · {l.expires} {date(item.expiresAt)}</p>}
                 {paid && <p>授权期内不限次 · {l.expires} {date(paid)}</p>}
@@ -435,20 +510,16 @@ export function AdminConsole() {
               </div>
             </details>;
           })}
+          </div>
           <div className="mt-auto flex items-center justify-between gap-2 border-t p-4 text-sm">
             <Button variant="outline" disabled={pending || !filter.page} onClick={() => go(filter.view, filter.query, filter.page - 1)}>{l.prev}</Button>
-            {filter.page + 1}
+            <span role="status" className="text-center text-xs text-muted-foreground">{pending ? l.loading : `第 ${filter.page + 1} 页 · 本页 ${data?.rows.length ?? 0} 条`}</span>
             <Button variant="outline" disabled={pending || !data?.more} onClick={() => go(filter.view, filter.query, filter.page + 1)}>{l.more}</Button>
           </div>
         </section>}
       </main>
       {operation && <ActionDialog operation={operation} pending={pending} submit={submit}
         close={() => { setOperation(undefined); setError(undefined); }}>
-        {operation.action === "search" && <label className="grid gap-2 font-medium">
-          {l[filter.view]}
-          <Input type="search" name="query" className={control} autoComplete="off" maxLength={254}
-            defaultValue={filter.query} placeholder={placeholders[filter.view] ?? l.placeholder} />
-        </label>}
         {operation.action === "ADD_ADMIN" && <>
           {username}{password("password", l.initial, true)}
           <p className={small}>{l.passwordRule}</p>

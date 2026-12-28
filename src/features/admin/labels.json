@@ -5,7 +5,7 @@
   "refundReview": "退款状态尚未确认，请核对订单及 Waffo 工单，切勿重复提交。",
   "refundRejected": "Waffo 未受理本次退款，请核对交易和商户权限。",
   "refundSubmitted": "已提交退款申请，到账结果以 Waffo 通知或查单为准。",
-  "RECONCILE": "核对订单",
+  "RECONCILE": "手动同步订单",
   "EXPORT_REVIEWS": "导出对账差异",
   "REPLAY_GRANTS": "重放权益发放",
   "HOLD_PERIOD": "暂停本期权益",

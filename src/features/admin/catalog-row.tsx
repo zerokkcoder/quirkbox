@@ -7,6 +7,12 @@ import type { records } from "./records";
 
 type Row = Awaited<ReturnType<typeof records>>["rows"][number];
 const icons = { snow: Snowflake, "cherry-blossoms": Flower2, confetti: PartyPopper, "star-trail": Sparkles, fireworks: Sun, "glass-rain": Droplets };
+export const rowClass = "grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-4 text-sm [overflow-wrap:anywhere] @3xl:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1.25fr)_7rem] @3xl:px-6 @max-3xl:[&>:first-child]:col-span-full [&:is(summary)]:cursor-pointer [&:is(summary)]:list-none [&:is(summary)]:hover:bg-muted/50";
+export const badge = "inline-flex w-fit items-center rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground data-[tone=good]:bg-emerald-500/10 data-[tone=good]:text-emerald-800 dark:data-[tone=good]:text-emerald-300 data-[tone=warn]:bg-destructive/10 data-[tone=warn]:text-destructive";
+export const expand = <span className="inline-flex items-center gap-1 font-medium text-primary">
+  <span className="group-open:hidden">展开</span><span className="hidden group-open:inline">收起</span>
+  <ChevronDown aria-hidden size={16} className="group-open:rotate-180" />
+</span>;
 const fields = { density: "密度", speed: "速度", size: "尺寸", opacity: "不透明度", seed: "随机种子" };
 
 const liveLabels: Record<string, string> = {
@@ -17,10 +23,18 @@ const liveLabels: Record<string, string> = {
 export function CatalogRow({ item, edit, check, publish }: {
   check?: (plan: PaidPlan) => void; publish?: (plan: PaidPlan) => void; edit?: () => void; item: Extract<Row, { kind: "effect" | "plan" }> }) {
   if (item.kind === "plan") return (
-    <article className="grid gap-3 p-5 text-sm lg:grid-cols-[13rem_1fr]">
+    <details className="group text-sm">
+      <summary className={rowClass}>
+        <div><strong>{item.name}</strong>{item.plan && <p className="mt-1 text-xs text-muted-foreground">版本 {item.plan.revision}</p>}</div>
+        <span className="font-medium tabular-nums">{item.billing}</span>
+        <div className="grid gap-1">
+          <span className={badge} data-tone={item.plan?.differences ? "warn" : item.status === "已同步" ? "good" : undefined}>{item.status}</span>
+          {item.plan?.productId && <span className="text-xs">生产 · {liveLabels[item.plan.liveState ?? ""] ?? "待核对"}</span>}
+        </div>
+        {expand}
+      </summary>
+      <div className="grid gap-5 bg-muted/30 p-5 [overflow-wrap:anywhere] @3xl:grid-cols-[14rem_1fr]">
       <div>
-        <h2 className="font-semibold">{item.name} <span className="ml-2 text-xs text-primary">{item.status}</span></h2>
-        <p className="mt-1 text-muted-foreground">{item.billing}</p>
         {item.plan?.productId && <p className="mt-1 break-all text-xs text-muted-foreground">Waffo · 版本 {item.plan.revision}<br />{item.plan.productId}</p>}
         {item.plan?.productId && <div className="mt-3 grid gap-1 text-xs leading-5">
           <strong>生产商品 · {liveLabels[item.plan.liveState ?? ""] ?? "待核对"}</strong>
@@ -48,21 +62,22 @@ export function CatalogRow({ item, edit, check, publish }: {
           </ul> : <p className="text-muted-foreground">暂无中文权益，翻译完成后请核对版本。</p>}
         </div>
       </div>
-    </article>
+      </div>
+    </details>
   );
   const Icon = icons[item.slug];
   return (
     <details className="group text-sm">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-4 hover:bg-muted/50 sm:px-6">
-        <span className="grid size-12 place-items-center rounded-xl" style={{ backgroundColor: item.preview, color: item.defaults.color }}>
-          <Icon aria-hidden />
-        </span>
-        <div className="mr-auto">
-          <strong>{item.name.zh}</strong>
-          <p className="mt-1 text-xs text-muted-foreground">草稿 · v{item.version}</p>
+      <summary className={rowClass}>
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: item.preview, color: item.defaults.color }}>
+            <Icon aria-hidden />
+          </span>
+          <div><strong>{item.name.zh}</strong><p className="mt-1 text-xs text-muted-foreground">{item.slug}</p></div>
         </div>
-        <span>{item.tier === "free" ? "免费版" : "Pro"}</span>
-        <ChevronDown aria-hidden size={16} className="group-open:rotate-180" />
+        <span className={badge}>{item.tier === "free" ? "免费版" : "Pro"}</span>
+        <span>v{item.version}</span>
+        {expand}
       </summary>
       <dl className="grid grid-cols-2 gap-4 bg-muted/30 p-5 lg:grid-cols-3 xl:grid-cols-6">
         <div><dt className="text-muted-foreground">颜色</dt><dd>{item.defaults.color}</dd></div>

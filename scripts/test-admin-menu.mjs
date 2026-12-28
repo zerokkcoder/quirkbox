@@ -4,6 +4,26 @@ import { base, withChrome } from "./chrome.mjs";
 import { views } from "../src/features/admin/views.ts";
 import labels from "../src/features/admin/labels.json" with { type: "json" };
 
+const now = Date.now();
+const reference = "sample-".repeat(6);
+const order = { kind: "order", id: reference, createdAt: now, canReconcile: true, sku: "pro-v1",
+  environment: "LIVE", status: "PAID", statusLabel: "已付款", user: { email: "buyer@example.invalid" },
+  amountMinor: 100, currency: "USD", sites: [], nextCheckAt: now,
+  payments: [{ status: "SUCCEEDED", paymentRequestId: reference, periodNumber: 1, providerId: "fixture",
+    events: [], refunds: [], disputes: [], grants: Array.from({ length: 7 }, (_, i) => ({ resource: "权益" + i, state: "有效" })) }] };
+const quota = { kind: "quota", reference, grants: [], used: 1, expiresAt: now };
+const fixtures = {
+  orders: [order, { ...order, id: "second", payments: [{ ...order.payments[0], events: [
+    { id: 1, eventType: "reconcile.review", eventId: "review:test", providerStatus: "identity", receivedAt: now, amountMinor: null },
+  ] }] }],
+  users: [{ ...quota, user: { id: reference, createdAt: now, email: order.user.email, _count: { sessions: 1 } } }],
+  guests: [quota], grants: [{ kind: "grant", id: 1, reference, source: "MANUAL", createdAt: now, expiresAt: now + 600000 }],
+  usage: [{ kind: "usage", reference, createdAt: now }], admins: [{ kind: "admin", username: "preview", id: reference, createdAt: now }],
+  audit: [{ kind: "audit", action: "GRANT", reference, actorId: reference, createdAt: now, id: 1 }],
+  plans: [{ kind: "plan", name: "Pro", billing: "30 天 · USD 19.00", status: "已同步", features: [], plan: { productId: reference, revision: 8, liveState: "active" } }],
+  effects: [{ kind: "effect", slug: "snow", name: { zh: "飘雪" }, version: "0.1.0", defaults: {}, tier: "free" }],
+};
+
 await withChrome(async send => {
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `
@@ -23,7 +43,7 @@ await withChrome(async send => {
       if (sessionStorage.staff && view === "orders") return Response.json({ error: "denied" }, {status:403});
       return Response.json({ identity: { username: "preview", superAdmin: !sessionStorage.staff, remainingMs: 600000 },
         ...(view === "dashboard" ? {stats:{users:0, sessions:0, pro:0, scans:0},updatedAt:Date.now(),
-          alerts: sessionStorage.staff ? undefined : {orders: {"权益缺失": 2}, failures:{signature:3}, start: Date.now()}} : {rows:[]}) });
+          alerts: sessionStorage.staff ? undefined : {orders: {"权益缺失": 2}, failures:{signature:3}, start: Date.now()}} : {rows:(${JSON.stringify(fixtures)})[view] ?? []}) });
     };
     window.menu = name => [...document.querySelectorAll("nav button")].find(b => b.ariaLabel === name && b.offsetWidth);
   ` });
@@ -61,6 +81,30 @@ await withChrome(async send => {
     for (let i = 0; i < 180 && await read("window.beforeRefresh"); i++) await wait(100);
     await active(view);
     assert.equal(await read("requests[0]"), view);
+    if (view !== "dashboard") {
+      for (const width of [320, 1366]) {
+        await send("Emulation.setDeviceMetricsOverride", { width, height: 844, mobile: false, deviceScaleFactor: 1 });
+        await wait(100);
+        if (width === 320 && view === "orders") {
+          await read('const pick = document.querySelector("select[aria-label=筛选订单]"); pick.value="付款失败"; pick.dispatchEvent(new Event("change", {bubbles:true}))');
+          assert.equal(await read("lastQuery"), "付款失败");
+        }
+        assert.ok(await read('document.querySelector("main").scrollWidth <= document.querySelector("main").clientWidth'), view + " " + width);
+      }
+      assert.ok(await read('!!document.querySelector("main input[type=search]")'));
+    }
+    if (view === "orders") {
+      const first = 'document.querySelector("main details")';
+      assert.match(await read(first + ".innerText"), /已付款[\s\S]*有效权益 7 项/);
+      assert.doesNotMatch(await read(first + ".innerText"), /对账差异|手动同步|下次自动核对|申请退款/);
+      assert.match(await read('document.querySelectorAll("main details.group")[1].innerText'), /对账差异/);
+      await read(first + '.querySelector("summary").click()');
+      assert.match(await read(first + ".innerText"), /手动同步订单/);
+      assert.doesNotMatch(await read(first + ".innerText"), /下次自动核对/);
+      await read('document.querySelector("form[role=search] input").value = "buyer@example.invalid"; document.querySelector("form[role=search]").requestSubmit()');
+      await active(view);
+      assert.equal(await read("lastQuery"), "buyer@example.invalid");
+    }
     console.log("PASS", view);
   }
   await read('sessionStorage.staff = "1"');

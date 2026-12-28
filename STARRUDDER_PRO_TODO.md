@@ -9,6 +9,8 @@
 
 ## 上线后优先待办
 
+- [x] 后台九个列表统一页内查询、列标题、移动布局和分页。已付款订单直接显示有效权益，异常单独标记。展开详情后可手动同步订单或申请退款。
+
 - [x] 2026-12-28 本机联网复现 **4 项高危告警**。两项源于 [deepmerge-ts 7.1.5 递归合并](https://github.com/advisories/GHSA-ggr8-5vv4-36mx)和 [effect 3.21.0 模板正则](https://github.com/advisories/GHSA-7589-6fvf-x4pw)，另两项沿 @prisma/config 和 prisma 上报。项目通过 Prisma CLI 加载配置，未发现业务接口直接调用上述功能。仅覆盖 @prisma/config 6.19.3 下的两个版本至 8.0.0 和 3.22.1，保留 Prisma 6。更新锁文件后全量和省略开发依赖的在线审计均为 0。
   - 本机独立目录 npm ci --include=dev 安装成功，生成 Prisma Client 6.19.3，审计 630 个包为 0 项告警。另有 ESLint 9.39.5 停止支持提示。
   - 本机 verify:release 通过，52 项通过、1 项联网检查默认跳过，生成 170 页。Prisma validate、账号 3 项、后台 4 项、商业接口 3 项、模拟支付 2 项及 Chrome 159 双语结账和账号切换通过。

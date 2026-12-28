@@ -15,7 +15,7 @@ export type Operation =
   | { action: "EXPORT_REVIEWS" }
   | { action: "PUBLISH_PLAN"; plan: PaidPlan; billing: string }
   | { action: "SAVE_PLAN"; plan?: PaidPlan; name?: string }
-  | { action: "search" | "password" | "ADD_ADMIN" }
+  | { action: "password" | "ADD_ADMIN" }
   | { action: "REFUND"; reference: string; label: string; amount: string; live: boolean }
   | { action: "RECONCILE" | "ENABLE_ADMIN" | "DISABLE_ADMIN" | "SIGN_OUT" | "REVOKE" | "GRANT"; reference: string; label: string; grantId?: number };
 
@@ -145,7 +145,7 @@ export function ActionDialog({ operation, pending, close, submit, children }: {
           <Button type="submit" className="h-10" variant={destructive ? "destructive" : "default"} disabled={pending}>
             {pending ? l.loading : action === "CLOSE_DISPUTE" ? "确认结案" : action === "EXPORT_EVIDENCE" ? "下载证据" :
               action === "EXPORT_REVIEWS" ? "导出 CSV" : operation.action === "RESEND_RECEIPT" ? (operation.previewOnly ? "生成预览" : "确认补发") :
-              action === "REPLAY_GRANTS" ? "确认重放" : action === "PUBLISH_PLAN" ? "确认发布" : action === "search" ? l.search : destructive || action === "RELEASE_PERIOD" || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
+              action === "REPLAY_GRANTS" ? "确认重放" : action === "PUBLISH_PLAN" ? "确认发布" : destructive || action === "RELEASE_PERIOD" || action === "RECONCILE" || action === "ENABLE_ADMIN" ? "确认执行" : l.save}
           </Button>
         </footer>
       </form>
