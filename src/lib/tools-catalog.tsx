@@ -12,8 +12,10 @@ import {
   DicesIcon,
   EraserIcon,
   ExpandIcon,
+  Gamepad2Icon,
   Grid2x2Icon,
   ImageIcon,
+  JoystickIcon,
   KeyRoundIcon,
   LeafIcon,
   MapPinnedIcon,
@@ -104,6 +106,13 @@ export function toolGroups(messages: Messages): CatalogGroup[] {
       icon: <MapPinnedIcon />,
       tools: [
         { ...messages.tools.travelFootprint, href: "/tools/travel-footprint", icon: <MapPinnedIcon /> },
+      ],
+    },
+    {
+      id: "games",
+      icon: <Gamepad2Icon />,
+      tools: [
+        { ...messages.tools.snakeGame, href: "/tools/snake-game", icon: <JoystickIcon /> },
       ],
     },
   ];

@@ -733,6 +733,9 @@
       },
       "life": {
         "title": "生活服务"
+      },
+      "games": {
+        "title": "游戏"
       }
     },
     "pending": "待开发",
@@ -758,6 +761,10 @@
     "locationRemover": {
       "title": "照片和视频位置信息清理",
       "summary": "查看 GPS 坐标，无需重编码即可移除位置元数据。"
+    },
+    "snakeGame": {
+      "title": "复古贪吃蛇",
+      "summary": "支持键盘、滑动和本地最高分的像素风经典贪吃蛇。"
     }
   },
   "paletteStudio": {
@@ -2926,5 +2933,58 @@
       "视频 GPS 信息",
       "位置元数据清理"
     ]
+  },
+  "snakeGame": {
+    "title": "复古贪吃蛇",
+    "seoTitle": "复古贪吃蛇 - 免费在线经典贪吃蛇小游戏",
+    "description": "在浏览器中免费玩复古像素贪吃蛇，支持方向键、WASD、触屏滑动和屏幕方向键，带暂停、穿墙模式、三档速度与本地最高分。",
+    "intro": "经典贪吃蛇的像素街机版，键盘和触屏都能直接玩，不需要下载。",
+    "howTo": "点击开始游戏，使用方向键、WASD、滑动画面或方向键控制移动。每吃一个果实都会变长并增加得分；空格或 P 暂停，R 重新开始，也可以开启穿墙模式悠闲游玩。",
+    "keywords": [
+      "贪吃蛇",
+      "贪吃蛇小游戏",
+      "在线贪吃蛇",
+      "复古游戏",
+      "像素小游戏",
+      "免费街机游戏"
+    ],
+    "score": "得分",
+    "best": "本地最高分",
+      "controlsTitle": "操作说明",
+    "settings": "游戏设置",
+    "speed": "速度",
+    "speeds": {
+      "relaxed": "悠闲",
+      "classic": "经典",
+      "fast": "竞速"
+    },
+    "wrapMode": "穿墙模式",
+    "wrapHint": "从棋盘一侧穿到另一侧；关闭后撞墙会结束游戏。",
+    "start": "开始游戏",
+    "pause": "暂停",
+    "resume": "继续",
+    "restart": "重新开始",
+    "up": "向上移动",
+    "down": "向下移动",
+    "left": "向左移动",
+    "right": "向右移动",
+    "boardLabel": "复古贪吃蛇游戏区域",
+    "directionPad": "方向键",
+    "keyboardHelp": "方向键或 WASD 转向 · 空格暂停 · R 重新开始",
+      "touchHelp": "在游戏画面中滑动即可转向。",
+      "fullscreen": "全屏",
+      "exitFullscreen": "退出全屏",
+      "sound": "声音",
+      "muteSound": "关闭声音",
+      "unmuteSound": "开启声音",
+    "localOnly": "纯本地小游戏，不登录、不上传，最高分只保存在当前浏览器。",
+    "idleTitle": "准备好了吗？",
+    "idleBody": "吃掉果实不断变长，小心别撞到自己的尾巴。",
+    "pausedTitle": "已暂停",
+    "pausedBody": "休息一下，这一局还在等你。",
+    "overTitle": "游戏结束",
+    "overBody": "本局得分 {score}。重新开始，挑战本地最高分。",
+    "wonTitle": "清空棋盘！",
+    "wonBody": "你占满了每一个格子，这是一局完美通关。"
   }
 }

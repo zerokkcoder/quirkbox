@@ -59,6 +59,7 @@ const toolSlugs = new Set([
   "photo-metadata-remover",
   "remove-ai-label",
   "remove-location-from-photos",
+  "snake-game",
   "unit-converter",
   "percentage-calculator",
   "pomodoro-timer",

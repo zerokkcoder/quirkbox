@@ -128,6 +128,27 @@ FAQ:
 - Q: Can location remain in the picture?
   A: Yes. Street signs, house numbers, shop names, window views and visible geotags are pixel content and must be checked separately.
 
+## Retro Snake
+
+URL: https://starrudder.cc/tools/snake-game
+
+Play a fast, private retro Snake game in your browser. Use arrow keys, WASD, swipe or the on-screen pad, with pause, wall wrapping and three speeds.
+
+Who it is for: Casual players who want a fast retro break on desktop or phone, including keyboard-first and touch-screen users.
+
+Who it is not for: Competitive esports, online multiplayer or long-form campaign games. This is a focused single-player classic.
+
+Example: Choose Classic speed, turn on wall wrap, collect fruit with the arrow keys or a swipe, and keep the local high score in the same browser.
+
+FAQ:
+
+- Q: Does the Snake game work offline?
+  A: After the page and its assets are loaded, all movement and scoring run locally in the browser. It makes no gameplay network requests, and the best score is stored only in this browser.
+- Q: Which controls are supported?
+  A: Use the arrow keys or WASD on a keyboard, or swipe on the game screen to turn on a touch device. Space pauses, P toggles pause, Enter starts or resumes, and R restarts.
+- Q: Will it stay smooth on a phone?
+  A: The board is drawn on one canvas instead of hundreds of DOM tiles. The loop stops while idle, paused or finished, caps rendering around 30 frames per second, and limits device pixel ratio to two while keeping game logic at a fixed step.
+
 ## Emoji Wallpaper Maker
 
 URL: https://starrudder.cc/tools/emoji-wallpaper

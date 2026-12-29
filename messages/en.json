@@ -733,6 +733,9 @@
       },
       "life": {
         "title": "Life"
+      },
+      "games": {
+        "title": "Games"
       }
     },
     "pending": "Coming soon",
@@ -758,6 +761,10 @@
     "locationRemover": {
       "title": "Remove Location from Photos & Videos",
       "summary": "Inspect GPS coordinates and remove location metadata without recompression."
+    },
+    "snakeGame": {
+      "title": "Retro Snake",
+      "summary": "Play a crisp pixel Snake game with keyboard, swipe and local high scores."
     }
   },
   "paletteStudio": {
@@ -2925,5 +2932,57 @@
       "video GPS metadata",
       "location metadata cleaner"
     ]
+  },
+  "snakeGame": {
+    "title": "Retro Snake",
+    "seoTitle": "Retro Snake — Free Classic Browser Game, No Download",
+    "description": "Play a fast, private retro Snake game in your browser. Use arrow keys, WASD, swipe or the on-screen pad, with pause, wall wrapping and three speeds.",
+    "intro": "A sharp pixel-art take on the classic Snake game, built for keyboard and touch in a single browser tab.",
+    "howTo": "Press Start, then steer with the arrow keys, WASD, a swipe or the direction pad. Eat each fruit to grow and raise the score. Pause with Space or P, restart with R, and switch on wall wrapping if you want a more relaxed run.",
+    "keywords": [
+      "retro snake game",
+      "snake game online",
+      "classic browser game",
+      "free arcade game",
+      "pixel snake"
+    ],
+    "score": "Score",
+    "best": "Local best",
+      "controlsTitle": "Controls & settings",
+    "settings": "Game settings",
+    "speed": "Speed",
+    "speeds": {
+      "relaxed": "Relaxed",
+      "classic": "Classic",
+      "fast": "Fast"
+    },
+    "wrapMode": "Wall wrap",
+    "wrapHint": "Cross to the opposite edge instead of ending the run at a wall.",
+    "start": "Start game",
+    "pause": "Pause",
+    "resume": "Resume",
+    "restart": "Restart",
+    "up": "Move up",
+    "down": "Move down",
+    "left": "Move left",
+    "right": "Move right",
+    "boardLabel": "Retro Snake game board",
+    "directionPad": "Direction pad",
+    "keyboardHelp": "Arrow keys or WASD to steer · Space to pause · R to restart",
+      "touchHelp": "Swipe on the game screen to turn.",
+      "fullscreen": "Fullscreen",
+      "exitFullscreen": "Exit fullscreen",
+      "sound": "Sound",
+      "muteSound": "Mute sound",
+      "unmuteSound": "Turn sound on",
+    "localOnly": "Local game only. No account or upload, and the high score stays in this browser.",
+    "idleTitle": "Ready to coil?",
+    "idleBody": "Eat the fruit, grow longer and avoid your own tail.",
+    "pausedTitle": "Paused",
+    "pausedBody": "Take a breath. Your run is waiting.",
+    "overTitle": "Game over",
+    "overBody": "You scored {score}. Start a fresh run and chase your local best.",
+    "wonTitle": "Board cleared!",
+    "wonBody": "You filled every square. That is a perfect run."
   }
 }

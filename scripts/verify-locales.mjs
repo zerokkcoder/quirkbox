@@ -100,7 +100,7 @@ for (const locale of ["en", "zh"]) {
         protectedContact = true;
       }
       const groups = [...html.matchAll(/id="category-([^"]+)"/g)].map(match => match[1]);
-      assert.deepEqual(groups, ["creative", "engineering", "business", "workplace", "life"], current);
+      assert.deepEqual(groups, ["creative", "engineering", "business", "workplace", "life", "games"], current);
     }
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
     assert(title?.trim() && !titles.has(title), current + " missing or duplicate title");

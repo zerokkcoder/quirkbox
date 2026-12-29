@@ -25,6 +25,7 @@ The launch version includes:
 - `Photo & Video Metadata Remover`: remove EXIF, GPS, C2PA and XMP metadata locally while preserving orientation and media payloads.
 - `AI Image Label Remover`: inspect and clear file-level C2PA, IPTC and AI-labelled XMP metadata, with explicit limits for watermarks and platform labels.
 - `Photo & Video Location Remover`: show embedded GPS coordinates and remove location metadata from supported images and videos without recompression.
+- `Retro Snake`: a lightweight canvas Snake game with keyboard, swipe and on-screen controls, wall wrapping, adjustable speed and local high scores.
 - `Unit Converter`: convert common units of measurement.
 - `Percentage Calculator`: calculate ratios, percentage change and discounts.
 - `Pomodoro Timer`: time focus sessions and breaks, with daily totals stored locally.

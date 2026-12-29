@@ -10,6 +10,7 @@
 - [照片和视频元数据清理](https://starrudder.cc/zh/tools/photo-metadata-remover): 在浏览器本地移除 JPEG、PNG、WebP、MP4、MOV 和 M4V 的 EXIF、GPS、设备、日期、C2PA 与 XMP 元数据，查看真实文件块并保留方向和色彩配置。
 - [AI 图片标签与元数据清理](https://starrudder.cc/zh/tools/remove-ai-label): 在浏览器中移除图片和视频的 C2PA 内容凭证、IPTC AI 标签及其它隐藏元数据，并明确区分文件元数据、不可见水印和平台标签。
 - [照片和视频位置信息清理](https://starrudder.cc/zh/tools/remove-location-from-photos): 查看内嵌的 GPS 经纬度、海拔和方向，在浏览器本地移除 JPEG、PNG、WebP、MP4、MOV 和 M4V 的位置元数据，不缩放、不重编码、不上传。
+- [复古贪吃蛇](https://starrudder.cc/zh/tools/snake-game): 在浏览器中免费玩复古像素贪吃蛇，支持方向键、WASD、触屏滑动和屏幕方向键，带暂停、穿墙模式、三档速度与本地最高分。
 - [Emoji 手机壁纸生成器](https://starrudder.cc/zh/tools/emoji-wallpaper): 在浏览器制作 4K emoji 壁纸。挑 emoji、排列与比例，再导出 PNG 或 JPG。
 - [渐变壁纸生成器](https://starrudder.cc/zh/tools/gradient-wallpaper-generator): 在浏览器拖动色标制作渐变壁纸，支持线性／径向／锥形，复制 CSS 或导出高清 PNG。不上传、不注册。
 - [像素头像生成器](https://starrudder.cc/zh/tools/pixel-avatar): 用种子生成独一无二的像素头像。选风格与配色，换一个或直接导出 PNG，免注册。

@@ -766,5 +766,27 @@
         { "q": "画面里还可能保留位置吗？", "a": "可能。路牌、门牌、店名、窗外景物和画面里的定位文字都属于像素内容，需要另外检查。" }
       ]
     }
+  },
+  "snake-game": {
+    "en": {
+      "audience": "Casual players who want a fast retro break on desktop or phone, including keyboard-first and touch-screen users.",
+      "notFor": "Competitive esports, online multiplayer or long-form campaign games. This is a focused single-player classic.",
+      "example": "Choose Classic speed, turn on wall wrap, collect fruit with the arrow keys or a swipe, and keep the local high score in the same browser.",
+      "faq": [
+        { "q": "Does the Snake game work offline?", "a": "After the page and its assets are loaded, all movement and scoring run locally in the browser. It makes no gameplay network requests, and the best score is stored only in this browser." },
+        { "q": "Which controls are supported?", "a": "Use the arrow keys or WASD on a keyboard, or swipe on the game screen to turn on a touch device. Space pauses, P toggles pause, Enter starts or resumes, and R restarts." },
+        { "q": "Will it stay smooth on a phone?", "a": "The board is drawn on one canvas instead of hundreds of DOM tiles. The loop stops while idle, paused or finished, caps rendering around 30 frames per second, and limits device pixel ratio to two while keeping game logic at a fixed step." }
+      ]
+    },
+    "zh": {
+      "audience": "想在电脑或手机上快速玩一局复古小游戏的人，支持键盘优先和触屏操作。",
+      "notFor": "竞技电竞、在线多人或长篇关卡游戏。这是一款专注的单人经典玩法。",
+      "example": "选择经典速度、开启穿墙模式，用方向键或滑动吃掉果实，并在同一浏览器中刷新本地最高分。",
+      "faq": [
+        { "q": "贪吃蛇可以离线玩吗？", "a": "页面和资源加载完成后，移动与计分都在浏览器本地运行，游戏过程不会发起联网请求。最高分只保存在当前浏览器。" },
+        { "q": "支持哪些操作方式？", "a": "键盘可使用方向键或 WASD，触屏可在游戏画面中滑动转向。空格暂停，P 切换暂停，Enter 开始或继续，R 重新开始。" },
+        { "q": "手机上会卡吗？", "a": "棋盘只绘制在一个 Canvas 上，不使用数百个 DOM 格子。空闲、暂停和结束时动画循环会停止，装饰重绘限制在约 30 帧每秒，设备像素比上限为 2，游戏逻辑采用固定步长。" }
+      ]
+    }
   }
 }
