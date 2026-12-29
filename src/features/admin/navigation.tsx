@@ -44,7 +44,7 @@ export function Navigation({ username, root, active, pending, select, change, lo
   }, []);
 
   const menu = (
-    <div className="flex h-full flex-col overflow-y-auto bg-linear-to-b from-[#16294b] to-[#0b162d] text-slate-100">
+    <div className="scrollbar-hidden flex h-full flex-col overflow-y-auto bg-linear-to-b from-[#16294b] to-[#0b162d] text-slate-100">
       <div className="flex min-h-18 items-center justify-between border-b border-white/10 px-5">
         {brand}
         <button className="grid size-10 place-items-center md:hidden" onClick={close} aria-label="关闭菜单"><X size={20} /></button>
