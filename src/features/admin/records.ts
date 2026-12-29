@@ -262,6 +262,33 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           kind: "feedback" as const, feedbackKind, ...item, statusLabel: feedbackStatusLabels[item.status],
         }));
       }
+      case "visits": {
+        const exact = /^\d{4}-\d{2}-\d{2}$/u.test(query) ? new Date(query + "T00:00:00.000Z") : null;
+        if (exact && (Number.isNaN(exact.getTime()) || exact.toISOString().slice(0, 10) !== query)) return [];
+        const matchingDays = query && !exact ? await db.siteTrafficDaily.findMany({
+          where: { path: { contains: query } }, select: { day: true }, distinct: ["day"], orderBy: { day: "desc" },
+        }) : null;
+        const days = await db.siteTrafficDaily.groupBy({
+          by: ["day"],
+          where: exact ? { day: exact } : matchingDays ? { day: { in: matchingDays.map(row => row.day) } } : {},
+          _sum: { views: true },
+          orderBy: { day: "desc" },
+          skip: paging.skip,
+          take: paging.take,
+        });
+        const selected = days.slice(0, limit).map(row => row.day);
+        const [visitors, pages] = await Promise.all([
+          selected.length ? db.siteVisitorDaily.groupBy({ by: ["day"], where: { day: { in: selected } }, _count: { _all: true } }) : [],
+          selected.length ? db.siteTrafficDaily.findMany({ where: { day: { in: selected } }, orderBy: { views: "desc" }, select: { day: true, path: true, views: true } }) : [],
+        ]);
+        return days.map(row => ({
+          kind: "visit" as const,
+          day: row.day,
+          views: row._sum.views ?? 0,
+          visitors: visitors.find(item => item.day.getTime() === row.day.getTime())?._count._all ?? 0,
+          pages: pages.filter(page => page.day.getTime() === row.day.getTime()).map(({ path, views }) => ({ path, views })),
+        }));
+      }
       case "audit":
         return (await db.adminAudit.findMany({
           ...paging, orderBy: newest, where: query ? { OR: [{ reference: query }, { actorId: query }, { disputeRef: query }] } : {},

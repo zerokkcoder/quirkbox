@@ -139,6 +139,24 @@ model Feedback {
   @@index([createdAt])
 }
 
+model SiteTrafficDaily {
+  day      DateTime @db.Date
+  pathHash String   @db.Char(64)
+  path     String   @db.VarChar(255)
+  views    Int      @default(1) @db.UnsignedInt
+
+  @@id([day, pathHash])
+  @@index([day])
+}
+
+model SiteVisitorDaily {
+  day         DateTime @db.Date
+  visitorHash String   @db.Char(64)
+
+  @@id([day, visitorHash])
+  @@index([day])
+}
+
 model ServiceFailure {
   hour  DateTime
   kind  String   @db.VarChar(16)

@@ -27,6 +27,7 @@ const columns = {
   guests: ["游客 / 到期时间", "免费剩余", "SEO 权益", "详情"],
   grants: ["授权来源 / 额度编号", "授权状态", "到期时间", "创建时间"],
   usage: ["额度编号", "扫描权益", "扫描时间", "关联记录"],
+  visits: ["日期（UTC）", "页面访问量（PV）", "独立访客（UV）", "热门页面"],
   feedback: ["反馈内容 / 联系方式", "类型", "状态", "时间 / 操作"],
   audit: ["操作 / 目标", "操作者", "操作时间", "详情"],
   admins: ["管理员 / 创建时间", "角色", "账号状态", "操作"],
@@ -248,7 +249,7 @@ export function AdminConsole() {
   );
   const root = identity.superAdmin;
   const placeholders: Partial<Record<View, string>> = {
-    sites: "域名、邮箱、订单号或网站编号", guests: "完整额度编号", orders: "邮箱、域名、订单号、支付号或状态", feedback: "反馈内容、联系方式、页面路径或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
+    sites: "域名、邮箱、订单号或网站编号", guests: "完整额度编号", orders: "邮箱、域名、订单号、支付号或状态", visits: "日期（YYYY-MM-DD）或页面路径", feedback: "反馈内容、联系方式、页面路径或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
   };
   function go(view: View, query = "", page = 0) {
     const next = { view, query, page };
@@ -321,6 +322,27 @@ export function AdminConsole() {
               edit={root && item.kind === "plan" && item.editable && !pending ? () => open({
                 action: "SAVE_PLAN", plan: item.plan, name: item.fixed ? item.name : undefined,
               }) : undefined} />;
+            if (item.kind === "visit") {
+              const day = new Date(item.day).toISOString().slice(0, 10);
+              return <details key={day} className="group">
+                <summary className={rowClass}>
+                  <div><strong className="font-mono">{day}</strong><p className={small}>{item.pages.length} 个页面</p></div>
+                  <strong className="tabular-nums">{item.views.toLocaleString("zh-CN")}</strong>
+                  <strong className="tabular-nums">{item.visitors.toLocaleString("zh-CN")}</strong>
+                  <div className="min-w-0">{item.pages.slice(0, 3).map(page => <p key={page.path} className="truncate text-xs">
+                    <span className="font-mono">{page.path}</span> · {page.views}
+                  </p>)}{!item.pages.length && <span className={small}>暂无页面数据</span>}</div>
+                </summary>
+                <div className="grid gap-2 bg-muted/30 p-4 text-sm sm:px-6">
+                  <h3 className="font-medium">页面访问明细</h3>
+                  {item.pages.map(page => <div key={page.path} className="flex items-center gap-3 rounded-lg bg-card px-3 py-2">
+                    <span className="min-w-0 flex-1 truncate font-mono text-xs">{page.path}</span>
+                    <span className="text-xs text-muted-foreground">{item.views ? ((page.views / item.views) * 100).toFixed(1) : "0.0"}%</span>
+                    <strong className="w-14 text-right tabular-nums">{page.views.toLocaleString("zh-CN")}</strong>
+                  </div>)}
+                </div>
+              </details>;
+            }
             if (item.kind === "feedback") return <details key={item.id} className="group">
               <summary className={rowClass}>
                 <div className="min-w-0">

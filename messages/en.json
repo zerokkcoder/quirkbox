@@ -2699,8 +2699,8 @@
           "body": "This browser can retain your theme, travel places, route settings and public price and exchange rate snapshots. Export your map before using Clear all or clearing site data in your browser. Clearing site data also removes preferences and caches. SEO trials use a necessary anonymous cookie. Scan summaries stay in your browser. Signing out or deleting your account clears its scan summaries in this browser. Guest history stays separate. Manage preferences in the footer or clear scan history in the report. Deleting cookies signs you out and removes unclaimed browser grants."
         },
         "analytics": {
-          "title": "Usage analytics are off",
-          "body": "Behaviour analytics are off. Servers may log requests. We record the time and plan for successful live SEO scans to track usage. For embedded effects, site owners can enable impression counts with visitor consent. We aggregate by website, effect and UTC date without storing visitor identifiers, IPs or page URLs in the counts. Visitors can withdraw consent on the host website."
+          "title": "Aggregate visit statistics",
+          "body": "We count public page views by UTC date and page path. To estimate daily unique visitors, the server creates a rotating daily hash from the IP address and browser user agent using a server-held secret. Raw IP addresses, user agents, cookies and cross-day identifiers are not stored in these statistics. Private, account, checkout and admin pages are excluded. SEO scan and hosted-effect records follow their separate descriptions."
         },
         "payments": {
           "title": "Payments and downloads",

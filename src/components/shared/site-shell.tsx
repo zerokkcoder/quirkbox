@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/shared/site-footer";
 import { SiteHeader } from "@/components/shared/site-header";
 import { ToolSupportPrompt } from "@/components/shared/tool-support-prompt";
 import { FeedbackWidget } from "@/features/feedback/components/feedback-widget";
+import { VisitTracker } from "@/features/analytics/components/visit-tracker";
 
 export function SiteShell({
   locale,
@@ -58,6 +59,7 @@ export function SiteShell({
         </main>
         <SiteFooter locale={locale} messages={messages} />
         <FeedbackWidget locale={locale} labels={messages.feedbackWidget} />
+        <VisitTracker pathname={pathname} />
       </div>
     </LocaleProvider>
   );
