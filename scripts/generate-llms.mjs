@@ -17,6 +17,7 @@ const tools = [
   ["remove-ai-label", "aiLabelRemover"],
   ["remove-location-from-photos", "locationRemover"],
   ["snake-game", "snakeGame"],
+  ["tetris-game", "tetrisGame"],
   ["emoji-wallpaper", "emojiWallpaper"],
   ["gradient-wallpaper-generator", "gradientWallpaper"],
   ["pixel-avatar", "pixelAvatar"],

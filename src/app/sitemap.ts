@@ -18,6 +18,7 @@ const routes = [
   "/tools/remove-ai-label",
   "/tools/remove-location-from-photos",
   "/tools/snake-game",
+  "/tools/tetris-game",
   "/tools/qr-code-generator",
   "/tools/gradient-wallpaper-generator",
   "/tools/ascii-art-generator",

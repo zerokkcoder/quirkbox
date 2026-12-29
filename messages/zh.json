@@ -765,6 +765,10 @@
     "snakeGame": {
       "title": "复古贪吃蛇",
       "summary": "支持键盘、滑动和本地最高分的像素风经典贪吃蛇。"
+    },
+    "tetrisGame": {
+      "title": "复古俄罗斯方块",
+      "summary": "在横屏播放器中堆叠方块、消除满行并挑战本地最高分。"
     }
   },
   "paletteStudio": {
@@ -2950,7 +2954,7 @@
     ],
     "score": "得分",
     "best": "本地最高分",
-      "controlsTitle": "操作说明",
+    "controlsTitle": "操作说明",
     "settings": "游戏设置",
     "speed": "速度",
     "speeds": {
@@ -2971,12 +2975,12 @@
     "boardLabel": "复古贪吃蛇游戏区域",
     "directionPad": "方向键",
     "keyboardHelp": "方向键或 WASD 转向 · 空格暂停 · R 重新开始",
-      "touchHelp": "在游戏画面中滑动即可转向。",
-      "fullscreen": "全屏",
-      "exitFullscreen": "退出全屏",
-      "sound": "声音",
-      "muteSound": "关闭声音",
-      "unmuteSound": "开启声音",
+    "touchHelp": "在游戏画面中滑动即可转向。",
+    "fullscreen": "全屏",
+    "exitFullscreen": "退出全屏",
+    "sound": "声音",
+    "muteSound": "关闭声音",
+    "unmuteSound": "开启声音",
     "localOnly": "纯本地小游戏，不登录、不上传，最高分只保存在当前浏览器。",
     "idleTitle": "准备好了吗？",
     "idleBody": "吃掉果实不断变长，小心别撞到自己的尾巴。",
@@ -2986,5 +2990,51 @@
     "overBody": "本局得分 {score}。重新开始，挑战本地最高分。",
     "wonTitle": "清空棋盘！",
     "wonBody": "你占满了每一个格子，这是一局完美通关。"
+  },
+  "tetrisGame": {
+    "title": "复古俄罗斯方块",
+    "seoTitle": "复古俄罗斯方块 - 免费在线经典方块消除游戏",
+    "description": "免费玩复古俄罗斯方块，标准 10×20 棋盘、七袋随机、幽灵落点、墙踢旋转、三档速度、音效、全屏和本地最高分。",
+    "intro": "现代旋转与消行计分的浏览器方块游戏，采用街机媒体播放器布局。",
+    "howTo": "点击开始游戏，方向键左右移动和软降，上方向键或 X 顺时针旋转，Z 逆时针旋转，空格直接落底。触屏可左右滑动移动、下滑硬降、轻点顺时针旋转。",
+    "keywords": [
+      "俄罗斯方块",
+      "在线俄罗斯方块",
+      "方块消除游戏",
+      "复古方块游戏",
+      "免费益智游戏"
+    ],
+    "score": "得分",
+    "best": "本地最高分",
+    "lines": "消除行",
+    "level": "等级",
+    "next": "下一个",
+    "controlsTitle": "操作说明",
+    "speed": "初始速度",
+    "speeds": {
+      "relaxed": "悠闲",
+      "classic": "经典",
+      "fast": "竞速"
+    },
+    "start": "开始游戏",
+    "pause": "暂停",
+    "resume": "继续",
+    "restart": "重新开始",
+    "boardLabel": "复古俄罗斯方块游戏画面",
+    "keyboardHelp": "方向键移动与软降 · 上方向键或 X 顺时针旋转 · Z 逆时针旋转 · 空格直接落底 · P 暂停 · R 重新开始",
+    "touchHelp": "左右滑动移动，下滑直接落底，轻点游戏画面顺时针旋转。",
+    "scoringHelp": "一次消除 1、2、3、4 行分别获得当前等级的 100、300、500、800 倍得分，每消除 10 行提升一级。",
+    "localOnly": "纯本地小游戏，不登录、不上传，最高分只保存在当前浏览器。",
+    "fullscreen": "全屏",
+    "exitFullscreen": "退出全屏",
+    "sound": "声音",
+    "muteSound": "关闭声音",
+    "unmuteSound": "开启声音",
+    "idleTitle": "准备好了吗？",
+    "idleBody": "消除完整横行，别让方块堆到顶部。",
+    "pausedTitle": "已暂停",
+    "pausedBody": "当前方块和堆叠都停在原位。",
+    "overTitle": "游戏结束",
+    "overBody": "本局得分 {score}。重新开始，整理出更干净的堆叠。"
   }
 }

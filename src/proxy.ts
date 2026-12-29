@@ -60,6 +60,7 @@ const toolSlugs = new Set([
   "remove-ai-label",
   "remove-location-from-photos",
   "snake-game",
+  "tetris-game",
   "unit-converter",
   "percentage-calculator",
   "pomodoro-timer",

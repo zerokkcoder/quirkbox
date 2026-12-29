@@ -26,6 +26,7 @@ The launch version includes:
 - `AI Image Label Remover`: inspect and clear file-level C2PA, IPTC and AI-labelled XMP metadata, with explicit limits for watermarks and platform labels.
 - `Photo & Video Location Remover`: show embedded GPS coordinates and remove location metadata from supported images and videos without recompression.
 - `Retro Snake`: a lightweight canvas Snake game with keyboard, swipe and on-screen controls, wall wrapping, adjustable speed and local high scores.
+- `Retro Tetris`: a 10×20 canvas block puzzle with seven-bag pieces, ghost preview, wall kicks, line scoring, difficulty levels, sound effects and local high scores.
 - `Unit Converter`: convert common units of measurement.
 - `Percentage Calculator`: calculate ratios, percentage change and discounts.
 - `Pomodoro Timer`: time focus sessions and breaks, with daily totals stored locally.

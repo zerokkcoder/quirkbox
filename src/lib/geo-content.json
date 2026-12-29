@@ -788,5 +788,27 @@
         { "q": "手机上会卡吗？", "a": "棋盘只绘制在一个 Canvas 上，不使用数百个 DOM 格子。空闲、暂停和结束时动画循环会停止，装饰重绘限制在约 30 帧每秒，设备像素比上限为 2，游戏逻辑采用固定步长。" }
       ]
     }
+  },
+  "tetris-game": {
+    "en": {
+      "audience": "Players who want a fast, private block puzzle with predictable modern rules, keyboard controls and touch gestures.",
+      "notFor": "Versus battles, online leaderboards or tournament-specific rulesets. This is a focused single-player version.",
+      "example": "Choose Relaxed speed, use the faint ghost piece to plan a vertical I-piece drop, clear four rows at once and keep the local high score.",
+      "faq": [
+        { "q": "Which Tetris rules are used?", "a": "The board is 10×20. Pieces follow a seven-bag randomizer, can rotate clockwise or counter-clockwise with wall kicks, show a ghost landing position, and score 100, 300, 500 or 800 times the current level for one to four cleared lines." },
+        { "q": "Can I play Tetris on a phone?", "a": "Yes. Swipe left or right to move, swipe down for a hard drop, and tap the game screen to rotate clockwise. Sound, fullscreen, speed, pause and restart remain inside the player controls." },
+        { "q": "Does the game upload my score?", "a": "No. Piece generation, movement, scoring and sound synthesis run locally in the browser. The best score is stored only in this browser and can be removed by clearing site data." }
+      ]
+    },
+    "zh": {
+      "audience": "想快速玩一局公平、规则清楚的单人方块益智游戏，并主要使用键盘或触屏操作的人。",
+      "notFor": "双人对战、在线排行榜或特定赛事规则。这是一款专注的单人版本。",
+      "example": "选择悠闲速度，借助幽灵落点规划竖条方块，一次消掉四行并刷新本地最高分。",
+      "faq": [
+        { "q": "使用什么俄罗斯方块规则？", "a": "棋盘为 10×20，采用七袋随机机制，支持顺逆时针旋转与墙踢、幽灵落点提示；一次消除 1 到 4 行分别获得当前等级的 100、300、500、800 倍得分。" },
+        { "q": "手机可以玩吗？", "a": "可以。左右滑动移动，下滑直接落底，轻点游戏画面顺时针旋转。声音、全屏、速度、暂停和重新开始都保留在播放器控制栏中。" },
+        { "q": "成绩会上传吗？", "a": "不会。方块生成、移动、计分和音效合成都只在浏览器本地运行，最高分只保存在当前浏览器，清除站点数据后会丢失。" }
+      ]
+    }
   }
 }

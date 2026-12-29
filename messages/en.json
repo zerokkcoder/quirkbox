@@ -765,6 +765,10 @@
     "snakeGame": {
       "title": "Retro Snake",
       "summary": "Play a crisp pixel Snake game with keyboard, swipe and local high scores."
+    },
+    "tetrisGame": {
+      "title": "Retro Tetris",
+      "summary": "Stack falling blocks, clear lines and chase a local high score in a crisp landscape player."
     }
   },
   "paletteStudio": {
@@ -2948,7 +2952,7 @@
     ],
     "score": "Score",
     "best": "Local best",
-      "controlsTitle": "Controls & settings",
+    "controlsTitle": "Controls & settings",
     "settings": "Game settings",
     "speed": "Speed",
     "speeds": {
@@ -2969,12 +2973,12 @@
     "boardLabel": "Retro Snake game board",
     "directionPad": "Direction pad",
     "keyboardHelp": "Arrow keys or WASD to steer · Space to pause · R to restart",
-      "touchHelp": "Swipe on the game screen to turn.",
-      "fullscreen": "Fullscreen",
-      "exitFullscreen": "Exit fullscreen",
-      "sound": "Sound",
-      "muteSound": "Mute sound",
-      "unmuteSound": "Turn sound on",
+    "touchHelp": "Swipe on the game screen to turn.",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "sound": "Sound",
+    "muteSound": "Mute sound",
+    "unmuteSound": "Turn sound on",
     "localOnly": "Local game only. No account or upload, and the high score stays in this browser.",
     "idleTitle": "Ready to coil?",
     "idleBody": "Eat the fruit, grow longer and avoid your own tail.",
@@ -2984,5 +2988,51 @@
     "overBody": "You scored {score}. Start a fresh run and chase your local best.",
     "wonTitle": "Board cleared!",
     "wonBody": "You filled every square. That is a perfect run."
+  },
+  "tetrisGame": {
+    "title": "Retro Tetris",
+    "seoTitle": "Retro Tetris — Free Classic Block Puzzle Game Online",
+    "description": "Play a free retro Tetris game with a 10×20 board, seven-piece bag, ghost piece, wall kicks, three speeds, sound effects, fullscreen and local high scores.",
+    "intro": "A focused browser block puzzle with modern rotation, clear scoring, ghost landing preview and an arcade media-player layout.",
+    "howTo": "Press Start and use the arrow keys to move and soft-drop, Up or X to rotate clockwise, Z to rotate counter-clockwise, and Space for a hard drop. Swipe left or right to move, swipe down for a hard drop and tap to rotate on touch screens.",
+    "keywords": [
+      "Tetris online",
+      "free Tetris game",
+      "block puzzle",
+      "retro falling blocks",
+      "browser puzzle game"
+    ],
+    "score": "Score",
+    "best": "Local best",
+    "lines": "Lines",
+    "level": "Level",
+    "next": "Next",
+    "controlsTitle": "How to play",
+    "speed": "Starting speed",
+    "speeds": {
+      "relaxed": "Relaxed",
+      "classic": "Classic",
+      "fast": "Fast"
+    },
+    "start": "Start game",
+    "pause": "Pause",
+    "resume": "Resume",
+    "restart": "Restart",
+    "boardLabel": "Retro Tetris game player",
+    "keyboardHelp": "Arrow keys move and soft-drop · Up/X rotate right · Z rotate left · Space hard-drops · P pauses · R restarts",
+    "touchHelp": "Swipe left or right to move, swipe down to hard-drop, and tap the board to rotate clockwise.",
+    "scoringHelp": "Clearing 1, 2, 3 or 4 lines scores 100, 300, 500 or 800 times the current level. The level rises every 10 lines.",
+    "localOnly": "Local game only. No account or upload, and the high score stays in this browser.",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "sound": "Sound",
+    "muteSound": "Mute sound",
+    "unmuteSound": "Turn sound on",
+    "idleTitle": "Ready to stack?",
+    "idleBody": "Clear complete rows without letting the blocks reach the top.",
+    "pausedTitle": "Paused",
+    "pausedBody": "The stack is waiting for your next move.",
+    "overTitle": "Game over",
+    "overBody": "You scored {score}. Start again and build a cleaner stack."
   }
 }

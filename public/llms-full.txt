@@ -149,6 +149,27 @@ FAQ:
 - Q: Will it stay smooth on a phone?
   A: The board is drawn on one canvas instead of hundreds of DOM tiles. The loop stops while idle, paused or finished, caps rendering around 30 frames per second, and limits device pixel ratio to two while keeping game logic at a fixed step.
 
+## Retro Tetris
+
+URL: https://starrudder.cc/tools/tetris-game
+
+Play a free retro Tetris game with a 10×20 board, seven-piece bag, ghost piece, wall kicks, three speeds, sound effects, fullscreen and local high scores.
+
+Who it is for: Players who want a fast, private block puzzle with predictable modern rules, keyboard controls and touch gestures.
+
+Who it is not for: Versus battles, online leaderboards or tournament-specific rulesets. This is a focused single-player version.
+
+Example: Choose Relaxed speed, use the faint ghost piece to plan a vertical I-piece drop, clear four rows at once and keep the local high score.
+
+FAQ:
+
+- Q: Which Tetris rules are used?
+  A: The board is 10×20. Pieces follow a seven-bag randomizer, can rotate clockwise or counter-clockwise with wall kicks, show a ghost landing position, and score 100, 300, 500 or 800 times the current level for one to four cleared lines.
+- Q: Can I play Tetris on a phone?
+  A: Yes. Swipe left or right to move, swipe down for a hard drop, and tap the game screen to rotate clockwise. Sound, fullscreen, speed, pause and restart remain inside the player controls.
+- Q: Does the game upload my score?
+  A: No. Piece generation, movement, scoring and sound synthesis run locally in the browser. The best score is stored only in this browser and can be removed by clearing site data.
+
 ## Emoji Wallpaper Maker
 
 URL: https://starrudder.cc/tools/emoji-wallpaper

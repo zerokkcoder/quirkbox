@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Ke
 import { GaugeIcon, Maximize2Icon, Minimize2Icon, PauseIcon, PlayIcon, RotateCcwIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Messages } from "@/lib/i18n";
+import { createRetroAudio, type RetroSound } from "@/features/retro-games/lib/audio";
 import { BOARD_HEIGHT, BOARD_WIDTH, GAME_SPEEDS, createGame, gameInterval, stepGame, turnGame, type Direction, type GameState, type GameSpeed } from "../lib/game";
 
 type Labels = Messages["snakeGame"];
@@ -165,18 +166,13 @@ export function SnakeGameTool({ labels: l }: { labels: Labels }) {
   const screenRef = useRef<HTMLDivElement>(null);
   const dimensionsRef = useRef<Dimensions>({ width: 0, height: 0 });
   const gameRef = useRef(game);
+  const speedRef = useRef<Speed>("relaxed");
   const bestRef = useRef(best);
   const mutedRef = useRef(false);
-  const audioRef = useRef<AudioContext | null>(null);
+  const audioRef = useRef<ReturnType<typeof createRetroAudio> | null>(null);
   const effectsRef = useRef<VisualEffects>({ particles: [], flashAt: -1, flash: [134, 255, 127] });
   const renderRef = useRef<() => void>(() => {});
   const swipeRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
-
-  const interval = gameInterval(game.eaten, speed);
-
-  useEffect(() => {
-    gameRef.current = game;
-  }, [game]);
 
   useEffect(() => {
     bestRef.current = best;
@@ -192,33 +188,10 @@ export function SnakeGameTool({ labels: l }: { labels: Labels }) {
     } catch { /* The session high score still updates if storage is unavailable. */ }
   }, []);
 
-  const playSound = useCallback((kind: "start" | "resume" | "pause" | "eat" | "over" | "win") => {
+  const playSound = useCallback((kind: RetroSound) => {
     if (mutedRef.current || typeof window === "undefined") return;
-    let audio = audioRef.current;
-    if (!audio) {
-      audio = new AudioContext();
-      audioRef.current = audio;
-    }
-    if (audio.state === "suspended") void audio.resume();
-    const now = audio.currentTime;
-    const tone = (frequency: number, offset: number, duration: number, wave: OscillatorType = "square", volume = 0.035) => {
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      oscillator.type = wave;
-      oscillator.frequency.setValueAtTime(frequency, now + offset);
-      gain.gain.setValueAtTime(volume, now + offset);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + duration);
-      oscillator.connect(gain);
-      gain.connect(audio.destination);
-      oscillator.start(now + offset);
-      oscillator.stop(now + offset + duration);
-    };
-    if (kind === "start") { tone(330, 0, 0.07); tone(494, 0.07, 0.09, "square", 0.04); }
-    else if (kind === "resume") tone(440, 0, 0.07, "triangle", 0.03);
-    else if (kind === "pause") tone(220, 0, 0.09, "triangle", 0.03);
-    else if (kind === "eat") { tone(880, 0, 0.055); tone(1175, 0.045, 0.08, "square", 0.03); }
-    else if (kind === "over") { tone(330, 0, 0.11, "sawtooth", 0.028); tone(247, 0.1, 0.13, "sawtooth", 0.026); tone(165, 0.22, 0.2, "sawtooth", 0.024); }
-    else { tone(523, 0, 0.08, "triangle", 0.03); tone(659, 0.08, 0.08, "triangle", 0.03); tone(784, 0.16, 0.1, "triangle", 0.035); tone(1047, 0.25, 0.18, "triangle", 0.04); }
+    if (!audioRef.current) audioRef.current = createRetroAudio();
+    audioRef.current.play(kind);
   }, []);
 
   const spawnBurst = useCallback((x: number, y: number, flash: [number, number, number]) => {
@@ -234,7 +207,24 @@ export function SnakeGameTool({ labels: l }: { labels: Labels }) {
     effects.flash = flash;
   }, []);
 
-  useEffect(() => () => { void audioRef.current?.close(); }, []);
+  const commitGame = useCallback((next: GameState) => {
+    const previous = gameRef.current;
+    if (next === previous) return;
+    if (next.score > previous.score && previous.food) {
+      spawnBurst(previous.food.x + 0.5, previous.food.y + 0.5, [255, 198, 105]);
+      playSound(next.status === "won" ? "win" : "eat");
+    } else if (previous.status === "running" && next.status === "over") {
+      const head = previous.snake[0];
+      spawnBurst(head.x + 0.5, head.y + 0.5, [255, 91, 78]);
+      playSound("over");
+    }
+    gameRef.current = next;
+    recordBest(next.score);
+    setGame(next);
+    renderRef.current();
+  }, [playSound, recordBest, spawnBurst]);
+
+  useEffect(() => () => { audioRef.current?.close(); }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -250,7 +240,7 @@ export function SnakeGameTool({ labels: l }: { labels: Labels }) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const width = Math.max(1, Math.round(rect.width * dpr));
       const height = Math.max(1, Math.round(rect.height * dpr));
       if (canvas.width !== width || canvas.height !== height) {
@@ -277,47 +267,36 @@ export function SnakeGameTool({ labels: l }: { labels: Labels }) {
     if (!context) return;
     renderRef.current = () => {
       const { width, height } = dimensionsRef.current;
-      drawBoard(context, { width, height }, game, effectsRef.current, performance.now());
+      drawBoard(context, { width, height }, gameRef.current, effectsRef.current, performance.now());
     };
     renderRef.current();
-    if (game.status !== "running") return;
-
     let frame = 0;
     let last = performance.now();
     let accumulator = 0;
     let lastPaint = 0;
     const loop = (now: number) => {
-      accumulator += Math.min(100, now - last);
+      const current = gameRef.current;
+      const delta = Math.min(100, now - last);
       last = now;
-      if (accumulator >= interval) {
-        accumulator %= interval;
-        const previous = gameRef.current;
-        const next = stepGame(previous);
-        if (next !== previous) {
-          if (next.score > previous.score && previous.food) {
-            spawnBurst(previous.food.x + 0.5, previous.food.y + 0.5, [255, 198, 105]);
-            playSound(next.status === "won" ? "win" : "eat");
-          } else if (previous.status === "running" && next.status === "over") {
-            const head = previous.snake[0];
-            spawnBurst(head.x + 0.5, head.y + 0.5, [255, 91, 78]);
-            playSound("over");
-          }
-          gameRef.current = next;
-          recordBest(next.score);
-          setGame(next);
+      if (current.status === "running") {
+        accumulator += delta;
+        const interval = gameInterval(current.eaten, speedRef.current);
+        if (accumulator >= interval) {
+          accumulator %= interval;
+          commitGame(stepGame(current));
+        } else if (now - lastPaint >= 50) {
+          lastPaint = now;
+          const { width, height } = dimensionsRef.current;
+          drawBoard(context, { width, height }, current, effectsRef.current, now);
         }
-        return;
-      }
-      if (now - lastPaint >= 33) {
-        lastPaint = now;
-        const { width, height } = dimensionsRef.current;
-        drawBoard(context, { width, height }, gameRef.current, effectsRef.current, now);
+      } else {
+        accumulator = 0;
       }
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(frame);
-  }, [game, interval, playSound, recordBest, spawnBurst]);
+  }, [commitGame]);
 
   function focusPlayArea() {
     (document.fullscreenElement ? screenRef.current : playAreaRef.current)?.focus({ preventScroll: true });
@@ -334,35 +313,42 @@ export function SnakeGameTool({ labels: l }: { labels: Labels }) {
   }
 
   function steer(direction: Direction) {
-    if (game.status === "idle") playSound("start");
-    setGame(current => turnGame(current.status === "idle" ? { ...current, status: "running" } : current, direction));
+    const current = gameRef.current;
+    if (current.status === "over" || current.status === "won") return;
+    if (current.status === "idle") playSound("start");
+    const active = current.status === "idle" ? { ...current, status: "running" as const } : current;
+    commitGame(turnGame(active, direction));
     focusPlayArea();
   }
 
   function start() {
+    const current = gameRef.current;
     effectsRef.current.particles = [];
     effectsRef.current.flashAt = -1;
-    playSound(game.status === "paused" ? "resume" : "start");
-    setGame(current => current.status === "over" || current.status === "won"
-      ? { ...createGame({ wrap: current.wrap }), status: "running" }
-      : { ...current, status: "running" });
+    playSound(current.status === "paused" ? "resume" : "start");
+    const next = current.status === "over" || current.status === "won"
+      ? { ...createGame({ wrap: current.wrap }), status: "running" as const }
+      : { ...current, status: "running" as const };
+    commitGame(next);
     focusPlayArea();
   }
 
   function primaryAction() {
-    if (game.status === "running") {
+    const current = gameRef.current;
+    if (current.status === "running") {
       playSound("pause");
-      setGame(current => ({ ...current, status: "paused" }));
+      commitGame({ ...current, status: "paused" });
     }
-    else if (game.status === "paused" || game.status === "idle" || game.status === "over" || game.status === "won") start();
+    else if (current.status === "paused" || current.status === "idle" || current.status === "over" || current.status === "won") start();
     focusPlayArea();
   }
 
   function restart() {
+    const current = gameRef.current;
     effectsRef.current.particles = [];
     effectsRef.current.flashAt = -1;
     playSound("start");
-    setGame(current => ({ ...createGame({ wrap: current.wrap }), status: "running" }));
+    commitGame({ ...createGame({ wrap: current.wrap }), status: "running" });
     focusPlayArea();
   }
 
@@ -386,7 +372,7 @@ export function SnakeGameTool({ labels: l }: { labels: Labels }) {
       primaryAction();
     } else if (key === "p") {
       event.preventDefault();
-      if (game.status === "running" || game.status === "paused") primaryAction();
+      if (gameRef.current.status === "running" || gameRef.current.status === "paused") primaryAction();
     } else if (key === "r") {
       event.preventDefault();
       restart();
@@ -471,7 +457,7 @@ export function SnakeGameTool({ labels: l }: { labels: Labels }) {
           <select
             aria-label={l.speed}
             value={speed}
-            onChange={event => setSpeed(event.target.value as Speed)}
+            onChange={event => { const next = event.target.value as Speed; speedRef.current = next; setSpeed(next); focusPlayArea(); }}
             className="cursor-pointer bg-transparent pr-0.5 text-[11px] font-semibold outline-none [color-scheme:dark]"
           >
             {GAME_SPEEDS.map(item => <option key={item} value={item}>{l.speeds[item]}</option>)}
@@ -479,7 +465,7 @@ export function SnakeGameTool({ labels: l }: { labels: Labels }) {
         </label>
 
         <label className="flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2 text-[11px] font-semibold text-[#b8d3be]" title={l.wrapHint}>
-          <input type="checkbox" className="size-3.5 accent-emerald-400" checked={game.wrap} onChange={event => setGame(current => ({ ...current, wrap: event.target.checked }))} />
+          <input type="checkbox" className="size-3.5 accent-emerald-400" checked={game.wrap} onChange={event => { commitGame({ ...gameRef.current, wrap: event.target.checked }); focusPlayArea(); }} />
           <span>{l.wrapMode}</span>
         </label>
 

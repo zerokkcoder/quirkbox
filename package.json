@@ -36,7 +36,7 @@
     "bench:effects": "npm run build:effects && node --experimental-strip-types scripts/bench-effects.mjs",
     "start": "next start -p 4000",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test scripts/test-feishu.mjs scripts/test-billing.mjs scripts/test-effects.mjs scripts/test-json-toolkit.mjs scripts/test-sharing-storage.mjs scripts/test-privacy.mjs scripts/test-image-zip.mjs scripts/test-metadata-remover.mjs scripts/test-snake.mjs scripts/test-pomodoro.mjs scripts/test-website-carbon.mjs scripts/test-emoji-favicon.mjs scripts/test-countdown.mjs scripts/test-seo-scan.mjs",
+    "test": "node --experimental-strip-types --test scripts/test-feishu.mjs scripts/test-billing.mjs scripts/test-effects.mjs scripts/test-json-toolkit.mjs scripts/test-sharing-storage.mjs scripts/test-privacy.mjs scripts/test-image-zip.mjs scripts/test-metadata-remover.mjs scripts/test-snake.mjs scripts/test-tetris.mjs scripts/test-pomodoro.mjs scripts/test-website-carbon.mjs scripts/test-emoji-favicon.mjs scripts/test-countdown.mjs scripts/test-seo-scan.mjs",
     "typecheck": "next typegen && tsc --noEmit --incremental false",
     "verify:release": "npm test && node scripts/verify-messages.mjs && node scripts/verify-upscale-models.mjs && node scripts/copy-ocr-assets.mjs --check && npm run typecheck && npm run lint && npm run build",
     "verify:routes": "node scripts/verify-locales.mjs",

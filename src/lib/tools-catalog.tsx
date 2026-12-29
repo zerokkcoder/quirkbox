@@ -3,6 +3,7 @@ import {
   AppWindowIcon,
   BarChart3Icon,
   BlendIcon,
+  BlocksIcon,
   BracesIcon,
   BriefcaseBusinessIcon,
   ClockIcon,
@@ -113,6 +114,7 @@ export function toolGroups(messages: Messages): CatalogGroup[] {
       icon: <Gamepad2Icon />,
       tools: [
         { ...messages.tools.snakeGame, href: "/tools/snake-game", icon: <JoystickIcon /> },
+        { ...messages.tools.tetrisGame, href: "/tools/tetris-game", icon: <BlocksIcon /> },
       ],
     },
   ];
