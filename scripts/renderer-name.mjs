@@ -1,5 +1,5 @@
 export function rendererDependencies(item) {
-  return item.category === "website" ? ["site-tool"] : [];
+  return item.category === "website" ? ["site-tool", ...(item.slug === "reading-progress" ? ["reading-time"] : [])] : [];
 }
 
 export function rendererSource(item) {
@@ -12,5 +12,6 @@ export function rendererSource(item) {
 export function rendererName(slug) {
   if (slug === "snow") return "snowfall";
   if (slug === "moon-phase") return "lunarDisc";
+  if (slug === "reading-progress") return "readingProgressBar";
   return slug.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
 }

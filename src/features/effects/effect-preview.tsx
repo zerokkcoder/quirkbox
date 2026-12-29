@@ -49,6 +49,10 @@ import { readAloud } from "./read-aloud";
 import { tableOfContents } from "./table-of-contents";
 import { copyCode } from "./copy-code";
 import { backToTop } from "./back-to-top";
+import { readingComfort } from "./reading-comfort";
+import { localTime } from "./local-time";
+import { readingProgressBar } from "./reading-progress";
+import { carbonMeter } from "./carbon-meter";
 import { exitPopup } from "./exit-popup";
 import { shippingBar } from "./shipping-bar";
 import { ageGate } from "./age-gate";
@@ -145,6 +149,10 @@ const renderers = {
   "table-of-contents": tableOfContents,
   "copy-code": copyCode,
   "back-to-top": backToTop,
+  "reading-comfort": readingComfort,
+  "local-time": localTime,
+  "reading-progress": readingProgressBar,
+  "carbon-meter": carbonMeter,
   "exit-popup": exitPopup,
   "shipping-bar": shippingBar,
   "age-gate": ageGate,

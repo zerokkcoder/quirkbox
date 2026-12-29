@@ -272,11 +272,28 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 126 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 130 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Reading comfort. The Aa panel changes only the marked article. -->
+<article data-sr-comfort>
+  <p>Make this passage easier to read.</p>
+</article>
+
+<!-- Local time. Keep a machine-readable UTC value in datetime. -->
+<time datetime="2026-07-04T13:30:00Z" data-sr-local-time>Saturday, 13:30 UTC</time>
+<time datetime="2026-07-04T13:30:00Z" data-sr-local-time="time">13:30 UTC</time>
+
+<!-- Reading progress. Only the marked article affects the bar and time left. -->
+<article data-sr-progress>
+  <p>Long article text goes here.</p>
+</article>
+
+<!-- Carbon meter. The empty container receives the estimated footprint label. -->
+<div data-sr-carbon></div>
+
 <!-- Read aloud. Mark the article paragraphs you want browser speech to read. -->
 <article data-sr-read>
   <p>The lake is quiet in the morning.</p>
@@ -424,6 +441,14 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+Reading Comfort adds an `Aa` button that opens four toggles for larger text, more line and letter spacing, a plain typeface, and no animations. The controls affect only the first `data-sr-comfort` article. Animation suppression pauses existing Web Animations and disables CSS animations and transitions inside that article. Closing the panel keeps the chosen settings. Removing the effect restores the article's original styles and running animations.
+
+Local Time reads `datetime` from marked `time` elements and replaces the visible fallback with text from the visitor's browser locale, time zone and 12 or 24 hour clock. The machine-readable `datetime` stays unchanged. The default shows date and time. Use `data-sr-local-time="date"` or `"time"` for one part, and keep a readable server-rendered fallback for visitors without JavaScript. Invalid dates keep their original text.
+
+Reading Progress adds a thin top bar and a small label for the first `data-sr-progress` article. Progress follows how much of that article has passed the reading line, and the minutes left count only headings, paragraphs, quotes and list items still ahead using the same 200 words per minute model as Reading Time. It does not measure the rest of the page. The preview keeps scrolling available while hiding its scrollbar.
+
+Carbon Meter estimates the emissions from loading the current page by adding `transferSize` from the Navigation and Resource Timing APIs. It uses the Sustainable Web Design 2022 factors of 0.396 kWh per GB and 442 g CO₂e per kWh, about 175 g CO₂e per GB. The value is a rough local estimate. Cached resources report zero transferred bytes, and cross-origin resources without Timing-Allow-Origin can omit their transfer size, so the result can be lower than an audit. It makes no network request. Add one or more empty `data-sr-carbon` containers, or let the effect place a small label at the bottom left.
 
 Read Aloud adds a small player to the first `data-sr-read` article. It reads one heading, paragraph, quote or list item at a time with the browser's Web Speech voice, marks the current passage and pauses when the tab is hidden. Voice selection and availability come from the browser and operating system. No audio file is uploaded or stored, and unsupported browsers show a disabled player. Stop, navigation or removing the effect cancels its speech.
 

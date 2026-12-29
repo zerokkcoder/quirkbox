@@ -623,6 +623,30 @@ URL: https://starrudder.cc/effects/back-to-top
 
 Show reading progress as a ring while scrolling and glide back to the top with one click.
 
+## Reading Comfort
+
+URL: https://starrudder.cc/effects/reading-comfort
+
+Open the Aa panel to enlarge text, add spacing, switch to a plain typeface and pause content animations.
+
+## Local Time
+
+URL: https://starrudder.cc/effects/local-time
+
+Show the same instant in each visitor's own time zone, language and 12 or 24 hour clock.
+
+## Reading Progress
+
+URL: https://starrudder.cc/effects/reading-progress
+
+A thin bar follows the article and remaining minutes count only content still ahead.
+
+## Carbon Meter
+
+URL: https://starrudder.cc/effects/carbon-meter
+
+Estimate the emissions from loading this page using the bytes the browser actually transferred.
+
 ## Exit popup
 
 URL: https://starrudder.cc/effects/exit-popup
@@ -1344,7 +1368,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 126 effects and every future paid effect and tool
+All 130 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

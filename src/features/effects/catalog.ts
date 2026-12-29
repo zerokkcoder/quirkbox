@@ -40,6 +40,22 @@ export const effects = [
     preview: "#1c3046", defaults: { color: "#ffbd88", density: 20, speed: 25, size: 24, opacity: 100, seed: 160 },
   },
   {
+    slug: "reading-comfort", category: "website", name: { zh: "阅读舒适度", en: "Reading Comfort" }, tier: "pro", version: "0.1.0",
+    preview: "#31354f", defaults: { color: "#ffd59a", density: 21, speed: 25, size: 24, opacity: 100, seed: 161 },
+  },
+  {
+    slug: "local-time", category: "website", name: { zh: "当地时间", en: "Local Time" }, tier: "pro", version: "0.1.0",
+    preview: "#173347", defaults: { color: "#8fe9e5", density: 23, speed: 25, size: 24, opacity: 100, seed: 162 },
+  },
+  {
+    slug: "reading-progress", category: "website", name: { zh: "阅读进度", en: "Reading Progress" }, tier: "pro", version: "0.1.0",
+    preview: "#2d3144", defaults: { color: "#ffd089", density: 22, speed: 25, size: 24, opacity: 100, seed: 163 },
+  },
+  {
+    slug: "carbon-meter", category: "website", name: { zh: "碳计量", en: "Carbon Meter" }, tier: "pro", version: "0.1.0",
+    preview: "#173c39", defaults: { color: "#8be0ad", density: 20, speed: 25, size: 24, opacity: 100, seed: 164 },
+  },
+  {
     slug: "exit-popup", category: "website", name: { zh: "退出弹窗", en: "Exit popup" }, tier: "pro", version: "0.1.0",
     preview: "#243252", defaults: { color: "#ffd186", density: 22, speed: 25, size: 24, opacity: 100, seed: 149 },
   },

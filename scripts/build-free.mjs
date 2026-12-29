@@ -16,7 +16,7 @@ for (const item of effects) {
       compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, removeComments: true },
     });
     // Bundle only the renderer and its local dependencies.
-    sources.push(outputText.replace(/^import .* from "\.\/(catalog|particles|runtime|site-tool)\.ts";$/gm, "").replace(/^export function /gm, "function "));
+    sources.push(outputText.replace(/^import .* from "\.\/[^"]+\.ts";$/gm, "").replace(/^export function /gm, "function "));
   }
   const overlay = ["local-sky", "mesh-gradient"].includes(item.slug) ? { ...item.defaults, opacity: 18 } : item.defaults;
   // Composite dense scenes once so overlapping strokes cannot obscure the host page.

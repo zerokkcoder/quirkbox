@@ -15,6 +15,10 @@ import { readAloud } from "../src/features/effects/read-aloud.ts";
 import { tableOfContents } from "../src/features/effects/table-of-contents.ts";
 import { copyCode, codeLanguage } from "../src/features/effects/copy-code.ts";
 import { backToTop, readingProgress } from "../src/features/effects/back-to-top.ts";
+import { readingComfort } from "../src/features/effects/reading-comfort.ts";
+import { localTime, formatLocalTime } from "../src/features/effects/local-time.ts";
+import { readingProgressBar, articleProgress } from "../src/features/effects/reading-progress.ts";
+import { carbonMeter, carbonEstimate, transferredBytes } from "../src/features/effects/carbon-meter.ts";
 import { exitPopup } from "../src/features/effects/exit-popup.ts";
 import { shippingAmounts, shippingBar } from "../src/features/effects/shipping-bar.ts";
 import { ageGate } from "../src/features/effects/age-gate.ts";
@@ -394,6 +398,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["table-of-contents", tableOfContents],
     ["copy-code", copyCode],
     ["back-to-top", backToTop],
+    ["reading-comfort", readingComfort],
+    ["local-time", localTime],
+    ["reading-progress", readingProgressBar],
+    ["carbon-meter", carbonMeter],
     ["exit-popup", exitPopup],
     ["shipping-bar", shippingBar],
     ["age-gate", ageGate],
@@ -652,4 +660,28 @@ test("reading progress stays bounded and code language names are safe labels", (
   assert.equal(codeLanguage(" TypeScript! ", "language-js"), "TypeScript");
   assert.equal(codeLanguage("", "hljs language-c++"), "c++");
   assert.equal(codeLanguage("", "example"), "");
+});
+
+test("local time honours locale, time zone and display modes", () => {
+  const us=formatLocalTime("2026-07-04T13:30:00Z","datetime","en-US","UTC");
+  const germany=formatLocalTime("2026-07-04T13:30:00Z","time","de-DE","UTC");
+  assert.match(us??"",/Jul 4, 2026/);
+  assert.match(us??"",/1:30\s?PM/);
+  assert.match(us??"",/UTC/);
+  assert.match(germany??"",/13:30/);
+  assert.equal(formatLocalTime("2026-07-04T13:30:00Z","date","en-US","UTC"),"Jul 4, 2026");
+  assert.equal(formatLocalTime("not a date","datetime","en-US","UTC"), undefined);
+  assert.equal(formatLocalTime("2026-07-04T13:30:00Z","time","en-US","Not/AZone"), undefined);
+});
+
+test("article progress and carbon estimates stay bounded and ignore invalid byte counts", () => {
+  assert.equal(articleProgress(50,0,100), .5);
+  assert.equal(articleProgress(-10,0,100), 0);
+  assert.equal(articleProgress(120,0,100), 1);
+  assert.equal(articleProgress(10,0,0), 0);
+  assert.equal(articleProgress(Number.NaN,0,100), 0);
+  assert.equal(transferredBytes([{transferSize:1200},{transferSize:Number.NaN},{transferSize:-3},{}]), 1200);
+  assert.ok(Math.abs(carbonEstimate(1_000_000_000)-175.032)<.001);
+  assert.equal(carbonEstimate(-20), 0);
+  assert.equal(carbonEstimate(Number.NaN), 0);
 });

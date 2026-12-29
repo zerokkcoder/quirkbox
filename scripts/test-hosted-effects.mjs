@@ -34,6 +34,10 @@ const server = createServer((req, res) => {
     "/table-of-contents": '<aside data-sr-toc="side"></aside><article data-sr-toc-content><section data-sr-section><h2>One</h2><p>First section.</p></section><section data-sr-section><h2>Two</h2><p>Second section.</p></section><section data-sr-section><h2>Three</h2><p>Third section.</p></section></article>',
     "/copy-code": '<pre data-sr-code="TypeScript"><code>const answer = "'+"x".repeat(260)+'";</code></pre>',
     "/back-to-top": '<main><h1>Top</h1><div data-sr-section>Long page</div><div data-sr-section>Another screen</div></main>',
+    "/reading-comfort": '<article data-sr-comfort><p id="comfort-copy">Comfort sample</p></article>',
+    "/local-time": '<time data-sr-local-time datetime="2026-07-04T13:30:00Z">Original UTC text</time><time data-sr-local-time="time" datetime="2026-07-04T14:45:00Z">Original time</time><time data-sr-local-time datetime="not a date">Keep invalid</time>',
+    "/reading-progress": '<article data-sr-progress>'+Array.from({length:4},(_,i)=>'<section data-sr-section><h2>Part '+(i+1)+'</h2><p>'+'word '.repeat(180)+'</p></section>').join('')+'</article>',
+    "/carbon-meter": '<div data-sr-carbon></div>',
     "/exit-popup": '<div hidden data-sr-exit>Before you go</div>',
     "/shipping-bar": '<div data-sr-shipping="5000" data-sr-cart="3200" data-sr-currency="USD"></div>',
     "/age-gate": '<div hidden data-sr-age="18">Restricted</div>',
@@ -83,6 +87,12 @@ const server = createServer((req, res) => {
         window.speechActive = null;
         utterance?.onend?.();
       };
+    }
+    if (location.pathname === "/reading-comfort") {
+      window.comfortMotion = document.querySelector("[data-sr-comfort] p").animate(
+        [{ opacity: 1 }, { opacity: .4 }, { opacity: 1 }],
+        { duration: 10000, iterations: Infinity }
+      );
     }
   </script>${tag}`);
 });
@@ -222,6 +232,46 @@ try {
         assert.equal(await read('document.activeElement.tagName + ":" + document.activeElement.getAttribute("tabindex")'), "MAIN:-1");
         await read('window.scrollTo = window.__realScrollTo; window.scrollTo(0, 0); true');
         await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      if (item.slug === "reading-comfort") {
+        await read('document.querySelector("button[aria-controls]").click()');
+        assert.equal(await read('document.querySelector("[role=group]").hidden'), false);
+        const baseFont=await read('parseFloat(getComputedStyle(document.querySelector("[data-sr-comfort]")).fontSize)');
+        await read('document.querySelectorAll("[role=group] button")[0].click()');
+        assert.ok(await read('parseFloat(getComputedStyle(document.querySelector("[data-sr-comfort]")).fontSize)')>baseFont);
+        await read('document.querySelectorAll("[role=group] button")[1].click()');
+        assert.ok(await read('parseFloat(getComputedStyle(document.querySelector("[data-sr-comfort]")).letterSpacing) > 0'));
+        await read('document.querySelectorAll("[role=group] button")[2].click()');
+        assert.ok(await read('getComputedStyle(document.querySelector("[data-sr-comfort]")).fontFamily.includes("Arial")'));
+        await read('document.querySelectorAll("[role=group] button")[3].click()');
+        assert.equal(await read("window.comfortMotion.playState"), "paused");
+      }
+      if (item.slug === "local-time") {
+        await ready('document.querySelectorAll("time[data-sr-local-time]")[0].textContent !== "Original UTC text"');
+        assert.ok(await read('document.querySelectorAll("time[data-sr-local-time]")[0].textContent.includes("2026")'));
+        assert.ok(await read('!document.querySelectorAll("time[data-sr-local-time]")[1].textContent.includes("2026")'));
+        assert.equal(await read('document.querySelectorAll("time[data-sr-local-time]")[2].textContent'), "Keep invalid");
+        assert.equal(await read('document.querySelectorAll("time[data-sr-local-time]")[0].getAttribute("datetime")'), "2026-07-04T13:30:00Z");
+      }
+      if (item.slug === "reading-progress") {
+        await ready('document.querySelector("[data-sr-progress-bar]")?.dataset.srProgressValue !== undefined');
+        const initial=await read('Number(document.querySelector("[data-sr-progress-bar]").dataset.srProgressValue)');
+        const initialLabel=await read('document.querySelector("[data-sr-progress-label]").textContent');
+        await read('window.scrollTo(0, 900); setTimeout(() => window.dispatchEvent(new Event("scroll")), 50); true');
+        await new Promise(resolve => setTimeout(resolve, 180));
+        assert.ok(await read('Number(document.querySelector("[data-sr-progress-bar]").dataset.srProgressValue)')>initial);
+        assert.ok(await read('parseFloat(document.querySelector("[data-sr-progress-bar] > div").style.width)>0'));
+        assert.notEqual(await read('document.querySelector("[data-sr-progress-label]").textContent'),initialLabel);
+        await read('window.scrollTo(0, 0); setTimeout(() => window.dispatchEvent(new Event("scroll")), 50); true');
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      if (item.slug === "carbon-meter") {
+        await ready('document.querySelector("[data-sr-carbon] [data-sr-carbon-badge]")?.textContent.includes("g CO₂e")');
+        assert.ok(await read('Number(document.querySelector("[data-sr-carbon-badge]").dataset.srCarbonValue)>=0'));
+        assert.ok(await read('document.querySelector("[data-sr-carbon-badge]").textContent.includes("transferred")'));
+        const resources=await read('performance.getEntriesByType("resource").length');
+        await new Promise(resolve => setTimeout(resolve, 80));
+        assert.equal(await read('performance.getEntriesByType("resource").length'), resources);
       }
       if (item.slug === "exit-popup") {
         const leave = 'document.documentElement.dispatchEvent(new PointerEvent("pointerleave",{pointerType:"mouse",clientY:0}))';
@@ -638,6 +688,19 @@ try {
           assert.equal(await read('document.querySelector("pre").getAttribute("style")'), null);
         }
         if (item.slug === "back-to-top") assert.equal(await read('document.querySelector("main").getAttribute("tabindex")'), null);
+        if (item.slug === "reading-comfort") {
+          assert.equal(await read('!!document.querySelector("[role=group], button[aria-controls]")'), false);
+          assert.equal(await read('document.querySelector("[data-sr-comfort]").getAttribute("style")'), null);
+          assert.equal(await read("window.comfortMotion.playState"), "running");
+        }
+        if (item.slug === "local-time") {
+          assert.deepEqual(await read('[...document.querySelectorAll("time[data-sr-local-time]")].map(node => node.textContent)'), ["Original UTC text","Original time","Keep invalid"]);
+        }
+        if (item.slug === "reading-progress") {
+          assert.equal(await read('!!document.querySelector("[data-sr-progress-bar], [data-sr-progress-label]")'), false);
+          assert.equal(await read('document.querySelectorAll("[data-sr-progress] section").length'), 4);
+        }
+        if (item.slug === "carbon-meter") assert.equal(await read('document.querySelector("[data-sr-carbon]").children.length'), 0);
         if (item.slug === "age-gate") assert.equal(await read('document.querySelector("[data-sr-age]").hidden'), true);
         if (item.slug === "lite-video") {
           assert.equal(await read('document.querySelectorAll("[data-sr-youtube]").length'), 2);
