@@ -19,7 +19,7 @@ const expiresAt = new Date(Date.now() + 600000);
 const server = createServer((req, res) => {
   const nonce = randomUUID();
   const connect = req.url === "/blocked" ? "'none'" : base.origin;
-  const media = req.url === "/lightbox" ? "img-src data:;" :
+  const media = req.url === "/lightbox" || req.url === "/image-zoom" || req.url === "/tab-whisper" ? "img-src data:;" :
     req.url === "/lite-video" ? "frame-src https://www.youtube-nocookie.com;" : "";
   res.setHeader("Content-Security-Policy", `default-src 'none'; ${media} script-src 'nonce-${nonce}' 'strict-dynamic'; connect-src ${connect}; base-uri 'none'`);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -38,6 +38,10 @@ const server = createServer((req, res) => {
     "/local-time": '<time data-sr-local-time datetime="2026-07-04T13:30:00Z">Original UTC text</time><time data-sr-local-time="time" datetime="2026-07-04T14:45:00Z">Original time</time><time data-sr-local-time datetime="not a date">Keep invalid</time>',
     "/reading-progress": '<article data-sr-progress>'+Array.from({length:4},(_,i)=>'<section data-sr-section><h2>Part '+(i+1)+'</h2><p>'+'word '.repeat(180)+'</p></section>').join('')+'</article>',
     "/carbon-meter": '<div data-sr-carbon></div>',
+    "/reading-ruler": '<p id="ruler-copy">Ruler sample text</p>',
+    "/tab-whisper": '<span data-sr-tab-whisper="Your cart misses you" data-sr-tab-icon="auto"></span>',
+    "/quote-share": '<article data-sr-quote-share>First selected sentence. Second sentence.</article>',
+    "/image-zoom": '<img data-sr-zoom alt="Lake" width="120" height="80" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">',
     "/exit-popup": '<div hidden data-sr-exit>Before you go</div>',
     "/shipping-bar": '<div data-sr-shipping="5000" data-sr-cart="3200" data-sr-currency="USD"></div>',
     "/age-gate": '<div hidden data-sr-age="18">Restricted</div>',
@@ -272,6 +276,47 @@ try {
         const resources=await read('performance.getEntriesByType("resource").length');
         await new Promise(resolve => setTimeout(resolve, 80));
         assert.equal(await read('performance.getEntriesByType("resource").length'), resources);
+      }
+      if (item.slug === "reading-ruler") {
+        await read('document.querySelector("[data-sr-ruler]").click()');
+        await ready('document.querySelectorAll("[data-sr-ruler-mask]").length === 3 && document.querySelector("[data-sr-ruler]").getAttribute("aria-pressed") === "true"');
+        await read('window.dispatchEvent(new PointerEvent("pointermove",{clientY:420}))');
+        await ready('parseFloat(document.querySelector("[data-sr-ruler-mask=top]").style.height) > 0');
+        assert.ok(await read('parseFloat(document.querySelector("[data-sr-ruler-mask=top]").style.height) < innerHeight'));
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
+        await ready('document.querySelectorAll("[data-sr-ruler-mask]").length === 0 && document.querySelector("[data-sr-ruler]").getAttribute("aria-pressed") === "false"');
+        await read('document.querySelector("[data-sr-ruler]").click()');
+        await ready('document.querySelectorAll("[data-sr-ruler-mask]").length === 3');
+      }
+      if (item.slug === "tab-whisper") {
+        await read('window.whisperTitle = document.title; window.dispatchEvent(new Event("blur"))');
+        await ready('document.title === "Your cart misses you" && !!document.querySelector("[data-sr-tab-whisper-icon]")');
+        await read('window.dispatchEvent(new Event("focus"))');
+        await ready('document.title === window.whisperTitle && !document.querySelector("[data-sr-tab-whisper-icon]")');
+        await read('window.dispatchEvent(new Event("blur"))');
+        await ready('document.title === "Your cart misses you"');
+      }
+      if (item.slug === "quote-share") {
+        await read('Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{window.sharedQuote=text}}}); getSelection().selectAllChildren(document.querySelector("[data-sr-quote-share]"))');
+        await ready('!!document.querySelector("[role=toolbar]")');
+        await read('document.querySelectorAll("[role=toolbar] button")[0].click()');
+        await ready('window.sharedQuote?.startsWith("First selected sentence")');
+        await read('document.querySelectorAll("[role=toolbar] button")[1].click()');
+        await ready('window.sharedQuote?.includes("#:~:text=First%20selected%20sentence")');
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
+        await ready('!document.querySelector("[role=toolbar]")');
+      }
+      if (item.slug === "image-zoom") {
+        await read('document.querySelector("img[data-sr-zoom]").click()');
+        await ready('!!document.querySelector("[role=dialog][aria-modal=true] [data-sr-zoom-clone]")');
+        await ready('document.querySelector("[data-sr-zoom-clone]").getBoundingClientRect().width > 120');
+        assert.equal(await read('document.activeElement.getAttribute("aria-label")'), "Close image preview");
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
+        await ready('!document.querySelector("[role=dialog][aria-modal=true]")');
+        await read('const image=document.querySelector("img[data-sr-zoom]"); image.focus(); image.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))');
+        await ready('!!document.querySelector("[role=dialog][aria-modal=true]")');
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
+        await ready('!document.querySelector("[role=dialog][aria-modal=true]")');
       }
       if (item.slug === "exit-popup") {
         const leave = 'document.documentElement.dispatchEvent(new PointerEvent("pointerleave",{pointerType:"mouse",clientY:0}))';
@@ -701,6 +746,16 @@ try {
           assert.equal(await read('document.querySelectorAll("[data-sr-progress] section").length'), 4);
         }
         if (item.slug === "carbon-meter") assert.equal(await read('document.querySelector("[data-sr-carbon]").children.length'), 0);
+        if (item.slug === "reading-ruler") assert.equal(await read('document.querySelectorAll("[data-sr-ruler], [data-sr-ruler-mask]").length'), 0);
+        if (item.slug === "tab-whisper") {
+          assert.equal(await read('document.title'), await read("window.whisperTitle"));
+          assert.equal(await read('!!document.querySelector("[data-sr-tab-whisper-icon]")'), false);
+        }
+        if (item.slug === "quote-share") assert.equal(await read('!!document.querySelector("[role=toolbar]")'), false);
+        if (item.slug === "image-zoom") {
+          assert.equal(await read('!!document.querySelector("[role=dialog][aria-modal=true]")'), false);
+          assert.deepEqual(await read('["role","tabindex","aria-label","aria-haspopup","style"].map(name=>document.querySelector("img[data-sr-zoom]").getAttribute(name))'), [null,null,null,null,null]);
+        }
         if (item.slug === "age-gate") assert.equal(await read('document.querySelector("[data-sr-age]").hidden'), true);
         if (item.slug === "lite-video") {
           assert.equal(await read('document.querySelectorAll("[data-sr-youtube]").length'), 2);

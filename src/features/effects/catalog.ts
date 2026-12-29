@@ -8,20 +8,36 @@ export const ranges = {
 
 export const effects = [
   {
-    slug: "faq-accordion", category: "website", name: { zh: "FAQ 折叠面板", en: "FAQ accordion" }, tier: "pro", version: "0.1.0",
-    preview: "#142d4a", defaults: { color: "#89ecd3", density: 24, speed: 25, size: 24, opacity: 100, seed: 153 },
+    slug: "reading-ruler", category: "website", name: { zh: "阅读标尺", en: "Reading Ruler" }, tier: "pro", version: "0.1.0",
+    preview: "#2e3047", defaults: { color: "#ffd089", density: 22, speed: 25, size: 30, opacity: 100, seed: 165 },
   },
   {
-    slug: "quote-card", category: "website", name: { zh: "引用卡片", en: "Quote card" }, tier: "pro", version: "0.1.0",
-    preview: "#432344", defaults: { color: "#ffcb8e", density: 22, speed: 25, size: 24, opacity: 100, seed: 154 },
+    slug: "tab-whisper", category: "website", name: { zh: "标签静默提示", en: "Tab Whisper" }, tier: "pro", version: "0.1.0",
+    preview: "#19364d", defaults: { color: "#ffbf91", density: 20, speed: 25, size: 24, opacity: 100, seed: 166 },
   },
   {
-    slug: "breathing-break", category: "website", name: { zh: "呼吸放松", en: "Breathing break" }, tier: "pro", version: "0.1.0",
-    preview: "#112b48", defaults: { color: "#81f2df", density: 30, speed: 25, size: 24, opacity: 100, seed: 155 },
+    slug: "quote-share", category: "website", name: { zh: "引用分享", en: "Quote Share" }, tier: "pro", version: "0.1.0",
+    preview: "#402a45", defaults: { color: "#8fe8ed", density: 23, speed: 25, size: 24, opacity: 100, seed: 167 },
   },
   {
-    slug: "empathy-lens", category: "website", name: { zh: "视觉模拟镜", en: "Empathy Lens" }, tier: "pro", version: "0.1.0",
-    preview: "#19374b", defaults: { color: "#b7adff", density: 21, speed: 25, size: 24, opacity: 100, seed: 156 },
+    slug: "image-zoom", category: "website", name: { zh: "图片缩放", en: "Image Zoom" }, tier: "pro", version: "0.1.0",
+    preview: "#1d3c4a", defaults: { color: "#8be1d2", density: 21, speed: 25, size: 24, opacity: 100, seed: 168 },
+  },
+  {
+    slug: "reading-comfort", category: "website", name: { zh: "阅读舒适度", en: "Reading Comfort" }, tier: "pro", version: "0.1.0",
+    preview: "#31354f", defaults: { color: "#ffd59a", density: 21, speed: 25, size: 24, opacity: 100, seed: 161 },
+  },
+  {
+    slug: "local-time", category: "website", name: { zh: "当地时间", en: "Local Time" }, tier: "pro", version: "0.1.0",
+    preview: "#173347", defaults: { color: "#8fe9e5", density: 23, speed: 25, size: 24, opacity: 100, seed: 162 },
+  },
+  {
+    slug: "reading-progress", category: "website", name: { zh: "阅读进度", en: "Reading Progress" }, tier: "pro", version: "0.1.0",
+    preview: "#2d3144", defaults: { color: "#ffd089", density: 22, speed: 25, size: 24, opacity: 100, seed: 163 },
+  },
+  {
+    slug: "carbon-meter", category: "website", name: { zh: "碳计量", en: "Carbon Meter" }, tier: "pro", version: "0.1.0",
+    preview: "#173c39", defaults: { color: "#8be0ad", density: 20, speed: 25, size: 24, opacity: 100, seed: 164 },
   },
   {
     slug: "read-aloud", category: "website", name: { zh: "朗读文章", en: "Read Aloud" }, tier: "pro", version: "0.1.0",
@@ -40,20 +56,20 @@ export const effects = [
     preview: "#1c3046", defaults: { color: "#ffbd88", density: 20, speed: 25, size: 24, opacity: 100, seed: 160 },
   },
   {
-    slug: "reading-comfort", category: "website", name: { zh: "阅读舒适度", en: "Reading Comfort" }, tier: "pro", version: "0.1.0",
-    preview: "#31354f", defaults: { color: "#ffd59a", density: 21, speed: 25, size: 24, opacity: 100, seed: 161 },
+    slug: "faq-accordion", category: "website", name: { zh: "FAQ 折叠面板", en: "FAQ accordion" }, tier: "pro", version: "0.1.0",
+    preview: "#142d4a", defaults: { color: "#89ecd3", density: 24, speed: 25, size: 24, opacity: 100, seed: 153 },
   },
   {
-    slug: "local-time", category: "website", name: { zh: "当地时间", en: "Local Time" }, tier: "pro", version: "0.1.0",
-    preview: "#173347", defaults: { color: "#8fe9e5", density: 23, speed: 25, size: 24, opacity: 100, seed: 162 },
+    slug: "quote-card", category: "website", name: { zh: "引用卡片", en: "Quote card" }, tier: "pro", version: "0.1.0",
+    preview: "#432344", defaults: { color: "#ffcb8e", density: 22, speed: 25, size: 24, opacity: 100, seed: 154 },
   },
   {
-    slug: "reading-progress", category: "website", name: { zh: "阅读进度", en: "Reading Progress" }, tier: "pro", version: "0.1.0",
-    preview: "#2d3144", defaults: { color: "#ffd089", density: 22, speed: 25, size: 24, opacity: 100, seed: 163 },
+    slug: "breathing-break", category: "website", name: { zh: "呼吸放松", en: "Breathing break" }, tier: "pro", version: "0.1.0",
+    preview: "#112b48", defaults: { color: "#81f2df", density: 30, speed: 25, size: 24, opacity: 100, seed: 155 },
   },
   {
-    slug: "carbon-meter", category: "website", name: { zh: "碳计量", en: "Carbon Meter" }, tier: "pro", version: "0.1.0",
-    preview: "#173c39", defaults: { color: "#8be0ad", density: 20, speed: 25, size: 24, opacity: 100, seed: 164 },
+    slug: "empathy-lens", category: "website", name: { zh: "视觉模拟镜", en: "Empathy Lens" }, tier: "pro", version: "0.1.0",
+    preview: "#19374b", defaults: { color: "#b7adff", density: 21, speed: 25, size: 24, opacity: 100, seed: 156 },
   },
   {
     slug: "exit-popup", category: "website", name: { zh: "退出弹窗", en: "Exit popup" }, tier: "pro", version: "0.1.0",

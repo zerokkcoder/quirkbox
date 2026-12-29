@@ -19,6 +19,10 @@ import { readingComfort } from "../src/features/effects/reading-comfort.ts";
 import { localTime, formatLocalTime } from "../src/features/effects/local-time.ts";
 import { readingProgressBar, articleProgress } from "../src/features/effects/reading-progress.ts";
 import { carbonMeter, carbonEstimate, transferredBytes } from "../src/features/effects/carbon-meter.ts";
+import { readingRuler, rulerTop } from "../src/features/effects/reading-ruler.ts";
+import { tabWhisper, safeFaviconUrl } from "../src/features/effects/tab-whisper.ts";
+import { quoteShare, quoteFragment } from "../src/features/effects/quote-share.ts";
+import { imageZoom, zoomTarget } from "../src/features/effects/image-zoom.ts";
 import { exitPopup } from "../src/features/effects/exit-popup.ts";
 import { shippingAmounts, shippingBar } from "../src/features/effects/shipping-bar.ts";
 import { ageGate } from "../src/features/effects/age-gate.ts";
@@ -402,6 +406,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["local-time", localTime],
     ["reading-progress", readingProgressBar],
     ["carbon-meter", carbonMeter],
+    ["reading-ruler", readingRuler],
+    ["tab-whisper", tabWhisper],
+    ["quote-share", quoteShare],
+    ["image-zoom", imageZoom],
     ["exit-popup", exitPopup],
     ["shipping-bar", shippingBar],
     ["age-gate", ageGate],
@@ -572,6 +580,10 @@ test("lunar phase wraps at new moon and reaches full near half a cycle", async (
 
 test("effects have unique routes, localized names and valid defaults", () => {
   assert.equal(new Set(effects.map(item => item.slug)).size, effects.length);
+  assert.deepEqual(effects.slice(0,8).map(item=>item.slug),[
+    "reading-ruler","tab-whisper","quote-share","image-zoom",
+    "reading-comfort","local-time","reading-progress","carbon-meter",
+  ]);
   assert.equal(effects.filter(item => item.tier === "free").length, 4);
   const progress = readFileSync("STARRUDDER_EFFECTS.md", "utf8");
   const completed = [...progress.matchAll(/· \[([a-z-]+)\]\(src\/features\/effects\//g)].map(match => match[1]);
@@ -684,4 +696,35 @@ test("article progress and carbon estimates stay bounded and ignore invalid byte
   assert.ok(Math.abs(carbonEstimate(1_000_000_000)-175.032)<.001);
   assert.equal(carbonEstimate(-20), 0);
   assert.equal(carbonEstimate(Number.NaN), 0);
+});
+
+test("reading ruler keeps its clear band inside the viewport", () => {
+  assert.equal(rulerTop(100,200,40),80);
+  assert.equal(rulerTop(10,200,40),0);
+  assert.equal(rulerTop(195,200,40),160);
+  assert.equal(rulerTop(100,0,40),0);
+  assert.equal(rulerTop(Number.NaN,200,40),0);
+});
+
+test("tab whisper favicon accepts safe image sources only", () => {
+  assert.equal(safeFaviconUrl("/call.png","https://starrudder.cc/effects"),"https://starrudder.cc/call.png");
+  assert.equal(safeFaviconUrl("https://cdn.example/call.png","https://starrudder.cc/effects"),"https://cdn.example/call.png");
+  assert.equal(safeFaviconUrl("data:image/png;base64,AA","https://starrudder.cc/effects"),"data:image/png;base64,AA");
+  assert.equal(safeFaviconUrl("javascript:alert(1)","https://starrudder.cc/effects"),undefined);
+  assert.equal(safeFaviconUrl("http://cdn.example/call.png","https://starrudder.cc/effects"),undefined);
+  assert.equal(safeFaviconUrl("https://user:pass@example.org/a.png","https://starrudder.cc/effects"),undefined);
+  assert.equal(safeFaviconUrl("data:text/html,bad","https://starrudder.cc/effects"),undefined);
+});
+
+test("quote links use safe text fragments and zoom targets stay within bounds", () => {
+  assert.equal(quoteFragment(" a  b-c ,d "),"#:~:text=a%20b%2Dc%20%2Cd");
+  assert.equal(quoteFragment("abcdef",3),"#:~:text=abc");
+  assert.equal(quoteFragment("   "),"");
+  assert.deepEqual(zoomTarget(100,50,1000,600,20),{left:100,top:100,width:800,height:400});
+  const wide=zoomTarget(1000,500,800,600,20);
+  assert.equal(wide.width,760);
+  assert.equal(wide.height,380);
+  assert.equal(wide.left,20);
+  assert.equal(wide.top,110);
+  assert.deepEqual(zoomTarget(0,50,800,600),{left:0,top:0,width:0,height:0});
 });

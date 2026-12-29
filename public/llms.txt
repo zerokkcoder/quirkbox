@@ -35,18 +35,22 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
-- [FAQ accordion](https://starrudder.cc/effects/faq-accordion): Expand a question to read the answer. Open another to collapse the previous one, with keyboard support.
-- [Quote card](https://starrudder.cc/effects/quote-card): Turn a text selection into a downloadable PNG quote card with a source credit.
-- [Breathing break](https://starrudder.cc/effects/breathing-break): Follow a gently expanding circle through inhale, hold and exhale. Pause or stop at any time.
-- [Empathy Lens](https://starrudder.cc/effects/empathy-lens): Compare your content under color vision simulations, grayscale, blur and low contrast.
-- [Read Aloud](https://starrudder.cc/effects/read-aloud): Read an article aloud one paragraph at a time with the voice built into the browser and mark the current passage.
-- [Table of Contents](https://starrudder.cc/effects/table-of-contents): Build a clickable contents list from article headings, inline or beside the page, and mark the section in view.
-- [Copy Code](https://starrudder.cc/effects/copy-code): Add a Copy button to every code block that stays in the corner while long lines scroll.
-- [Back to Top](https://starrudder.cc/effects/back-to-top): Show reading progress as a ring while scrolling and glide back to the top with one click.
+- [Reading Ruler](https://starrudder.cc/effects/reading-ruler): Dim the page above and below a clear band that follows your pointer or finger.
+- [Tab Whisper](https://starrudder.cc/effects/tab-whisper): Temporarily change the tab title or icon when the visitor switches away, then restore both on return.
+- [Quote Share](https://starrudder.cc/effects/quote-share): Select a sentence to copy it, or create a link that opens the page at the chosen words.
+- [Image Zoom](https://starrudder.cc/effects/image-zoom): Click a picture to grow it smoothly from its place onto a dark backdrop. Click, scroll or press Escape to return.
 - [Reading Comfort](https://starrudder.cc/effects/reading-comfort): Open the Aa panel to enlarge text, add spacing, switch to a plain typeface and pause content animations.
 - [Local Time](https://starrudder.cc/effects/local-time): Show the same instant in each visitor's own time zone, language and 12 or 24 hour clock.
 - [Reading Progress](https://starrudder.cc/effects/reading-progress): A thin bar follows the article and remaining minutes count only content still ahead.
 - [Carbon Meter](https://starrudder.cc/effects/carbon-meter): Estimate the emissions from loading this page using the bytes the browser actually transferred.
+- [Read Aloud](https://starrudder.cc/effects/read-aloud): Read an article aloud one paragraph at a time with the voice built into the browser and mark the current passage.
+- [Table of Contents](https://starrudder.cc/effects/table-of-contents): Build a clickable contents list from article headings, inline or beside the page, and mark the section in view.
+- [Copy Code](https://starrudder.cc/effects/copy-code): Add a Copy button to every code block that stays in the corner while long lines scroll.
+- [Back to Top](https://starrudder.cc/effects/back-to-top): Show reading progress as a ring while scrolling and glide back to the top with one click.
+- [FAQ accordion](https://starrudder.cc/effects/faq-accordion): Expand a question to read the answer. Open another to collapse the previous one, with keyboard support.
+- [Quote card](https://starrudder.cc/effects/quote-card): Turn a text selection into a downloadable PNG quote card with a source credit.
+- [Breathing break](https://starrudder.cc/effects/breathing-break): Follow a gently expanding circle through inhale, hold and exhale. Pause or stop at any time.
+- [Empathy Lens](https://starrudder.cc/effects/empathy-lens): Compare your content under color vision simulations, grayscale, blur and low contrast.
 - [Exit popup](https://starrudder.cc/effects/exit-popup): Show a dismissible offer when the pointer leaves through the top edge or a mobile reader rapidly scrolls back up.
 - [Shipping bar](https://starrudder.cc/effects/shipping-bar): Show how much more qualifies a cart for free shipping and confirm when the threshold is reached.
 - [Age gate](https://starrudder.cc/effects/age-gate): Reveal the marked content after visitors confirm they meet the age requirement. Remember confirmation for this tab session.

@@ -575,29 +575,53 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
-## FAQ accordion
+## Reading Ruler
 
-URL: https://starrudder.cc/effects/faq-accordion
+URL: https://starrudder.cc/effects/reading-ruler
 
-Expand a question to read the answer. Open another to collapse the previous one, with keyboard support.
+Dim the page above and below a clear band that follows your pointer or finger.
 
-## Quote card
+## Tab Whisper
 
-URL: https://starrudder.cc/effects/quote-card
+URL: https://starrudder.cc/effects/tab-whisper
 
-Turn a text selection into a downloadable PNG quote card with a source credit.
+Temporarily change the tab title or icon when the visitor switches away, then restore both on return.
 
-## Breathing break
+## Quote Share
 
-URL: https://starrudder.cc/effects/breathing-break
+URL: https://starrudder.cc/effects/quote-share
 
-Follow a gently expanding circle through inhale, hold and exhale. Pause or stop at any time.
+Select a sentence to copy it, or create a link that opens the page at the chosen words.
 
-## Empathy Lens
+## Image Zoom
 
-URL: https://starrudder.cc/effects/empathy-lens
+URL: https://starrudder.cc/effects/image-zoom
 
-Compare your content under color vision simulations, grayscale, blur and low contrast.
+Click a picture to grow it smoothly from its place onto a dark backdrop. Click, scroll or press Escape to return.
+
+## Reading Comfort
+
+URL: https://starrudder.cc/effects/reading-comfort
+
+Open the Aa panel to enlarge text, add spacing, switch to a plain typeface and pause content animations.
+
+## Local Time
+
+URL: https://starrudder.cc/effects/local-time
+
+Show the same instant in each visitor's own time zone, language and 12 or 24 hour clock.
+
+## Reading Progress
+
+URL: https://starrudder.cc/effects/reading-progress
+
+A thin bar follows the article and remaining minutes count only content still ahead.
+
+## Carbon Meter
+
+URL: https://starrudder.cc/effects/carbon-meter
+
+Estimate the emissions from loading this page using the bytes the browser actually transferred.
 
 ## Read Aloud
 
@@ -623,29 +647,29 @@ URL: https://starrudder.cc/effects/back-to-top
 
 Show reading progress as a ring while scrolling and glide back to the top with one click.
 
-## Reading Comfort
+## FAQ accordion
 
-URL: https://starrudder.cc/effects/reading-comfort
+URL: https://starrudder.cc/effects/faq-accordion
 
-Open the Aa panel to enlarge text, add spacing, switch to a plain typeface and pause content animations.
+Expand a question to read the answer. Open another to collapse the previous one, with keyboard support.
 
-## Local Time
+## Quote card
 
-URL: https://starrudder.cc/effects/local-time
+URL: https://starrudder.cc/effects/quote-card
 
-Show the same instant in each visitor's own time zone, language and 12 or 24 hour clock.
+Turn a text selection into a downloadable PNG quote card with a source credit.
 
-## Reading Progress
+## Breathing break
 
-URL: https://starrudder.cc/effects/reading-progress
+URL: https://starrudder.cc/effects/breathing-break
 
-A thin bar follows the article and remaining minutes count only content still ahead.
+Follow a gently expanding circle through inhale, hold and exhale. Pause or stop at any time.
 
-## Carbon Meter
+## Empathy Lens
 
-URL: https://starrudder.cc/effects/carbon-meter
+URL: https://starrudder.cc/effects/empathy-lens
 
-Estimate the emissions from loading this page using the bytes the browser actually transferred.
+Compare your content under color vision simulations, grayscale, blur and low contrast.
 
 ## Exit popup
 
@@ -1368,7 +1392,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 130 effects and every future paid effect and tool
+All 134 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

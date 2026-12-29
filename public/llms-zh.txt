@@ -35,18 +35,22 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
-- [FAQ 折叠面板](https://starrudder.cc/zh/effects/faq-accordion): 点开问题查看答案，切换问题时自动收起上一条，支持键盘操作。
-- [引用卡片](https://starrudder.cc/zh/effects/quote-card): 选中一段喜欢的文字，生成带出处的引用卡片，直接保存为 PNG 图片。
-- [呼吸放松](https://starrudder.cc/zh/effects/breathing-break): 跟随光圈慢慢吸气、停留、呼气，随时暂停或结束。
-- [视觉模拟镜](https://starrudder.cc/zh/effects/empathy-lens): 切换色觉、灰度、模糊与低对比度模拟，比较页面内容是否仍然容易分辨。
-- [朗读文章](https://starrudder.cc/zh/effects/read-aloud): 用浏览器自带语音逐段朗读文章，并标出正在阅读的段落。
-- [文章目录](https://starrudder.cc/zh/effects/table-of-contents): 从文章标题生成可点击目录，页内或侧栏展示，并随滚动标出当前章节。
-- [复制代码](https://starrudder.cc/zh/effects/copy-code): 为每个代码块添加复制按钮，长代码滚动时按钮保持在角落。
-- [返回顶部](https://starrudder.cc/zh/effects/back-to-top): 滚动时显示已经读过的进度，一键平滑返回页面顶部。
+- [阅读标尺](https://starrudder.cc/zh/effects/reading-ruler): 压暗当前行上下方内容，让跟随指针或手指的阅读带帮助眼睛保持专注。
+- [标签静默提示](https://starrudder.cc/zh/effects/tab-whisper): 访客切到其他标签页时临时更换标题或图标，回来时恢复原样。
+- [引用分享](https://starrudder.cc/zh/effects/quote-share): 选中正文中的句子，可复制引用，或生成打开后直接定位到所选文字的链接。
+- [图片缩放](https://starrudder.cc/zh/effects/image-zoom): 点按图片，从原位置平滑放大到深色背景；点击、滚动或按 Esc 返回原处。
 - [阅读舒适度](https://starrudder.cc/zh/effects/reading-comfort): 打开 Aa 面板，可放大文字、增加间距、切换清晰字体并暂停内容动画。
 - [当地时间](https://starrudder.cc/zh/effects/local-time): 同一时间会按访客自己的时区、语言和十二或二十四小时制显示。
 - [阅读进度](https://starrudder.cc/zh/effects/reading-progress): 细进度条随文章位置推进，剩余分钟数只计算尚未读到的内容。
 - [碳计量](https://starrudder.cc/zh/effects/carbon-meter): 读取浏览器实际传输的资源大小，用公开模型粗略估算本次加载的二氧化碳排放。
+- [朗读文章](https://starrudder.cc/zh/effects/read-aloud): 用浏览器自带语音逐段朗读文章，并标出正在阅读的段落。
+- [文章目录](https://starrudder.cc/zh/effects/table-of-contents): 从文章标题生成可点击目录，页内或侧栏展示，并随滚动标出当前章节。
+- [复制代码](https://starrudder.cc/zh/effects/copy-code): 为每个代码块添加复制按钮，长代码滚动时按钮保持在角落。
+- [返回顶部](https://starrudder.cc/zh/effects/back-to-top): 滚动时显示已经读过的进度，一键平滑返回页面顶部。
+- [FAQ 折叠面板](https://starrudder.cc/zh/effects/faq-accordion): 点开问题查看答案，切换问题时自动收起上一条，支持键盘操作。
+- [引用卡片](https://starrudder.cc/zh/effects/quote-card): 选中一段喜欢的文字，生成带出处的引用卡片，直接保存为 PNG 图片。
+- [呼吸放松](https://starrudder.cc/zh/effects/breathing-break): 跟随光圈慢慢吸气、停留、呼气，随时暂停或结束。
+- [视觉模拟镜](https://starrudder.cc/zh/effects/empathy-lens): 切换色觉、灰度、模糊与低对比度模拟，比较页面内容是否仍然容易分辨。
 - [退出弹窗](https://starrudder.cc/zh/effects/exit-popup): 鼠标移向页面顶部之外，或手机快速向上回滚时，展示一次可关闭的提示。
 - [免邮进度条](https://starrudder.cc/zh/effects/shipping-bar): 根据购物车金额展示距离免邮还差多少，达到门槛时提示免邮。
 - [年龄确认](https://starrudder.cc/zh/effects/age-gate): 访客确认达到年龄要求后显示指定内容，本次标签页会话记住确认结果。

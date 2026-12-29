@@ -272,11 +272,24 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 130 effects. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 134 effects. Newest batches appear first. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Reading ruler needs no markup; its toggle button appears on the page. -->
+
+<!-- Tab whisper. The marker is optional; both attributes override its defaults. -->
+<span data-sr-tab-whisper="Your cart misses you" data-sr-tab-icon="auto"></span>
+
+<!-- Quote share. Visitors select text inside the marked article. -->
+<article data-sr-quote-share>
+  <p>Select a sentence to copy it or create a link to the exact words.</p>
+</article>
+
+<!-- Image zoom. Mark an image directly or a wrapper containing images. -->
+<img src="/lake.webp" alt="Mountain lake" data-sr-zoom>
+
 <!-- Reading comfort. The Aa panel changes only the marked article. -->
 <article data-sr-comfort>
   <p>Make this passage easier to read.</p>
@@ -441,6 +454,14 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+Reading Ruler adds a small toggle button at the bottom left. When enabled, two pointer-transparent layers dim everything above and below a clear horizontal band. Moving the pointer, dragging a finger, or using Arrow Up, Arrow Down, Home and End while the toggle has focus moves the band. The size setting controls the band height. Escape turns it off. Links, buttons and scrolling remain usable, and turning the ruler off removes both layers.
+
+Tab Whisper changes `document.title` when the visitor blurs the page or switches tabs. Add `data-sr-tab-whisper="Your own message"` to a marker element to replace the default message, and optionally add `data-sr-tab-icon="auto"` for a generated icon or a safe same-origin, HTTPS or image data URL. The generated icon is a data URL, so a strict `img-src` policy must allow `data:` when using `auto`. It temporarily adds an icon link and disables existing icon links, then restores the exact title and icon relationships on focus or visibility return. Removing the effect also restores them. External icon URLs are fetched only by the browser when the visitor leaves.
+
+Quote Share watches selections inside the first `data-sr-quote-share` article and places a small toolbar above the selected words. Copy Quote copies the normalized selection. Copy Link builds a Text Fragment URL ending in `#:~:text=` that asks supporting browsers to open the page at those words. The helper includes up to 300 selected characters, with hyphens encoded so they cannot act as fragment separators. Full quotes are still copied when a link is shortened. If the link clipboard is unavailable, a read-only field is selected for manual copying. The tool uploads nothing and changes no page content.
+
+Image Zoom works on `data-sr-zoom` images or images inside a marked wrapper. A click or Enter/Space opens a dark modal backdrop and animates the existing image from its rendered rectangle to a viewport-fit target. Clicking, scrolling, dragging on touch, or Escape closes it and animates back to the image's current position. Reduced motion uses an immediate transition. Focus moves to the close control and returns to the original image. The image attributes and cursor are restored when the effect is removed.
 
 Reading Comfort adds an `Aa` button that opens four toggles for larger text, more line and letter spacing, a plain typeface, and no animations. The controls affect only the first `data-sr-comfort` article. Animation suppression pauses existing Web Animations and disables CSS animations and transitions inside that article. Closing the panel keeps the chosen settings. Removing the effect restores the article's original styles and running animations.
 

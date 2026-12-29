@@ -53,6 +53,10 @@ import { readingComfort } from "./reading-comfort";
 import { localTime } from "./local-time";
 import { readingProgressBar } from "./reading-progress";
 import { carbonMeter } from "./carbon-meter";
+import { readingRuler } from "./reading-ruler";
+import { tabWhisper } from "./tab-whisper";
+import { quoteShare } from "./quote-share";
+import { imageZoom } from "./image-zoom";
 import { exitPopup } from "./exit-popup";
 import { shippingBar } from "./shipping-bar";
 import { ageGate } from "./age-gate";
@@ -153,6 +157,10 @@ const renderers = {
   "local-time": localTime,
   "reading-progress": readingProgressBar,
   "carbon-meter": carbonMeter,
+  "reading-ruler": readingRuler,
+  "tab-whisper": tabWhisper,
+  "quote-share": quoteShare,
+  "image-zoom": imageZoom,
   "exit-popup": exitPopup,
   "shipping-bar": shippingBar,
   "age-gate": ageGate,
