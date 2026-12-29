@@ -35,6 +35,9 @@
 ## 特效
 
 - [网站特效库](https://starrudder.cc/zh/effects): 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
+- [滚动显现](https://starrudder.cc/zh/effects/scroll-reveal): 标题、文字、图片或卡片进入视口时依次淡入、滑动或缩放，数字也可以从零增加到目标。
+- [倾斜卡片](https://starrudder.cc/zh/effects/tilt-cards): 卡片朝指针方向在三维空间中倾斜，柔和光斑跟随指针，阴影向相反方向移动。
+- [Cookie 同意罐](https://starrudder.cc/zh/effects/cookie-jar): 友好的 Cookie 同意条，用小罐显示接受的项目；可随时重新选择，并只启用已同意的可选脚本。
 - [无限跑马灯](https://starrudder.cc/zh/effects/infinite-marquee): 让一排标志、评价或公告首尾相接持续滚动，悬停暂停，也可拖动或轻甩。
 - [前后对比滑块](https://starrudder.cc/zh/effects/before-after-slider): 把两张图片叠在同一位置，拖动中央手柄比较修改前后。
 - [打字机标题](https://starrudder.cc/zh/effects/typewriter): 让真实标题逐字出现并轮换多句话，带闪烁光标且预留高度避免页面跳动。

@@ -575,6 +575,24 @@ URL: https://starrudder.cc/zh/effects
 
 为网站添加飘雪、花瓣、彩带和互动光效。免费款可复制代码或下载离线演示。
 
+## 滚动显现
+
+URL: https://starrudder.cc/zh/effects/scroll-reveal
+
+标题、文字、图片或卡片进入视口时依次淡入、滑动或缩放，数字也可以从零增加到目标。
+
+## 倾斜卡片
+
+URL: https://starrudder.cc/zh/effects/tilt-cards
+
+卡片朝指针方向在三维空间中倾斜，柔和光斑跟随指针，阴影向相反方向移动。
+
+## Cookie 同意罐
+
+URL: https://starrudder.cc/zh/effects/cookie-jar
+
+友好的 Cookie 同意条，用小罐显示接受的项目；可随时重新选择，并只启用已同意的可选脚本。
+
 ## 无限跑马灯
 
 URL: https://starrudder.cc/zh/effects/infinite-marquee
@@ -1416,7 +1434,7 @@ URL: https://starrudder.cc/zh/pricing
 一次付款，永久使用星舵工坊现在和未来的所有付费项目。不限网站数量，无需续费。
 
 USD 19.98
-全部 138 款特效，以及未来新增的付费特效和工具
+全部 141 款特效，以及未来新增的付费特效和工具
 自有网站和客户项目均可商用，不限域名，免品牌标识
 SEO 联网扫描不限次，支持定时发布和站点统计
 托管与更新至少 3 年，此后在服务运行期间继续提供

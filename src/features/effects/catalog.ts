@@ -8,6 +8,18 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "scroll-reveal", category: "website", name: { zh: "滚动显现", en: "Scroll Reveal" }, tier: "pro", version: "0.1.0",
+    preview: "#27344d", defaults: { color: "#ffd08c", density: 21, speed: 25, size: 24, opacity: 100, seed: 173 },
+  },
+  {
+    slug: "tilt-cards", category: "website", name: { zh: "倾斜卡片", en: "Tilt Cards" }, tier: "pro", version: "0.1.0",
+    preview: "#312e48", defaults: { color: "#96e1ee", density: 21, speed: 25, size: 24, opacity: 100, seed: 174 },
+  },
+  {
+    slug: "cookie-jar", category: "website", name: { zh: "Cookie 同意罐", en: "Cookie Jar" }, tier: "pro", version: "0.1.0",
+    preview: "#3a3147", defaults: { color: "#ffd28d", density: 22, speed: 25, size: 24, opacity: 100, seed: 175 },
+  },
+  {
     slug: "infinite-marquee", category: "website", name: { zh: "无限跑马灯", en: "Infinite Marquee" }, tier: "pro", version: "0.1.0",
     preview: "#233451", defaults: { color: "#9fe5ef", density: 22, speed: 25, size: 26, opacity: 100, seed: 169 },
   },

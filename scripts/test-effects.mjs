@@ -27,6 +27,9 @@ import { infiniteMarquee, wrapMarquee } from "../src/features/effects/infinite-m
 import { beforeAfterSlider, sliderPosition } from "../src/features/effects/before-after-slider.ts";
 import { typewriter, typewriterPhrases } from "../src/features/effects/typewriter.ts";
 import { lightSwitch, lightFilter } from "../src/features/effects/light-switch.ts";
+import { scrollReveal, countSpec, formatCount } from "../src/features/effects/scroll-reveal.ts";
+import { tiltCards, tiltVector } from "../src/features/effects/tilt-cards.ts";
+import { cookieJar, parseConsent, googleConsent } from "../src/features/effects/cookie-jar.ts";
 import { exitPopup } from "../src/features/effects/exit-popup.ts";
 import { shippingAmounts, shippingBar } from "../src/features/effects/shipping-bar.ts";
 import { ageGate } from "../src/features/effects/age-gate.ts";
@@ -418,6 +421,9 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["before-after-slider", beforeAfterSlider],
     ["typewriter", typewriter],
     ["light-switch", lightSwitch],
+    ["scroll-reveal", scrollReveal],
+    ["tilt-cards", tiltCards],
+    ["cookie-jar", cookieJar],
     ["exit-popup", exitPopup],
     ["shipping-bar", shippingBar],
     ["age-gate", ageGate],
@@ -588,7 +594,8 @@ test("lunar phase wraps at new moon and reaches full near half a cycle", async (
 
 test("effects have unique routes, localized names and valid defaults", () => {
   assert.equal(new Set(effects.map(item => item.slug)).size, effects.length);
-  assert.deepEqual(effects.slice(0,12).map(item=>item.slug),[
+  assert.deepEqual(effects.slice(0,15).map(item=>item.slug),[
+    "scroll-reveal","tilt-cards","cookie-jar",
     "infinite-marquee","before-after-slider","typewriter","light-switch",
     "reading-ruler","tab-whisper","quote-share","image-zoom",
     "reading-comfort","local-time","reading-progress","carbon-meter",
@@ -764,4 +771,35 @@ test("typewriter phrases trim separators and retain fallback text", () => {
 test("light switch dark filter is reversible and composes existing filters", () => {
   assert.equal(lightFilter(),"invert(1) hue-rotate(180deg)");
   assert.equal(lightFilter(" blur(2px) "),"invert(1) hue-rotate(180deg) blur(2px)");
+});
+
+test("scroll reveal count formatting keeps prefixes, suffixes and grouping", () => {
+  assert.deepEqual(countSpec("$2,400+","2400"),{prefix:"$",suffix:"+",target:2400,grouped:true,decimals:0});
+  assert.equal(formatCount(countSpec("$2,400+","2400"),1200),"$1,200+");
+  const percent=countSpec("98.5%","98.5");
+  assert.equal(formatCount(percent,49.26),"49.3%");
+  assert.equal(countSpec("No number","12"),undefined);
+  assert.equal(countSpec("12","bad"),undefined);
+});
+
+test("tilt vectors stay bounded and move shadows opposite the pointer", () => {
+  assert.deepEqual(tiltVector(.5,.5,12),{rotateX:0,rotateY:0,shadowX:0,shadowY:0});
+  assert.deepEqual(tiltVector(1,0,12),{rotateX:6,rotateY:6,shadowX:-9,shadowY:9});
+  assert.deepEqual(tiltVector(2,-1,12),tiltVector(1,0,12));
+});
+
+test("cookie consent parsing and Google Consent Mode mapping are strict", () => {
+  assert.deepEqual(parseConsent('{"analytics":true,"embeds":false,"marketing":true}'),{analytics:true,embeds:false,marketing:true});
+  assert.equal(parseConsent('{"analytics":true}'),undefined);
+  assert.equal(parseConsent("not json"),undefined);
+  assert.equal(parseConsent(null),undefined);
+  const denied=googleConsent({analytics:false,embeds:false,marketing:false});
+  assert.equal(denied.analytics_storage,"denied");
+  assert.equal(denied.ad_user_data,"denied");
+  assert.equal(denied.functionality_storage,"denied");
+  assert.equal(denied.security_storage,"granted");
+  const granted=googleConsent({analytics:true,embeds:true,marketing:true});
+  assert.equal(granted.analytics_storage,"granted");
+  assert.equal(granted.ad_personalization,"granted");
+  assert.equal(granted.functionality_storage,"granted");
 });

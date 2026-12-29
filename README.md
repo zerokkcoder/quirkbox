@@ -272,11 +272,21 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 138 effects. Newest batches appear first. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter all 141 effects. Newest batches appear first. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Scroll reveal. Elements already on screen are left alone. -->
+<h2 data-sr-reveal="up">A heading that arrives as you scroll</h2>
+<span data-sr-reveal-count="2400">2,400+</span>
+
+<!-- Tilt cards. Put it on product cards, pricing boxes or images. -->
+<article data-sr-tilt="10">Product card</article>
+
+<!-- Cookie jar. Optional scripts stay inert until their category is allowed. -->
+<script type="text/plain" data-sr-consent="analytics" src="/analytics.js"></script>
+
 <!-- Infinite marquee. Put any logos, reviews or announcements inside. -->
 <div data-sr-marquee>
   <span>StarRudder</span>
@@ -470,6 +480,12 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+Scroll Reveal observes marked elements only once they are below the viewport at installation. It never sets initial hidden styles, so content already on screen stays untouched and search engines and no-JavaScript visitors receive every word. As elements enter view, they fade, slide or zoom in with a small stagger. Supported values are `up`, `fade`, `zoom`, `left` and `right`; `data-sr-reveal-delay` adds milliseconds. `data-sr-reveal-count="2400"` animates a number from its original text, preserving prefixes, suffixes, decimal places and comma grouping. Reduced motion leaves everything in its natural state. Removing the effect cancels pending work and restores number text and inline styles.
+
+Tilt Cards adds pointer-driven 3D rotation to `data-sr-tilt` elements. The value sets the maximum angle from 4 to 20 degrees. A pointer-following glare sits inside the card without intercepting clicks, while the extra shadow moves opposite the pointer to suggest a moving light source. Cards keep their own base transform, shadow and transition and ease back to them on pointer leave. Touch input is left alone so scrolling remains natural, and reduced motion keeps cards flat. Removing the effect restores every inline declaration and removes the glare element.
+
+Cookie Jar is a consent banner isolated in a shadow root so site CSS cannot change its layout. Accept All, Reject Optional and Customize are equally reachable. Optional categories are Analytics, Embedded content and Marketing; none is ticked on a first visit. The jar fills as categories are allowed and a small persistent cookie button reopens the choices later. Consent is stored as JSON in `localStorage` under `starrudder-cookie-consent-v1`, with strictly necessary storage kept available for that preference. Scripts marked `type="text/plain"` and `data-sr-consent="analytics|embeds|marketing"` are copied back into executable script elements only after their category is granted. Nonce and other attributes are preserved; use `data-sr-type="module"` for module scripts. Google Consent Mode v2 receives a denied default once per page and an update whenever choices change, including analytics storage, ad storage, ad user data, ad personalization and functionality storage. Previously loaded code cannot be un-executed after later withdrawal. Newly denied tags stop receiving updated consent, and reloading the page removes the active script.
 
 Infinite Marquee turns the children of each `data-sr-marquee` container into a repeating flex row. It clones only decorative copies, removes duplicate IDs, marks copies hidden from assistive technology and makes their controls inert. Moving over the row or focusing it pauses motion. Dragging with a mouse or finger changes position and release continues with friction. While the container has focus, Space toggles the automatic pause and the arrow keys nudge the row. Reduced motion starts paused. The scrollbar stays hidden and vertical page scrolling remains available.
 

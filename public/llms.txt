@@ -35,6 +35,9 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Scroll Reveal](https://starrudder.cc/effects/scroll-reveal): Headings, text, images and cards fade, slide or zoom into place one after another as they enter view, and numbers can count up.
+- [Tilt Cards](https://starrudder.cc/effects/tilt-cards): Cards lean toward the pointer in 3D with a soft glare that follows it and a shadow moving the opposite way.
+- [Cookie Jar](https://starrudder.cc/effects/cookie-jar): A friendly consent banner with a jar that fills as choices are accepted, equally easy accept and reject actions, and a button to change your mind.
 - [Infinite Marquee](https://starrudder.cc/effects/infinite-marquee): An endless seamless row of logos, reviews or announcements that pauses on hover and supports dragging and flicking.
 - [Before/After Slider](https://starrudder.cc/effects/before-after-slider): Stack two images and drag the centre handle to compare before and after.
 - [Typewriter](https://starrudder.cc/effects/typewriter): A real heading types itself letter by letter, cycles through phrases and keeps a blinking caret without shifting the layout.

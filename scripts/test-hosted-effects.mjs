@@ -46,6 +46,9 @@ const server = createServer((req, res) => {
     "/before-after-slider": '<div data-sr-before-after="2 / 1" data-sr-before="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-sr-after="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-sr-position="35"></div>',
     "/typewriter": '<h2 data-sr-typewriter="First phrase | Longer second phrase">Original heading</h2>',
     "/light-switch": '<span data-sr-light-switch="right" data-sr-light-length="120"></span><p>Switch sample</p><img id="light-photo" alt="Photo" width="40" height="30" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">',
+    "/scroll-reveal": '<div id="visible-reveal" data-sr-reveal="fade">Visible reveal</div><section data-sr-section></section><section data-sr-section><h2 data-sr-reveal="up">Arriving title</h2><span data-sr-reveal-count="2400">2,400+</span></section>',
+    "/tilt-cards": '<article data-sr-tilt="12"><span>Product</span></article>',
+    "/cookie-jar": '<script nonce="'+nonce+'" type="text/plain" data-sr-consent="analytics">window.analyticsRuns=(window.analyticsRuns||0)+1</script>',
     "/exit-popup": '<div hidden data-sr-exit>Before you go</div>',
     "/shipping-bar": '<div data-sr-shipping="5000" data-sr-cart="3200" data-sr-currency="USD"></div>',
     "/age-gate": '<div hidden data-sr-age="18">Restricted</div>',
@@ -82,6 +85,13 @@ const server = createServer((req, res) => {
       }).observe(document.body, { childList: true });
     }
     document.querySelector("[data-sr-image]")?.style.setProperty("height", "160px");
+    if (location.pathname === "/tilt-cards") {
+      const card = document.querySelector("[data-sr-tilt]");
+      card.style.borderRadius = "16px";
+      card.style.boxShadow = "0 6px 18px rgb(10 20 40 / 25%)";
+      window.tiltOriginalStyle = card.getAttribute("style");
+      window.tiltOriginalShadow = card.style.boxShadow;
+    }
     document.addEventListener("securitypolicyviolation", e => violations.push(e.effectiveDirective));
     document.querySelector("button").onclick = () => window.clicked = true;
     if (location.pathname === "/read-aloud") {
@@ -370,6 +380,59 @@ try {
         await ready('document.querySelector("[data-sr-light-switch-button]")?.getAttribute("aria-pressed") === "true" && document.querySelector("body").style.filter.includes("invert(1)")');
         await read('document.querySelector("[data-sr-light-switch-button]").click()');
         await ready('!document.querySelector("body").style.filter');
+      }
+      if (item.slug === "scroll-reveal") {
+        assert.equal(await read('getComputedStyle(document.querySelector("#visible-reveal")).opacity'),"1");
+        assert.equal(await read('document.querySelector("#visible-reveal").getAnimations().length'),0);
+        assert.equal(await read('getComputedStyle(document.querySelector("h2[data-sr-reveal]")).opacity'),"1");
+        await read('window.scrollTo(0, document.querySelector("h2[data-sr-reveal]").getBoundingClientRect().top + window.scrollY - 340); setTimeout(() => window.dispatchEvent(new Event("scroll")), 50); true');
+        await ready('document.querySelector("h2[data-sr-reveal]").getAnimations().length > 0');
+        await new Promise(resolve=>setTimeout(resolve,160));
+        assert.notEqual(await read('document.querySelector("[data-sr-reveal-count]").textContent'),"2,400+");
+        await ready('document.querySelector("[data-sr-reveal-count]").textContent === "2,400+"');
+        await ready('document.querySelector("h2[data-sr-reveal]").getAnimations().length === 0');
+        await read('window.scrollTo(0, 0); setTimeout(() => window.dispatchEvent(new Event("scroll")), 50); true');
+        await new Promise(resolve=>setTimeout(resolve,120));
+      }
+      if (item.slug === "tilt-cards") {
+        await ready('!!document.querySelector("[data-sr-tilt] > [aria-hidden=true]")');
+        await read('(()=>{const card=document.querySelector("[data-sr-tilt]");const rect=card.getBoundingClientRect();card.dispatchEvent(new PointerEvent("pointermove",{pointerType:"mouse",clientX:rect.right-1,clientY:rect.top+1,bubbles:true}))})()');
+        assert.match(await read('document.querySelector("[data-sr-tilt]").style.transform'),/perspective\(900px\).*rotateX\(5\..*rotateY\(5\./);
+        assert.equal(await read('document.querySelector("[data-sr-tilt] > [aria-hidden=true]").style.opacity'),"1");
+        assert.ok(await read('document.querySelector("[data-sr-tilt]").style.boxShadow.includes("6px 18px")'));
+        await read('document.querySelector("[data-sr-tilt]").dispatchEvent(new PointerEvent("pointerleave",{pointerType:"mouse"}))');
+        await new Promise(resolve=>setTimeout(resolve,340));
+        assert.equal(await read('document.querySelector("[data-sr-tilt]").style.transform'),"");
+        assert.equal(await read('document.querySelector("[data-sr-tilt]").style.boxShadow'),await read("window.tiltOriginalShadow"));
+      }
+      if (item.slug === "cookie-jar") {
+        const shadow='document.querySelector("[data-sr-cookie-root]").shadowRoot';
+        await ready(shadow+'.querySelector("[data-sr-cookie-banner]").style.display !== "none"');
+        assert.equal(await read("window.analyticsRuns"),undefined);
+        assert.equal(await read('window.dataLayer.some(item=>Array.from(item).join("|").includes("consent|default"))'),true);
+        assert.equal(await read('(()=>{const root='+shadow+';const a=root.querySelector("[data-sr-cookie-action=accept]").getBoundingClientRect(),r=root.querySelector("[data-sr-cookie-action=reject]").getBoundingClientRect();return Math.abs(a.width-r.width)<2&&Math.abs(a.height-r.height)<2})()'),true);
+        assert.equal(await read('[...('+shadow+').querySelectorAll("input[type=checkbox]")].every(input=>!input.checked)'),true);
+        await read('('+shadow+').querySelector("[data-sr-cookie-action=reject]").click()');
+        await ready('('+shadow+').querySelector("[data-sr-cookie-launcher]").style.display !== "none"');
+        assert.equal(await read("window.analyticsRuns"),undefined);
+        assert.equal(await read('JSON.parse(localStorage.getItem("starrudder-cookie-consent-v1")).analytics'),false);
+        assert.equal(await read('window.dataLayer.some(item=>Array.from(item)[1]==="update"&&Array.from(item)[2].analytics_storage==="denied")'),true);
+        await read('('+shadow+').querySelector("[data-sr-cookie-launcher]").click()');
+        await ready('('+shadow+').querySelector("[data-sr-cookie-action=save]").getBoundingClientRect().width > 0');
+        await read('('+shadow+').querySelector("input[name=sr-cookie-analytics]").click();('+shadow+').querySelector("[data-sr-cookie-action=save]").click()');
+        await ready('window.analyticsRuns === 1');
+        assert.equal(await read('JSON.parse(localStorage.getItem("starrudder-cookie-consent-v1")).analytics'),true);
+        assert.equal(await read('window.dataLayer.some(item=>Array.from(item)[1]==="update"&&Array.from(item)[2].analytics_storage==="granted")'),true);
+        await read('('+shadow+').querySelector("[data-sr-cookie-launcher]").click()');
+        await ready('('+shadow+').querySelector("[data-sr-cookie-action=accept]").getBoundingClientRect().width > 0');
+        await read('('+shadow+').querySelector("[data-sr-cookie-action=accept]").click()');
+        await ready('JSON.parse(localStorage.getItem("starrudder-cookie-consent-v1")).marketing === true');
+        assert.equal(await read("window.analyticsRuns"),1);
+        assert.equal(await read('window.dataLayer.some(item=>Array.from(item)[1]==="update"&&Array.from(item)[2].ad_storage==="granted")'),true);
+        await visit("/cookie-jar");
+        await ready('document.querySelector("[data-sr-cookie-root]")?.shadowRoot?.querySelector("[data-sr-cookie-launcher]").style.display !== "none" && window.analyticsRuns === 1');
+        assert.equal(await read('document.querySelector("[data-sr-cookie-root]").shadowRoot.querySelector("[data-sr-cookie-banner]").style.display'),"none");
+        assert.deepEqual(await read("violations"),[]);
       }
       if (item.slug === "exit-popup") {
         const leave = 'document.documentElement.dispatchEvent(new PointerEvent("pointerleave",{pointerType:"mouse",clientY:0}))';
@@ -826,6 +889,17 @@ try {
           assert.equal(await read('document.querySelector("body").getAttribute("style")'), null);
           assert.equal(await read('document.querySelector("#light-photo").getAttribute("style")'), null);
         }
+        if (item.slug === "scroll-reveal") {
+          assert.equal(await read('document.querySelector("#visible-reveal").getAnimations().length'),0);
+          assert.equal(await read('document.querySelector("h2[data-sr-reveal]").getAnimations().length'),0);
+          assert.equal(await read('document.querySelector("[data-sr-reveal-count]").textContent'),"2,400+");
+          assert.equal(await read('document.querySelector("[data-sr-reveal-count]").getAttribute("style")'),null);
+        }
+        if (item.slug === "tilt-cards") {
+          assert.equal(await read('document.querySelector("[data-sr-tilt]").getAttribute("style")'),await read("window.tiltOriginalStyle"));
+          assert.equal(await read('document.querySelectorAll("[data-sr-tilt] > [aria-hidden=true]").length'),0);
+        }
+        if (item.slug === "cookie-jar") assert.equal(await read('!!document.querySelector("[data-sr-cookie-root]")'),false);
         if (item.slug === "age-gate") assert.equal(await read('document.querySelector("[data-sr-age]").hidden'), true);
         if (item.slug === "lite-video") {
           assert.equal(await read('document.querySelectorAll("[data-sr-youtube]").length'), 2);

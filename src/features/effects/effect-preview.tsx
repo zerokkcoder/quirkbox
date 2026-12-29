@@ -61,6 +61,9 @@ import { infiniteMarquee } from "./infinite-marquee";
 import { beforeAfterSlider } from "./before-after-slider";
 import { typewriter } from "./typewriter";
 import { lightSwitch } from "./light-switch";
+import { scrollReveal } from "./scroll-reveal";
+import { tiltCards } from "./tilt-cards";
+import { cookieJar } from "./cookie-jar";
 import { exitPopup } from "./exit-popup";
 import { shippingBar } from "./shipping-bar";
 import { ageGate } from "./age-gate";
@@ -169,6 +172,9 @@ const renderers = {
   "before-after-slider": beforeAfterSlider,
   "typewriter": typewriter,
   "light-switch": lightSwitch,
+  "scroll-reveal": scrollReveal,
+  "tilt-cards": tiltCards,
+  "cookie-jar": cookieJar,
   "exit-popup": exitPopup,
   "shipping-bar": shippingBar,
   "age-gate": ageGate,
