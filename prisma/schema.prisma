@@ -113,6 +113,30 @@ enum AdminAction {
   RESUME_SITE
   REMOVE_SITE
   ROLLBACK_SITE
+  UPDATE_FEEDBACK
+}
+
+enum FeedbackStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+model Feedback {
+  id         String         @id @default(uuid()) @db.Char(36)
+  kind       String         @db.VarChar(16)
+  message    String         @db.Text
+  contact    String?        @db.VarChar(254)
+  page       String         @db.VarChar(255)
+  locale     String         @db.Char(2)
+  status     FeedbackStatus @default(OPEN)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  resolvedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([createdAt])
 }
 
 model ServiceFailure {

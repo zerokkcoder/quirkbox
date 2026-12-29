@@ -14,6 +14,7 @@ import { catalogClient, transactionScope } from "@/features/billing/pancake";
 import { sitePlans } from "@/features/billing/sites";
 import { parseRules, releaseRules } from "@/features/billing/release-rules";
 import { setManualPro } from "@/features/seo-scan/lib/quota";
+import { feedbackStatus } from "@/features/feedback/lib/validation";
 
 const cookie = "sr-admin";
 const username = /^[a-zA-Z0-9_-]{3,40}$/;
@@ -95,6 +96,23 @@ export async function POST(req: NextRequest) {
       return reply({ identity, ...await records(view, query.trim(), page) });
     }
     if (!actor.superAdmin) return fail("denied", 403);
+    if (action === "UPDATE_FEEDBACK") {
+      const nextStatus = feedbackStatus(body.status);
+      const updatedAt = typeof body.updatedAt === "string" ? new Date(body.updatedAt) : null;
+      if (typeof reference !== "string" || !uuid.test(reference) || !nextStatus ||
+        !updatedAt || Number.isNaN(updatedAt.getTime()) || updatedAt.toISOString() !== body.updatedAt) return fail("invalid");
+      if (!await allow("admin-feedback:" + actorId, 60, 60)) return fail("limited", 429);
+      const changed = await db.$transaction(async tx => {
+        const result = await tx.feedback.updateMany({
+          where: { id: reference, updatedAt },
+          data: { status: nextStatus, resolvedAt: nextStatus === "RESOLVED" || nextStatus === "CLOSED" ? new Date() : null },
+        });
+        if (!result.count) return false;
+        await tx.adminAudit.create({ data: { actorId, reference, action: "UPDATE_FEEDBACK", result: nextStatus } });
+        return true;
+      });
+      return changed ? reply({ ok: true }) : fail("stale", 409);
+    }
     if (action === "PAUSE_SITE" || action === "RESUME_SITE" || action === "ROLLBACK_SITE" || action === "REMOVE_SITE") {
       const scope = transactionScope();
       if (!scope) return fail("denied", 403);

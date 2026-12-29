@@ -63,6 +63,8 @@
   "scans": "近 24 小时扫描",
   "guests": "游客额度",
   "usage": "扫描记录",
+  "feedback": "用户反馈",
+  "UPDATE_FEEDBACK": "更新反馈状态",
   "grants": "SEO 授权",
   "audit": "操作审计",
   "admins": "管理员",

@@ -13,6 +13,7 @@ import { CatalogRow, rowClass, expand, badge } from "./catalog-row";
 import { brand, Navigation, theme } from "./navigation";
 import { adminView, differences } from "./views";
 import { downloadBlob } from "@/features/image-studio/lib/output";
+import { feedbackStatuses, feedbackStatusLabels } from "@/features/feedback/lib/validation";
 import type { records, View } from "./records";
 
 type Labels = typeof l;
@@ -26,6 +27,7 @@ const columns = {
   guests: ["游客 / 到期时间", "免费剩余", "SEO 权益", "详情"],
   grants: ["授权来源 / 额度编号", "授权状态", "到期时间", "创建时间"],
   usage: ["额度编号", "扫描权益", "扫描时间", "关联记录"],
+  feedback: ["反馈内容 / 联系方式", "类型", "状态", "时间 / 操作"],
   audit: ["操作 / 目标", "操作者", "操作时间", "详情"],
   admins: ["管理员 / 创建时间", "角色", "账号状态", "操作"],
   sites: ["域名 / 购买账号", "套餐 / 到期时间", "网站状态", "管理"],
@@ -38,6 +40,7 @@ const control = "h-11 rounded-xl";
 const orderFilters = ["已付款", "7 天内到期", "已到期", "待确认", "已退款", "付款失败", "权益缺失", "对账差异", "异常通知", "退款处理中", "退款失败", "拒付记录", "待结案"];
 const deliveryStates: Record<string, string> = { retry: "等待重试", failed: "发送失败", queued: "待处理", sending: "投递中", preview: "仅预览",
   sent: "已提交邮件服务器", unconfirmed: "投递结果待核实", skipped: "已跳过" };
+const feedbackKindLabels = { bug: "功能异常", idea: "功能建议", other: "其他反馈" } as const;
 
 export function AdminConsole() {
   const [identity, setIdentity] = useState<Identity | null>();
@@ -245,7 +248,7 @@ export function AdminConsole() {
   );
   const root = identity.superAdmin;
   const placeholders: Partial<Record<View, string>> = {
-    sites: "域名、邮箱、订单号或网站编号", guests: "完整额度编号", orders: "邮箱、域名、订单号、支付号或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
+    sites: "域名、邮箱、订单号或网站编号", guests: "完整额度编号", orders: "邮箱、域名、订单号、支付号或状态", feedback: "反馈内容、联系方式、页面路径或状态", admins: l.username, audit: l.auditSearch, effects: "模板名称或标识", plans: "套餐名称或计费方式",
   };
   function go(view: View, query = "", page = 0) {
     const next = { view, query, page };
@@ -318,6 +321,38 @@ export function AdminConsole() {
               edit={root && item.kind === "plan" && item.editable && !pending ? () => open({
                 action: "SAVE_PLAN", plan: item.plan, name: item.fixed ? item.name : undefined,
               }) : undefined} />;
+            if (item.kind === "feedback") return <details key={item.id} className="group">
+              <summary className={rowClass}>
+                <div className="min-w-0">
+                  <strong className="line-clamp-2 whitespace-pre-line">{item.message}</strong>
+                  <p className={small}>{item.page} · {item.contact || "未留联系方式"}</p>
+                </div>
+                <span className={badge}>{feedbackKindLabels[item.feedbackKind as keyof typeof feedbackKindLabels] ?? item.feedbackKind}</span>
+                <span className={badge} data-tone={item.status === "RESOLVED" ? "good" : item.status === "OPEN" ? "warn" : undefined}>{item.statusLabel}</span>
+                <time className={small}>{date(item.createdAt)}</time>
+              </summary>
+              <div className="grid gap-3 bg-muted/30 p-4 text-sm sm:px-6">
+                <p className="whitespace-pre-wrap leading-6 break-words">{item.message}</p>
+                <dl className="grid gap-x-5 gap-y-2 text-xs text-muted-foreground sm:grid-cols-2">
+                  <div><dt className="inline font-medium text-foreground">反馈编号：</dt><dd className="inline break-all">{item.id}</dd></div>
+                  <div><dt className="inline font-medium text-foreground">页面：</dt><dd className="inline break-all">{item.page}</dd></div>
+                  <div><dt className="inline font-medium text-foreground">语言：</dt><dd className="inline">{item.locale === "zh" ? "简体中文" : "English"}</dd></div>
+                  <div><dt className="inline font-medium text-foreground">联系方式：</dt><dd className="inline break-all">{item.contact || "未填写"}</dd></div>
+                  <div><dt className="inline font-medium text-foreground">提交时间：</dt><dd className="inline">{date(item.createdAt)}</dd></div>
+                  <div><dt className="inline font-medium text-foreground">更新时间：</dt><dd className="inline">{date(item.updatedAt)}</dd></div>
+                </dl>
+                {root && <form name="UPDATE_FEEDBACK" onSubmit={submit} className="flex flex-wrap items-end gap-2 border-t pt-3">
+                  <input type="hidden" name="reference" value={item.id} />
+                  <input type="hidden" name="updatedAt" value={new Date(item.updatedAt).toISOString()} />
+                  <label className="grid gap-1 text-xs font-medium">处理状态
+                    <select name="status" defaultValue={item.status} disabled={pending} className="h-9 rounded-lg border bg-card px-3 text-sm">
+                      {feedbackStatuses.map(status => <option key={status} value={status}>{feedbackStatusLabels[status]}</option>)}
+                    </select>
+                  </label>
+                  <Button type="submit" size="sm" className="h-9" disabled={pending}>{l.UPDATE_FEEDBACK}</Button>
+                </form>}
+              </div>
+            </details>;
             if (item.kind === "site") {
               const end = item.order.payments[0]?.periodEnd;
               const { expired } = item;

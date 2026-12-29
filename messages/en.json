@@ -3034,5 +3034,34 @@
     "pausedBody": "The stack is waiting for your next move.",
     "overTitle": "Game over",
     "overBody": "You scored {score}. Start again and build a cleaner stack."
+  },
+  "feedbackWidget": {
+    "button": "Feedback",
+    "title": "Share feedback",
+    "intro": "Tell us about a bug, an idea or anything that felt confusing. Feedback can be submitted without signing in.",
+    "kind": "Type",
+    "kinds": {
+      "bug": "Something is broken",
+      "idea": "Suggestion",
+      "other": "Other"
+    },
+    "message": "Feedback",
+    "placeholder": "What happened, what you expected, or what would make this better?",
+    "contact": "Contact (optional)",
+    "contactHint": "Email or another contact method if you want a reply.",
+    "privacy": "Please do not include passwords, verification codes or sensitive personal information. The page path and language are attached automatically; original IP addresses are not stored.",
+    "submit": "Send feedback",
+    "sending": "Sending…",
+    "sentTitle": "Feedback received",
+    "sentBody": "Thank you. We will review it in the admin console.",
+    "another": "Send another",
+    "close": "Close",
+    "errors": {
+      "invalid": "Check the message length and optional contact information.",
+      "limited": "Too many submissions. Please try again later.",
+      "denied": "The request could not be verified. Refresh the page and try again.",
+      "unavailable": "Feedback is temporarily unavailable. Please try again later.",
+      "generic": "Could not send feedback. Please try again."
+    }
   }
 }

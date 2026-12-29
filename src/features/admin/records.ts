@@ -8,6 +8,7 @@ import { paidSeoPeriods } from "../billing/orders";
 import { periodLabels } from "../billing/plan-sync";
 import { plans } from "../../config/plans.ts";
 import { effects } from "../effects/catalog.ts";
+import { feedbackStatusLabels, feedbackStatuses } from "../feedback/lib/validation.ts";
 import { getMessages } from "@/lib/i18n";
 import { db } from "../../lib/db.ts";
 
@@ -248,6 +249,19 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
           ...paging, orderBy: [{ createdAt: "desc" }, newest], where: query ? { username: query } : {},
           select: { id: true, username: true, superAdmin: true, disabled: true, mustChange: true, createdAt: true },
         })).map(item => ({ kind: "admin" as const, ...item }));
+      case "feedback": {
+        const status = feedbackStatuses.find(item => feedbackStatusLabels[item] === query);
+        const rows = await db.feedback.findMany({
+          ...paging, orderBy: [{ createdAt: "desc" }, newest],
+          where: query ? { OR: [
+            { message: { contains: query } }, { contact: { contains: query } }, { page: { contains: query } },
+            ...(status ? [{ status }] : []),
+          ] } : {},
+        });
+        return rows.map(({ kind: feedbackKind, ...item }) => ({
+          kind: "feedback" as const, feedbackKind, ...item, statusLabel: feedbackStatusLabels[item.status],
+        }));
+      }
       case "audit":
         return (await db.adminAudit.findMany({
           ...paging, orderBy: newest, where: query ? { OR: [{ reference: query }, { actorId: query }, { disputeRef: query }] } : {},

@@ -8,6 +8,7 @@ import { LocaleProvider } from "@/components/shared/locale-provider";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { SiteHeader } from "@/components/shared/site-header";
 import { ToolSupportPrompt } from "@/components/shared/tool-support-prompt";
+import { FeedbackWidget } from "@/features/feedback/components/feedback-widget";
 
 export function SiteShell({
   locale,
@@ -56,6 +57,7 @@ export function SiteShell({
           </PricingContext>
         </main>
         <SiteFooter locale={locale} messages={messages} />
+        <FeedbackWidget locale={locale} labels={messages.feedbackWidget} />
       </div>
     </LocaleProvider>
   );
