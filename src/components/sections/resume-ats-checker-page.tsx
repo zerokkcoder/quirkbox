@@ -22,7 +22,6 @@ export function ResumeAtsCheckerPage({ locale, messages }: { locale: Locale; mes
           intro={messages.resumeAtsChecker.intro}
           howTo={messages.resumeAtsChecker.howTo}
           howToLabel={messages.tools.howToTitle}
-          geoLabels={messages.tools.geo}
         />
         <ResumeAtsCheckerTool
           locale={locale}

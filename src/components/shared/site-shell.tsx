@@ -7,6 +7,7 @@ import type { Messages } from "@/lib/i18n";
 import { LocaleProvider } from "@/components/shared/locale-provider";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { SiteHeader } from "@/components/shared/site-header";
+import { ToolSupportPrompt } from "@/components/shared/tool-support-prompt";
 
 export function SiteShell({
   locale,
@@ -24,6 +25,7 @@ export function SiteShell({
   accountEmail?: string;
 }) {
   const { main, signedIn, loginEnabled, unavailable, purchases } = useSessionStatus(pathname, accountEmail);
+  const isToolDetail = /^\/tools\/[^/]+$/u.test(pathname.replace(/^\/zh(?=\/|$)/u, ""));
   return (
     <LocaleProvider locale={locale} messages={messages}>
       <div lang={locale} className="mesh-surface flex min-h-screen flex-col">
@@ -48,7 +50,10 @@ export function SiteShell({
               : "page-shell py-7 sm:py-10 [--tool-sticky-top:5rem]"
           }
         >
-          <PricingContext value={purchases}>{children}</PricingContext>
+          <PricingContext value={purchases}>
+            {children}
+            {isToolDetail ? <ToolSupportPrompt locale={locale} labels={messages.tools.support} /> : null}
+          </PricingContext>
         </main>
         <SiteFooter locale={locale} messages={messages} />
       </div>

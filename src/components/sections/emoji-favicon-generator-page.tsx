@@ -22,7 +22,6 @@ export function EmojiFaviconGeneratorPage({ locale, messages }: { locale: Locale
           intro={messages.emojiFaviconGenerator.intro}
           howTo={messages.emojiFaviconGenerator.howTo}
           howToLabel={messages.tools.howToTitle}
-          geoLabels={messages.tools.geo}
         />
         <EmojiFaviconGeneratorTool locale={locale} labels={messages.emojiFaviconGenerator} />
       </div>

@@ -22,6 +22,9 @@ The launch version includes:
 - `AI ROI Calculator`: estimate payback, ROI, NPV and break-even using adjustable examples. New links omit inputs and results. Legacy links may carry assumptions in the initial request.
 - `Image to Text`: local OCR for screenshots (English, Simplified and Traditional Chinese) with drag-and-drop, editable results and txt export — images never leave the device.
 - `Image Upscaler`: enlarge one image at a time with browser resizing or local AI.
+- `Photo & Video Metadata Remover`: remove EXIF, GPS, C2PA and XMP metadata locally while preserving orientation and media payloads.
+- `AI Image Label Remover`: inspect and clear file-level C2PA, IPTC and AI-labelled XMP metadata, with explicit limits for watermarks and platform labels.
+- `Photo & Video Location Remover`: show embedded GPS coordinates and remove location metadata from supported images and videos without recompression.
 - `Unit Converter`: convert common units of measurement.
 - `Percentage Calculator`: calculate ratios, percentage change and discounts.
 - `Pomodoro Timer`: time focus sessions and breaks, with daily totals stored locally.

@@ -736,11 +736,28 @@
       }
     },
     "pending": "待开发",
+    "support": {
+      "title": "免费工具，由觉得有用的人支持。",
+      "body": "免费工具会继续免费。如果这些工具帮到了你，可以通过一次买断支持项目继续开发。",
+      "cta": "查看买断方案"
+    },
     "geo": {
       "audience": "适合谁",
       "notFor": "不适合谁",
       "example": "使用范例",
       "faq": "常见问题"
+    },
+    "metadataCleaner": {
+      "title": "照片和视频元数据清理",
+      "summary": "本地移除照片和视频的 EXIF、GPS、C2PA 与 XMP 元数据。"
+    },
+    "aiLabelRemover": {
+      "title": "AI 图片标签与元数据清理",
+      "summary": "移除 C2PA、IPTC 和 XMP 的 AI 元数据，并说明能力边界。"
+    },
+    "locationRemover": {
+      "title": "照片和视频位置信息清理",
+      "summary": "查看 GPS 坐标，无需重编码即可移除位置元数据。"
     }
   },
   "paletteStudio": {
@@ -2803,5 +2820,111 @@
     "recent": "请先重新登录，再更换邮箱。",
     "cancel": "取消",
     "merge": "试用额度同步失败，请打开 SEO 扫描重试。"
+  },
+  "metadataRemover": {
+    "processing": "正在检查文件块…",
+    "dropTitle": "拖入照片或视频",
+    "dropHint": "文件只留在这台设备。按字节检查元数据，不解码、不重编码媒体内容。",
+    "chooseFiles": "选择文件",
+    "formats": "照片支持 JPEG、PNG、WebP · 视频支持 MP4、MOV、M4V",
+    "optionsTitle": "需要保留什么",
+    "optionsHint": "方向和色彩配置始终保留。其它选项会安全重建 EXIF。",
+    "keepDates": "保留拍摄日期",
+    "keepDatesHint": "保留文件中的日期、时间和时区字段。",
+    "keepAuthorship": "保留作者与版权",
+    "keepAuthorshipHint": "保留作者、所有者和版权字段。",
+    "localOnly": "全程本地处理，不上传，不需要账号，不加水印，也不保留文件历史。",
+    "locationKeepTitle": "只移除位置信息",
+    "locationKeep": "相机型号、拍摄日期、作者和版权等独立 EXIF 字段会保留；GPS 记录，以及带位置字段的 XMP、IPTC 和视频元数据盒会被移除。",
+    "aiBoundaryTitle": "能做什么，不能做什么。",
+    "aiBoundary": "它可以移除文件内的 C2PA、XMP 和 IPTC 元数据，无法移除像素里的不可见水印、平台侧标签、账号记录或法律披露义务。清理后不代表图片一定是真实拍摄。",
+    "locationBoundaryTitle": "还要检查画面本身。",
+    "locationBoundary": "移除 GPS 无法隐藏画面里的路牌、门牌、店名或窗外景物。本工具不会声称清理后的照片一定适合公开发布。",
+    "videoBoundaryTitle": "视频如何保持无损。",
+    "videoBoundary": "MP4、MOV、M4V 的元数据盒会用同长度的 free 盒原位覆盖，mdat 内容和字节偏移保持不变，因此下载后的视频大小不变。JPEG、PNG、WebP 会真正移除元数据块并减小文件体积。",
+    "results": "已清理文件",
+    "saved": "已移除",
+    "neutralized": "已覆盖",
+    "downloadAll": "下载 ZIP",
+    "reset": "全部清空",
+    "verifiedAll": "清理前后的受保护媒体内容指纹一致。",
+    "download": "下载清理副本",
+    "remove": "从列表移除",
+    "errors": {
+      "unsupported": "暂不支持。请使用 JPEG、PNG、WebP、MP4、MOV 或 M4V。当前版本还不能安全重写 AVIF 和 HEIC，因此不会生成可能损坏的文件。",
+      "invalid": "文件不完整或容器结构无效，没有生成损坏的副本。"
+    },
+    "payloadVerified": "媒体内容校验通过",
+    "payloadFailed": "内容校验失败",
+    "found": "检测项",
+    "offset": "原始偏移",
+    "block": "块大小",
+    "detail": "依据",
+    "kinds": {
+      "c2pa": "C2PA / 内容凭证",
+      "aiLabel": "AI 元数据标签",
+      "gps": "GPS 坐标",
+      "device": "相机或设备字段",
+      "date": "拍摄日期",
+      "author": "作者或版权",
+      "software": "软件或编辑记录",
+      "comment": "注释或附加图像",
+      "xmp": "XMP 元数据",
+      "iptc": "IPTC 元数据",
+      "location": "位置元数据",
+      "thumbnail": "内嵌缩略图",
+      "other": "元数据块"
+    },
+    "cleanAlready": "没有发现可移除的元数据。仍可下载原始文件的副本。",
+    "noGps": "没有检测到内嵌 GPS 坐标。图片中的文字或可见线索不属于元数据清理范围。",
+    "howTitle": "检查真实文件块",
+    "howLocal": "表格列出检测到的元数据组、原始字节偏移，以及实际被修改或移除的容器块大小。",
+    "verifyTitle": "校验媒体内容",
+    "verifyBody": "处理前后，工具会对直接复制、未经解码的图像或 mdat 区间计算内容指纹。指纹不一致时不会提供下载。",
+    "honestyTitle": "说明能力边界",
+    "honestyBody": "元数据清理改变的是文件声明，无法识别所有 AI 生成工具、证明来源，也无法抹去已经显现在画面里的信息。"
+  },
+  "metadataCleaner": {
+    "title": "照片和视频元数据清理",
+    "seoTitle": "免费照片视频元数据清理 - 本地无损移除 EXIF 与 GPS",
+    "description": "在浏览器本地移除 JPEG、PNG、WebP、MP4、MOV 和 M4V 的 EXIF、GPS、设备、日期、C2PA 与 XMP 元数据，查看真实文件块并保留方向和色彩配置。",
+    "intro": "不上传、不重编码、不丢图片方向，检查并移除照片和视频里的隐藏元数据。",
+    "howTo": "拖入一个或多个文件，查看检测到的元数据组和原始字节范围，选择是否保留拍摄日期或作者版权，确认媒体内容校验状态，再单独下载或打包 ZIP。",
+    "keywords": [
+      "照片元数据清理",
+      "视频元数据清理",
+      "去除 EXIF",
+      "删除照片 GPS",
+      "C2PA 移除",
+      "无损元数据清理"
+    ]
+  },
+  "aiLabelRemover": {
+    "title": "AI 图片标签与元数据清理",
+    "seoTitle": "免费 AI 图片标签清理 - 本地移除 C2PA 与 XMP 元数据",
+    "description": "在浏览器中移除图片和视频的 C2PA 内容凭证、IPTC AI 标签及其它隐藏元数据，并明确区分文件元数据、不可见水印和平台标签。",
+    "intro": "移除文件中保存的 AI 相关元数据，查看实际检测到的 C2PA、XMP 和 IPTC 块，同时了解哪些内容无法清除。",
+    "howTo": "拖入图片或视频，检查检测到的 C2PA、IPTC 和带 AI 标记的 XMP 记录。确认受保护的媒体内容指纹与原始文件一致后下载清理副本。像素水印和平台侧标签不会受到影响。",
+    "keywords": [
+      "清除 AI 标签",
+      "移除 C2PA 元数据",
+      "删除 IPTC AI 标签",
+      "AI 图片元数据",
+      "内容凭证清理"
+    ]
+  },
+  "locationRemover": {
+    "title": "照片和视频位置信息清理",
+    "seoTitle": "免费移除照片和视频位置信息 - 本地查看 GPS 坐标",
+    "description": "查看内嵌的 GPS 经纬度、海拔和方向，在浏览器本地移除 JPEG、PNG、WebP、MP4、MOV 和 M4V 的位置元数据，不缩放、不重编码、不上传。",
+    "intro": "显示照片或视频里隐藏的 GPS 坐标，安全移除位置记录，并保留方向、色彩配置以及可选的日期和版权信息。",
+    "howTo": "拖入照片或视频，确认解码后的经纬度、海拔、方向和拍摄时间，移除位置记录，核对媒体内容指纹未变，然后下载清理副本。",
+    "keywords": [
+      "删除照片位置",
+      "去除相片 GPS",
+      "移除 EXIF 位置",
+      "视频 GPS 信息",
+      "位置元数据清理"
+    ]
   }
 }

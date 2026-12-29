@@ -22,7 +22,6 @@ export function SystemInformationPage({ locale, messages }: { locale: Locale; me
           intro={messages.systemInformation.intro}
           howTo={messages.systemInformation.howTo}
           howToLabel={messages.tools.howToTitle}
-          geoLabels={messages.tools.geo}
         />
         <SystemInformationTool labels={messages.systemInformation} />
       </div>

@@ -736,11 +736,28 @@
       }
     },
     "pending": "Coming soon",
+    "support": {
+      "title": "Free tools, supported by people who find them useful.",
+      "body": "The free tools stay free. If they help your work, a one-time lifetime purchase supports continued development.",
+      "cta": "See lifetime access"
+    },
     "geo": {
       "audience": "Who it is for",
       "notFor": "Who it is not for",
       "example": "Example",
       "faq": "Frequently asked questions"
+    },
+    "metadataCleaner": {
+      "title": "Photo & Video Metadata Remover",
+      "summary": "Remove EXIF, GPS, C2PA and XMP metadata from photos and videos locally."
+    },
+    "aiLabelRemover": {
+      "title": "AI Image Label & Metadata Remover",
+      "summary": "Remove C2PA, IPTC and XMP AI metadata, with clear limits."
+    },
+    "locationRemover": {
+      "title": "Remove Location from Photos & Videos",
+      "summary": "Inspect GPS coordinates and remove location metadata without recompression."
     }
   },
   "paletteStudio": {
@@ -2802,5 +2819,111 @@
     "recent": "Please sign in again before changing your email.",
     "cancel": "Cancel",
     "merge": "Your trial balance could not be synced. Open SEO Scan to retry."
+  },
+  "metadataRemover": {
+    "processing": "Reading file blocks…",
+    "dropTitle": "Drop photos or videos here",
+    "dropHint": "Files stay on this device. Metadata is inspected at the byte level and the media payload is never re-encoded.",
+    "chooseFiles": "Choose files",
+    "formats": "JPEG, PNG or WebP photos · MP4, MOV or M4V videos",
+    "optionsTitle": "What to preserve",
+    "optionsHint": "Orientation and color profiles are always preserved. Other options rebuild EXIF safely.",
+    "keepDates": "Keep capture dates",
+    "keepDatesHint": "Retain date, time and timezone fields when present.",
+    "keepAuthorship": "Keep author and copyright",
+    "keepAuthorshipHint": "Retain the artist, owner and copyright fields.",
+    "localOnly": "Local processing only. No upload, account, watermark or file history.",
+    "locationKeepTitle": "Only location is removed",
+    "locationKeep": "Standalone EXIF fields such as camera model, capture date, artist and copyright stay in the file. GPS records and location-labelled XMP, IPTC or video boxes are removed.",
+    "aiBoundaryTitle": "What this can and cannot remove.",
+    "aiBoundary": "It removes C2PA, XMP and IPTC metadata stored in the file. It cannot remove an invisible pixel watermark, a platform-side label, account history or a legal disclosure duty. A clean result does not prove the picture is real.",
+    "locationBoundaryTitle": "Check the picture itself.",
+    "locationBoundary": "Removing GPS cannot hide a street sign, house number, shop name or view outside a window. This tool does not claim that a cleaned photo is safe to post.",
+    "videoBoundaryTitle": "How video cleanup stays lossless.",
+    "videoBoundary": "MP4, MOV and M4V metadata boxes are overwritten in place with same-length free boxes. The mdat payload and byte offsets remain unchanged, so the downloaded video keeps its original size. JPEG, PNG and WebP metadata is removed and the file gets smaller.",
+    "results": "Cleaned files",
+    "saved": "Removed",
+    "neutralized": "Overwritten",
+    "downloadAll": "Download ZIP",
+    "reset": "Clear all",
+    "verifiedAll": "Protected media payloads match before and after cleanup.",
+    "download": "Download clean copy",
+    "remove": "Remove from list",
+    "errors": {
+      "unsupported": "Not supported. Use JPEG, PNG, WebP, MP4, MOV or M4V. AVIF and HEIC are not accepted because this version cannot rewrite them safely.",
+      "invalid": "The file is incomplete or its container structure is invalid. No damaged copy was created."
+    },
+    "payloadVerified": "Media payload verified",
+    "payloadFailed": "Verification failed",
+    "found": "Found",
+    "offset": "Original offset",
+    "block": "Block size",
+    "detail": "Evidence",
+    "kinds": {
+      "c2pa": "C2PA / Content Credentials",
+      "aiLabel": "AI metadata label",
+      "gps": "GPS coordinates",
+      "device": "Camera or device fields",
+      "date": "Capture date",
+      "author": "Author or copyright",
+      "software": "Software or edit history",
+      "comment": "Comment or extra image",
+      "xmp": "XMP metadata",
+      "iptc": "IPTC metadata",
+      "location": "Location metadata",
+      "thumbnail": "Embedded thumbnail",
+      "other": "Metadata block"
+    },
+    "cleanAlready": "No removable metadata was found. You can still download a copy of the original file.",
+    "noGps": "No embedded GPS coordinates were detected. Text or visible clues in the image are outside metadata cleanup.",
+    "howTitle": "Inspect real blocks",
+    "howLocal": "The table reports each detected metadata group, its original byte offset and the size of the container block that was changed or removed.",
+    "verifyTitle": "Verify the media",
+    "verifyBody": "Before and after processing, the tool fingerprints the image or mdat ranges it copies without decoding. A mismatch stops the download as a safety check.",
+    "honestyTitle": "State the limit",
+    "honestyBody": "Metadata removal changes file claims. It cannot detect every AI generator, prove provenance or erase information already visible in pixels."
+  },
+  "metadataCleaner": {
+    "title": "Photo & Video Metadata Remover",
+    "seoTitle": "Free Photo & Video Metadata Remover — No Upload, Lossless",
+    "description": "Remove EXIF, GPS, device, date, C2PA and XMP metadata from JPEG, PNG, WebP, MP4, MOV and M4V files locally. Inspect exact blocks and keep orientation and color profiles.",
+    "intro": "Inspect and remove hidden metadata from photos and videos without uploading, recompressing or losing image orientation.",
+    "howTo": "Drop one or more files, review every detected metadata group and byte range, choose whether to keep capture dates or authorship, verify the media payload status, then download individual files or one ZIP.",
+    "keywords": [
+      "remove photo metadata",
+      "remove video metadata",
+      "EXIF remover",
+      "remove GPS from photo",
+      "C2PA remover",
+      "lossless metadata cleaner"
+    ]
+  },
+  "aiLabelRemover": {
+    "title": "AI Image Label & Metadata Remover",
+    "seoTitle": "Free AI Image Label Remover — C2PA & XMP Metadata, Local",
+    "description": "Remove C2PA Content Credentials, IPTC AI labels and hidden metadata from images and videos in your browser. Clearly separates file metadata from invisible watermarks and platform labels.",
+    "intro": "Remove AI-related metadata stored in a file, see exactly which C2PA, XMP or IPTC blocks were found, and understand what cannot be erased.",
+    "howTo": "Drop an image or video and inspect the detected C2PA, IPTC and AI-labelled XMP records. Download the cleaned copy only after the protected media payload matches its original fingerprint. Pixel watermarks and platform labels are not affected.",
+    "keywords": [
+      "remove AI label",
+      "remove C2PA metadata",
+      "IPTC AI label remover",
+      "AI image metadata",
+      "Content Credentials remover"
+    ]
+  },
+  "locationRemover": {
+    "title": "Remove Location from Photos & Videos",
+    "seoTitle": "Remove Location Metadata from Photos & Videos — Free & Local",
+    "description": "See exact embedded GPS coordinates, altitude and direction, then remove location metadata from JPEG, PNG, WebP, MP4, MOV and M4V without resizing, recompression or upload.",
+    "intro": "Reveal the GPS coordinates hidden in a photo or video, remove location records safely and keep orientation plus optional date and copyright fields.",
+    "howTo": "Drop a photo or video, check the decoded latitude, longitude, altitude, direction and timestamp, remove the location records, confirm the media payload fingerprint is unchanged and download the clean copy.",
+    "keywords": [
+      "remove location from photos",
+      "photo GPS remover",
+      "remove EXIF location",
+      "video GPS metadata",
+      "location metadata cleaner"
+    ]
   }
 }

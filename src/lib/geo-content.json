@@ -700,5 +700,71 @@
         { "q": "会检测哪些 robots.txt 中的 AI 爬虫？", "a": "会检查 Googlebot、OAI-SearchBot、PerplexityBot、Claude-SearchBot 等搜索与回答类爬虫，以及 GPTBot、CCBot、Google-Extended 等训练类爬虫，并按最长匹配的 Allow 或 Disallow 规则判断。" }
       ]
     }
+  },
+  "photo-metadata-remover": {
+    "en": {
+      "audience": "People sharing photos or videos publicly, journalists, photographers and teams that need to remove hidden EXIF, GPS, device and provenance metadata before publishing.",
+      "notFor": "Forensic preservation, recovering damaged files or guaranteed anonymity. Metadata cleanup cannot erase visible clues or invisible pixel watermarks.",
+      "example": "Drop a phone photo and export a phone video, inspect the GPS, device and C2PA rows, keep capture dates if required, then download both clean copies in one ZIP.",
+      "faq": [
+        { "q": "Are files uploaded to a server?", "a": "No. The file is read with browser APIs and cleaned on this device. The tool makes no upload request and keeps no file history." },
+        { "q": "Does cleanup reduce photo or video quality?", "a": "No pixel or video frame is decoded. JPEG, PNG and WebP metadata blocks are removed. For MP4, MOV and M4V, metadata boxes are overwritten in place by same-length free boxes, so the media payload and offsets stay unchanged." },
+        { "q": "Which formats are supported?", "a": "JPEG, PNG and WebP images plus MP4, MOV and M4V video containers. AVIF and HEIC are rejected because this version cannot rewrite their item location tables without risking damage." }
+      ]
+    },
+    "zh": {
+      "audience": "准备公开发布照片或视频的个人、摄影师、媒体和团队，需要在发布前移除隐藏的 EXIF、GPS、设备与来源元数据。",
+      "notFor": "电子取证、修复损坏文件或保证匿名。元数据清理无法抹去画面中的线索和像素里的不可见水印。",
+      "example": "拖入一张手机照片和一段手机视频，检查 GPS、设备和 C2PA 记录，按需保留拍摄日期，然后一次下载两个清理副本的 ZIP。",
+      "faq": [
+        { "q": "文件会上传到服务器吗？", "a": "不会。文件通过浏览器接口读取并在这台设备上清理，工具不发起上传请求，也不保存文件历史。" },
+        { "q": "清理会降低照片或视频质量吗？", "a": "不会解码任何像素或视频帧。JPEG、PNG、WebP 会移除元数据块。MP4、MOV、M4V 会用同长度的 free 盒原位覆盖元数据盒，媒体内容和偏移保持不变。" },
+        { "q": "支持哪些格式？", "a": "支持 JPEG、PNG、WebP 图片和 MP4、MOV、M4V 视频容器。当前版本不能在不损坏文件的情况下改写 AVIF 和 HEIC 的项目偏移表，因此会明确拒绝。" }
+      ]
+    }
+  },
+  "remove-ai-label": {
+    "en": {
+      "audience": "Creators and publishers who want to inspect and clear C2PA Content Credentials, IPTC AI labels and other metadata stored inside an image or video file.",
+      "notFor": "Removing invisible watermarks, hiding an AI-generated origin from a platform or avoiding disclosure rules. Removing metadata does not make synthetic content a real photograph.",
+      "example": "Drop an edited image, inspect its C2PA and XMP findings, confirm that the media payload fingerprint matches, then download a file without those metadata records.",
+      "faq": [
+        { "q": "Can this remove every AI label?", "a": "No. It removes C2PA, XMP and IPTC labels stored in the file. It cannot remove SynthID or another invisible watermark, a platform-side label, account history or a disclosure obligation." },
+        { "q": "Does a clean file prove the image is authentic?", "a": "No. Cleanup removes file-level claims. It does not verify the photographer, reconstruct provenance or determine whether pixels were generated or edited." },
+        { "q": "Can I see what was found before downloading?", "a": "Yes. Each finding shows its metadata group, original byte offset, container block size and available C2PA, XMP or EXIF evidence." }
+      ]
+    },
+    "zh": {
+      "audience": "需要检查和清除图片或视频文件内 C2PA 内容凭证、IPTC AI 标签及其它元数据的创作者和发布者。",
+      "notFor": "移除不可见水印、对平台隐瞒 AI 生成来源或规避披露规则。删除元数据不会让合成内容变成真实照片。",
+      "example": "拖入一张编辑过的图片，检查 C2PA 和 XMP 检测项，确认媒体内容指纹一致，再下载不含这些元数据记录的文件。",
+      "faq": [
+        { "q": "可以移除所有 AI 标签吗？", "a": "不能。它可以移除文件内的 C2PA、XMP 和 IPTC 标签，无法移除 SynthID 等不可见水印、平台侧标签、账号记录或披露义务。" },
+        { "q": "清理后能证明图片一定真实吗？", "a": "不能。清理只会移除文件层面的声明，不会核验拍摄者、重建来源或判断画面是否由 AI 生成或编辑。" },
+        { "q": "下载前能看到检测到了什么吗？", "a": "可以。每条记录都会显示元数据组、原始字节偏移、容器块大小，以及可读取的 C2PA、XMP 或 EXIF 依据。" }
+      ]
+    }
+  },
+  "remove-location-from-photos": {
+    "en": {
+      "audience": "People publishing phone photos or videos who want to see and remove embedded GPS coordinates, altitude, direction and location records before sharing.",
+      "notFor": "Situations where visible signs, reflections or scenery still reveal a place. Location metadata removal does not check or blur image content.",
+      "example": "Drop a phone photo, read the decoded latitude and longitude, remove the GPS and XMP location records, keep the original orientation and download the clean photo.",
+      "faq": [
+        { "q": "Does it show the hidden GPS location?", "a": "Yes. When GPS EXIF is present, the finding row shows decoded latitude, longitude, altitude, direction and the available GPS timestamp before you download." },
+        { "q": "Will the photo rotate after EXIF is removed?", "a": "No. The EXIF block is rebuilt and keeps the orientation value. Resolution, color-space essentials and the image payload are preserved without recompression." },
+        { "q": "Can location remain in the picture?", "a": "Yes. Street signs, house numbers, shop names, window views and visible geotags are pixel content and must be checked separately." }
+      ]
+    },
+    "zh": {
+      "audience": "准备公开发布手机照片或视频，希望先查看并移除内嵌 GPS 坐标、海拔、方向和位置记录的用户。",
+      "notFor": "画面中的路牌、倒影或景物本身仍会暴露地点的情况。位置元数据清理不会检查或模糊图片内容。",
+      "example": "拖入一张手机照片，查看解码后的经纬度，移除 GPS 和 XMP 位置记录，保留原始方向并下载清理后的照片。",
+      "faq": [
+        { "q": "能看到照片里隐藏的 GPS 位置吗？", "a": "可以。存在 GPS EXIF 时，检测记录会显示解码后的经纬度、海拔、方向和可用的 GPS 时间，再提供下载。" },
+        { "q": "删除 EXIF 后照片会旋转吗？", "a": "不会。工具会重建 EXIF 并保留方向值，同时保留分辨率、必要色彩空间和未经重编码的图像内容。" },
+        { "q": "画面里还可能保留位置吗？", "a": "可能。路牌、门牌、店名、窗外景物和画面里的定位文字都属于像素内容，需要另外检查。" }
+      ]
+    }
   }
 }

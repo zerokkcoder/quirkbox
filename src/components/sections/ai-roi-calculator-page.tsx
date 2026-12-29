@@ -33,7 +33,6 @@ export function AIRoiCalculatorPage({
           intro={messages.aiRoiCalculator.intro}
           howTo={messages.aiRoiCalculator.howTo}
           howToLabel={messages.tools.howToTitle}
-          geoLabels={messages.tools.geo}
         />
         <AIRoiCalculatorTool
           locale={locale}

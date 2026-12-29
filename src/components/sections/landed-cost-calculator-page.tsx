@@ -22,7 +22,6 @@ export function LandedCostCalculatorPage({ locale, messages }: { locale: Locale;
           intro={messages.landedCostCalculator.intro}
           howTo={messages.landedCostCalculator.howTo}
           howToLabel={messages.tools.howToTitle}
-          geoLabels={messages.tools.geo}
         />
         <LandedCostCalculatorTool
           locale={locale}

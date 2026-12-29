@@ -22,7 +22,6 @@ export function SeoScanPage({ locale, messages }: { locale: Locale; messages: Me
           intro={messages.seoScan.intro}
           howTo={messages.seoScan.howTo}
           howToLabel={messages.tools.howToTitle}
-          geoLabels={messages.tools.geo}
         />
         <SeoScanTool locale={locale} labels={messages.seoScan} />
       </div>

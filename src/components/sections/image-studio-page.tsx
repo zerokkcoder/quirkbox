@@ -35,7 +35,6 @@ export function ImageStudioPage({
           intro={messages.imageStudio.intro}
           howTo={messages.imageStudio.howTo}
           howToLabel={messages.tools.howToTitle}
-          geoLabels={messages.tools.geo}
         />
         <ImageStudioTool
           locale={locale}

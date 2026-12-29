@@ -7,6 +7,9 @@
 - [配色方案生成器](https://starrudder.cc/zh/tools/color-palette-generator): 输入一个种子色即可生成和谐配色，即时检查 WCAG 对比度与色盲模拟，并复制 CSS 变量或 Tailwind token。免注册、全部在浏览器完成。
 - [图片格式转换器](https://starrudder.cc/zh/tools/image-converter): 在浏览器中将图片于 PNG、JPG、WebP、AVIF、GIF、ICO、BMP 间互转，支持批量、压缩与尺寸调整。不上传、不注册。
 - [图片放大工具](https://starrudder.cc/zh/tools/image-upscaler): 在浏览器中把图片放大到 4K、8K 或 16K。快速模式不需模型，高品质模式在本地重建细节。不上传、不注册。
+- [照片和视频元数据清理](https://starrudder.cc/zh/tools/photo-metadata-remover): 在浏览器本地移除 JPEG、PNG、WebP、MP4、MOV 和 M4V 的 EXIF、GPS、设备、日期、C2PA 与 XMP 元数据，查看真实文件块并保留方向和色彩配置。
+- [AI 图片标签与元数据清理](https://starrudder.cc/zh/tools/remove-ai-label): 在浏览器中移除图片和视频的 C2PA 内容凭证、IPTC AI 标签及其它隐藏元数据，并明确区分文件元数据、不可见水印和平台标签。
+- [照片和视频位置信息清理](https://starrudder.cc/zh/tools/remove-location-from-photos): 查看内嵌的 GPS 经纬度、海拔和方向，在浏览器本地移除 JPEG、PNG、WebP、MP4、MOV 和 M4V 的位置元数据，不缩放、不重编码、不上传。
 - [Emoji 手机壁纸生成器](https://starrudder.cc/zh/tools/emoji-wallpaper): 在浏览器制作 4K emoji 壁纸。挑 emoji、排列与比例，再导出 PNG 或 JPG。
 - [渐变壁纸生成器](https://starrudder.cc/zh/tools/gradient-wallpaper-generator): 在浏览器拖动色标制作渐变壁纸，支持线性／径向／锥形，复制 CSS 或导出高清 PNG。不上传、不注册。
 - [像素头像生成器](https://starrudder.cc/zh/tools/pixel-avatar): 用种子生成独一无二的像素头像。选风格与配色，换一个或直接导出 PNG，免注册。

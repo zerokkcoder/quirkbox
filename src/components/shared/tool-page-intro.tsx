@@ -1,6 +1,6 @@
 import type { Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
-import type { Messages } from "@/lib/i18n";
+import { getMessages } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/seo";
 import { JsonLd } from "./json-ld";
 import geoContent from "@/lib/geo-content.json";
@@ -26,7 +26,6 @@ export function ToolPageIntro({
   intro,
   howTo,
   howToLabel,
-  geoLabels,
 }: {
   locale: Locale;
   pathname: string;
@@ -34,11 +33,11 @@ export function ToolPageIntro({
   intro: string;
   howTo: string;
   howToLabel: string;
-  geoLabels: Messages["tools"]["geo"];
 }) {
   const url = absoluteUrl(localizePath(locale, pathname));
   const language = locale === "zh" ? "zh-CN" : "en";
   const geo = getGeo(pathname, locale);
+  const geoLabels = getMessages(locale).tools.geo;
 
   const software = {
     "@context": "https://schema.org",

@@ -35,7 +35,6 @@ export function QrCodeGeneratorPage({
           intro={messages.qrCodeGenerator.intro}
           howTo={messages.qrCodeGenerator.howTo}
           howToLabel={messages.tools.howToTitle}
-          geoLabels={messages.tools.geo}
         />
         <QrCodeGeneratorTool
           locale={locale}
