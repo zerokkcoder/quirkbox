@@ -35,6 +35,10 @@
 ## Effects
 
 - [Website effects](https://starrudder.cc/effects): Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
+- [Infinite Marquee](https://starrudder.cc/effects/infinite-marquee): An endless seamless row of logos, reviews or announcements that pauses on hover and supports dragging and flicking.
+- [Before/After Slider](https://starrudder.cc/effects/before-after-slider): Stack two images and drag the centre handle to compare before and after.
+- [Typewriter](https://starrudder.cc/effects/typewriter): A real heading types itself letter by letter, cycles through phrases and keeps a blinking caret without shifting the layout.
+- [Light Switch](https://starrudder.cc/effects/light-switch): Pull a hanging cord to switch the whole page into smart dark mode while photos and videos keep their colours. Remember the choice for the next visit.
 - [Reading Ruler](https://starrudder.cc/effects/reading-ruler): Dim the page above and below a clear band that follows your pointer or finger.
 - [Tab Whisper](https://starrudder.cc/effects/tab-whisper): Temporarily change the tab title or icon when the visitor switches away, then restore both on return.
 - [Quote Share](https://starrudder.cc/effects/quote-share): Select a sentence to copy it, or create a link that opens the page at the chosen words.

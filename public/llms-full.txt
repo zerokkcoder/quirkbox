@@ -575,6 +575,30 @@ URL: https://starrudder.cc/effects
 
 Add snow, petals, confetti and interactive light to your site. Adjust effects live, copy free scripts or download an offline demo.
 
+## Infinite Marquee
+
+URL: https://starrudder.cc/effects/infinite-marquee
+
+An endless seamless row of logos, reviews or announcements that pauses on hover and supports dragging and flicking.
+
+## Before/After Slider
+
+URL: https://starrudder.cc/effects/before-after-slider
+
+Stack two images and drag the centre handle to compare before and after.
+
+## Typewriter
+
+URL: https://starrudder.cc/effects/typewriter
+
+A real heading types itself letter by letter, cycles through phrases and keeps a blinking caret without shifting the layout.
+
+## Light Switch
+
+URL: https://starrudder.cc/effects/light-switch
+
+Pull a hanging cord to switch the whole page into smart dark mode while photos and videos keep their colours. Remember the choice for the next visit.
+
 ## Reading Ruler
 
 URL: https://starrudder.cc/effects/reading-ruler
@@ -1392,7 +1416,7 @@ URL: https://starrudder.cc/pricing
 Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.
 
 USD 19.98
-All 134 effects and every future paid effect and tool
+All 138 effects and every future paid effect and tool
 Unlimited personal and client domains, commercial use and no branding
 Unlimited live SEO scans, scheduled publishing and site analytics
 At least three years of hosting and updates, continuing while the service operates

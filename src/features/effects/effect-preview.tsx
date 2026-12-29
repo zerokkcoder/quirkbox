@@ -57,6 +57,10 @@ import { readingRuler } from "./reading-ruler";
 import { tabWhisper } from "./tab-whisper";
 import { quoteShare } from "./quote-share";
 import { imageZoom } from "./image-zoom";
+import { infiniteMarquee } from "./infinite-marquee";
+import { beforeAfterSlider } from "./before-after-slider";
+import { typewriter } from "./typewriter";
+import { lightSwitch } from "./light-switch";
 import { exitPopup } from "./exit-popup";
 import { shippingBar } from "./shipping-bar";
 import { ageGate } from "./age-gate";
@@ -161,6 +165,10 @@ const renderers = {
   "tab-whisper": tabWhisper,
   "quote-share": quoteShare,
   "image-zoom": imageZoom,
+  "infinite-marquee": infiniteMarquee,
+  "before-after-slider": beforeAfterSlider,
+  "typewriter": typewriter,
+  "light-switch": lightSwitch,
   "exit-popup": exitPopup,
   "shipping-bar": shippingBar,
   "age-gate": ageGate,

@@ -23,6 +23,10 @@ import { readingRuler, rulerTop } from "../src/features/effects/reading-ruler.ts
 import { tabWhisper, safeFaviconUrl } from "../src/features/effects/tab-whisper.ts";
 import { quoteShare, quoteFragment } from "../src/features/effects/quote-share.ts";
 import { imageZoom, zoomTarget } from "../src/features/effects/image-zoom.ts";
+import { infiniteMarquee, wrapMarquee } from "../src/features/effects/infinite-marquee.ts";
+import { beforeAfterSlider, sliderPosition } from "../src/features/effects/before-after-slider.ts";
+import { typewriter, typewriterPhrases } from "../src/features/effects/typewriter.ts";
+import { lightSwitch, lightFilter } from "../src/features/effects/light-switch.ts";
 import { exitPopup } from "../src/features/effects/exit-popup.ts";
 import { shippingAmounts, shippingBar } from "../src/features/effects/shipping-bar.ts";
 import { ageGate } from "../src/features/effects/age-gate.ts";
@@ -410,6 +414,10 @@ test("interactive scene taps change motion and paused redraws keep the same pose
     ["tab-whisper", tabWhisper],
     ["quote-share", quoteShare],
     ["image-zoom", imageZoom],
+    ["infinite-marquee", infiniteMarquee],
+    ["before-after-slider", beforeAfterSlider],
+    ["typewriter", typewriter],
+    ["light-switch", lightSwitch],
     ["exit-popup", exitPopup],
     ["shipping-bar", shippingBar],
     ["age-gate", ageGate],
@@ -580,7 +588,8 @@ test("lunar phase wraps at new moon and reaches full near half a cycle", async (
 
 test("effects have unique routes, localized names and valid defaults", () => {
   assert.equal(new Set(effects.map(item => item.slug)).size, effects.length);
-  assert.deepEqual(effects.slice(0,8).map(item=>item.slug),[
+  assert.deepEqual(effects.slice(0,12).map(item=>item.slug),[
+    "infinite-marquee","before-after-slider","typewriter","light-switch",
     "reading-ruler","tab-whisper","quote-share","image-zoom",
     "reading-comfort","local-time","reading-progress","carbon-meter",
   ]);
@@ -727,4 +736,32 @@ test("quote links use safe text fragments and zoom targets stay within bounds", 
   assert.equal(wide.left,20);
   assert.equal(wide.top,110);
   assert.deepEqual(zoomTarget(0,50,800,600),{left:0,top:0,width:0,height:0});
+});
+
+test("marquee offsets wrap in both directions", () => {
+  assert.equal(wrapMarquee(110,100),10);
+  assert.equal(wrapMarquee(-10,100),90);
+  assert.equal(wrapMarquee(240,100),40);
+  assert.equal(wrapMarquee(20,0),0);
+  assert.equal(wrapMarquee(Number.NaN,100),0);
+});
+
+test("before and after slider clamps stored positions", () => {
+  assert.equal(sliderPosition("35"),35);
+  assert.equal(sliderPosition(120),100);
+  assert.equal(sliderPosition(-5),0);
+  assert.equal(sliderPosition(undefined),50);
+  assert.equal(sliderPosition("bad",48),48);
+});
+
+test("typewriter phrases trim separators and retain fallback text", () => {
+  assert.deepEqual(typewriterPhrases("  One idea  | Two ideas | ","Fallback"),["One idea","Two ideas"]);
+  assert.deepEqual(typewriterPhrases("", "Fallback phrase"),["Fallback phrase"]);
+  assert.deepEqual(typewriterPhrases(" | | ", "Fallback"),["Fallback"]);
+  assert.deepEqual(typewriterPhrases(" | ","   "),[]);
+});
+
+test("light switch dark filter is reversible and composes existing filters", () => {
+  assert.equal(lightFilter(),"invert(1) hue-rotate(180deg)");
+  assert.equal(lightFilter(" blur(2px) "),"invert(1) hue-rotate(180deg) blur(2px)");
 });

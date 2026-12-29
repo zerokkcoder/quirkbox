@@ -272,11 +272,27 @@ StarRudder costs USD 19.98 once for all current and future paid tools and effect
 
 ### Website effect previews and private builds
 
-Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 134 effects. Newest batches appear first. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
+Browse [/effects](/effects) or [/zh/effects](/zh/effects) to filter 138 effects. Newest batches appear first. Gallery cards link straight to localized detail pages with a live scene, controls, usage tips and related effects. Each page includes canonical and alternate links, a scene-specific social image and WebPage and BreadcrumbList structured data. Only the selected animation runs. Settings are saved per effect and version in the current tab when session storage is available.
 
 For website tools, put the matching markup in the page before loading the downloaded JS or hosted embed with `defer`. Use one example per tool.
 
 ```html
+<!-- Infinite marquee. Put any logos, reviews or announcements inside. -->
+<div data-sr-marquee>
+  <span>StarRudder</span>
+  <span>Daily ideas</span>
+  <span>Customer stories</span>
+</div>
+
+<!-- Before/after slider. Use two marked images or data attributes on an empty box. -->
+<div data-sr-before-after="16 / 9" data-sr-before="/before.webp" data-sr-after="/after.webp" data-sr-position="50"></div>
+
+<!-- Typewriter. The original heading stays as the no-JavaScript fallback. -->
+<h2 data-sr-typewriter="We build websites. | We shape ideas. | We bring pages to life.">We build websites.</h2>
+
+<!-- Light switch needs no markup. This optional marker changes its side and cord length. -->
+<span data-sr-light-switch="left" data-sr-light-length="120"></span>
+
 <!-- Reading ruler needs no markup; its toggle button appears on the page. -->
 
 <!-- Tab whisper. The marker is optional; both attributes override its defaults. -->
@@ -454,6 +470,14 @@ For website tools, put the matching markup in the page before loading the downlo
 <button type="button" data-sr-palette>Search pages</button>
 <a href="/pricing" data-sr-command="Pricing">See plans</a>
 ```
+
+Infinite Marquee turns the children of each `data-sr-marquee` container into a repeating flex row. It clones only decorative copies, removes duplicate IDs, marks copies hidden from assistive technology and makes their controls inert. Moving over the row or focusing it pauses motion. Dragging with a mouse or finger changes position and release continues with friction. While the container has focus, Space toggles the automatic pause and the arrow keys nudge the row. Reduced motion starts paused. The scrollbar stays hidden and vertical page scrolling remains available.
+
+Before/After Slider uses an invisible native range control over two images, so pointer dragging, touch and keyboard arrows work together. Mark each source image with `data-sr-before` and `data-sr-after`. An empty container can instead use `data-sr-before`, `data-sr-after` and an optional `data-sr-before-after="16 / 9"` aspect ratio. `data-sr-position` sets the initial percentage from 0 to 100. The overlay clips the second image at the handle position and exposes `aria-valuetext`. Existing source images remain untouched underneath, and removal restores the container's original style.
+
+Typewriter enhances real `data-sr-typewriter` headings. Separate phrases with `|`; the original heading text remains in the page without JavaScript. The script measures the longest phrase with a hidden copy and reserves that height to prevent jumping. A screen reader receives the complete set of phrases through the heading's accessible name while the animated text stays hidden. Typing, deletion, pause and caret blinking use one animation frame loop per heading. Reduced motion shows the first phrase in full, and removal restores the original child nodes and label.
+
+Light Switch adds a real pull-cord button at the top edge. Clicking or pressing it toggles a local smart dark mode: the page uses an invert and 180 degree hue rotation, while images, video, canvas, iframes and image-only background elements receive the opposite filter so their colours are preserved. The choice is stored in `localStorage` under `starrudder-light-switch`. A marker with `data-sr-light-switch="left"` and `data-sr-light-length="120"` moves and resizes the cord. Returning to light mode restores every original CSS filter and adds a brief flicker unless reduced motion is enabled. A body-wide filter can shift fixed elements and is a smart fallback for sites without hand-written dark colours. Background photos behind text can also shift; test those layouts before publishing.
 
 Reading Ruler adds a small toggle button at the bottom left. When enabled, two pointer-transparent layers dim everything above and below a clear horizontal band. Moving the pointer, dragging a finger, or using Arrow Up, Arrow Down, Home and End while the toggle has focus moves the band. The size setting controls the band height. Escape turns it off. Links, buttons and scrolling remain usable, and turning the ruler off removes both layers.
 

@@ -8,6 +8,22 @@ export const ranges = {
 
 export const effects = [
   {
+    slug: "infinite-marquee", category: "website", name: { zh: "无限跑马灯", en: "Infinite Marquee" }, tier: "pro", version: "0.1.0",
+    preview: "#233451", defaults: { color: "#9fe5ef", density: 22, speed: 25, size: 26, opacity: 100, seed: 169 },
+  },
+  {
+    slug: "before-after-slider", category: "website", name: { zh: "前后对比滑块", en: "Before/After Slider" }, tier: "pro", version: "0.1.0",
+    preview: "#34405b", defaults: { color: "#ffd38e", density: 20, speed: 25, size: 24, opacity: 100, seed: 170 },
+  },
+  {
+    slug: "typewriter", category: "website", name: { zh: "打字机标题", en: "Typewriter" }, tier: "pro", version: "0.1.0",
+    preview: "#1c3046", defaults: { color: "#8fe8e0", density: 22, speed: 25, size: 24, opacity: 100, seed: 171 },
+  },
+  {
+    slug: "light-switch", category: "website", name: { zh: "灯光开关", en: "Light Switch" }, tier: "pro", version: "0.1.0",
+    preview: "#302b43", defaults: { color: "#ffd08c", density: 20, speed: 25, size: 28, opacity: 100, seed: 172 },
+  },
+  {
     slug: "reading-ruler", category: "website", name: { zh: "阅读标尺", en: "Reading Ruler" }, tier: "pro", version: "0.1.0",
     preview: "#2e3047", defaults: { color: "#ffd089", density: 22, speed: 25, size: 30, opacity: 100, seed: 165 },
   },

@@ -19,7 +19,7 @@ const expiresAt = new Date(Date.now() + 600000);
 const server = createServer((req, res) => {
   const nonce = randomUUID();
   const connect = req.url === "/blocked" ? "'none'" : base.origin;
-  const media = req.url === "/lightbox" || req.url === "/image-zoom" || req.url === "/tab-whisper" ? "img-src data:;" :
+  const media = ["/lightbox","/image-zoom","/tab-whisper","/before-after-slider","/light-switch"].includes(req.url) ? "img-src data:;" :
     req.url === "/lite-video" ? "frame-src https://www.youtube-nocookie.com;" : "";
   res.setHeader("Content-Security-Policy", `default-src 'none'; ${media} script-src 'nonce-${nonce}' 'strict-dynamic'; connect-src ${connect}; base-uri 'none'`);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -42,6 +42,10 @@ const server = createServer((req, res) => {
     "/tab-whisper": '<span data-sr-tab-whisper="Your cart misses you" data-sr-tab-icon="auto"></span>',
     "/quote-share": '<article data-sr-quote-share>First selected sentence. Second sentence.</article>',
     "/image-zoom": '<img data-sr-zoom alt="Lake" width="120" height="80" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">',
+    "/infinite-marquee": '<div data-sr-marquee><span>First item</span><span>Second item</span></div>',
+    "/before-after-slider": '<div data-sr-before-after="2 / 1" data-sr-before="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-sr-after="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-sr-position="35"></div>',
+    "/typewriter": '<h2 data-sr-typewriter="First phrase | Longer second phrase">Original heading</h2>',
+    "/light-switch": '<span data-sr-light-switch="right" data-sr-light-length="120"></span><p>Switch sample</p><img id="light-photo" alt="Photo" width="40" height="30" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">',
     "/exit-popup": '<div hidden data-sr-exit>Before you go</div>',
     "/shipping-bar": '<div data-sr-shipping="5000" data-sr-cart="3200" data-sr-currency="USD"></div>',
     "/age-gate": '<div hidden data-sr-age="18">Restricted</div>',
@@ -317,6 +321,55 @@ try {
         await ready('!!document.querySelector("[role=dialog][aria-modal=true]")');
         await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
         await ready('!document.querySelector("[role=dialog][aria-modal=true]")');
+      }
+      if (item.slug === "infinite-marquee") {
+        assert.ok(await read('document.querySelectorAll("[data-sr-marquee] [aria-hidden=true]").length >= 1'));
+        await read('(()=>{const box=document.querySelector("[data-sr-marquee]");box.dispatchEvent(new PointerEvent("pointerenter",{pointerType:"mouse"}))})()');
+        const pausedAt=await read('document.querySelector("[data-sr-marquee] > div").style.transform');
+        await new Promise(resolve=>setTimeout(resolve,140));
+        assert.equal(await read('document.querySelector("[data-sr-marquee] > div").style.transform'),pausedAt);
+        await read('document.querySelector("[data-sr-marquee]").dispatchEvent(new PointerEvent("pointerleave",{pointerType:"mouse"}))');
+        await ready('document.querySelector("[data-sr-marquee] > div").style.transform !== ' + JSON.stringify(pausedAt));
+        const beforeDrag=await read('document.querySelector("[data-sr-marquee] > div").style.transform');
+        await read('(()=>{const box=document.querySelector("[data-sr-marquee]");box.dispatchEvent(new PointerEvent("pointerdown",{pointerId:1,isPrimary:true,button:0,clientX:400,bubbles:true}));box.dispatchEvent(new PointerEvent("pointermove",{pointerId:1,isPrimary:true,clientX:300,bubbles:true}));box.dispatchEvent(new PointerEvent("pointerup",{pointerId:1,isPrimary:true,clientX:300,bubbles:true}));box.focus();box.dispatchEvent(new KeyboardEvent("keydown",{key:" ",bubbles:true,cancelable:true}));return true})()');
+        await new Promise(resolve=>setTimeout(resolve,140));
+        const dragged=await read('document.querySelector("[data-sr-marquee] > div").style.transform');
+        assert.notEqual(dragged,beforeDrag);
+        await new Promise(resolve=>setTimeout(resolve,120));
+        assert.equal(await read('document.querySelector("[data-sr-marquee] > div").style.transform'),dragged);
+        await read('document.querySelector("[data-sr-marquee]").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true,cancelable:true})); true');
+        assert.notEqual(await read('document.querySelector("[data-sr-marquee] > div").style.transform'),dragged);
+      }
+      if (item.slug === "before-after-slider") {
+        assert.equal(await read('document.querySelector("input[type=range]").value'),"35");
+        assert.ok(await read('document.querySelector("input[type=range]").getAttribute("aria-valuetext").startsWith("35%")'));
+        await read('const input=document.querySelector("input[type=range]"); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"70"); input.dispatchEvent(new Event("input",{bubbles:true})); input.focus(); true');
+        assert.ok(await read('getComputedStyle(document.querySelector("[data-sr-before-after] > div > div")).clipPath.includes("70%")'));
+        await send("Input.dispatchKeyEvent", { type:"keyDown", key:"ArrowLeft" });
+        assert.equal(await read('document.querySelector("input[type=range]").value'),"69");
+      }
+      if (item.slug === "typewriter") {
+        await ready('document.querySelector("[data-sr-typewriter]").getAttribute("aria-label") === "First phrase Longer second phrase"');
+        assert.ok(await read('parseFloat(document.querySelector("[data-sr-typewriter]").style.minHeight) > 0'));
+        await ready('document.querySelector("[data-sr-typewriter] span[aria-hidden=true]").textContent === "First phrase"');
+        await ready('document.querySelector("[data-sr-typewriter] span[aria-hidden=true]").textContent === "Longer second phrase"');
+      }
+      if (item.slug === "light-switch") {
+        await ready('!!document.querySelector("[data-sr-light-switch-button]")');
+        assert.equal(await read('document.querySelector("[data-sr-light-switch-button]").style.right'),"22px");
+        await read('document.querySelector("[data-sr-light-switch-button]").click()');
+        await ready('document.querySelector("body").style.filter.includes("invert(1) hue-rotate(180deg)") && document.querySelector("#light-photo").style.filter.includes("invert(1) hue-rotate(180deg)")');
+        assert.equal(await read('localStorage.getItem("starrudder-light-switch")'),"dark");
+        assert.equal(await read('document.querySelector("[data-sr-light-switch-button]").getAttribute("aria-pressed")'),"true");
+        await read('document.querySelector("[data-sr-light-switch-button]").click()');
+        await ready('!document.querySelector("body").style.filter && !document.querySelector("#light-photo").style.filter');
+        assert.equal(await read('localStorage.getItem("starrudder-light-switch")'),"light");
+        await read('document.querySelector("[data-sr-light-switch-button]").click()');
+        await ready('document.querySelector("body").style.filter.includes("invert(1)")');
+        await visit("/light-switch");
+        await ready('document.querySelector("[data-sr-light-switch-button]")?.getAttribute("aria-pressed") === "true" && document.querySelector("body").style.filter.includes("invert(1)")');
+        await read('document.querySelector("[data-sr-light-switch-button]").click()');
+        await ready('!document.querySelector("body").style.filter');
       }
       if (item.slug === "exit-popup") {
         const leave = 'document.documentElement.dispatchEvent(new PointerEvent("pointerleave",{pointerType:"mouse",clientY:0}))';
@@ -755,6 +808,23 @@ try {
         if (item.slug === "image-zoom") {
           assert.equal(await read('!!document.querySelector("[role=dialog][aria-modal=true]")'), false);
           assert.deepEqual(await read('["role","tabindex","aria-label","aria-haspopup","style"].map(name=>document.querySelector("img[data-sr-zoom]").getAttribute(name))'), [null,null,null,null,null]);
+        }
+        if (item.slug === "infinite-marquee") {
+          assert.equal(await read('document.querySelector("[data-sr-marquee]").children.length'), 2);
+          assert.deepEqual(await read('["tabindex","role","aria-label","style"].map(name=>document.querySelector("[data-sr-marquee]").getAttribute(name))'), [null,null,null,null]);
+        }
+        if (item.slug === "before-after-slider") {
+          assert.equal(await read('!!document.querySelector("[data-sr-before-after] > div")'), false);
+          assert.equal(await read('document.querySelector("[data-sr-before-after]").getAttribute("style")'), null);
+        }
+        if (item.slug === "typewriter") {
+          assert.equal(await read('document.querySelector("[data-sr-typewriter]").textContent'), "Original heading");
+          assert.deepEqual(await read('["aria-label","style"].map(name=>document.querySelector("[data-sr-typewriter]").getAttribute(name))'), [null,null]);
+        }
+        if (item.slug === "light-switch") {
+          assert.equal(await read('!!document.querySelector("[data-sr-light-switch-button]")'), false);
+          assert.equal(await read('document.querySelector("body").getAttribute("style")'), null);
+          assert.equal(await read('document.querySelector("#light-photo").getAttribute("style")'), null);
         }
         if (item.slug === "age-gate") assert.equal(await read('document.querySelector("[data-sr-age]").hidden'), true);
         if (item.slug === "lite-video") {
