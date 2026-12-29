@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
 import { lightTrail, particles } from "../src/features/effects/particles.ts";
 import { effects, ranges } from "../src/features/effects/catalog.ts";
 import { isOpen, openNow } from "../src/features/effects/open-now.ts";
@@ -600,22 +599,8 @@ test("effects have unique routes, localized names and valid defaults", () => {
     "reading-ruler","tab-whisper","quote-share","image-zoom",
     "reading-comfort","local-time","reading-progress","carbon-meter",
   ]);
+  assert.equal(effects.length, 141);
   assert.equal(effects.filter(item => item.tier === "free").length, 4);
-  const progress = readFileSync("STARRUDDER_EFFECTS.md", "utf8");
-  const completed = [...progress.matchAll(/· \[([a-z-]+)\]\(src\/features\/effects\//g)].map(match => match[1]);
-  assert.deepEqual(completed.sort(), effects.map(item => item.slug).sort());
-  const remaining = (progress.match(/\]\(https:\/\/fluri\.xyz\/[^)]+\) \| 待开发 \|/g) ?? []).length;
-  assert.ok(progress.includes("已完成 " + effects.length + " 项同类效果，" + remaining + " 项待开发"));
-  assert.equal(completed.length + remaining, 141);
-  for (const section of progress.split(/^## /m)) {
-    const heading = section.match(/^([^\r\n]+)（(\d+)）/);
-    if (!heading) continue;
-    const [, category, total] = heading;
-    const rows = section.split("\n").filter(line => line.startsWith("| ["));
-    const summary = progress.split("\n").find(line => line.startsWith("| " + category + " |"));
-    assert.equal(rows.length, Number(total), category);
-    assert.equal(summary?.split("|").at(-2).trim(), String(rows.filter(row => row.includes("| 待开发 |")).length), category);
-  }
   for (const { slug, name, defaults, preview, version } of effects) {
     assert.match(slug, /^[a-z]+(?:-[a-z]+)*$/);
     assert.match(version, /^\d+\.\d+\.\d+$/);

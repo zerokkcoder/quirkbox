@@ -166,7 +166,7 @@ Keep `WAFFO_LIVE_PROCESSING_ENABLED=false` and `WAFFO_ENV` empty on the free dep
 
 `npm run test:waffo` exercises the live branch with simulated SDK responses, disposable signing keys and temporary MySQL orders. Checkout checks the offer environment, merchant, product and return URL. Reconciliation checks the environment on the order and every payment. Scheduled reconciliation, refund requests and mail delivery use the server-selected environment. Live behavior has only been exercised with local fixtures. The store is approved. Both live products and the webhook configuration passed read-only checks. Live delivery and payment acceptance remain pending.
 
-The bilingual workspace at `/dashboard` and `/zh/dashboard` separates website licenses from SEO access. It shows domain verification, the three most recent scans and the next setup step. The usage page keeps ten scans. Desktop navigation collapses during client navigation. Mobile navigation opens in a dialog. Business buyers can view daily impressions at `/dashboard/analytics` or `/zh/dashboard/analytics`. The effect picker is part of My websites.
+The bilingual workspace at `/dashboard` and `/zh/dashboard` separates the lifetime license from SEO access and website management. The overview shows the license status and live SEO allowance without a domain quota, then the next setup step and three most recent scans. The usage page keeps ten scans. Desktop navigation collapses during client navigation. Mobile navigation opens in a dialog. Lifetime buyers can view daily impressions at `/dashboard/analytics` or `/zh/dashboard/analytics`. The effect picker is part of My websites.
 
 The `202612270011_effect_sites` migration adds per-order website slots. Open `/dashboard/sites` or `/zh/dashboard/sites` with a paid test order. Each hostname uses one slot, including www. Publish the displayed TXT record at `_starrudder.<hostname>` and verify it after propagation. The site key is public and cannot authorize account changes. Unlinking frees the slot. DNS verification does not indicate the hosted script is installed.
 
@@ -547,7 +547,7 @@ Opening hours can span midnight. Invalid hours, identical opening and closing ti
 
 Hotspots use percentages from the left and top. The wishlist stores same-origin product URLs and names in `localStorage` under `starrudder.wishlist.v1`. Use public product links without secrets. With storage blocked, selections last only for the current page. The gallery demo uses memory only. Open the palette with Ctrl/Cmd + K, then use arrows, Enter or Escape.
 
-All effects support previews and hosting. The [theme checklist](STARRUDDER_EFFECTS.md) tracks the remaining references. With the dev server on port 4000, run `node --experimental-strip-types scripts/test-effect-demos.mjs` to check desktop and mobile layouts, reduced motion, pause, playback and colour changes in Chrome.
+All 141 effects support previews and hosting. With the dev server on port 4000, run `node --experimental-strip-types scripts/test-effect-demos.mjs` to check desktop and mobile layouts, reduced motion, pause, playback and colour changes in Chrome.
 
 The glass navigation, glass toasts, dynamic island and page transition detail pages and offline HTML files show interactive demos. Install the hosted script or downloaded JS after the page markup to use the live behavior.
 
