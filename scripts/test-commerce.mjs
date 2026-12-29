@@ -72,6 +72,14 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
     await db.user.deleteMany({ where: { id: userId } });
     await db.$disconnect();
   });
+  for (const prefix of ["", "/zh"]) {
+    const response = await fetch("http://localhost:4000" + prefix + "/dashboard", { headers: { cookie: "sr-session=" + token } });
+    assert.equal(response.status, 200);
+    const markup = (await response.text()).replace(/<script[\s\S]*?<\/script>/g, "");
+    assert.ok(markup.includes(prefix ? "尚未授权" : "Not licensed"));
+    assert.ok(markup.includes(prefix ? "SEO 联网扫描" : "Live SEO scans"));
+    assert.ok(!markup.includes(prefix ? "已用域名" : "Domains used"));
+  }
   await db.adminUser.create({ data: {
     id: adminId, username: merchantId, passwordHash: await hashPassword(randomUUID()), mustChange: false, superAdmin: true,
     sessions: { create: { digest: digest(adminToken), expiresAt } },
@@ -107,7 +115,8 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
       assert.equal((await requestFile("../snow")).status, 404);
       assert.equal((await requestFile("winter", { ...winter.defaults, color: "</script>" })).status, 400);
       const paidGrant = await db.entitlement.create({ data: { ...where, resource: "fireworks", version: proBundle.version, period: "1", startsAt, expiresAt } });
-      for (const item of effects.filter(e => e.tier === "pro" && e.slug !== "glass-rain")) {
+      for (const [index, item] of effects.filter(e => e.tier === "pro" && e.slug !== "glass-rain").entries()) {
+        if (index % 40 === 0) await db.authLimit.deleteMany({ where: { key: digest("download:" + userId) } });
         const settings = { ...item.defaults, density: 91 };
         if (item.slug === "bunting") {
           assert.equal((await requestFile(item.slug, { ...settings, label: "</script>" })).status, 400);
@@ -207,6 +216,16 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         assert.equal(unlimited.effects.length, effects.length);
         assert.equal((await accessFor({ userId })).proUntil.getUTCFullYear(), 9999);
         assert.equal((await requestFile("glass-rain")).status, 200);
+        for (const prefix of ["", "/zh"]) {
+          const response = await fetch(base + prefix + "/dashboard", { headers: { cookie: "sr-session=" + token } });
+          assert.equal(response.status, 200);
+          const html = await response.text();
+          const markup = html.replace(/<script[\s\S]*?<\/script>/g, "");
+          assert.ok(markup.includes(prefix ? "买断授权" : "Lifetime license"));
+          assert.ok(markup.includes(prefix ? "已授权" : "Licensed"));
+          assert.ok(markup.includes(prefix ? "已包含在买断授权中" : "Included with lifetime access"));
+          assert.ok(!markup.includes(prefix ? "已用域名" : "Domains used"));
+        }
       } finally {
         await db.entitlement.deleteMany({ where: membership });
         await db.payment.deleteMany({ where: membership });
@@ -412,10 +431,10 @@ test("private orders, scoped payment identifiers and independent licenses", asyn
         const page = await workspace(prefix + "/dashboard/sites");
         assert.ok(page.includes(tracked.domain) && !page.includes(tracked.key));
         assert.ok(page.includes(prefix + "/checkout/result?order=" + fixture.id));
-        assert.ok(page.includes(prefix ? ">重新选择套餐<" : ">Choose a new plan<"));
+        assert.ok(page.includes(prefix ? ">查看买断方案<" : ">View lifetime access<"));
       }
       const expiredHome = await workspace("/zh/dashboard");
-      assert.ok(expiredHome.includes(">过期套餐与网站<") && expiredHome.includes("/zh/dashboard/orders#all-access-v1"));
+      assert.ok(expiredHome.includes(">已过期授权与网站<") && expiredHome.includes("/zh/dashboard/orders#all-access-v1"));
       const moduleUrl = tracking + "?rules=1&revision=1";
       assert.equal((await fetch(tracking, { headers })).status, 404);
       assert.equal((await fetch(moduleUrl, { headers })).status, 404);

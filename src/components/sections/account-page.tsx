@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, Globe, History, Monitor, ScanSearch, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, History, Monitor, ScanSearch, ShieldCheck } from "lucide-react";
 import { siteConfig, type Locale } from "@/config/site";
 import { SiteShell } from "@/components/shared/site-shell";
 import { Harbor } from "@/components/shared/harbor";
@@ -86,8 +86,8 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
     licenses: messages.commerce.licenses, orders: messages.commerce.orders, security: l.security };
   const showUsage = overview || tab === "billing";
   const plans = showUsage || tab === "analytics" || tab === "sites" ? await sitePlans(userId) : [];
+  const lifetime = plans.some(plan => plan.limit === null);
   const sites = plans.flatMap(plan => plan.sites);
-  const limit = plans.some(plan => plan.limit === null) ? "∞" : plans.reduce((total, plan) => total + (plan.limit ?? 0), 0);
   const verified = sites.filter(site => site.verifiedAt).length;
   const history = tab === "sites" || (showUsage && !plans.length) ? await expiredSitePlans(userId) : [];
   const expired = !plans.length && history.length > 0;
@@ -160,32 +160,35 @@ async function Dashboard({ locale, section = [], search, result = false }: Props
               </article>)}
             </section>}
             {showUsage && <>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:col-span-2">
-                <Link prefetch={false} href={path(expired ? "/dashboard/sites" : "/dashboard/licenses")} className={panel + " col-span-2 hover:border-primary/40 max-sm:gap-1 sm:col-span-1"}>
-                  <h2 className="flex items-center gap-2 text-sm font-semibold"><BadgeCheck className="size-5 text-primary" aria-hidden />{w.hosting}</h2>
-                  <p className="text-xl font-bold">{planName}</p>
-                  {plans.length ? plans.map(plan => {
-                    if (plan.limit === null) return <p key={plan.id}>{messages.sites.lifetime}</p>;
-                    const days = Math.ceil((+plan.expiresAt - +now) / 86400000);
-                    return <p key={plan.id} className="text-xs leading-5 text-muted-foreground">
-                      {process.env.NODE_ENV !== "production" && <span className="block font-semibold text-amber-700 dark:text-amber-300">{w.test}</span>}
-                      {plans.length > 1 && plan.name + " · "}{messages.sites.until} {time.format(plan.expiresAt)} UTC
-                      <strong className={days <= 7 ? "block text-amber-800 dark:text-amber-300" : "block"}>
-                        {days <= 1 ? w.lastDay : w.daysLeft.replace("{count}", String(days))}
-                      </strong>
-                    </p>;
-                  }) : <p className="text-xs leading-5 text-muted-foreground">{expired ? history[0].name + " · " + date.format(history[0].expiresAt) + " UTC" : w.empty}</p>}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:col-span-2">
+                <Link prefetch={false} href={path(expired ? "/dashboard/sites" : plans.length ? "/dashboard/licenses" : "/pricing")} data-testid="account-license" className={panel + " hover:border-primary/40"}>
+                  <h2 className="flex items-center gap-2 text-sm font-semibold"><BadgeCheck className="size-5 text-primary" aria-hidden />{lifetime || !(plans.length || expired) ? w.hosting : w.access}</h2>
+                  {lifetime ? <>
+                    <p className="text-xl font-bold">{w.licensed}</p>
+                    {process.env.NODE_ENV !== "production" && <span className="block text-xs font-semibold text-amber-700 dark:text-amber-300">{w.test}</span>}
+                    <p className="text-xs leading-5 text-muted-foreground">{w.lifetimeHint}</p>
+                  </> : plans.length ? <>
+                    <p className="text-xl font-bold">{planName}</p>
+                    {plans.map(plan => {
+                      const days = Math.ceil((+plan.expiresAt - +now) / 86400000);
+                      return <p key={plan.id} className="text-xs leading-5 text-muted-foreground">
+                        {process.env.NODE_ENV !== "production" && <span className="block font-semibold text-amber-700 dark:text-amber-300">{w.test}</span>}
+                        {plans.length > 1 && plan.name + " · "}{messages.sites.until} {time.format(plan.expiresAt)} UTC
+                        <strong className={days <= 7 ? "block text-amber-800 dark:text-amber-300" : "block"}>
+                          {days <= 1 ? w.lastDay : w.daysLeft.replace("{count}", String(days))}
+                        </strong>
+                      </p>;
+                    })}
+                  </> : <>
+                    <p className="text-xl font-bold">{expired ? w.inactive : w.notPurchased}</p>
+                    <p className="text-xs leading-5 text-muted-foreground">{expired ? history[0].name + " · " + date.format(history[0].expiresAt) + " UTC" : w.empty}</p>
+                  </>}
                 </Link>
-                <Link prefetch={false} href={path("/dashboard/sites")} className={panel + " hover:border-primary/40 max-sm:gap-2 max-sm:p-3"}>
-                  <h2 className="flex items-center gap-2 text-sm font-semibold"><Globe className="size-5 text-teal-600 dark:text-teal-300" aria-hidden />{messages.sites.limit}</h2>
-                  <p className="text-xl font-bold tabular-nums">{sites.length} <span className="text-base text-muted-foreground">/ {limit}</span></p>
-                  <p className="text-xs leading-5 text-muted-foreground">{messages.sites.verified} {verified} · {messages.sites.connected} {connected}</p>
-                </Link>
-                <Link href={path("/tools/seo-scan")} className={panel + " hover:border-primary/40 max-sm:gap-2 max-sm:p-3"}>
+                <Link href={path("/tools/seo-scan")} className={panel + " hover:border-primary/40"}>
                   <h2 className="flex items-center gap-2 text-sm font-semibold"><ScanSearch className="size-5 text-violet-600 dark:text-violet-300" aria-hidden />{w.quota}</h2>
                   {access ? <>
                     <p className="text-xl font-bold tabular-nums" data-testid="account-quota">{access.pro ? w.unlimited : access.remaining + " / " + trialLimit}</p>
-                    <p className="text-xs leading-5 text-muted-foreground">{access.proUntil?.getUTCFullYear() === 9999 ? messages.sites.lifetime : access.proUntil ? l.active + " " + date.format(access.proUntil) + " UTC" : w.balance}</p>
+                    <p className="text-xs leading-5 text-muted-foreground">{access.proUntil?.getUTCFullYear() === 9999 ? w.included : access.proUntil ? l.active + " " + date.format(access.proUntil) + " UTC" : w.balance}</p>
                   </> : <p role="alert">{l.unavailable}</p>}
                 </Link>
               </div>
