@@ -69,7 +69,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   let inquiry;
   const requests = [];
   const local = globalThis.fetch;
-  let host = "checkout.waffo.ai";
+  let host = "checkout-sandbox.waffo.ai";
   let prodEnabled = false;
   let catalogAmount = "12.34";
   const taxCategory = "digital_goods";
@@ -112,7 +112,7 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(await checkStore(client, { ...offer, amountMinor: 100 }), false);
   const pay = () => checkout(offer, user.id, origin + "/zh/checkout/result");
   const [a, b] = await Promise.all([pay(), pay()]);
-  assert.ok(a.checkoutUrl.endsWith("#token=fixture"));
+  assert.equal(a.checkoutUrl, "https://checkout-sandbox.waffo.ai/store/checkout/cs_fixture#token=fixture");
   assert.equal(a.orderId, b.orderId);
   assert.equal(requests[0].metadata.requestId, requests[1].metadata.requestId);
   assert.equal(requests[0].priceSnapshot, undefined);
@@ -122,6 +122,10 @@ test("Pancake test checkout, signed notifications and account isolation", async 
   assert.equal(orderBenefits({ ...snapshot, benefitSnapshot: { ...editions[0], domains: 100 } }), undefined);
   assert.ok(matchesBenefits({ ...snapshot, benefitSnapshot: null }, { version: "0.1.0" }));
   assert.equal(await db.payment.count({ where: merchant }), 1);
+  for (const next of ["checkout.waffo.ai", "pay.waffo.com", "pancake.waffo.ai"]) {
+    host = next;
+    assert.equal((await pay()).checkoutUrl, "https://" + next + "/store/checkout/cs_fixture#token=fixture");
+  }
   host = "checkout.waffo.ai.example.invalid";
   await assert.rejects(pay(), /Invalid session/);
   const headers = { cookie: "sr-session=" + token };

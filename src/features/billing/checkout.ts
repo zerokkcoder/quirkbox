@@ -19,6 +19,15 @@ export function purchaseQuote(offer: Offer) {
     offer.amountMinor, offer.period, offer.benefits.id, siteConfig.termsVersion].join("/");
 }
 
+function isWaffoUrl(value: string): boolean {
+  let url: URL;
+  try { url = new URL(value); } catch { return false; }
+  if (url.protocol !== "https:") return false;
+  return ["waffo.ai", "waffo.com"].some(
+    domain => url.hostname === domain || url.hostname.endsWith(`.${domain}`),
+  );
+}
+
 // Read the same blocking orders again under the buyer lock before creating a payment.
 async function existingPurchase(tx: Prisma.TransactionClient, userId: string, offer: Offer) {
   const { environment, merchantId, sku, period: billingPeriod } = offer;
@@ -109,11 +118,8 @@ export async function checkout(offer: Offer, userId: string, returnUrl: string) 
     metadata: { requestId, sku, version, ...(attempt.legacy ? {} : { benefitId: offer.benefits.id }), productId, planId: offer.planId, revision: String(offer.planRevision) },
   }, { idempotencyKey: requestId });
   const url = new URL(result.checkoutUrl);
-  const hosted = url.origin === "https://checkout.waffo.ai" ||
-    (url.origin === "https://pancake.waffo.ai" && /^\/store\/[\w-]+\/checkout\/cs_[\w-]+$/.test(url.pathname));
-  if (!hosted || url.username || url.password ||
-    !/^cs_[a-zA-Z0-9-]+$/.test(result.sessionId) || !url.pathname.endsWith("/checkout/" + result.sessionId) ||
-    !url.hash.startsWith("#token=") || !result.token || url.hash !== "#token=" + result.token ||
+  if (!isWaffoUrl(result.checkoutUrl) || url.username || url.password ||
+    !/^cs_[a-zA-Z0-9-]+$/.test(result.sessionId) || !result.token ||
     !(Date.parse(result.expiresAt) > Date.now())) throw Error("Invalid session");
-  return { orderId, checkoutUrl: url.href };
+  return { orderId, checkoutUrl: result.checkoutUrl };
 }
