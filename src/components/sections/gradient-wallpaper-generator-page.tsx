@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/shared/page-header";
 import { SiteShell } from "@/components/shared/site-shell";
 import { ToolPageIntro } from "@/components/shared/tool-page-intro";
+import { WallpaperSiteLink } from "@/components/shared/wallpaper-site-link";
 import {
   GradientWallpaperGeneratorTool,
   type GradientState,
@@ -44,6 +45,7 @@ export function GradientWallpaperGeneratorPage({
           shareLabels={messages.share}
           initialState={initialState}
         />
+        <WallpaperSiteLink labels={messages.wallpaperSite} />
       </div>
     </SiteShell>
   );

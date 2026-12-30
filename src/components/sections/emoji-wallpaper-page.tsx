@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/shared/page-header";
 import { SiteShell } from "@/components/shared/site-shell";
 import { ToolPageIntro } from "@/components/shared/tool-page-intro";
+import { WallpaperSiteLink } from "@/components/shared/wallpaper-site-link";
 import { EmojiWallpaperTool, type EmojiWallpaperState } from "@/features/emoji-wallpaper/components/emoji-wallpaper-tool";
 import type { Locale } from "@/config/site";
 import { localizePath } from "@/i18n/navigation";
@@ -37,6 +38,7 @@ export function EmojiWallpaperPage({
           shareLabels={messages.share}
           initialState={initialState}
         />
+        <WallpaperSiteLink labels={messages.wallpaperSite} />
       </div>
     </SiteShell>
   );

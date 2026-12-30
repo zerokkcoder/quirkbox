@@ -7,6 +7,7 @@
     "main": "Main navigation",
     "tools": "Tools",
     "effects": "Effects",
+    "wallpapers": "Wallpapers",
     "docs": "Installation",
     "pricing": "Pricing",
     "about": "About",
@@ -633,6 +634,11 @@
     "alsoBody": "These tools run here for free. Effects are separate embeddable website animations; preview them in the library and see lifetime access when you need all of them.",
     "effectsCta": "Browse website effects",
     "pricingCta": "See lifetime access"
+  },
+  "wallpaperSite": {
+    "title": "Need ready-made wallpapers?",
+    "body": "Visit StarRudder Wallpapers for phone and desktop backgrounds from the same team.",
+    "cta": "Open wallpaper site"
   },
   "tools": {
     "title": "Tool directory",

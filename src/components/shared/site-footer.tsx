@@ -28,6 +28,9 @@ export function SiteFooter({
             <Link href={localizePath(locale, "/docs")} className="text-muted-foreground hover:text-foreground">
               {messages.nav.docs}
             </Link>
+            <a href="https://wallpaper.starrudder.cc/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+              {messages.nav.wallpapers} ↗
+            </a>
             {(["privacy", "terms"] as const).map(key => (
               <Link key={key} href={localizePath(locale, "/" + key)} className="text-muted-foreground hover:text-foreground">
                 {messages.legal[key].title}
