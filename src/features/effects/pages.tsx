@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { JsonLd } from "@/components/shared/json-ld";
 import { plans } from "@/config/plans";
+import { checkoutEnabled } from "@/features/billing/checkout";
+import { PricingLink } from "@/features/billing/checkout-button";
 import { SiteShell } from "@/components/shared/site-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig, type Locale } from "@/config/site";
@@ -89,6 +91,8 @@ export async function EffectDetail(props: Props) {
   const messages = getMessages(locale);
   const l = messages.effects;
   const free = item.tier === "free";
+  const selling = process.env.NODE_ENV === "production" && checkoutEnabled();
+  const buyLabel = l.buyEffect.replace("{price}", plans[0].usd.toFixed(2));
   const source = free ? readFileSync(`build/free/${item.slug}.js`, "utf8") : "";
   const path = localizePath(locale, pathname);
   const { title, description } = effectSeo(item, locale);
@@ -113,9 +117,8 @@ export async function EffectDetail(props: Props) {
               <strong className="text-3xl font-bold tracking-tight">{free ? l.free : "USD " + plans[0].usd}</strong>
               <span className="text-sm text-muted-foreground">{free ? "HTML · JavaScript" : messages.pricing.lifetime}</span>
             </div>
-            <Link href={free ? "#customize" : localizePath(locale, "/pricing")} className={buttonVariants({ className: "h-12 text-base" })}>
-              {free ? l.use : l.plans}<ArrowRight />
-            </Link>
+            {free ? <Link href="#customize" className={buttonVariants({ className: "h-12 text-base" })}>{l.use}<ArrowRight /></Link> :
+              <PricingLink locale={locale} selling={selling} labels={messages.commerce} buy={buyLabel} guestLabel={buyLabel} />}
             <p className="text-sm leading-6 text-muted-foreground">{free ? l.freeNote : l.proNote}</p>
             <Link className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
               href={localizePath(locale, free ? "/docs" : "/dashboard/sites")}><Check size={16} />{free ? l.install : l.manage}</Link>
@@ -125,7 +128,7 @@ export async function EffectDetail(props: Props) {
     </div>
     <div className="page-shell pb-16">
       <div id="customize" className="scroll-mt-20">
-        <Preview key={item.slug} item={item} locale={locale} editor={{ labels: l, source }} />
+        <Preview key={item.slug} item={item} locale={locale} selling={selling} editor={{ labels: l, source, commerce: messages.commerce }} />
       </div>
       {free && <TrialGuide item={item} locale={locale} labels={l} />}
       <section className="mt-12 max-w-3xl">

@@ -393,6 +393,7 @@
     "embed": "Paste the snippet just before the closing tag of your container. It adds a transparent layer. The scene background is only for previews.",
     "planned": "Try it free. Purchase to download JS and offline HTML or use website hosting.",
     "plans": "Compare plans",
+    "buyEffect": "Buy lifetime access · USD {price}",
     "docs": "Website effect installation guide",
     "hostedTitle": "Website effect hosting",
     "hostedSteps": [

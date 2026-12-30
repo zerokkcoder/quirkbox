@@ -9,8 +9,8 @@ import { useContext, useState } from "react";
 import type { Locale } from "@/config/site";
 import { Button, buttonVariants } from "@/components/ui/button";
 
-export function PricingLink({ locale, selling, labels, buy }: {
-  locale: Locale; selling: boolean; labels: Messages["commerce"]; buy: string;
+export function PricingLink({ locale, selling, labels, buy, guestLabel }: {
+  locale: Locale; selling: boolean; labels: Messages["commerce"]; buy: string; guestLabel?: string;
 }) {
   const purchases = useContext(PricingContext);
   const sku = "all-access-v1";
@@ -19,7 +19,7 @@ export function PricingLink({ locale, selling, labels, buy }: {
   if (purchases && purchases !== "guest" && !kind) return null;
   const orders = localizePath(locale, "/dashboard/orders");
   const guest = purchases === "guest";
-  const label = guest ? labels.loginBuy : !kind ? labels.orders : kind === "buy" ? buy : labels[kind];
+  const label = guest ? guestLabel ?? labels.loginBuy : !kind ? labels.orders : kind === "buy" ? buy : labels[kind];
   return <Link prefetch={false} href={guest ? localizePath(locale, "/login") + "?next=" + encodeURIComponent(orders) : orders + "#" + sku}
     className={buttonVariants({ variant: kind === "owned" ? "outline" : "default",
       className: "mt-auto h-auto min-h-11 rounded-xl text-center whitespace-normal" })}>

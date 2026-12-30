@@ -285,11 +285,12 @@ const renderers = {
   "mesh-gradient": meshGradient,
   snow: snowfall, "cherry-blossoms": cherryBlossoms, confetti, "star-trail": starTrail, fireworks, "glass-rain": glassRain };
 
-export default function EffectPreview({ item, locale, close, editor }: {
+export default function EffectPreview({ item, locale, close, editor, selling = false }: {
   item: Effect;
   locale: Locale;
   close?: () => void;
-  editor?: { labels: Messages["effects"]; source: string };
+  editor?: { labels: Messages["effects"]; source: string; commerce: Messages["commerce"] };
+  selling?: boolean;
 }) {
   const zh = locale === "zh";
   const fields = zh ? { density: "密度", speed: "速度", size: "尺寸", opacity: "不透明度", seed: "随机种子" }
@@ -404,7 +405,7 @@ export default function EffectPreview({ item, locale, close, editor }: {
         {controls}
       </section>
       <div className="min-w-0 rounded-3xl border bg-card shadow-sm">
-        <ExportPanel item={item} locale={locale} labels={l} source={editor.source} settings={settings} />
+        <ExportPanel item={item} locale={locale} labels={l} commerce={editor.commerce} source={editor.source} settings={settings} selling={selling} />
       </div>
       </div>
     </div>;

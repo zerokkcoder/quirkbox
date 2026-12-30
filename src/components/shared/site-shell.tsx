@@ -27,7 +27,9 @@ export function SiteShell({
   accountEmail?: string;
 }) {
   const { main, signedIn, loginEnabled, unavailable, purchases } = useSessionStatus(pathname, accountEmail);
-  const isToolDetail = /^\/tools\/[^/]+$/u.test(pathname.replace(/^\/zh(?=\/|$)/u, ""));
+  const normalizedPath = pathname.replace(/^\/zh(?=\/|$)/u, "");
+  const toolSlug = /^\/tools\/([^/]+)$/u.exec(normalizedPath)?.[1];
+  const showSupport = toolSlug === "countdown-timer-generator" || toolSlug === "cookie-banner-generator";
   useLayoutEffect(() => { document.documentElement.lang = locale; }, [locale]);
   return (
     <LocaleProvider locale={locale} messages={messages}>
@@ -55,7 +57,7 @@ export function SiteShell({
         >
           <PricingContext value={purchases}>
             {children}
-            {isToolDetail ? <ToolSupportPrompt locale={locale} labels={messages.tools.support} /> : null}
+            {showSupport ? <ToolSupportPrompt locale={locale} labels={messages.tools.support} /> : null}
           </PricingContext>
         </main>
         <SiteFooter locale={locale} messages={messages} />

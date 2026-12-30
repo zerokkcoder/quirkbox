@@ -393,6 +393,7 @@
     "embed": "把代码放在目标容器的结束标签前。只会添加透明动效层，场景背景仅用于预览。",
     "planned": "免费调试，付费后可下载 JS 和离线 HTML，或使用网站托管。",
     "plans": "查看方案",
+    "buyEffect": "购买永久使用权 · USD {price}",
     "docs": "网站特效安装指南",
     "hostedTitle": "网站特效托管",
     "hostedSteps": [

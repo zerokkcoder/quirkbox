@@ -3,21 +3,24 @@ import Link from "next/link";
 import { Copy, Download } from "lucide-react";
 import type { Locale } from "@/config/site";
 import type { Messages } from "@/lib/i18n";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { downloadBlob } from "@/features/image-studio/lib/output";
 import { localizePath } from "@/i18n/navigation";
 import type { Effect } from "./catalog";
 import type { Settings } from "./runtime";
 import { effectScript } from "./export";
+import { plans } from "@/config/plans";
+import { PricingLink } from "@/features/billing/checkout-button";
 
-export function ExportPanel({ item, locale, labels: l, source, settings }: {
-  item: Effect; locale: Locale; labels: Messages["effects"]; source: string; settings: Settings;
+export function ExportPanel({ item, locale, labels: l, commerce, source, settings, selling }: {
+  item: Effect; locale: Locale; labels: Messages["effects"]; commerce: Messages["commerce"]; source: string; settings: Settings; selling: boolean;
 }) {
   const manual = useRef<HTMLTextAreaElement>(null);
   const [result, setResult] = useState<{ settings: Settings; message: string }>();
   const panel = "grid gap-3 p-5 text-sm";
   const [busy, setBusy] = useState(false);
   const free = item.tier === "free";
+  const buyLabel = l.buyEffect.replace("{price}", plans[0].usd.toFixed(2));
   const script = free ? effectScript(item, source, settings) : "";
   const code = "<script>\n" + script + "\n</script>";
   const html = (js: string) => `<!doctype html><html lang="${locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -79,7 +82,7 @@ pause(motion.matches);motion.onchange=()=>{if(motion.matches)pause(true)};
       <summary className="cursor-pointer font-medium">{l.code}</summary>
       <textarea ref={manual} readOnly value={code} aria-label={l.code} dir="ltr" spellCheck={false} onFocus={e => e.target.select()}
         className="mt-2 h-40 w-full rounded-xl bg-slate-950 p-3 font-mono text-xs text-emerald-200" />
-    </details> : <Link className={buttonVariants({ variant: "outline", className: "h-11" })} href={localizePath(locale, "/pricing")}>{l.plans}</Link>}
+    </details> : <PricingLink locale={locale} selling={selling} labels={commerce} buy={buyLabel} guestLabel={buyLabel} />}
     <p className="text-xs leading-5 text-muted-foreground">{l.embed}</p>
     <Link className="text-primary hover:underline" href={localizePath(locale, "/docs")}>{l.install}</Link>
   </div>;
