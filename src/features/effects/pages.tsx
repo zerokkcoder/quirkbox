@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { JsonLd } from "@/components/shared/json-ld";
@@ -13,6 +14,7 @@ import { absoluteUrl, buildMetadata } from "@/lib/seo";
 import { effects, type Effect } from "./catalog";
 import { EffectCard, Gallery } from "./gallery";
 import { Preview } from "./preview-button";
+import { TrialGuide } from "./trial-guide";
 
 export function effectsMetadata(locale: Locale) {
   const { title, description } = getMessages(locale).effects;
@@ -125,6 +127,7 @@ export async function EffectDetail(props: Props) {
       <div id="customize" className="scroll-mt-20">
         <Preview key={item.slug} item={item} locale={locale} editor={{ labels: l, source }} />
       </div>
+      {free && <TrialGuide item={item} locale={locale} labels={l} />}
       <section className="mt-12 max-w-3xl">
         <h2 className="text-2xl font-bold">{l.tipsTitle}</h2>
         <p className="mt-3 leading-7 text-muted-foreground">{l.tips[item.slug]}</p>
@@ -155,6 +158,31 @@ export function DocsPage({ locale }: { locale: Locale }) {
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{l.docs}</h1>
       <p className="leading-7 text-muted-foreground">{l.intro}</p>
       <p className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm leading-6">{l.scope}</p>
+      <section className="grid gap-5 rounded-2xl border bg-card p-5 sm:p-6">
+        <div>
+          <h2 className="text-2xl font-bold">{l.verifiedTitle}</h2>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{l.verifiedNote}</p>
+        </div>
+        {([
+          { title: l.htmlResult, steps: l.htmlSteps, before: "/data/install-results/html-before.webp", after: "/data/install-results/html-after.webp" },
+          { title: l.wordpressResult, steps: l.wordpressSteps, before: "/data/install-results/wordpress-before.webp", after: "/data/install-results/wordpress-after.webp" },
+        ]).map(result => (
+          <article key={result.title} className="grid gap-4 border-t pt-5">
+            <h3 className="text-xl font-bold">{result.title}</h3>
+            <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 marker:text-primary">
+              {result.steps.map(step => <li key={step}>{step}</li>)}
+            </ol>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {([["before", result.before], ["after", result.after]] as const).map(([kind, src]) => (
+                <figure key={kind} className="overflow-hidden rounded-xl border bg-muted/40">
+                  <Image src={src} alt={l[kind] + " · " + result.title} width={960} height={520} className="aspect-[960/520] w-full object-cover" />
+                  <figcaption className="border-t px-3 py-2 text-xs font-medium text-muted-foreground">{l[kind]}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </article>
+        ))}
+      </section>
       <pre className="overflow-x-auto rounded-2xl bg-slate-950 p-5 text-sm leading-7 text-emerald-200"><code>{`<section class="hero">
   <h2>StarRudder</h2>
   <script src="/snow.js"></script>
@@ -175,6 +203,12 @@ export function DocsPage({ locale }: { locale: Locale }) {
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p>
           </section>)}
       </div>
+      <section className="rounded-2xl border bg-card p-5">
+        <h2 className="text-xl font-bold">{l.troubleshootTitle}</h2>
+        <ul className="mt-3 grid gap-2 text-sm leading-6 text-muted-foreground">
+          {l.troubleshoot.map(item => <li key={item} className="flex gap-2"><span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />{item}</li>)}
+        </ul>
+      </section>
       <p className="text-sm leading-6">{l.maintenance}</p>
       {siteConfig.effectsGallery && <Link className={buttonVariants({ className: "h-11" })} href={localizePath(locale, "/effects")}>{l.library}</Link>}
     </article>

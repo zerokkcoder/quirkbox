@@ -52,12 +52,12 @@ export function SiteConsent({ labels: l }: { labels: Messages["siteConsent"] }) 
       {panel === "notice" && (
         <section aria-labelledby="consent-heading" data-testid="site-notice"
           onKeyDown={e => { if (e.key === "Escape") close(); }}
-          className="fixed inset-x-0 bottom-0 z-50 border-t bg-card/95 px-3 py-3 text-left text-card-foreground shadow-[0_-8px_28px_rgba(15,23,42,.14)] backdrop-blur sm:px-5">
-          <div className="page-shell flex flex-col gap-3 sm:flex-row sm:items-center">
+          className="fixed inset-x-0 bottom-0 z-50 border-t bg-card/95 px-3 py-2.5 text-left text-card-foreground shadow-[0_-8px_28px_rgba(15,23,42,.14)] backdrop-blur sm:px-5 sm:py-3">
+          <div className="page-shell flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
             <div className="flex min-w-0 flex-1 items-start gap-2.5">
               <CookieIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
               <div className="min-w-0">
-                <h2 ref={heading} tabIndex={-1} id="consent-heading" className="text-sm font-semibold outline-none">{l.heading}</h2>
+                <h2 ref={heading} tabIndex={-1} id="consent-heading" className="sr-only text-sm font-semibold outline-none sm:not-sr-only">{l.heading}</h2>
                 <p className="mt-0.5 line-clamp-1 text-xs leading-5 text-muted-foreground sm:line-clamp-none sm:text-sm">{l.message}</p>
               </div>
             </div>

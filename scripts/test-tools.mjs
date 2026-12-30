@@ -4,8 +4,8 @@ import { setTimeout as wait } from "node:timers/promises";
 import { base, withChrome } from "./chrome.mjs";
 
 await withChrome(async send => {
-  const tools = readdirSync("src/app/tools", { withFileTypes: true })
-    .filter(item => item.isDirectory() && existsSync(join("src/app/tools", item.name, "page.tsx")));
+  const tools = readdirSync("src/app/(en)/tools", { withFileTypes: true })
+    .filter(item => item.isDirectory() && existsSync(join("src/app/(en)/tools", item.name, "page.tsx")));
   const slugs = tools.map(tool => tool.name);
   let passed = 0;
   for (const name of [...slugs, "trial.html"]) {

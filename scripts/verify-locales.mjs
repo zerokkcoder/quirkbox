@@ -4,8 +4,8 @@ import { effects } from "../src/features/effects/catalog.ts";
 import { siteConfig } from "../src/config/site.ts";
 
 const base = process.argv[2] ?? "http://127.0.0.1:4000";
-const slugs = readdirSync("src/app/tools", { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && existsSync(`src/app/tools/${entry.name}/page.tsx`))
+const slugs = readdirSync("src/app/(en)/tools", { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && existsSync(`src/app/(en)/tools/${entry.name}/page.tsx`))
   .map((entry) => entry.name);
 const effectPaths = ["/effects", ...effects.map(item => "/effects/" + item.slug), "/docs"];
 const routes = ["/", "/pricing", ...effectPaths, "/about", "/privacy", "/terms", "/tools", ...slugs.map((slug) => "/tools/" + slug)];
