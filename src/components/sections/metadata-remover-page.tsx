@@ -14,13 +14,13 @@ export function MetadataRemoverPage({
   messages,
   pageKey,
   slug,
-  mode,
+  initialMode,
 }: {
   locale: Locale;
   messages: Messages;
   pageKey: PageKey;
   slug: string;
-  mode: MetadataMode;
+  initialMode: MetadataMode;
 }) {
   const page = messages[pageKey];
   return (
@@ -35,7 +35,7 @@ export function MetadataRemoverPage({
           howTo={page.howTo}
           howToLabel={messages.tools.howToTitle}
         />
-        <MetadataRemoverTool mode={mode} labels={messages.metadataRemover} />
+        <MetadataRemoverTool initialMode={initialMode} labels={messages.metadataRemover} />
       </div>
     </SiteShell>
   );

@@ -14,8 +14,6 @@ const tools = [
   ["image-converter", "imageStudio"],
   ["image-upscaler", "upscaler"],
   ["photo-metadata-remover", "metadataCleaner"],
-  ["remove-ai-label", "aiLabelRemover"],
-  ["remove-location-from-photos", "locationRemover"],
   ["snake-game", "snakeGame"],
   ["tetris-game", "tetrisGame"],
   ["emoji-wallpaper", "emojiWallpaper"],

@@ -1,6 +1,6 @@
 # StarRudder — full tool list
 
-> Create, convert and calculate for free. No sign-up needed.
+> Convert, clean, calculate and create in your browser without an account. Many file tasks stay on your device; map and name services are the exceptions.
 
 ## Color Palette Generator
 
@@ -65,11 +65,11 @@ FAQ:
 - Q: Does it work on mobile?
   A: Mobile output is capped at 4K. Try Fast first. AI mode needs enough memory and a compatible WebGPU or WebAssembly runtime.
 
-## Photo & Video Metadata Remover
+## Photo, Video & AI Metadata Cleanup
 
 URL: https://starrudder.cc/tools/photo-metadata-remover
 
-Remove EXIF, GPS, device, date, C2PA and XMP metadata from JPEG, PNG, WebP, MP4, MOV and M4V files locally. Inspect exact blocks and keep orientation and color profiles.
+Clean hidden metadata from JPEG, PNG, WebP, MP4, MOV and M4V files in one local tool. Choose all metadata, GPS location only or AI labels, inspect exact blocks and keep media payloads unchanged.
 
 Who it is for: People sharing photos or videos publicly, journalists, photographers and teams that need to remove hidden EXIF, GPS, device and provenance metadata before publishing.
 
@@ -85,48 +85,6 @@ FAQ:
   A: No pixel or video frame is decoded. JPEG, PNG and WebP metadata blocks are removed. For MP4, MOV and M4V, metadata boxes are overwritten in place by same-length free boxes, so the media payload and offsets stay unchanged.
 - Q: Which formats are supported?
   A: JPEG, PNG and WebP images plus MP4, MOV and M4V video containers. AVIF and HEIC are rejected because this version cannot rewrite their item location tables without risking damage.
-
-## AI Image Label & Metadata Remover
-
-URL: https://starrudder.cc/tools/remove-ai-label
-
-Remove C2PA Content Credentials, IPTC AI labels and hidden metadata from images and videos in your browser. Clearly separates file metadata from invisible watermarks and platform labels.
-
-Who it is for: Creators and publishers who want to inspect and clear C2PA Content Credentials, IPTC AI labels and other metadata stored inside an image or video file.
-
-Who it is not for: Removing invisible watermarks, hiding an AI-generated origin from a platform or avoiding disclosure rules. Removing metadata does not make synthetic content a real photograph.
-
-Example: Drop an edited image, inspect its C2PA and XMP findings, confirm that the media payload fingerprint matches, then download a file without those metadata records.
-
-FAQ:
-
-- Q: Can this remove every AI label?
-  A: No. It removes C2PA, XMP and IPTC labels stored in the file. It cannot remove SynthID or another invisible watermark, a platform-side label, account history or a disclosure obligation.
-- Q: Does a clean file prove the image is authentic?
-  A: No. Cleanup removes file-level claims. It does not verify the photographer, reconstruct provenance or determine whether pixels were generated or edited.
-- Q: Can I see what was found before downloading?
-  A: Yes. Each finding shows its metadata group, original byte offset, container block size and available C2PA, XMP or EXIF evidence.
-
-## Remove Location from Photos & Videos
-
-URL: https://starrudder.cc/tools/remove-location-from-photos
-
-See exact embedded GPS coordinates, altitude and direction, then remove location metadata from JPEG, PNG, WebP, MP4, MOV and M4V without resizing, recompression or upload.
-
-Who it is for: People publishing phone photos or videos who want to see and remove embedded GPS coordinates, altitude, direction and location records before sharing.
-
-Who it is not for: Situations where visible signs, reflections or scenery still reveal a place. Location metadata removal does not check or blur image content.
-
-Example: Drop a phone photo, read the decoded latitude and longitude, remove the GPS and XMP location records, keep the original orientation and download the clean photo.
-
-FAQ:
-
-- Q: Does it show the hidden GPS location?
-  A: Yes. When GPS EXIF is present, the finding row shows decoded latitude, longitude, altitude, direction and the available GPS timestamp before you download.
-- Q: Will the photo rotate after EXIF is removed?
-  A: No. The EXIF block is rebuilt and keeps the orientation value. Resolution, color-space essentials and the image payload are preserved without recompression.
-- Q: Can location remain in the picture?
-  A: Yes. Street signs, house numbers, shop names, window views and visible geotags are pixel content and must be checked separately.
 
 ## Retro Snake
 

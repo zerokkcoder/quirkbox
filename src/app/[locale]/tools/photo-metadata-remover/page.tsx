@@ -15,9 +15,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return buildMetadata({ locale, title: messages.metadataCleaner.seoTitle, description: messages.metadataCleaner.description, pathname: "/tools/photo-metadata-remover", keywords: messages.metadataCleaner.keywords });
 }
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ mode?: string }> }) {
   const locale = assertPrefixedLocale((await params).locale);
   if (!locale) notFound();
   await connection();
-  return <MetadataRemoverPage locale={locale} messages={getMessages(locale)} pageKey="metadataCleaner" slug="photo-metadata-remover" mode="all" />;
+  const { mode } = await searchParams;
+  return <MetadataRemoverPage locale={locale} messages={getMessages(locale)} pageKey="metadataCleaner" slug="photo-metadata-remover" initialMode={mode === "ai" || mode === "location" ? mode : "all"} />;
 }

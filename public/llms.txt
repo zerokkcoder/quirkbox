@@ -1,15 +1,13 @@
 # StarRudder
 
-> Create, convert and calculate for free. No sign-up needed.
+> Convert, clean, calculate and create in your browser without an account. Many file tasks stay on your device; map and name services are the exceptions.
 
 ## Tools
 
 - [Color Palette Generator](https://starrudder.cc/tools/color-palette-generator): Generate a harmonious color palette from one seed color. Check WCAG contrast, simulate color blindness, and copy CSS variables or Tailwind tokens — no signup.
 - [Image Converter](https://starrudder.cc/tools/image-converter): Convert images between PNG, JPEG, WebP, AVIF, GIF, ICO and BMP entirely in your browser. Batch convert, resize and compress locally — no uploads, no signup.
 - [Image Upscaler](https://starrudder.cc/tools/image-upscaler): Enlarge photos to 4K, 8K or 16K in your browser. Fast mode uses no model; high-quality mode rebuilds detail locally. No upload, no signup.
-- [Photo & Video Metadata Remover](https://starrudder.cc/tools/photo-metadata-remover): Remove EXIF, GPS, device, date, C2PA and XMP metadata from JPEG, PNG, WebP, MP4, MOV and M4V files locally. Inspect exact blocks and keep orientation and color profiles.
-- [AI Image Label & Metadata Remover](https://starrudder.cc/tools/remove-ai-label): Remove C2PA Content Credentials, IPTC AI labels and hidden metadata from images and videos in your browser. Clearly separates file metadata from invisible watermarks and platform labels.
-- [Remove Location from Photos & Videos](https://starrudder.cc/tools/remove-location-from-photos): See exact embedded GPS coordinates, altitude and direction, then remove location metadata from JPEG, PNG, WebP, MP4, MOV and M4V without resizing, recompression or upload.
+- [Photo, Video & AI Metadata Cleanup](https://starrudder.cc/tools/photo-metadata-remover): Clean hidden metadata from JPEG, PNG, WebP, MP4, MOV and M4V files in one local tool. Choose all metadata, GPS location only or AI labels, inspect exact blocks and keep media payloads unchanged.
 - [Retro Snake](https://starrudder.cc/tools/snake-game): Play a fast, private retro Snake game in your browser. Use arrow keys, WASD, swipe or the on-screen pad, with pause, wall wrapping and three speeds.
 - [Retro Tetris](https://starrudder.cc/tools/tetris-game): Play a free retro Tetris game with a 10×20 board, seven-piece bag, ghost piece, wall kicks, three speeds, sound effects, fullscreen and local high scores.
 - [Emoji Wallpaper Maker](https://starrudder.cc/tools/emoji-wallpaper): Make a 4K emoji wallpaper in your browser. Pick emoji, pattern and aspect ratio, then download PNG or JPG.

@@ -553,6 +553,15 @@
   "pricing": {
     "title": "One payment. Full access.",
     "description": "Pay once for every current and future paid StarRudder tool and effect. Unlimited websites. No renewal.",
+    "whatTitle": "What website effects are",
+    "whatBody": "Effects are small scripts you can embed in your own website to add interactive animations such as snow, particles, motion and visual reveals. They are separate from the free browser tools and keep working with your own HTML or JS download.",
+    "previewTitle": "Effect previews",
+    "previewBody": "A few examples from the library. Open any card to see the full preview and installation options.",
+    "browseEffects": "Browse all effects",
+    "accessTitle": "Lifetime usage rights",
+    "hostingTitle": "Hosted service and updates",
+    "hostingNote": "Lifetime usage rights and the hosting commitment are separate. You can keep using downloadable files even after the hosted service ends.",
+    "loginNote": "Buying requires email sign-in so this lifetime license, downloads and orders can be restored on another device. Free tools never require an account.",
     "planned": "Coming soon",
     "browse": "Explore free tools",
     "preview": "Checkout is currently unavailable.",
@@ -579,7 +588,7 @@
       },
       "access": {
         "title": "What happens to earlier orders?",
-        "body": "Existing orders keep their original term and domain allowance. You can buy lifetime access at any time."
+        "body": "Older 30-day or 365-day purchases keep their original dates and domain allowance. They do not renew automatically, are not charged again and do not convert automatically. A new lifetime purchase is optional."
       }
     },
     "purchase": "Buy in Orders",
@@ -594,8 +603,12 @@
     "failed": "Couldn't open X. Please try again."
   },
   "home": {
-    "title": "Everyday browser tools",
-    "description": "Create, convert and calculate for free. No sign-up needed."
+    "title": "Free local browser tools",
+    "description": "Convert, clean, calculate and create in your browser without an account. Many file tasks stay on your device; map and name services are the exceptions.",
+    "alsoTitle": "Free tools and website effects",
+    "alsoBody": "The free tools run here without signing up. Effects are separate embeddable animations for your own website. Browse their previews here, and use lifetime access when you want every effect and paid tool.",
+    "effectsCta": "Browse website effects",
+    "pricingCta": "See lifetime access"
   },
   "tools": {
     "title": "Tool directory",
@@ -1969,7 +1982,7 @@
   },
   "siteConsent": {
     "heading": "Cookies & local storage",
-    "message": "May we remember your theme and cache public exchange rates and model prices on this device? Tools work without these options. Ads and usage analytics are off.",
+    "message": "May we remember your theme and cache public exchange rates and model prices on this device? Tools work without these options. Ads are off; access statistics store daily page totals and a rotating anonymous visitor hash.",
     "details": "We remember this decision for 180 days. Withdrawing clears the corresponding option. Pomodoro progress and travel footprints stay on this device when you use those tools.",
     "theme": "Remember my theme",
     "cache": "Cache public rates and model prices",
@@ -2832,6 +2845,13 @@
     "merge": "Your trial balance could not be synced. Open SEO Scan to retry."
   },
   "metadataRemover": {
+    "modeTitle": "Cleanup mode",
+    "modeHint": "All modes process files locally without re-encoding. Switching modes reprocesses files already in the list.",
+    "modes": {
+      "all": "All metadata",
+      "location": "Location only",
+      "ai": "AI labels"
+    },
     "processing": "Reading file blocks…",
     "dropTitle": "Drop photos or videos here",
     "dropHint": "Files stay on this device. Metadata is inspected at the byte level and the media payload is never re-encoded.",
@@ -2895,11 +2915,11 @@
     "honestyBody": "Metadata removal changes file claims. It cannot detect every AI generator, prove provenance or erase information already visible in pixels."
   },
   "metadataCleaner": {
-    "title": "Photo & Video Metadata Remover",
-    "seoTitle": "Free Photo & Video Metadata Remover — No Upload, Lossless",
-    "description": "Remove EXIF, GPS, device, date, C2PA and XMP metadata from JPEG, PNG, WebP, MP4, MOV and M4V files locally. Inspect exact blocks and keep orientation and color profiles.",
-    "intro": "Inspect and remove hidden metadata from photos and videos without uploading, recompressing or losing image orientation.",
-    "howTo": "Drop one or more files, review every detected metadata group and byte range, choose whether to keep capture dates or authorship, verify the media payload status, then download individual files or one ZIP.",
+    "title": "Photo, Video & AI Metadata Cleanup",
+    "seoTitle": "Free Photo, Video, GPS & AI Metadata Cleaner — Local & Lossless",
+    "description": "Clean hidden metadata from JPEG, PNG, WebP, MP4, MOV and M4V files in one local tool. Choose all metadata, GPS location only or AI labels, inspect exact blocks and keep media payloads unchanged.",
+    "intro": "One local cleaner for all hidden metadata, location records and AI labels. Choose the mode that matches your task before adding files.",
+    "howTo": "Choose All metadata, Location only or AI labels, then drop one or more files. Review the detected blocks and byte ranges, choose whether to keep dates or authorship where available, verify the media fingerprint, and download files or a ZIP.",
     "keywords": [
       "remove photo metadata",
       "remove video metadata",

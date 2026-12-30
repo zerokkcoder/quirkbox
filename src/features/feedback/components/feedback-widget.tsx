@@ -89,7 +89,7 @@ export function FeedbackWidget({ locale, labels: l }: { locale: Locale; labels: 
       >
         <div className="flex max-h-[min(90dvh,46rem)] flex-col">
           <header className="flex shrink-0 items-center justify-between border-b px-5 py-4">
-            <h2 id="feedback-title" className="text-lg font-bold">{l.title}</h2>
+            <p id="feedback-title" className="text-lg font-bold">{l.title}</p>
             <Button type="button" size="icon" variant="ghost" disabled={state === "sending"} onClick={close} aria-label={l.close}><XIcon /></Button>
           </header>
 

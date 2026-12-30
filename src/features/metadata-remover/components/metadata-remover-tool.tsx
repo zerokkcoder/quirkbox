@@ -46,18 +46,19 @@ const KIND_KEYS: Record<FindingKind, keyof Labels["kinds"]> = {
 };
 
 export function MetadataRemoverTool({
-  mode,
+  initialMode = "all",
   labels: l,
 }: {
-  mode: MetadataMode;
+  initialMode?: MetadataMode;
   labels: Labels;
 }) {
+  const [mode, setMode] = useState<MetadataMode>(initialMode);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [options, setOptions] = useState<CleanOptions>({
-    preserveDates: mode === "location",
-    preserveAuthorship: mode === "location",
+    preserveDates: initialMode === "location",
+    preserveAuthorship: initialMode === "location",
   });
   const inputRef = useRef<HTMLInputElement>(null);
   const entriesRef = useRef(entries);
@@ -75,7 +76,7 @@ export function MetadataRemoverTool({
     };
   }, []);
 
-  async function processFiles(files: File[], settings = options) {
+  async function processFiles(files: File[], settings = options, activeMode = mode) {
     const accepted = files.filter(file => file.size > 0);
     if (!accepted.length) return;
     setBusy(true);
@@ -84,7 +85,7 @@ export function MetadataRemoverTool({
       const id = `${Date.now()}-${nextId.current++}`;
       try {
         const bytes = new Uint8Array(await file.arrayBuffer());
-        const result = cleanMetadata(bytes, mode, settings);
+        const result = cleanMetadata(bytes, activeMode, settings);
         if (!result.ok) {
           next.push({ id, file, error: result.reason });
           continue;
@@ -99,7 +100,7 @@ export function MetadataRemoverTool({
     if (inputRef.current) inputRef.current.value = "";
   }
 
-  async function reprocess(nextOptions: CleanOptions) {
+  async function reprocess(nextOptions: CleanOptions, nextMode = mode) {
     setOptions(nextOptions);
     const previous = entriesRef.current;
     if (!previous.length || busy) return;
@@ -108,7 +109,7 @@ export function MetadataRemoverTool({
     for (const entry of previous) {
       try {
         const bytes = new Uint8Array(await entry.file.arrayBuffer());
-        const result = cleanMetadata(bytes, mode, nextOptions);
+        const result = cleanMetadata(bytes, nextMode, nextOptions);
         updated.push(result.ok ? { ...entry, result, error: undefined } : { ...entry, result: undefined, error: result.reason });
       } catch {
         updated.push({ ...entry, result: undefined, error: "invalid" });
@@ -116,6 +117,14 @@ export function MetadataRemoverTool({
     }
     setEntries(updated);
     setBusy(false);
+  }
+
+  function changeMode(nextMode: MetadataMode) {
+    if (busy || nextMode === mode) return;
+    const nextOptions = nextMode === "location" ? { preserveDates: true, preserveAuthorship: true } : options;
+    setMode(nextMode);
+    setOptions(nextOptions);
+    if (entriesRef.current.length) void reprocess(nextOptions, nextMode);
   }
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
@@ -154,6 +163,25 @@ export function MetadataRemoverTool({
 
   return (
     <div className="grid min-w-0 gap-5">
+      <section className="grid gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:p-5">
+        <div>
+          <h2 className="font-bold">{l.modeTitle}</h2>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">{l.modeHint}</p>
+        </div>
+        <div role="tablist" aria-label={l.modeTitle} className="grid gap-2 sm:grid-cols-3">
+          {(["all", "location", "ai"] as const).map(item => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={mode === item}
+              disabled={busy}
+              onClick={() => changeMode(item)}
+              className="cursor-pointer rounded-xl border px-4 py-3 text-sm font-semibold text-muted-foreground aria-selected:border-primary aria-selected:bg-primary/10 aria-selected:text-primary disabled:cursor-wait"
+            >{l.modes[item]}</button>
+          ))}
+        </div>
+      </section>
       <section className="overflow-hidden rounded-3xl border bg-card shadow-sm">
         <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(270px,0.42fr)]">
           <div

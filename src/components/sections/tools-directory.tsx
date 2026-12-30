@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Harbor } from "@/components/shared/harbor";
-import { LayoutGridIcon, SearchIcon } from "lucide-react";
+import { ArrowUpRightIcon, LayoutGridIcon, SearchIcon, SparklesIcon } from "lucide-react";
 import { ToolCard } from "@/components/shared/tool-card";
 import type { Locale } from "@/config/site";
+import { localizePath } from "@/i18n/navigation";
 import type { Messages } from "@/lib/i18n";
 import { toolGroups } from "@/lib/tools-catalog";
 
@@ -12,12 +14,15 @@ export function ToolsDirectory({
   locale,
   messages,
   heading,
+  showEffects = false,
 }: {
   locale: Locale;
   messages: Messages;
-  heading: Messages["home"];
+  heading: Messages["home"] | Messages["tools"];
+  showEffects?: boolean;
 }) {
   const labels = messages.tools;
+  const extras = "alsoTitle" in heading ? heading : null;
   const groups = toolGroups(messages);
   const [selected, setSelected] = useState("all");
   const [query, setQuery] = useState("");
@@ -42,6 +47,16 @@ export function ToolsDirectory({
       <Harbor className="mt-6 px-5 py-7 sm:px-9 sm:py-10 lg:px-12 lg:py-12">
         <h1 className="text-3xl font-bold tracking-[-0.045em] sm:text-4xl md:max-lg:max-w-[50%] lg:text-[2.75rem] xl:text-5xl">{heading.title}</h1>
         <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground md:max-lg:max-w-[48%] lg:text-base">{heading.description}</p>
+        {showEffects && extras && <div className="mt-4 grid max-w-2xl gap-3 rounded-2xl border bg-card/80 p-3.5 text-sm shadow-sm backdrop-blur-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div>
+            <p className="flex items-center gap-2 font-semibold"><SparklesIcon aria-hidden className="size-4 text-primary" />{extras.alsoTitle}</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">{extras.alsoBody}</p>
+          </div>
+          <div className="flex flex-wrap gap-2 sm:justify-end">
+            <Link href={localizePath(locale, "/effects")} className="inline-flex items-center gap-1 rounded-lg border bg-background px-3 py-2 text-xs font-semibold hover:border-primary/50">{extras.effectsCta}<ArrowUpRightIcon aria-hidden className="size-3.5" /></Link>
+            <Link href={localizePath(locale, "/pricing")} className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/85">{extras.pricingCta}<ArrowUpRightIcon aria-hidden className="size-3.5" /></Link>
+          </div>
+        </div>}
         <label className="mt-6 flex max-w-lg md:max-lg:max-w-[48%] items-center gap-3 rounded-xl border bg-card px-4 shadow-sm focus-within:ring-2 focus-within:ring-primary">
           <SearchIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
           <input
@@ -56,7 +71,7 @@ export function ToolsDirectory({
       </Harbor>
 
       <div className="mt-4 mb-5 flex items-center justify-between gap-4 border-b sm:mt-7">
-        <div role="group" aria-label={labels.categoriesLabel} className="grid w-full grid-cols-3 gap-x-1 sm:flex sm:flex-wrap sm:gap-x-5 lg:gap-x-7">
+        <div role="group" aria-label={labels.categoriesLabel} className="flex w-full min-w-0 flex-wrap gap-x-2 gap-y-1 sm:gap-x-5 lg:gap-x-7">
           {filters.map(({ id, icon, title }) => (
             <button
               key={id}

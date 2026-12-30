@@ -1,7 +1,7 @@
 "use client";
 
 import { PricingContext, useSessionStatus } from "@/features/account/use-session-status";
-import type { ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import type { Locale } from "@/config/site";
 import type { Messages } from "@/lib/i18n";
 import { LocaleProvider } from "@/components/shared/locale-provider";
@@ -28,9 +28,10 @@ export function SiteShell({
 }) {
   const { main, signedIn, loginEnabled, unavailable, purchases } = useSessionStatus(pathname, accountEmail);
   const isToolDetail = /^\/tools\/[^/]+$/u.test(pathname.replace(/^\/zh(?=\/|$)/u, ""));
+  useLayoutEffect(() => { document.documentElement.lang = locale; }, [locale]);
   return (
     <LocaleProvider locale={locale} messages={messages}>
-      <div lang={locale} className="mesh-surface flex min-h-screen flex-col">
+      <div lang={locale} className="mesh-surface flex min-h-screen flex-col overflow-x-clip">
         <a
           href="#main"
           className="sr-only rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"

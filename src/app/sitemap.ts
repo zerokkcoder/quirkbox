@@ -15,8 +15,6 @@ const routes = [
   "/tools/image-converter",
   "/tools/image-upscaler",
   "/tools/photo-metadata-remover",
-  "/tools/remove-ai-label",
-  "/tools/remove-location-from-photos",
   "/tools/snake-game",
   "/tools/tetris-game",
   "/tools/qr-code-generator",

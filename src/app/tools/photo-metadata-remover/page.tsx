@@ -14,7 +14,8 @@ export const metadata = buildMetadata({
   keywords: messages.metadataCleaner.keywords,
 });
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
   await connection();
-  return <MetadataRemoverPage locale="en" messages={messages} pageKey="metadataCleaner" slug="photo-metadata-remover" mode="all" />;
+  const { mode } = await searchParams;
+  return <MetadataRemoverPage locale="en" messages={messages} pageKey="metadataCleaner" slug="photo-metadata-remover" initialMode={mode === "ai" || mode === "location" ? mode : "all"} />;
 }

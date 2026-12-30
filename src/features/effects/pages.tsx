@@ -154,6 +154,7 @@ export function DocsPage({ locale }: { locale: Locale }) {
     <article className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{l.docs}</h1>
       <p className="leading-7 text-muted-foreground">{l.intro}</p>
+      <p className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm leading-6">{l.scope}</p>
       <pre className="overflow-x-auto rounded-2xl bg-slate-950 p-5 text-sm leading-7 text-emerald-200"><code>{`<section class="hero">
   <h2>StarRudder</h2>
   <script src="/snow.js"></script>
@@ -175,7 +176,6 @@ export function DocsPage({ locale }: { locale: Locale }) {
           </section>)}
       </div>
       <p className="text-sm leading-6">{l.maintenance}</p>
-      <p className="text-sm leading-6 text-muted-foreground">{l.scope}</p>
       {siteConfig.effectsGallery && <Link className={buttonVariants({ className: "h-11" })} href={localizePath(locale, "/effects")}>{l.library}</Link>}
     </article>
   </SiteShell>;

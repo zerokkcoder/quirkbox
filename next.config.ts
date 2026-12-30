@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: { "/*": ["./data/private-effects/**/*"] },
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    return [
+      { source: "/tools/remove-ai-label", destination: "/tools/photo-metadata-remover?mode=ai", permanent: true },
+      { source: "/zh/tools/remove-ai-label", destination: "/zh/tools/photo-metadata-remover?mode=ai", permanent: true },
+      { source: "/tools/remove-location-from-photos", destination: "/tools/photo-metadata-remover?mode=location", permanent: true },
+      { source: "/zh/tools/remove-location-from-photos", destination: "/zh/tools/photo-metadata-remover?mode=location", permanent: true },
+    ];
+  },
   async headers() {
     // Legacy links can contain private text or costs before hydration cleans the URL.
     const privateTools = ["qr-code-generator", "ascii-art-generator", "ai-roi-calculator"]

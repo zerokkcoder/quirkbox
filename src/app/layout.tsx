@@ -60,6 +60,8 @@ const structuredData = {
   },
 };
 
+const localeInitScript = `try{var p=location.pathname;document.documentElement.lang=/^\/(?:zh(?:\/|$)|admin(?:\/|$))/.test(p)?'zh':'en'}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -68,6 +70,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${manrope.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        <Script
+          id="locale-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: localeInitScript }}
+        />
         <Script
           id="theme-init"
           strategy="beforeInteractive"
