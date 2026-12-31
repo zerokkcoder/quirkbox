@@ -326,20 +326,30 @@ export function AdminConsole() {
               const day = new Date(item.day).toISOString().slice(0, 10);
               return <details key={day} className="group">
                 <summary className={rowClass}>
-                  <div><strong className="font-mono">{day}</strong><p className={small}>{item.pages.length} 个页面</p></div>
+                  <div><strong className="font-mono">{day}</strong><p className={small}>{item.pages.length} 个页面 · {item.addresses.length} 个 IP</p></div>
                   <strong className="tabular-nums">{item.views.toLocaleString("zh-CN")}</strong>
                   <strong className="tabular-nums">{item.visitors.toLocaleString("zh-CN")}</strong>
                   <div className="min-w-0">{item.pages.slice(0, 3).map(page => <p key={page.path} className="truncate text-xs">
                     <span className="font-mono">{page.path}</span> · {page.views}
                   </p>)}{!item.pages.length && <span className={small}>暂无页面数据</span>}</div>
                 </summary>
-                <div className="grid gap-2 bg-muted/30 p-4 text-sm sm:px-6">
-                  <h3 className="font-medium">页面访问明细</h3>
+                <div className="grid gap-5 bg-muted/30 p-4 text-sm sm:px-6">
+                  <section className="grid gap-2">
+                    <h3 className="font-medium">页面访问明细</h3>
                   {item.pages.map(page => <div key={page.path} className="flex items-center gap-3 rounded-lg bg-card px-3 py-2">
                     <span className="min-w-0 flex-1 truncate font-mono text-xs">{page.path}</span>
                     <span className="text-xs text-muted-foreground">{item.views ? ((page.views / item.views) * 100).toFixed(1) : "0.0"}%</span>
                     <strong className="w-14 text-right tabular-nums">{page.views.toLocaleString("zh-CN")}</strong>
                   </div>)}
+                  </section>
+                  <section className="grid gap-2">
+                    <h3 className="font-medium">访客 IP 与大概位置</h3>
+                    {item.addresses.length ? item.addresses.map(address =>
+                      <div key={address.ip} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-card px-3 py-2">
+                        <code className="break-all font-mono text-xs">{address.ip}</code>
+                        <span className="min-w-0 text-xs text-muted-foreground">{address.location}</span>
+                      </div>) : <p className={small}>暂无访客地址数据</p>}
+                  </section>
                 </div>
               </details>;
             }

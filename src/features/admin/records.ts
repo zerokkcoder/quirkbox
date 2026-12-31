@@ -16,6 +16,8 @@ import { OrderStatus, Prisma } from "@prisma/client";
 import { differences, type View } from "./views";
 export type { View } from "./views";
 
+const regionNames = new Intl.DisplayNames(["zh-CN"], { type: "region" });
+
 export async function exportReviews(actorId: string, reason: string) {
   const rows = await db.paymentEvent.findMany({
     where: { eventType: "reconcile.review", processedAt: null, paymentRequestId: { not: null } },
@@ -278,16 +280,30 @@ export async function records(view: Exclude<View, "dashboard">, query: string, p
         });
         const selected = days.slice(0, limit).map(row => row.day);
         const [visitors, pages] = await Promise.all([
-          selected.length ? db.siteVisitorDaily.groupBy({ by: ["day"], where: { day: { in: selected } }, _count: { _all: true } }) : [],
+          selected.length ? db.siteVisitorDaily.findMany({
+            where: { day: { in: selected } }, orderBy: [{ day: "desc" }, { visitorHash: "asc" }],
+            select: { day: true, ip: true, country: true, region: true, city: true },
+          }) : [],
           selected.length ? db.siteTrafficDaily.findMany({ where: { day: { in: selected } }, orderBy: { views: "desc" }, select: { day: true, path: true, views: true } }) : [],
         ]);
-        return days.map(row => ({
-          kind: "visit" as const,
-          day: row.day,
-          views: row._sum.views ?? 0,
-          visitors: visitors.find(item => item.day.getTime() === row.day.getTime())?._count._all ?? 0,
-          pages: pages.filter(page => page.day.getTime() === row.day.getTime()).map(({ path, views }) => ({ path, views })),
-        }));
+        return days.map(row => {
+          const dayVisitors = visitors.filter(item => item.day.getTime() === row.day.getTime());
+          const addresses = new Map<string, string>();
+          for (const visitor of dayVisitors) {
+            const ip = visitor.ip ?? "历史记录未保存";
+            if (addresses.has(ip)) continue;
+            const country = visitor.country ? regionNames.of(visitor.country) ?? visitor.country : null;
+            addresses.set(ip, [...new Set([visitor.city, visitor.region, country].filter(Boolean))].join(" · ") || "位置未知");
+          }
+          return {
+            kind: "visit" as const,
+            day: row.day,
+            views: row._sum.views ?? 0,
+            visitors: dayVisitors.length,
+            addresses: Array.from(addresses, ([ip, location]) => ({ ip, location })),
+            pages: pages.filter(page => page.day.getTime() === row.day.getTime()).map(({ path, views }) => ({ path, views })),
+          };
+        });
       }
       case "audit":
         return (await db.adminAudit.findMany({
